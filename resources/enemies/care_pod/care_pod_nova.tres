@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CarePodAttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/care_pod_attack_data.gd" id="1_attack"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectiles/thorn_seed_projectile.tscn" id="2_seed"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"thorn_seed_nova"
+damage = 11.0
+poise_damage = 8.0
+knockback_force = 4.0
+hit_strength = 0
+trigger_range = 13.5
+cooldown = 2.8
+telegraph_duration = 0.8
+tracking_lock_time = 0.8
+active_duration = 0.35
+hitbox_start_time = 0.12
+hitbox_end_time = 0.25
+recovery_duration = 0.35
+lunge_speed = 0.0
+lunge_vertical_impulse = 0.0
+projectile_count = 6
+projectile_speed = 5.2
+projectile_lifetime = 3.5
+nova_release_time = 0.12
+nova_recovery_duration = 0.35
+danger_ring_radius = 2.2
+projectile_scene = ExtResource("2_seed")
+evade_trigger_range = 4.2
+reposition_interval = 5.5
+hop_takeoff_duration = 0.25
+hop_air_duration = 0.55
+hop_arc_height = 2.6
+hop_distance = 6.0
+hop_land_duration = 0.25

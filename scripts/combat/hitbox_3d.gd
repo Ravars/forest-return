@@ -17,7 +17,11 @@ func _ready() -> void:
 	if owner_entity == null:
 		owner_entity = get_parent()
 	area_entered.connect(_on_area_entered)
-	deactivate()
+	_is_active = false
+	monitoring = false
+	for child in get_children():
+		if child is CollisionShape3D:
+			child.disabled = true
 
 
 func activate(hit_data: HitData = null) -> void:
@@ -36,10 +40,14 @@ func activate(hit_data: HitData = null) -> void:
 func deactivate() -> void:
 	_is_active = false
 	_already_hit.clear()
-	monitoring = false
+	call_deferred(&"_sync_monitoring_state")
+
+
+func _sync_monitoring_state() -> void:
+	monitoring = _is_active
 	for child in get_children():
 		if child is CollisionShape3D:
-			child.disabled = true
+			child.disabled = not _is_active
 
 
 func is_active() -> bool:

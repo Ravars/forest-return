@@ -1,0 +1,126 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/care_pod_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/care_pod/care_pod_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/care_pod/care_pod_nova.tres" id="3_nova"]
+[ext_resource type="PackedScene" path="res://assets/enemies/care_pod/05_TheCarePod.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/care_pod_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_idle_state.gd" id="13_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_hop_takeoff_state.gd" id="14_takeoff"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_hop_air_loop_state.gd" id="15_air"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_hop_land_state.gd" id="16_land"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_nova_plant_windup_state.gd" id="17_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_nova_burst_state.gd" id="18_burst"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_nova_recovery_state.gd" id="19_recovery"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_hit_react_state.gd" id="20_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_death_state.gd" id="21_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.42
+height = 1.35
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(0.9, 1.35, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.270588, 0.133333, 0.6)
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+material = SubResource("StandardMaterial3D_ring")
+inner_radius = 0.88
+outer_radius = 1.0
+
+[node name="CarePod" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+nova_attack = ExtResource("3_nova")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="NovaOrigin" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+
+[node name="DangerRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "CarePod_"
+looping_clips = Array[StringName]([&"Idle", &"Hop_AirLoop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="CarePodAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("13_idle")
+
+[node name="Hop_Takeoff" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_takeoff")
+
+[node name="Hop_AirLoop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_air")
+
+[node name="Hop_Land" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_land")
+
+[node name="Nova_PlantWindup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_windup")
+
+[node name="Nova_Burst" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_burst")
+
+[node name="Nova_Recovery" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_recovery")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_hit")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_death")
