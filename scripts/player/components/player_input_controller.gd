@@ -1,0 +1,115 @@
+class_name PlayerInputController
+extends Node
+## Dedicated player input & action buffer controller.
+## Projects WASD movement into the active isometric camera's horizontal plane
+## and supports programmatic input injection for automated testing.
+
+@export var buffer_duration: float = 0.22
+
+var body: Node3D
+var use_simulated_input: bool = false
+
+var _simulated_move: Vector3 = Vector3.ZERO
+var _simulated_held: Dictionary = {}
+var _buffers: Dictionary = {
+	&"attack_light": 0.0,
+	&"attack_heavy": 0.0,
+	&"dash": 0.0,
+	&"special": 0.0,
+}
+
+
+func setup(p_body: Node3D, p_buffer_duration: float) -> void:
+	body = p_body
+	buffer_duration = maxf(p_buffer_duration, 0.05)
+
+
+func update_inputs(delta: float) -> void:
+	for action in _buffers.keys():
+		if _buffers[action] > 0.0:
+			_buffers[action] = maxf(_buffers[action] - delta, 0.0)
+
+	if use_simulated_input:
+		return
+
+	for action in _buffers.keys():
+		if Input.is_action_just_pressed(action):
+			_buffers[action] = buffer_duration
+
+
+func get_move_direction() -> Vector3:
+	if use_simulated_input:
+		return _simulated_move.normalized() if _simulated_move.length_squared() > 0.0001 else Vector3.ZERO
+
+	var raw := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	if raw.length_squared() < 0.0001:
+		return Vector3.ZERO
+
+	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+	if cam != null:
+		var cam_forward := -cam.global_transform.basis.z
+		cam_forward.y = 0.0
+		cam_forward = cam_forward.normalized() if cam_forward.length_squared() > 0.0001 else Vector3.FORWARD
+		var cam_right := cam.global_transform.basis.x
+		cam_right.y = 0.0
+		cam_right = cam_right.normalized() if cam_right.length_squared() > 0.0001 else Vector3.RIGHT
+		var world_dir := cam_right * raw.x - cam_forward * raw.y
+		return world_dir.normalized() if world_dir.length_squared() > 0.0001 else Vector3.ZERO
+
+	return Vector3(raw.x, 0.0, raw.y).normalized()
+
+
+func get_aim_direction(fallback_forward: Vector3) -> Vector3:
+	var move_dir := get_move_direction()
+	if move_dir.length_squared() > 0.0001:
+		return move_dir
+
+	if not use_simulated_input and body != null and get_viewport() != null:
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			var mouse_pos := get_viewport().get_mouse_position()
+			var ray_origin := cam.project_ray_origin(mouse_pos)
+			var ray_dir := cam.project_ray_normal(mouse_pos)
+			var plane := Plane(Vector3.UP, body.global_position.y)
+			var hit_pos: Variant = plane.intersects_ray(ray_origin, ray_dir)
+			if hit_pos is Vector3:
+				var delta_pos: Vector3 = (hit_pos as Vector3) - body.global_position
+				delta_pos.y = 0.0
+				if delta_pos.length_squared() > 0.01:
+					return delta_pos.normalized()
+
+	return fallback_forward
+
+
+func is_buffered(action: StringName) -> bool:
+	return _buffers.get(action, 0.0) > 0.0
+
+
+func consume_buffer(action: StringName) -> bool:
+	if _buffers.get(action, 0.0) > 0.0:
+		_buffers[action] = 0.0
+		return true
+	return false
+
+
+func is_action_held(action: StringName) -> bool:
+	if use_simulated_input:
+		return bool(_simulated_held.get(action, false))
+	return Input.is_action_pressed(action)
+
+
+## Test / AI helper methods
+func set_simulated_move(world_dir: Vector3) -> void:
+	use_simulated_input = true
+	_simulated_move = Vector3(world_dir.x, 0.0, world_dir.z)
+
+
+func press_simulated_action(action: StringName) -> void:
+	use_simulated_input = true
+	_buffers[action] = buffer_duration
+	_simulated_held[action] = true
+
+
+func release_simulated_action(action: StringName) -> void:
+	use_simulated_input = true
+	_simulated_held[action] = false

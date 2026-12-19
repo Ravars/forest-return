@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"heavy_timber_breaker"
+animation_name = &"Heavy_ReleaseSlam"
+damage = 38.0
+poise_damage = 65.0
+knockback_force = 14.0
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.08
+total_duration = 0.75
+hitbox_start_time = 0.18
+hitbox_end_time = 0.36
+combo_chain_window_start = 0.75
+dash_cancel_window_start = 0.52
+forward_lunge_speed = 8.5
+lunge_friction = 14.0
+has_super_armor = true
+use_radial_hitbox = false

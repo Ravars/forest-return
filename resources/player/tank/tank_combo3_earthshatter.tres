@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"combo3_earthshatter"
+animation_name = &"Combo3_Earthshatter"
+damage = 34.0
+poise_damage = 40.0
+knockback_force = 11.5
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.065
+total_duration = 0.85
+hitbox_start_time = 0.28
+hitbox_end_time = 0.42
+combo_chain_window_start = 0.85
+dash_cancel_window_start = 0.56
+forward_lunge_speed = 6.5
+lunge_friction = 14.0
+has_super_armor = false
+use_radial_hitbox = false

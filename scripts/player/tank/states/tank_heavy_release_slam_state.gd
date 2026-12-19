@@ -1,0 +1,82 @@
+class_name TankHeavyReleaseSlamState
+extends PlayerState
+## Timber-Breaker release slam.
+## Super-armor during active slam frames, highest Armor-Break & Glass-Shatter impact
+## (cracks Scrap-Isopod shell mid-roll, shatters Mulch-Spitter glass dome!).
+
+var _elapsed: float = 0.0
+var _charge_ratio: float = 0.0
+var _attack_dir: Vector3 = Vector3.FORWARD
+var _hitbox_triggered: bool = false
+
+
+func has_super_armor() -> bool:
+	var attack := player.heavy_attack
+	if attack == null or not attack.has_super_armor:
+		return false
+	return _elapsed <= attack.hitbox_end_time + 0.05
+
+
+func enter(context: Dictionary = {}) -> void:
+	var attack := player.heavy_attack
+	if attack == null:
+		state_machine.transition_to(&"Idle_Combat")
+		return
+
+	_elapsed = 0.0
+	_hitbox_triggered = false
+	_charge_ratio = clampf(float(context.get("charge_ratio", 0.0)), 0.0, 1.0)
+	_attack_dir = context.get("aim_direction", player.movement.get_forward())
+	if _attack_dir.length_squared() < 0.0001:
+		_attack_dir = player.movement.get_forward()
+	_attack_dir = _attack_dir.normalized()
+
+	player.movement.snap_face_direction(_attack_dir)
+	player.movement.apply_impulse(_attack_dir * attack.forward_lunge_speed, 0.0, attack.lunge_friction)
+	player.anim_controller.play_scaled_to_duration(
+		attack.animation_name,
+		attack.total_duration,
+		0.03,
+		true
+	)
+	player.emit_vfx_event(&"timber_breaker_release", {
+		"charge_ratio": _charge_ratio,
+		"color": Color.html("#66FFF0"),
+	})
+
+
+func exit() -> void:
+	player.deactivate_all_hitboxes()
+
+
+func physics_update(delta: float) -> void:
+	var attack := player.heavy_attack
+	if attack == null:
+		state_machine.transition_to(&"Idle_Combat")
+		return
+
+	_elapsed += delta
+	if not _hitbox_triggered and _elapsed >= attack.hitbox_start_time and _elapsed < attack.hitbox_end_time:
+		_hitbox_triggered = true
+		var dmg_scale := lerpf(1.0, player.stats.heavy_max_charge_damage_multiplier, _charge_ratio)
+		var hit_data := attack.build_hit_data(_attack_dir, player, dmg_scale)
+		player.maul_hitbox.activate(hit_data)
+		player.emit_vfx_event(&"timber_breaker_impact", {
+			"charge_ratio": _charge_ratio,
+			"rune_color": Color.html("#66FFF0"),
+			"sap_color": Color.html("#4DFF33"),
+		})
+
+	if player.maul_hitbox.is_active() and _elapsed >= attack.hitbox_end_time:
+		player.maul_hitbox.deactivate()
+
+	if _elapsed >= attack.dash_cancel_window_start:
+		if player.input_controller.consume_buffer(&"dash") and player.can_dash():
+			state_machine.transition_to(&"Dash_RootStep")
+			return
+
+	if _elapsed >= attack.total_duration:
+		if player.input_controller.get_move_direction().length_squared() > 0.001:
+			state_machine.transition_to(&"Move_Run")
+		else:
+			state_machine.transition_to(&"Idle_Combat")

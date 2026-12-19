@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"combo2_reverse"
+animation_name = &"Combo2_Reverse"
+damage = 22.0
+poise_damage = 22.0
+knockback_force = 7.5
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.035
+total_duration = 0.55
+hitbox_start_time = 0.16
+hitbox_end_time = 0.28
+combo_chain_window_start = 0.3
+dash_cancel_window_start = 0.35
+forward_lunge_speed = 5.0
+lunge_friction = 16.0
+has_super_armor = false
+use_radial_hitbox = false
