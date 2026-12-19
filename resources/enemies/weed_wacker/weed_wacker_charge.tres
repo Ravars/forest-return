@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeedWackerChargeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/weed_wacker_charge_data.gd" id="1_charge"]
+
+[resource]
+script = ExtResource("1_charge")
+attack_name = &"saw_charge"
+damage = 22.0
+poise_damage = 30.0
+knockback_force = 11.0
+hit_strength = 2
+trigger_range = 9.5
+cooldown = 2.6
+telegraph_duration = 0.75
+tracking_lock_time = 0.5
+active_duration = 1.2
+hitbox_start_time = 0.0
+hitbox_end_time = 1.2
+recovery_duration = 0.45
+lunge_speed = 12.5
+lunge_vertical_impulse = 0.0
+charge_speed = 12.5
+max_charge_distance = 11.0
+brake_duration = 0.45
+brake_friction = 22.0
+wall_crash_impact_duration = 0.3
+wall_crash_recoil_speed = 4.5
+wall_crash_stun_duration = 2.5
+wall_crash_recover_duration = 0.4
+stunned_damage_multiplier = 1.35
+wall_normal_dot_threshold = 0.45

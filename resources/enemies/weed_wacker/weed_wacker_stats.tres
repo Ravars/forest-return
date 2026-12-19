@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"02_weed_wacker"
+display_name = "The Weed-Wacker"
+max_health = 95.0
+move_speed = 2.7
+acceleration = 14.0
+friction = 16.0
+turn_speed = 6.5
+gravity = 24.0
+detection_range = 14.0
+leash_range = 24.0
+pack_aggro_radius = 5.0
+separation_radius = 1.4
+separation_weight = 2.2
+poise_threshold = 999.0
+knockback_resistance = 0.65
+light_hit_knockback_scale = 0.2
+heavy_stagger_knockback_scale = 0.4
+hit_react_duration = 0.22
+stagger_duration = 2.5
+death_duration = 0.9

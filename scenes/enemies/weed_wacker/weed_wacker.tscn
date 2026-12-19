@@ -1,0 +1,138 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/weed_wacker_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/weed_wacker/weed_wacker_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/weed_wacker/weed_wacker_charge.tres" id="3_charge"]
+[ext_resource type="PackedScene" path="res://assets/enemies/weed_wacker/02_TheWeedWacker.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="11_hitbox"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/weed_wacker_ai_controller.gd" id="12_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="13_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_idle_state.gd" id="14_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_move_walk_state.gd" id="15_walk"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_charge_windup_state.gd" id="16_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_charge_run_state.gd" id="17_run"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_charge_brake_state.gd" id="18_brake"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_wall_crash_impact_state.gd" id="19_impact"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_wall_crash_stun_loop_state.gd" id="20_stun"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_wall_crash_recover_state.gd" id="21_recover"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_death_state.gd" id="22_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.52
+height = 1.55
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.05, 1.55, 0.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_saw"]
+size = Vector3(1.1, 0.9, 1.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rail"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.164706, 0.372549, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail"]
+material = SubResource("StandardMaterial3D_rail")
+size = Vector3(1.15, 0.03, 11.0)
+
+[node name="WeedWacker" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+charge_attack = ExtResource("3_charge")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="ChargeRailDecal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -5.8)
+visible = false
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rail")
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="SawHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.85, -0.82)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("11_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SawHitbox3D"]
+shape = SubResource("BoxShape3D_saw")
+disabled = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "WeedWacker_"
+looping_clips = Array[StringName]([&"Idle", &"Move_Walk", &"Charge_Run", &"WallCrash_StunLoop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="WeedWackerAIController" type="Node" parent="."]
+script = ExtResource("12_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("13_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_idle")
+
+[node name="Move_Walk" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_walk")
+
+[node name="Charge_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_windup")
+
+[node name="Charge_Run" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_run")
+
+[node name="Charge_Brake" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_brake")
+
+[node name="WallCrash_Impact" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_impact")
+
+[node name="WallCrash_StunLoop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_stun")
+
+[node name="WallCrash_Recover" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_recover")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("22_death")
