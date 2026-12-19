@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/harvester_boss_arena_controller.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/harvester/harvester_boss.tscn" id="2_boss"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_boss_harvester.tscn" id="3_room"]
 [ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="4_player"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="5_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="6_ui"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_boss"]
 sky_top_color = Color(0.2, 0.16, 0.14, 1)
@@ -43,3 +44,8 @@ fov = 44.0
 script = ExtResource("5_cam")
 target_path = NodePath("../PlayerTank")
 offset = Vector3(0, 14.5, 13.5)
+
+[node name="GameUI" parent="." instance=ExtResource("6_ui")]
+player_path = NodePath("../PlayerTank")
+boss_arena_path = NodePath("..")
+default_room_code = "FL-01 · BOSS"

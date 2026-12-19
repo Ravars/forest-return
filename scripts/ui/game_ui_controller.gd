@@ -1,0 +1,124 @@
+class_name GameUIController
+extends Node
+## Reusable gameplay UI bridge connecting HudScreen and ReabsorbedSummaryScreen
+## to PlayerTank, RoomRunManager, and HarvesterBossArenaController.
+## Live-binds implemented systems (HP, boss HP, cooldowns, dash pips, room code,
+## door/elevator prompts, and death summary) while keeping unimplemented UI elements
+## (boons, scrap/seeds, revives) visible as dummy placeholders.
+
+@export var player_path: NodePath
+@export var room_run_manager_path: NodePath
+@export var boss_arena_path: NodePath
+@export var default_room_code: String = "FL-01 · RM 01"
+@export var reload_on_return_to_tree: bool = true
+
+@onready var hud: HudScreen = $HudScreen
+@onready var death_screen: ReabsorbedSummaryScreen = $ReabsorbedSummaryScreen
+
+var _player: PlayerTank = null
+var _room_manager: RoomRunManager = null
+var _boss_arena: HarvesterBossArenaController = null
+var _last_attacker_name: String = "THE TRASHBIN"
+var _damage_by_source: Dictionary = {}
+
+
+func _ready() -> void:
+	hud.show_backdrop_preview = false
+	hud.hide_boss()
+	hud.set_context_prompt("", "", false)
+	hud.set_room_code(default_room_code)
+	death_screen.visible = false
+
+	if not death_screen.return_to_tree_pressed.is_connected(_on_return_to_tree_pressed):
+		death_screen.return_to_tree_pressed.connect(_on_return_to_tree_pressed)
+
+	call_deferred(&"_bind_scene_systems")
+
+
+func _bind_scene_systems() -> void:
+	_player = _resolve_node(player_path, &"player") as PlayerTank
+	if _player != null:
+		hud.bind_player(_player)
+		if not _player.health.damaged.is_connected(_on_player_damaged):
+			_player.health.damaged.connect(_on_player_damaged)
+		if not _player.player_died.is_connected(_on_player_died):
+			_player.player_died.connect(_on_player_died)
+
+	if not room_run_manager_path.is_empty():
+		_room_manager = get_node_or_null(room_run_manager_path) as RoomRunManager
+	elif get_parent() is RoomRunManager:
+		_room_manager = get_parent() as RoomRunManager
+
+	if _room_manager != null:
+		if not _room_manager.room_loaded.is_connected(_on_room_loaded):
+			_room_manager.room_loaded.connect(_on_room_loaded)
+		if not _room_manager.room_cleared.is_connected(_on_room_cleared):
+			_room_manager.room_cleared.connect(_on_room_cleared)
+		if _room_manager.current_room_index > 0:
+			_on_room_loaded(_room_manager.current_room_index, _room_manager.current_room_scene, _room_manager.current_room_instance)
+
+	if not boss_arena_path.is_empty():
+		_boss_arena = get_node_or_null(boss_arena_path) as HarvesterBossArenaController
+	elif get_parent() is HarvesterBossArenaController:
+		_boss_arena = get_parent() as HarvesterBossArenaController
+
+	if _boss_arena != null:
+		hud.set_room_code("FL-01 · BOSS")
+		if not _boss_arena.boss_fight_started.is_connected(_on_boss_fight_started):
+			_boss_arena.boss_fight_started.connect(_on_boss_fight_started)
+		if not _boss_arena.boss_fight_completed.is_connected(_on_boss_fight_completed):
+			_boss_arena.boss_fight_completed.connect(_on_boss_fight_completed)
+		if _boss_arena.boss != null:
+			_on_boss_fight_started(_boss_arena.boss)
+
+
+func _resolve_node(path: NodePath, fallback_group: StringName) -> Node:
+	if not path.is_empty():
+		var found := get_node_or_null(path)
+		if found != null:
+			return found
+	return get_tree().get_first_node_in_group(fallback_group)
+
+
+func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: Node3D) -> void:
+	hud.set_room_code("FL-01 · RM %02d" % room_index)
+	hud.hide_boss()
+	hud.set_context_prompt("", "", false)
+
+
+func _on_room_cleared(_room_index: int) -> void:
+	hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
+
+
+func _on_boss_fight_started(boss: HarvesterBoss) -> void:
+	if boss == null:
+		return
+	hud.set_room_code("FL-01 · BOSS")
+	hud.bind_boss("THE HARVESTER · FURNACE-MECH", boss.health, [0.5], ["VACUUM"])
+	hud.set_context_prompt("", "", false)
+
+
+func _on_boss_fight_completed(_boss: HarvesterBoss) -> void:
+	hud.set_context_prompt("MOVE", "BOARD ELEVATOR", true)
+
+
+func _on_player_damaged(amount: float, hit_data: HitData) -> void:
+	var attacker := "THE TRASHBIN"
+	if hit_data != null and hit_data.source != null and is_instance_valid(hit_data.source):
+		if hit_data.source is EnemyBase and (hit_data.source as EnemyBase).stats != null:
+			attacker = (hit_data.source as EnemyBase).stats.display_name.to_upper()
+		else:
+			attacker = String(hit_data.source.name).to_upper()
+	_last_attacker_name = attacker
+	_damage_by_source[attacker] = float(_damage_by_source.get(attacker, 0.0)) + amount
+
+
+func _on_player_died() -> void:
+	var nemesis_dmg := int(round(float(_damage_by_source.get(_last_attacker_name, 0.0))))
+	death_screen.set_nemesis(_last_attacker_name, nemesis_dmg)
+	death_screen.visible = true
+
+
+func _on_return_to_tree_pressed() -> void:
+	if reload_on_return_to_tree and get_tree() != null:
+		get_tree().reload_current_scene()

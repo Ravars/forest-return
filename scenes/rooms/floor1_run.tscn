@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/room_run_manager.gd" id="1_manager"]
 [ext_resource type="Resource" path="res://resources/rooms/floor1_room_pool.tres" id="2_pool"]
 [ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="3_player"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_trashbin"]
 sky_top_color = Color(0.22, 0.21, 0.18, 1)
@@ -40,3 +41,7 @@ environment = SubResource("Environment_trashbin")
 fov = 42.0
 script = ExtResource("4_cam")
 target_path = NodePath("../PlayerTank")
+
+[node name="GameUI" parent="." instance=ExtResource("5_ui")]
+player_path = NodePath("../PlayerTank")
+room_run_manager_path = NodePath("..")
