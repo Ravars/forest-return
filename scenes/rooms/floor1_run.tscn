@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/room_run_manager.gd" id="1_manager"]
+[ext_resource type="Resource" path="res://resources/rooms/floor1_room_pool.tres" id="2_pool"]
+[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
+
+[node name="Floor1Run" type="Node3D"]
+script = ExtResource("1_manager")
+room_pool = ExtResource("2_pool")
+player_path = NodePath("PlayerTank")
+
+[node name="RoomContainer" type="Node3D" parent="."]
+
+[node name="PlayerTank" parent="." instance=ExtResource("3_player")]
+
+[node name="IsometricCamera" type="Camera3D" parent="."]
+fov = 42.0
+script = ExtResource("4_cam")
+target_path = NodePath("../PlayerTank")
