@@ -1,0 +1,106 @@
+extends SceneTree
+## Headless verification test for DevToolsOverlay actions across Floor1Run and Floor1BossFight.
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	call_deferred(&"_run_tests")
+
+
+func _run_tests() -> void:
+	print("=== Running DevToolsOverlay Verification Suite ===")
+
+	# --- 1. Floor 1 Run ---
+	var run_root := (load("res://scenes/rooms/floor1_run.tscn") as PackedScene).instantiate() as RoomRunManager
+	root.add_child(run_root)
+	await _step_physics(4)
+
+	var dev := run_root.get_node_or_null(^"GameUI/DevToolsOverlay") as DevToolsOverlay
+	_assert(dev != null, "DevToolsOverlay present in Floor1Run")
+	_assert(not dev.is_open, "DevTools starts closed")
+
+	# Toggle open/close
+	dev.toggle()
+	_assert(dev.is_open and dev._panel.visible, "toggle() opens DevTools panel")
+
+	# Heal Player
+	var tank := run_root.player as PlayerTank
+	tank.hurtbox.receive_hit(HitData.create(50.0, HitData.HitStrength.MID, 3.0, Vector3.BACK, run_root))
+	await _step_physics(1)
+	_assert(tank.health.current_health < tank.health.max_health, "Player took damage before Heal test")
+	dev.heal_player()
+	_assert(is_equal_approx(tank.health.current_health, tank.health.max_health), "heal_player() restores full HP")
+
+	# Kill All Enemies -> unlocks doors
+	var killed := dev.kill_all_enemies()
+	await _step_physics(3)
+	_assert(killed >= 3, "kill_all_enemies() killed all spawned enemies (%d)" % killed)
+	_assert(run_root.is_room_cleared(), "kill_all_enemies() clears room and unlocks doors")
+
+	# Load New Random Room
+	var prev_room := run_root.current_room_scene
+	dev.load_new_random_room()
+	await _step_physics(4)
+	_assert_eq(run_root.current_room_index, 2, "load_new_random_room() advances to room #2")
+	_assert(run_root.current_room_scene != prev_room, "load_new_random_room() picks a different room")
+
+	# Win Level in room #2
+	dev.win_level()
+	await _step_physics(3)
+	_assert(run_root.is_room_cleared(), "win_level() clears room #2")
+
+	# Lose Level / Kill Player
+	dev.lose_level()
+	await _step_physics(2)
+	_assert(tank.health.is_dead, "lose_level() kills player")
+	var ui := run_root.get_node(^"GameUI") as GameUIController
+	_assert(ui.death_screen.visible, "lose_level() opens ReabsorbedSummaryScreen")
+
+	run_root.queue_free()
+	await _step_physics(2)
+
+	# --- 2. Floor 1 Boss Fight ---
+	var boss_root := (load("res://scenes/rooms/floor1_boss_fight.tscn") as PackedScene).instantiate() as HarvesterBossArenaController
+	root.add_child(boss_root)
+	await _step_physics(4)
+
+	var boss_dev := boss_root.get_node_or_null(^"GameUI/DevToolsOverlay") as DevToolsOverlay
+	_assert(boss_dev != null, "DevToolsOverlay present in Floor1BossFight")
+	var boss_killed := boss_dev.kill_boss()
+	await _step_physics(2)
+	_assert(boss_killed, "kill_boss() returns true in boss fight")
+	_assert(boss_root.boss.health.is_dead, "kill_boss() kills HarvesterBoss even during intro")
+
+	boss_root.queue_free()
+
+	if _failures.is_empty():
+		print("=== ALL DEV TOOLS TESTS PASSED ===")
+		quit(0)
+	else:
+		print("=== DEV TOOLS TESTS FAILED (%d) ===" % _failures.size())
+		for f in _failures:
+			print("  FAIL: ", f)
+		quit(1)
+
+
+func _step_physics(frames: int) -> void:
+	for _i in range(frames):
+		await physics_frame
+
+
+func _assert(cond: bool, label: String) -> void:
+	if cond:
+		print("  [PASS] ", label)
+	else:
+		print("  [FAIL] ", label)
+		_failures.append(label)
+
+
+func _assert_eq(actual: Variant, expected: Variant, label: String) -> void:
+	if actual == expected:
+		print("  [PASS] ", label)
+	else:
+		var msg := "%s (expected=%s, actual=%s)" % [label, str(expected), str(actual)]
+		print("  [FAIL] ", msg)
+		_failures.append(msg)

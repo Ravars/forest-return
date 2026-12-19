@@ -1,0 +1,196 @@
+class_name DevToolsOverlay
+extends CanvasLayer
+## Toggleable developer testing overlay (press F1 or Backquote/`~`).
+## Provides instant combat & level testing actions without modifying gameplay scripts.
+
+signal action_executed(action_name: StringName)
+
+const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
+const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
+
+@onready var _panel: PanelContainer = $Root/Panel
+@onready var _status_label: Label = $Root/Panel/Margin/VBox/StatusLabel
+@onready var _btn_restart: Button = $Root/Panel/Margin/VBox/Buttons/BtnRestart
+@onready var _btn_win: Button = $Root/Panel/Margin/VBox/Buttons/BtnWin
+@onready var _btn_lose: Button = $Root/Panel/Margin/VBox/Buttons/BtnLose
+@onready var _btn_heal: Button = $Root/Panel/Margin/VBox/Buttons/BtnHeal
+@onready var _btn_kill_player: Button = $Root/Panel/Margin/VBox/Buttons/BtnKillPlayer
+@onready var _btn_kill_enemies: Button = $Root/Panel/Margin/VBox/Buttons/BtnKillEnemies
+@onready var _btn_kill_boss: Button = $Root/Panel/Margin/VBox/Buttons/BtnKillBoss
+@onready var _btn_next_room: Button = $Root/Panel/Margin/VBox/Buttons/BtnNextRoom
+@onready var _btn_boss_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnBossScene
+
+var is_open: bool = false
+
+
+func _ready() -> void:
+	layer = 50
+	_panel.add_theme_stylebox_override(
+		"panel",
+		UITokens.make_panel_style(Color(0.11, 0.12, 0.10, 0.94), UITokens.ACCENT_LANTERN, 3, 6, 18, 16)
+	)
+	_btn_restart.pressed.connect(restart_level)
+	_btn_win.pressed.connect(win_level)
+	_btn_lose.pressed.connect(lose_level)
+	_btn_heal.pressed.connect(heal_player)
+	_btn_kill_player.pressed.connect(kill_player)
+	_btn_kill_enemies.pressed.connect(kill_all_enemies)
+	_btn_kill_boss.pressed.connect(kill_boss)
+	_btn_next_room.pressed.connect(load_new_random_room)
+	_btn_boss_scene.pressed.connect(load_boss_scene)
+	set_open(false)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key_ev := event as InputEventKey
+		if key_ev.keycode == KEY_F1 or key_ev.keycode == KEY_QUOTELEFT:
+			toggle()
+			get_viewport().set_input_as_handled()
+
+
+func toggle() -> void:
+	set_open(not is_open)
+
+
+func set_open(open: bool) -> void:
+	is_open = open
+	_panel.visible = is_open
+
+
+func restart_level() -> void:
+	_set_status("Restarting level...")
+	action_executed.emit(&"restart_level")
+	if get_tree() != null:
+		get_tree().reload_current_scene()
+
+
+func win_level() -> void:
+	var boss := _find_boss()
+	if boss != null and not boss.health.is_dead:
+		kill_boss()
+		# Also trigger immediate liberation if in boss arena so elevator opens right away.
+		boss.plant_liberated.emit(boss)
+		_set_status("Won level (Boss defeated & elevator unlocked)")
+	else:
+		var killed := kill_all_enemies()
+		_set_status("Won level (%d enemies cleared — doors unlocked)" % killed)
+	action_executed.emit(&"win_level")
+
+
+func lose_level() -> void:
+	kill_player()
+	_set_status("Lost level (Player defeated)")
+	action_executed.emit(&"lose_level")
+
+
+func heal_player() -> void:
+	var player := _find_player()
+	if player == null or player.health == null:
+		_set_status("No PlayerTank found")
+		return
+	if player.health.is_dead:
+		_set_status("Player is dead — use Restart Level")
+		return
+	player.health.current_health = player.health.max_health
+	player.health.health_changed.emit(player.health.current_health, player.health.max_health)
+	_set_status("Healed Player to %d/%d HP" % [int(player.health.current_health), int(player.health.max_health)])
+	action_executed.emit(&"heal_player")
+
+
+func kill_player() -> void:
+	var player := _find_player()
+	if player == null or player.health == null:
+		_set_status("No PlayerTank found")
+		return
+	if player.health.is_dead:
+		_set_status("Player already dead")
+		return
+	player.hurtbox.invulnerable = false
+	var hit := HitData.create(player.health.max_health * 10.0, HitData.HitStrength.HEAVY, 6.0, Vector3.BACK, self)
+	player.hurtbox.receive_hit(hit)
+	_set_status("Killed Player")
+	action_executed.emit(&"kill_player")
+
+
+func kill_all_enemies() -> int:
+	var killed := 0
+	var player := _find_player()
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		if not (node is EnemyBase):
+			continue
+		if node is HarvesterBoss:
+			continue
+		var enemy := node as EnemyBase
+		if enemy.health != null and not enemy.health.is_dead:
+			enemy.hurtbox.invulnerable = false
+			enemy.hurtbox.deflects_light_frontal = false
+			var hit := HitData.create(99999.0, HitData.HitStrength.HEAVY, 5.0, Vector3.FORWARD, player)
+			enemy.hurtbox.receive_hit(hit)
+			killed += 1
+	_set_status("Killed %d regular enemies" % killed)
+	action_executed.emit(&"kill_all_enemies")
+	return killed
+
+
+func kill_boss() -> bool:
+	var boss := _find_boss()
+	if boss == null or boss.health == null or boss.health.is_dead:
+		_set_status("No living boss in scene")
+		return false
+	var player := _find_player()
+	boss.hurtbox.invulnerable = false
+	var hit := HitData.create(99999.0, HitData.HitStrength.HEAVY, 5.0, Vector3.FORWARD, player)
+	boss.hurtbox.receive_hit(hit)
+	_set_status("Killed Boss (%s)" % boss.stats.display_name)
+	action_executed.emit(&"kill_boss")
+	return true
+
+
+func load_new_random_room() -> void:
+	var manager := _find_room_run_manager()
+	if manager != null:
+		manager.load_next_random_room()
+		_set_status("Loaded random room #%d" % manager.current_room_index)
+		action_executed.emit(&"load_new_random_room")
+		return
+	_set_status("Switching to Floor 1 Run...")
+	action_executed.emit(&"load_new_random_room")
+	if get_tree() != null:
+		get_tree().change_scene_to_file(FLOOR1_RUN_SCENE)
+
+
+func load_boss_scene() -> void:
+	_set_status("Switching to Floor 1 Boss Fight...")
+	action_executed.emit(&"load_boss_scene")
+	if get_tree() != null:
+		get_tree().change_scene_to_file(FLOOR1_BOSS_SCENE)
+
+
+func _set_status(msg: String) -> void:
+	if _status_label != null:
+		_status_label.text = msg
+
+
+func _find_player() -> PlayerTank:
+	if get_tree() == null:
+		return null
+	return get_tree().get_first_node_in_group(&"player") as PlayerTank
+
+
+func _find_boss() -> HarvesterBoss:
+	if get_tree() == null:
+		return null
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		if node is HarvesterBoss:
+			return node as HarvesterBoss
+	return null
+
+
+func _find_room_run_manager() -> RoomRunManager:
+	var root_node := get_tree().current_scene if get_tree() != null else null
+	if root_node is RoomRunManager:
+		return root_node as RoomRunManager
+	if get_parent() != null and get_parent().get_parent() is RoomRunManager:
+		return get_parent().get_parent() as RoomRunManager
+	return null
