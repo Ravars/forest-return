@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"b1_harvester"
+display_name = "The Harvester"
+max_health = 420.0
+move_speed = 2.4
+acceleration = 10.0
+friction = 14.0
+turn_speed = 3.2
+gravity = 24.0
+detection_range = 30.0
+leash_range = 45.0
+pack_aggro_radius = 0.0
+separation_radius = 0.0
+separation_weight = 0.0
+poise_threshold = 120.0
+knockback_resistance = 0.95
+light_hit_knockback_scale = 0.0
+heavy_stagger_knockback_scale = 0.1
+hit_react_duration = 0.0
+stagger_duration = 1.2
+death_duration = 2.6

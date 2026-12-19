@@ -85,6 +85,14 @@ func resolve_clip_name(logical_name: StringName) -> StringName:
 		var prefixed := StringName(clip_prefix + String(logical_name))
 		if _player.has_animation(prefixed):
 			return prefixed
+	# Godot's glTF importer strips trailing `_Loop` / `-loop` suffixes when enabling loop_mode.
+	var raw := String(logical_name)
+	if raw.ends_with("_Loop") or raw.ends_with("-loop"):
+		var trimmed := raw.substr(0, raw.length() - 5)
+		if _player.has_animation(StringName(trimmed)):
+			return StringName(trimmed)
+		if not clip_prefix.is_empty() and _player.has_animation(StringName(clip_prefix + trimmed)):
+			return StringName(clip_prefix + trimmed)
 	return &""
 
 

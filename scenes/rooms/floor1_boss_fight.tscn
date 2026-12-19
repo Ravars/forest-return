@@ -1,0 +1,45 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/harvester_boss_arena_controller.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/harvester/harvester_boss.tscn" id="2_boss"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_boss_harvester.tscn" id="3_room"]
+[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="5_cam"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_boss"]
+sky_top_color = Color(0.2, 0.16, 0.14, 1)
+sky_horizon_color = Color(0.34, 0.25, 0.18, 1)
+ground_bottom_color = Color(0.14, 0.12, 0.1, 1)
+ground_horizon_color = Color(0.24, 0.2, 0.17, 1)
+
+[sub_resource type="Sky" id="Sky_boss"]
+sky_material = SubResource("ProceduralSkyMaterial_boss")
+
+[sub_resource type="Environment" id="Environment_boss"]
+background_mode = 1
+background_color = Color(0.1, 0.085, 0.075, 1)
+sky = SubResource("Sky_boss")
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.72, 0.64, 1)
+ambient_light_sky_contribution = 0.55
+ambient_light_energy = 0.85
+tonemap_mode = 2
+
+[node name="Floor1BossFight" type="Node3D"]
+script = ExtResource("1_ctrl")
+boss_scene = ExtResource("2_boss")
+boss_room_path = NodePath("RoomBoss_Harvester")
+player_path = NodePath("PlayerTank")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_boss")
+
+[node name="RoomBoss_Harvester" parent="." instance=ExtResource("3_room")]
+
+[node name="PlayerTank" parent="." instance=ExtResource("4_player")]
+
+[node name="IsometricCamera" type="Camera3D" parent="."]
+fov = 44.0
+script = ExtResource("5_cam")
+target_path = NodePath("../PlayerTank")
+offset = Vector3(0, 14.5, 13.5)
