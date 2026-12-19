@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/projectiles/sludge_glob_projectile.gd" id="1_proj"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="2_hitbox"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glob"]
+albedo_color = Color(0.545098, 0.831373, 0.164706, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.721569, 0.909804, 0.152941, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_glob"]
+material = SubResource("StandardMaterial3D_glob")
+radius = 0.24
+height = 0.48
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_splash"]
+radius = 1.4
+
+[node name="SludgeGlobProjectile" type="Node3D"]
+script = ExtResource("1_proj")
+
+[node name="GlobMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_glob")
+
+[node name="ImpactHitbox3D" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ImpactHitbox3D"]
+shape = SubResource("SphereShape3D_splash")
+disabled = true

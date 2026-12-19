@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="MulchSpitterAttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/mulch_spitter_attack_data.gd" id="1_attack"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectiles/sludge_glob_projectile.tscn" id="2_proj"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hazards/acid_moss_puddle.tscn" id="3_puddle"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"acid_sludge_lob"
+damage = 14.0
+poise_damage = 10.0
+knockback_force = 4.5
+hit_strength = 0
+trigger_range = 12.0
+cooldown = 2.2
+telegraph_duration = 0.65
+tracking_lock_time = 0.45
+active_duration = 0.35
+hitbox_start_time = 0.15
+hitbox_end_time = 0.25
+recovery_duration = 0.45
+lunge_speed = 0.0
+lunge_vertical_impulse = 0.0
+retreat_trigger_range = 4.8
+optimal_min_range = 6.5
+optimal_max_range = 11.5
+retreat_speed_multiplier = 0.9
+grounded_speed_multiplier = 0.48
+dome_break_hp_ratio = 0.5
+dome_break_stagger_duration = 0.55
+lob_release_time = 0.15
+reload_duration = 0.45
+projectile_flight_time = 0.6
+projectile_arc_height = 3.2
+prediction_lead_seconds = 0.35
+projectile_scene = ExtResource("2_proj")
+puddle_radius = 2.1
+puddle_duration = 6.0
+puddle_slow_multiplier = 0.55
+puddle_scene = ExtResource("3_puddle")

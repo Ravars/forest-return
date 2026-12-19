@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"03_mulch_spitter"
+display_name = "The Mulch-Spitter"
+max_health = 60.0
+move_speed = 3.8
+acceleration = 14.0
+friction = 14.0
+turn_speed = 9.0
+gravity = 24.0
+detection_range = 15.0
+leash_range = 24.0
+pack_aggro_radius = 6.0
+separation_radius = 1.4
+separation_weight = 2.6
+poise_threshold = 24.0
+knockback_resistance = 0.15
+light_hit_knockback_scale = 0.65
+heavy_stagger_knockback_scale = 1.0
+hit_react_duration = 0.22
+stagger_duration = 0.55
+death_duration = 0.8

@@ -1,0 +1,129 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/mulch_spitter_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/mulch_spitter/mulch_spitter_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/mulch_spitter/mulch_spitter_lob.tres" id="3_attack"]
+[ext_resource type="PackedScene" path="res://assets/enemies/mulch_spitter/03_TheMulchSpitter.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/mulch_spitter_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_idle_hover_state.gd" id="13_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_move_glide_state.gd" id="14_glide"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_move_retreat_state.gd" id="15_retreat"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_move_grounded_hobble_state.gd" id="16_hobble"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_attack_windup_state.gd" id="17_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_attack_lob_state.gd" id="18_lob"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_attack_reload_state.gd" id="19_reload"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_dome_break_stagger_state.gd" id="20_break"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_hit_react_state.gd" id="21_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_death_state.gd" id="22_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.48
+height = 1.45
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.0, 1.45, 1.0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_reticle"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.721569, 0.909804, 0.152941, 0.55)
+
+[sub_resource type="TorusMesh" id="TorusMesh_reticle"]
+material = SubResource("StandardMaterial3D_reticle")
+inner_radius = 0.88
+outer_radius = 1.0
+
+[node name="MulchSpitter" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+lob_attack = ExtResource("3_attack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="LobMuzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.85, -0.5)
+
+[node name="LandingReticle" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("TorusMesh_reticle")
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "MulchSpitter_"
+looping_clips = Array[StringName]([&"Idle_Hover", &"Move_Glide", &"Move_Retreat", &"Move_GroundedHobble"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="MulchSpitterAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle_Hover")
+
+[node name="Idle_Hover" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("13_idle")
+
+[node name="Move_Glide" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_glide")
+
+[node name="Move_Retreat" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_retreat")
+
+[node name="Move_GroundedHobble" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_hobble")
+
+[node name="Attack_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_windup")
+
+[node name="Attack_Lob" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_lob")
+
+[node name="Attack_Reload" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_reload")
+
+[node name="DomeBreak_Stagger" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_break")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_hit")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("22_death")

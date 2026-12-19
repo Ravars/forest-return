@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hazards/acid_moss_puddle.gd" id="1_puddle"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_puddle"]
+height = 0.5
+radius = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_acid"]
+transparency = 1
+albedo_color = Color(0.494118, 0.658824, 0.231373, 0.82)
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.545098, 0.831373, 0.164706, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_acid"]
+material = SubResource("StandardMaterial3D_acid")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.04
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rim"]
+shading_mode = 0
+albedo_color = Color(0.164706, 0.2, 0.0784314, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rim"]
+material = SubResource("StandardMaterial3D_rim")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+
+[node name="AcidMossPuddle" type="Area3D"]
+collision_layer = 128
+collision_mask = 18
+monitorable = false
+script = ExtResource("1_puddle")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("CylinderShape3D_puddle")
+
+[node name="RimMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.08, 0, 0, 0, 1, 0, 0, 0, 1.08, 0, 0.015, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_rim")
+
+[node name="PuddleMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_acid")
