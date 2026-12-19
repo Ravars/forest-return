@@ -1,0 +1,63 @@
+class_name CompactorAIController
+extends Node
+## Dedicated AI decision and reaction routing controller for The Compactor.
+## Kept separate from EnemyMovement and EnemyBase to avoid monolithic scripts.
+
+@export_range(0.0, 45.0, 1.0) var max_pack_flank_angle_deg: float = 28.0
+@export_range(0.5, 6.0, 0.1) var flank_blend_distance: float = 4.5
+
+var compactor: CompactorEnemy
+var _flank_angle_rad: float = 0.0
+
+
+func setup(p_compactor: CompactorEnemy) -> void:
+	compactor = p_compactor
+	# Deterministic spread per instance so packs fan around the player instead of stacking.
+	var hash_slot := absi(int(compactor.get_instance_id())) % 5
+	var normalized_slot := (float(hash_slot) - 2.0) / 2.0 # -1.0 .. +1.0
+	_flank_angle_rad = deg_to_rad(normalized_slot * max_pack_flank_angle_deg)
+
+
+func should_pursue() -> bool:
+	return compactor != null and compactor.sensor.is_aggroed and compactor.sensor.has_valid_target()
+
+
+func should_start_leap_bite() -> bool:
+	if not should_pursue() or not compactor.is_attack_ready():
+		return false
+	var dist := compactor.sensor.get_distance_to_target()
+	return dist <= compactor.leap_bite_attack.trigger_range
+
+
+func compute_pursuit_direction() -> Vector3:
+	if not should_pursue():
+		return Vector3.ZERO
+
+	var to_target := compactor.sensor.get_direction_to_target()
+	var dist := compactor.sensor.get_distance_to_target()
+
+	# Fan out while closing distance; straighten directly toward target near leap range.
+	var flank_weight := clampf((dist - compactor.leap_bite_attack.trigger_range) / maxf(flank_blend_distance, 0.1), 0.0, 1.0)
+	var steered := to_target.rotated(Vector3.UP, _flank_angle_rad * flank_weight)
+	var separation := compactor.movement.compute_pack_separation()
+	var combined := steered + separation
+	combined.y = 0.0
+	return combined.normalized() if combined.length_squared() > 0.0001 else to_target
+
+
+func route_hit_reaction(hit_data: HitData) -> void:
+	if compactor == null or compactor.health.is_dead:
+		return
+	var current := compactor.state_machine.current_state
+	if current == null:
+		return
+
+	# Strong / Heavy hits trigger Stagger_Knockback (including cancelling Attack_Telegraph).
+	var triggers_heavy := hit_data.is_heavy() or hit_data.poise_damage >= compactor.stats.poise_threshold
+	if triggers_heavy and current.can_be_interrupted_by_heavy_hit():
+		compactor.state_machine.transition_to(&"Stagger_Knockback", {"hit_data": hit_data}, true)
+		return
+
+	# Light / Mid hits trigger Hit_React during interruptible states.
+	if current.can_be_interrupted_by_light_hit():
+		compactor.state_machine.transition_to(&"Hit_React", {"hit_data": hit_data}, true)

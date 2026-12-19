@@ -1,0 +1,134 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/compactor/compactor_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/compactor/compactor_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/compactor/compactor_leap_bite.tres" id="3_attack"]
+[ext_resource type="PackedScene" path="res://assets/enemies/compactor/01_TheCompactor.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="11_hitbox"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/compactor_ai_controller.gd" id="12_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="13_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_idle_state.gd" id="14_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_move_roll_state.gd" id="15_move"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_attack_telegraph_state.gd" id="16_telegraph"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_attack_leap_bite_state.gd" id="17_leap"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_attack_recovery_state.gd" id="18_recovery"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_hit_react_state.gd" id="19_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_stagger_knockback_state.gd" id="20_stagger"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_death_state.gd" id="21_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.36
+height = 0.78
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(0.76, 0.76, 0.84)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jaw"]
+size = Vector3(0.66, 0.56, 0.72)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_telegraph"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.619608, 0.172549, 0.65)
+
+[sub_resource type="PrismMesh" id="PrismMesh_chevron"]
+material = SubResource("StandardMaterial3D_telegraph")
+size = Vector3(0.65, 1.35, 0.04)
+
+[node name="Compactor" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+leap_bite_attack = ExtResource("3_attack")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="TelegraphChevron" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0.04, -1.15)
+visible = false
+cast_shadow = 0
+mesh = SubResource("PrismMesh_chevron")
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="JawHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -0.58)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("11_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="JawHitbox3D"]
+shape = SubResource("BoxShape3D_jaw")
+disabled = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "Compactor_"
+looping_clips = Array[StringName]([&"Idle", &"Move_Roll"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="CompactorAIController" type="Node" parent="."]
+script = ExtResource("12_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("13_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_idle")
+
+[node name="Move_Roll" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_move")
+
+[node name="Attack_Telegraph" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_telegraph")
+
+[node name="Attack_LeapBite" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_leap")
+
+[node name="Attack_Recovery" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_recovery")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_hit")
+
+[node name="Stagger_Knockback" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_stagger")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_death")
