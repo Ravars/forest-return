@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="ForestReturn"
-run/main_scene="res://scenes/test/scrap_isopod_test_arena.tscn"
+run/main_scene="res://scenes/test/combat_playground.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

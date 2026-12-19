@@ -179,14 +179,28 @@ func _run_tests() -> void:
 	comp_back.queue_free()
 	await _step_physics(32)
 
-	# 7. Hit_Heavy in neutral & Death_Collapse on lethal hit
+	# 7. Dash distance & ground friction regression test (no ice sliding!)
+	tank.global_position = Vector3.ZERO
+	tank.movement.halt_immediately()
+	tank.movement.snap_face_direction(Vector3.FORWARD)
+	await _step_physics(55) # Let dash cooldown finish
+	var dash_start_pos := tank.global_position
+	tank.input_controller.press_simulated_action(&"dash")
+	tank.input_controller.release_simulated_action(&"dash")
+	await _step_physics(35) # Dash duration (0.28s) + settle
+	var dash_dist := dash_start_pos.distance_to(tank.global_position)
+	_assert(dash_dist > 1.0 and dash_dist < 3.2, "Root-Step dash stops with ground friction (dist=%.2fm)" % dash_dist)
+	_assert(Vector2(tank.velocity.x, tank.velocity.z).length() < 0.2, "Root-Step dash has no lingering ice slide velocity")
+
+	# 8. Hit_Heavy in neutral & Death_Collapse on lethal hit (stays grounded on floor!)
 	tank.hurtbox.receive_hit(HitData.create(15.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, arena))
 	_assert_eq(tank.state_machine.get_current_state_name(), &"Hit_Heavy", "Heavy hit in neutral enters Hit_Heavy")
 	tank.hurtbox.receive_hit(HitData.create(999.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, arena))
-	await _step_physics(2)
+	await _step_physics(40)
 	_assert_eq(tank.state_machine.get_current_state_name(), &"Death_Collapse", "Lethal hit enters Death_Collapse")
 	_assert(tank.health.is_dead, "Player HealthComponent marked dead")
 	_assert(tank.hurtbox.invulnerable, "Player Hurtbox3D disabled on Death")
+	_assert(tank.global_position.y >= -0.05, "Dead player stays grounded on floor instead of falling through (y=%.3f)" % tank.global_position.y)
 
 	arena.queue_free()
 

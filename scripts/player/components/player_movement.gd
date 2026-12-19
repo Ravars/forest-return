@@ -70,6 +70,13 @@ func apply_impulse(horizontal_velocity: Vector3, vertical_velocity: float = 0.0,
 		body.velocity.y = vertical_velocity
 
 
+## Plants feet at the end of a dash or lunge by capping residual slide speed and raising ground friction.
+func brake_impulse(brake_friction: float = 60.0, max_residual_speed: float = 1.5) -> void:
+	_impulse_friction = maxf(brake_friction, 1.0)
+	if _impulse_velocity.length() > max_residual_speed:
+		_impulse_velocity = _impulse_velocity.normalized() * max_residual_speed
+
+
 func apply_knockback(direction: Vector3, force: float, friction: float = 18.0) -> void:
 	var resistance := stats.knockback_resistance if stats != null else 0.0
 	var scaled := force * (1.0 - clampf(resistance, 0.0, 0.95))

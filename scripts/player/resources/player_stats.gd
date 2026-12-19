@@ -17,7 +17,9 @@ extends Resource
 @export_range(0.0, 50.0, 0.5) var gravity: float = 24.0
 
 @export_group("Dash (Root-Step)")
-@export_range(4.0, 30.0, 0.25) var dash_speed: float = 14.5
+@export_range(4.0, 30.0, 0.25) var dash_speed: float = 11.5
+@export_range(5.0, 80.0, 1.0) var dash_friction: float = 34.0
+@export_range(10.0, 120.0, 1.0) var dash_end_brake_friction: float = 65.0
 @export_range(0.08, 1.0, 0.01) var dash_duration: float = 0.28
 @export_range(0.05, 1.0, 0.01) var dash_iframe_duration: float = 0.24
 @export_range(0.1, 3.0, 0.05) var dash_cooldown: float = 0.85

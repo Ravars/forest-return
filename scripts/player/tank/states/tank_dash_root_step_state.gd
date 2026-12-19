@@ -20,7 +20,11 @@ func enter(_context: Dictionary = {}) -> void:
 	player.start_dash_cooldown()
 	player.hurtbox.invulnerable = true
 	player.movement.snap_face_direction(_dash_direction)
-	player.movement.apply_impulse(_dash_direction * player.stats.dash_speed, 0.0, 8.0)
+	player.movement.apply_impulse(
+		_dash_direction * player.stats.dash_speed,
+		0.0,
+		player.stats.dash_friction
+	)
 
 	player.anim_controller.play_scaled_to_duration(
 		&"Dash_RootStep",
@@ -33,6 +37,7 @@ func enter(_context: Dictionary = {}) -> void:
 
 func exit() -> void:
 	player.hurtbox.invulnerable = false
+	player.movement.brake_impulse(player.stats.dash_end_brake_friction, player.stats.move_speed * 0.3)
 
 
 func physics_update(delta: float) -> void:

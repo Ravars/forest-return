@@ -81,8 +81,9 @@ func emit_vfx_event(event_name: StringName, payload: Dictionary = {}) -> void:
 func disable_combat_collisions() -> void:
 	hurtbox.set_active(false)
 	hurtbox.invulnerable = true
-	if body_collision != null:
-		body_collision.set_deferred(&"disabled", true)
+	# Keep World floor collision (layer 1) so dead enemies stay grounded instead of falling through the floor.
+	collision_layer = 0
+	collision_mask = 1
 	for hitbox in _find_hitboxes(self):
 		hitbox.deactivate()
 

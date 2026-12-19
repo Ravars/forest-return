@@ -175,7 +175,9 @@ func _on_health_died(killing_hit: HitData) -> void:
 	deactivate_all_hitboxes()
 	hurtbox.set_active(false)
 	hurtbox.invulnerable = true
-	if body_collision != null:
-		body_collision.set_deferred(&"disabled", true)
+	# Keep World floor collision (layer 1) so the body stays grounded instead of falling through the floor,
+	# while clearing our own collision_layer so enemies don't get blocked by the fallen body.
+	collision_layer = 0
+	collision_mask = 1
 	state_machine.transition_to(&"Death_Collapse", {"hit_data": killing_hit}, true)
 	player_died.emit()
