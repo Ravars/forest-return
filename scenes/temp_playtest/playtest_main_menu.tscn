@@ -1,0 +1,173 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/temp_playtest/playtest_main_menu.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
+
+[node name="PlaytestMainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.11, 0.105, 0.09, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 64
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 64
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Header" type="VBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 54
+text = "FOREST RETURN"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.72, 0.65, 1)
+theme_override_font_sizes/font_size = 20
+text = "FIRST PLAYTEST BUILD  ·  FLOOR 1: THE TRASHBIN  (TEMPORARY MENU)"
+horizontal_alignment = 1
+
+[node name="ContentRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 36
+
+[node name="ActionsPanel" type="PanelContainer" parent="Margin/VBox/ContentRow"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/ContentRow/ActionsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/ContentRow/ActionsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="MenuLabel" type="Label" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 24
+text = "START PLAYTEST"
+horizontal_alignment = 1
+
+[node name="BtnPlay" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "PLAY  (FLOOR 1 RUN)"
+
+[node name="BtnBoss" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "BOSS FIGHT  (THE HARVESTER)"
+
+[node name="Spacer" type="Control" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="BtnQuit" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "QUIT"
+
+[node name="Note" type="Label" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.63, 0.58, 1)
+theme_override_font_sizes/font_size = 14
+text = "Note: Some HUD elements (Boons, Scrap, Seeds, Revives) are dummy placeholders for this build."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="TutorialPanel" type="PanelContainer" parent="Margin/VBox/ContentRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/ContentRow/TutorialPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/ContentRow/TutorialPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="GoalHeader" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.301961, 1, 0.2, 1)
+theme_override_font_sizes/font_size = 24
+text = "HOW TO PLAY"
+
+[node name="GoalBody" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "• Defeat all enemies in each random Floor 1 room to unlock the exit doors (beacons turn GREEN).
+• Walk into either unlocked exit door to move directly into the next random room.
+• Break enemy mechanics with Heavy hits: shatter Mulch-Spitter glass domes, crack rolling Scrap-Isopod shells, and bait Weed-Wacker charges into walls!"
+autowrap_mode = 2
+
+[node name="ControlsHeader" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 1, 0.941176, 1)
+theme_override_font_sizes/font_size = 24
+text = "CONTROLS  (THE TANK — STRONG FORM)"
+
+[node name="ControlsBody" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "• [W A S D] or [Arrow Keys]  —  Move
+• [Left Click] or [J]  —  3-Hit Maul Combo (Cleave → Reverse → Earthshatter)
+• [Hold Right Click] or [K]  —  Charged Heavy: Timber-Breaker (Super Armor & Armor/Glass Break)
+• [Space] or [Shift]  —  Root-Step Dash (i-frames; press LMB during dash for Uppercut)
+• [Q] or [E]  —  Seismic Root-Slam (360° AoE Special with Super Armor)"
+autowrap_mode = 2
+
+[node name="DevHeader" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 24
+text = "DEV TOOLS  (PLAYTEST TESTING MENU)"
+
+[node name="DevBody" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "• Press [F1] or [~] (Backquote) at any time in-game to open/close the Dev Tools panel.
+• Available actions: Restart Level, Win Level, Lose Level, Heal Player, Kill Player, Kill All Enemies, Kill Boss, Load New Random Room, and Jump to Boss Fight."
+autowrap_mode = 2

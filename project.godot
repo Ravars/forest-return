@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="ForestReturn"
-run/main_scene="res://scenes/rooms/floor1_boss_fight.tscn"
+run/main_scene="res://scenes/temp_playtest/playtest_main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
