@@ -1,0 +1,126 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/scrap_isopod_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/scrap_isopod/scrap_isopod_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/scrap_isopod/scrap_isopod_roll.tres" id="3_roll"]
+[ext_resource type="PackedScene" path="res://assets/enemies/scrap_isopod/04_TheScrapIsopod.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="11_hitbox"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/scrap_isopod_ai_controller.gd" id="12_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="13_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_idle_state.gd" id="14_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_move_skitter_state.gd" id="15_skitter"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_curl_enter_state.gd" id="16_curl"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_roll_charge_windup_state.gd" id="17_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_roll_attack_loop_state.gd" id="18_roll"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_roll_wall_bounce_state.gd" id="19_bounce"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_roll_deflect_state.gd" id="20_deflect"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_uncurl_dizzy_loop_state.gd" id="21_dizzy"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_hit_react_state.gd" id="22_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_death_state.gd" id="23_death"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_body"]
+radius = 0.48
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hurtbox"]
+radius = 0.56
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_roll"]
+radius = 0.62
+
+[node name="ScrapIsopod" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+roll_attack = ExtResource("3_roll")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+shape = SubResource("SphereShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+shape = SubResource("SphereShape3D_hurtbox")
+
+[node name="RollHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("11_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RollHitbox3D"]
+shape = SubResource("SphereShape3D_roll")
+disabled = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "ScrapIsopod_"
+looping_clips = Array[StringName]([&"Idle", &"Move_Skitter", &"Roll_ChargeWindup", &"Roll_AttackLoop", &"Uncurl_DizzyLoop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="ScrapIsopodAIController" type="Node" parent="."]
+script = ExtResource("12_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("13_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_idle")
+
+[node name="Move_Skitter" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_skitter")
+
+[node name="Curl_Enter" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_curl")
+
+[node name="Roll_ChargeWindup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_windup")
+
+[node name="Roll_AttackLoop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_roll")
+
+[node name="Roll_WallBounce" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_bounce")
+
+[node name="Roll_Deflect" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_deflect")
+
+[node name="Uncurl_DizzyLoop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_dizzy")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("22_hit")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("23_death")

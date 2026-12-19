@@ -140,11 +140,16 @@ func step_physics(delta: float) -> void:
 
 ## Returns true if the last move_and_slide() struck a solid wall/pillar opposing `direction`.
 func has_hit_wall_along(direction: Vector3, min_dot: float = 0.45, wall_layer_mask: int = 1) -> bool:
+	return get_wall_collision_normal(direction, min_dot, wall_layer_mask).length_squared() > 0.0001
+
+
+## Returns the horizontal normal of the first solid wall/pillar opposing `direction`, or Vector3.ZERO.
+func get_wall_collision_normal(direction: Vector3, min_dot: float = 0.25, wall_layer_mask: int = 1) -> Vector3:
 	if body == null:
-		return false
+		return Vector3.ZERO
 	var flat_dir := Vector3(direction.x, 0.0, direction.z)
 	if flat_dir.length_squared() < 0.0001:
-		return false
+		return Vector3.ZERO
 	flat_dir = flat_dir.normalized()
 
 	for i in range(body.get_slide_collision_count()):
@@ -162,5 +167,5 @@ func has_hit_wall_along(direction: Vector3, min_dot: float = 0.45, wall_layer_ma
 			continue
 		flat_normal = flat_normal.normalized()
 		if (-flat_dir).dot(flat_normal) >= min_dot:
-			return true
-	return false
+			return flat_normal
+	return Vector3.ZERO
