@@ -9,6 +9,8 @@ signal died(enemy: EnemyBase)
 
 @export var stats: EnemyStats
 @export var model_root_path: NodePath = ^"Visuals"
+@export var show_overhead_health_bar: bool = true
+@export var show_floating_damage_numbers: bool = true
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var movement: EnemyMovement = $EnemyMovement
@@ -20,6 +22,7 @@ signal died(enemy: EnemyBase)
 @onready var body_collision: CollisionShape3D = $CollisionShape3D
 
 var model_root: Node3D = null
+var overhead_health_bar: EnemyHealthBar3D = null
 var _attack_cooldown_remaining: float = 0.0
 var _state_delay_remaining: float = 0.0
 
@@ -41,10 +44,16 @@ func _ready() -> void:
 	hurtbox.owner_entity = self
 	if not hurtbox.hit_received.is_connected(_on_hurtbox_hit_received):
 		hurtbox.hit_received.connect(_on_hurtbox_hit_received)
+	if not hurtbox.hit_deflected.is_connected(_on_hurtbox_hit_deflected_vfx):
+		hurtbox.hit_deflected.connect(_on_hurtbox_hit_deflected_vfx)
+	if not health.damaged.is_connected(_on_health_damaged_vfx):
+		health.damaged.connect(_on_health_damaged_vfx)
 	if not health.died.is_connected(_on_health_died):
 		health.died.connect(_on_health_died)
 
 	_on_enemy_ready()
+	if show_overhead_health_bar:
+		_setup_overhead_health_bar()
 	if not state_machine.state_changed.is_connected(_on_state_machine_changed):
 		state_machine.state_changed.connect(_on_state_machine_changed)
 	state_machine.setup(self)
@@ -124,6 +133,45 @@ func _on_health_died(killing_hit: HitData) -> void:
 	if state_machine.has_state(&"Death"):
 		state_machine.transition_to(&"Death", {"hit_data": killing_hit})
 	died.emit(self)
+
+
+func _setup_overhead_health_bar() -> void:
+	if overhead_health_bar != null:
+		return
+	overhead_health_bar = EnemyHealthBar3D.new()
+	overhead_health_bar.name = "OverheadHealthBar3D"
+	add_child(overhead_health_bar)
+	overhead_health_bar.position = Vector3(0.0, _estimate_overhead_y(), 0.0)
+	overhead_health_bar.bind_health(health)
+
+
+func _estimate_overhead_y() -> float:
+	if body_collision != null and body_collision.shape != null:
+		var top_y := body_collision.position.y
+		if body_collision.shape is CapsuleShape3D:
+			top_y += (body_collision.shape as CapsuleShape3D).height * 0.5
+		elif body_collision.shape is SphereShape3D:
+			top_y += (body_collision.shape as SphereShape3D).radius
+		elif body_collision.shape is BoxShape3D:
+			top_y += (body_collision.shape as BoxShape3D).size.y * 0.5
+		return top_y + 0.45
+	return 1.6
+
+
+func _on_health_damaged_vfx(amount: float, hit_data: HitData) -> void:
+	if not show_floating_damage_numbers or get_parent() == null:
+		return
+	var spawn_pos := global_position + Vector3(0.0, _estimate_overhead_y() + 0.15, 0.0)
+	var is_heavy := hit_data != null and hit_data.is_heavy()
+	var is_bonus := health.damage_multiplier > 1.05
+	FloatingDamageNumber3D.spawn_damage(get_parent(), spawn_pos, amount, is_heavy, is_bonus)
+
+
+func _on_hurtbox_hit_deflected_vfx(_hit_data: HitData) -> void:
+	if not show_floating_damage_numbers or get_parent() == null:
+		return
+	var spawn_pos := global_position + Vector3(0.0, _estimate_overhead_y() + 0.15, 0.0)
+	FloatingDamageNumber3D.spawn_text(get_parent(), spawn_pos, "CLANG", Color.html("#E6F0FF"), 0.95)
 
 
 func _on_state_machine_changed(from_state: StringName, to_state: StringName) -> void:

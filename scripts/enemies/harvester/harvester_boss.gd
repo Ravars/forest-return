@@ -26,6 +26,8 @@ var poise_accumulated: float = 0.0
 
 
 func _on_enemy_ready() -> void:
+	# Boss uses the top-center HudScreen GlassGauge instead of an overhead bar.
+	show_overhead_health_bar = false
 	if boss_data == null:
 		boss_data = HarvesterBossData.new()
 
