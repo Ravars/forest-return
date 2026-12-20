@@ -4,10 +4,22 @@ extends Area3D
 ## Starts locked during combat and unlocks once all enemies are defeated.
 ## Carries a `reward_id` slot for future Hades-style door reward selection.
 
+enum DoorDestination {
+	COMBAT_ROOM,
+	RAT_HIDEOUT,
+	BOSS_ARENA,
+}
+
+const COLOR_LOCKED := Color(1.0, 0.164706, 0.372549, 0.45) # Crimson
+const COLOR_COMBAT_UNLOCKED := Color(0.301961, 1.0, 0.2, 0.72) # Living Emerald Green
+const COLOR_HIDEOUT_UNLOCKED := Color(1.0, 0.78, 0.18, 0.88) # Warm Lantern Gold (Rat Hideout!)
+const COLOR_BOSS_UNLOCKED := Color(1.0, 0.32, 0.08, 0.85) # Fiery Boss Orange-Crimson
+
 signal door_chosen(door: RoomExitDoor)
 
 @export var door_id: StringName = &"ExitDoor_A"
 @export var reward_id: StringName = &""
+@export var destination: DoorDestination = DoorDestination.COMBAT_ROOM
 @export var trigger_size: Vector3 = Vector3(2.8, 2.5, 2.0)
 
 var is_unlocked: bool = false
@@ -28,17 +40,35 @@ func _ready() -> void:
 	set_unlocked(false)
 
 
+func set_destination(dest: DoorDestination) -> void:
+	destination = dest
+	_refresh_beacon_color()
+
+
 func set_unlocked(unlocked: bool) -> void:
 	is_unlocked = unlocked
 	_chosen = false
-	if _beacon_material != null:
-		# Crimson when locked during combat, Living Emerald when unlocked to proceed.
-		_beacon_material.albedo_color = Color(0.301961, 1.0, 0.2, 0.72) if is_unlocked else Color(1.0, 0.164706, 0.372549, 0.45)
+	_refresh_beacon_color()
 
 	# If player is already standing in the trigger when the door unlocks, trigger cleanly.
 	if is_unlocked and is_inside_tree():
 		for body in get_overlapping_bodies():
 			_try_choose_for_body(body)
+
+
+func _refresh_beacon_color() -> void:
+	if _beacon_material == null:
+		return
+	if not is_unlocked:
+		_beacon_material.albedo_color = COLOR_LOCKED
+		return
+	match destination:
+		DoorDestination.RAT_HIDEOUT:
+			_beacon_material.albedo_color = COLOR_HIDEOUT_UNLOCKED
+		DoorDestination.BOSS_ARENA:
+			_beacon_material.albedo_color = COLOR_BOSS_UNLOCKED
+		_:
+			_beacon_material.albedo_color = COLOR_COMBAT_UNLOCKED
 
 
 func _on_body_entered(body: Node3D) -> void:

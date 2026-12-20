@@ -57,6 +57,8 @@ func _bind_scene_systems() -> void:
 			_room_manager.wave_started.connect(_on_wave_started)
 		if not _room_manager.room_cleared.is_connected(_on_room_cleared):
 			_room_manager.room_cleared.connect(_on_room_cleared)
+		if not _room_manager.hideout_entered.is_connected(_on_hideout_entered):
+			_room_manager.hideout_entered.connect(_on_hideout_entered)
 		if _room_manager.current_room_index > 0:
 			_on_room_loaded(_room_manager.current_room_index, _room_manager.current_room_scene, _room_manager.current_room_instance)
 
@@ -111,8 +113,17 @@ func _on_wave_started(wave_index: int, total_waves: int) -> void:
 func _on_room_cleared(_room_index: int) -> void:
 	if _room_manager != null and _room_manager.is_final_room_before_boss():
 		hud.set_context_prompt("MOVE", "ENTER BOSS ARENA", true)
+	elif _room_manager != null and _room_manager.has_hideout_door_offered():
+		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR (GOLD = RAT HIDEOUT)", true)
 	else:
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
+
+
+func _on_hideout_entered(_room_instance: Node3D, _healed_amount: float) -> void:
+	var floor_code := _room_manager.get_floor_code() if _room_manager != null else "FL-01"
+	hud.set_room_code("%s · RAT HIDEOUT" % floor_code)
+	hud.hide_boss()
+	hud.set_context_prompt("MOVE", "FULL HP RESTORED · EXIT TO CONTINUE", true)
 
 
 func _on_boss_fight_started(boss: HarvesterBoss) -> void:

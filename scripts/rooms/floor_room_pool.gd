@@ -14,6 +14,12 @@ extends Resource
 @export var room_scenes: Array[PackedScene] = []
 @export var avoid_repeating_last_room: bool = true
 
+@export_group("Rat Village Hideout")
+## Safe sanctuary hideout rooms (e.g. Cozy Camp, Supply Alley) offering full heal without counting toward boss room count.
+@export var hideout_room_scenes: Array[PackedScene] = []
+@export_range(0.0, 1.0, 0.05) var hideout_door_chance: float = 0.0
+@export_range(0, 5, 1) var max_hideouts_per_floor: int = 1
+
 @export_group("Encounters")
 ## Resource-based multi-wave encounter presets (2-3 balanced waves per room).
 @export var encounter_pool: Array[RoomEncounterConfig] = []
@@ -59,6 +65,12 @@ func pick_random_room(exclude_scene: PackedScene = null) -> PackedScene:
 	if candidates.is_empty():
 		return room_scenes[randi() % room_scenes.size()]
 	return candidates[randi() % candidates.size()]
+
+
+func pick_random_hideout_room() -> PackedScene:
+	if hideout_room_scenes.is_empty():
+		return null
+	return hideout_room_scenes[randi() % hideout_room_scenes.size()]
 
 
 func pick_random_enemy() -> PackedScene:

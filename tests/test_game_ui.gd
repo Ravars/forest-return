@@ -41,7 +41,7 @@ func _run_tests() -> void:
 	run_root.force_win_current_room()
 	await _step_physics(3)
 	_assert(ui.hud._context_pill.visible, "Context prompt shows on room clear")
-	_assert_eq(ui.hud._context_pill.action_text, "CHOOSE EXIT DOOR", "Context prompt says CHOOSE EXIT DOOR")
+	_assert(ui.hud._context_pill.action_text.begins_with("CHOOSE EXIT DOOR"), "Context prompt says CHOOSE EXIT DOOR")
 
 	tank.global_position = run_root.active_doors[0].global_position
 	await _step_physics(6)

@@ -11,6 +11,8 @@ signal wave_cleared(wave_index: int, total_waves: int)
 signal room_cleared(room_index: int)
 signal door_selected(door: RoomExitDoor, next_room_index: int)
 signal boss_transition_requested(boss_scene_path: String)
+signal hideout_entered(room_instance: Node3D, healed_amount: float)
+signal hideout_exited
 
 @export var room_pool: FloorRoomPool
 @export var player_path: NodePath
@@ -27,6 +29,8 @@ var current_room_instance: Node3D = null
 var current_encounter: RoomEncounterConfig = null
 var active_enemies: Array[EnemyBase] = []
 var active_doors: Array[RoomExitDoor] = []
+var is_in_hideout: bool = false
+var hideout_visits_this_floor: int = 0
 
 var _is_room_cleared: bool = false
 var _transitioning: bool = false
@@ -95,6 +99,7 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 		return
 
 	_transitioning = true
+	is_in_hideout = false
 	_clear_current_room()
 
 	if increment_index or current_room_index <= 0:
@@ -112,6 +117,81 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 
 	# Configure multi-wave encounter (waits for player movement before Wave 1 drops from ceiling).
 	wave_director.configure_room(current_room_instance, player, current_encounter, room_pool)
+
+
+## Loads a safe Rat Village Hideout room without incrementing current_room_index.
+## Restores the player to full HP and unlocks the hideout's exit door immediately.
+func load_hideout_room(override_scene: PackedScene = null) -> void:
+	var hideout_scene := override_scene if override_scene != null else (room_pool.pick_random_hideout_room() if room_pool != null else null)
+	if hideout_scene == null:
+		load_next_random_room()
+		return
+
+	_transitioning = true
+	_clear_current_room()
+
+	is_in_hideout = true
+	hideout_visits_this_floor += 1
+	current_room_instance = hideout_scene.instantiate() as Node3D
+	room_container.add_child(current_room_instance)
+
+	_place_player_at_entry()
+	_setup_exit_doors()
+
+	var healed := _heal_player_full_in_hideout()
+	_is_room_cleared = true
+	for door in active_doors:
+		if is_instance_valid(door):
+			door.set_destination(RoomExitDoor.DoorDestination.COMBAT_ROOM)
+			door.set_unlocked(true)
+
+	_transitioning = false
+	hideout_entered.emit(current_room_instance, healed)
+
+
+func can_offer_hideout_door() -> bool:
+	if is_in_hideout or room_pool == null or is_final_room_before_boss():
+		return false
+	if room_pool.hideout_room_scenes.is_empty():
+		return false
+	if hideout_visits_this_floor >= room_pool.max_hideouts_per_floor:
+		return false
+	return active_doors.size() >= 2
+
+
+func has_hideout_door_offered() -> bool:
+	for door in active_doors:
+		if is_instance_valid(door) and door.destination == RoomExitDoor.DoorDestination.RAT_HIDEOUT:
+			return true
+	return false
+
+
+func force_offer_hideout_door() -> RoomExitDoor:
+	if active_doors.size() < 2:
+		return null
+	var door := active_doors[active_doors.size() - 1]
+	if is_instance_valid(door):
+		door.set_destination(RoomExitDoor.DoorDestination.RAT_HIDEOUT)
+		return door
+	return null
+
+
+func _heal_player_full_in_hideout() -> float:
+	if player == null:
+		return 0.0
+	var hc := player.get_node_or_null("HealthComponent") as HealthComponent
+	if hc == null or hc.is_dead:
+		return 0.0
+	var gained := hc.heal(hc.max_health)
+	if current_room_instance != null:
+		FloatingDamageNumber3D.spawn_text(
+			current_room_instance,
+			player.global_position + Vector3(0.0, 2.3, 0.0),
+			"FULL HEAL!",
+			Color(1.0, 0.85, 0.28, 1.0),
+			1.25
+		)
+	return gained
 
 
 func get_floor_code() -> String:
@@ -217,9 +297,22 @@ func _unlock_room_doors() -> void:
 	if _is_room_cleared:
 		return
 	_is_room_cleared = true
-	for door in active_doors:
-		if is_instance_valid(door):
-			door.set_unlocked(true)
+
+	var offer_hideout := can_offer_hideout_door() and randf() < room_pool.hideout_door_chance
+	var hideout_door_idx := (active_doors.size() - 1) if offer_hideout else -1
+
+	for i in range(active_doors.size()):
+		var door := active_doors[i]
+		if not is_instance_valid(door):
+			continue
+		if is_final_room_before_boss():
+			door.set_destination(RoomExitDoor.DoorDestination.BOSS_ARENA)
+		elif i == hideout_door_idx:
+			door.set_destination(RoomExitDoor.DoorDestination.RAT_HIDEOUT)
+		else:
+			door.set_destination(RoomExitDoor.DoorDestination.COMBAT_ROOM)
+		door.set_unlocked(true)
+
 	room_cleared.emit(current_room_index)
 
 
@@ -227,6 +320,19 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 	if _transitioning or not _is_room_cleared:
 		return
 	_transitioning = true
+
+	if is_in_hideout:
+		is_in_hideout = false
+		hideout_exited.emit()
+		door_selected.emit(door, current_room_index + 1)
+		call_deferred(&"load_next_random_room")
+		return
+
+	if door != null and door.destination == RoomExitDoor.DoorDestination.RAT_HIDEOUT:
+		door_selected.emit(door, current_room_index)
+		call_deferred(&"load_hideout_room")
+		return
+
 	if is_final_room_before_boss():
 		var boss_path := room_pool.boss_scene_path
 		door_selected.emit(door, current_room_index + 1)

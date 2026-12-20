@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FloorRoomPool" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="FloorRoomPool" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/floor_room_pool.gd" id="1_pool"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_01_square.tscn" id="2_r1"]
@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_bait_and_zone.tres" id="13_enc2"]
 [ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_pinball_turret.tres" id="14_enc3"]
 [ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_trashbin_gauntlet.tres" id="15_enc4"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_01_cozy_camp.tscn" id="16_rh1"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_02_supply_alley.tscn" id="17_rh2"]
 
 [resource]
 script = ExtResource("1_pool")
@@ -24,6 +26,9 @@ rooms_before_boss = 5
 boss_scene_path = "res://scenes/rooms/floor1_boss_fight.tscn"
 room_scenes = Array[PackedScene]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5")])
 avoid_repeating_last_room = true
+hideout_room_scenes = Array[PackedScene]([ExtResource("16_rh1"), ExtResource("17_rh2")])
+hideout_door_chance = 0.4
+max_hideouts_per_floor = 1
 encounter_pool = Array[Resource]([ExtResource("12_enc1"), ExtResource("13_enc2"), ExtResource("14_enc3"), ExtResource("15_enc4")])
 enemy_pool = Array[PackedScene]([ExtResource("7_e1"), ExtResource("8_e2"), ExtResource("9_e3"), ExtResource("10_e4"), ExtResource("11_e5")])
 min_enemies_per_room = 3
