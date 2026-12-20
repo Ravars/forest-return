@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="4_pruner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="5_siphon"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/care_pod/care_pod.tscn" id="6_pod"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/pitcher_mortar/pitcher_mortar.tscn" id="6_pod"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/scrap_isopod/scrap_isopod.tscn" id="7_iso"]
 
 [sub_resource type="Resource" id="Entry_w1_pruner"]

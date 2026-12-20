@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PitcherMortarArtilleryData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/pitcher_mortar_artillery_data.gd" id="1_art"]
+
+[resource]
+script = ExtResource("1_art")
+attack_name = &"acid_mortar"
+damage = 16.0
+poise_damage = 12.0
+knockback_force = 6.0
+hit_strength = 1
+trigger_range = 20.0
+cooldown = 2.6
+telegraph_duration = 0.85
+tracking_lock_time = 0.55
+active_duration = 0.4
+hitbox_start_time = 0.1
+hitbox_end_time = 0.3
+recovery_duration = 0.65
+lunge_speed = 0.0
+lunge_vertical_impulse = 0.0
+artillery_max_range = 20.0
+charge_windup_duration = 0.85
+charge_tracking_lock_time = 0.55
+fire_duration = 0.4
+refill_duration = 0.65
+lid_snap_stagger_duration = 0.55
+barrage_duration = 1.25
+barrage_shot_count = 3
+barrage_spread_radius = 2.6
+barrage_every_n_volleys = 3
+bomb_flight_time = 0.85
+bomb_arc_height = 5.4
+bomb_impact_damage = 16.0
+pool_radius = 2.4
+pool_duration = 5.5
+pool_tick_damage = 7.0
+armor_melt_multiplier = 1.35

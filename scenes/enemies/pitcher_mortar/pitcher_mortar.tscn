@@ -1,0 +1,107 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/pitcher_mortar_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/pitcher_mortar/pitcher_mortar_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/pitcher_mortar/pitcher_mortar_artillery.tres" id="3_art"]
+[ext_resource type="PackedScene" path="res://assets/enemies/pitcher_mortar/10_ThePitcherMortar.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/pitcher_mortar_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/states/pitcher_mortar_idle_state.gd" id="13_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/states/pitcher_mortar_aim_turn_state.gd" id="14_aim"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/states/pitcher_mortar_charge_windup_state.gd" id="15_charge"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/states/pitcher_mortar_fire_state.gd" id="16_fire"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/states/pitcher_mortar_refill_recover_state.gd" id="17_refill"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/states/pitcher_mortar_triple_lob_barrage_state.gd" id="18_barrage"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/states/pitcher_mortar_hit_react_state.gd" id="19_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/states/pitcher_mortar_stagger_lid_snap_state.gd" id="20_lidsnap"]
+[ext_resource type="Script" path="res://scripts/enemies/pitcher_mortar/states/pitcher_mortar_death_state.gd" id="21_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.62
+height = 1.92
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.35, 1.95, 1.35)
+
+[node name="PitcherMortar" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+artillery_data = ExtResource("3_art")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "PitcherMortar_"
+looping_clips = Array[StringName]([&"Idle", &"Aim_Turn"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="PitcherMortarAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("13_idle")
+
+[node name="Aim_Turn" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_aim")
+
+[node name="Mortar_ChargeWindup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_charge")
+
+[node name="Mortar_Fire" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_fire")
+
+[node name="Mortar_RefillRecover" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_refill")
+
+[node name="TripleLob_Barrage" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_barrage")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_hit")
+
+[node name="Stagger_LidSnap" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_lidsnap")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_death")
