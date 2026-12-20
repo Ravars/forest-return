@@ -16,7 +16,8 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to(next_atk)
 		return
 	var to_target := boss.sensor.get_direction_to_target()
-	var side := Vector3(-to_target.z, 0.0, to_target.x) * sin(Time.get_ticks_msec() * 0.003) * 0.45
+	var wave := sin(Time.get_ticks_msec() * 0.0052) * 0.72
+	var side := Vector3(-to_target.z, 0.0, to_target.x) * wave
 	var dir := (to_target + side).normalized()
-	boss.movement.set_move_direction(dir)
-	boss.movement.face_direction(dir, delta)
+	boss.movement.set_move_direction(dir, 1.1)
+	boss.movement.face_direction(dir, delta, 1.35)
