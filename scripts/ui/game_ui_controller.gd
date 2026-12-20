@@ -83,18 +83,23 @@ func _resolve_node(path: NodePath, fallback_group: StringName) -> Node:
 
 
 func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: Node3D) -> void:
-	hud.set_room_code("FL-01 · RM %02d" % room_index)
+	var floor_code := _room_manager.get_floor_code() if _room_manager != null else "FL-01"
+	hud.set_room_code("%s · RM %02d" % [floor_code, room_index])
 	hud.hide_boss()
 	hud.set_context_prompt("", "", false)
 
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
+	var floor_code := _room_manager.get_floor_code() if _room_manager != null else "FL-01"
 	var rm_idx := _room_manager.current_room_index if _room_manager != null else 1
-	hud.set_room_code("FL-01 · RM %02d · W%d/%d" % [rm_idx, wave_index, total_waves])
+	hud.set_room_code("%s · RM %02d · W%d/%d" % [floor_code, rm_idx, wave_index, total_waves])
 
 
 func _on_room_cleared(_room_index: int) -> void:
-	hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
+	if _room_manager != null and _room_manager.is_final_room_before_boss():
+		hud.set_context_prompt("MOVE", "ENTER BOSS ARENA", true)
+	else:
+		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
 
 
 func _on_boss_fight_started(boss: HarvesterBoss) -> void:
@@ -106,7 +111,7 @@ func _on_boss_fight_started(boss: HarvesterBoss) -> void:
 
 
 func _on_boss_fight_completed(_boss: HarvesterBoss) -> void:
-	hud.set_context_prompt("MOVE", "BOARD ELEVATOR", true)
+	hud.set_context_prompt("MOVE", "BOARD FLOOR 2 ELEVATOR", true)
 
 
 func _on_player_damaged(amount: float, hit_data: HitData) -> void:

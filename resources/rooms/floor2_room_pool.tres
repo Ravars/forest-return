@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FloorRoomPool" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/floor_room_pool.gd" id="1_pool"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_01_lab_square.tscn" id="2_r1"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_02_grow_hall.tscn" id="3_r2"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_03_l_conduit.tscn" id="4_r3"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_04_cross_atrium.tscn" id="5_r4"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_05_t_incubator.tscn" id="6_r5"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="7_pruner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="8_siphon"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/weed_wacker/weed_wacker.tscn" id="9_ww"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mulch_spitter/mulch_spitter.tscn" id="10_mulch"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/care_pod/care_pod.tscn" id="11_pod"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_pruner_siphon_ambush.tres" id="12_enc1"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_lab_security.tres" id="13_enc2"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_hydro_gauntlet.tres" id="14_enc3"]
+
+[resource]
+script = ExtResource("1_pool")
+floor_code = "FL-02"
+floor_name = "HYDROPONICS LABS"
+rooms_before_boss = 5
+boss_scene_path = ""
+room_scenes = Array[PackedScene]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5")])
+avoid_repeating_last_room = true
+encounter_pool = Array[Resource]([ExtResource("12_enc1"), ExtResource("13_enc2"), ExtResource("14_enc3")])
+enemy_pool = Array[PackedScene]([ExtResource("7_pruner"), ExtResource("8_siphon"), ExtResource("9_ww"), ExtResource("10_mulch"), ExtResource("11_pod")])
+min_enemies_per_room = 3
+max_enemies_per_room = 6

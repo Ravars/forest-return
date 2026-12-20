@@ -2,6 +2,14 @@ class_name FloorRoomPool
 extends Resource
 ## Balancing Resource defining the random room pool and enemy encounter pool for a Floor.
 
+@export_group("Floor Progression")
+@export var floor_code: String = "FL-01"
+@export var floor_name: String = "THE TRASHBIN"
+## Number of combat rooms the player must clear on this floor before an exit door leads to the Boss.
+@export_range(1, 20, 1) var rooms_before_boss: int = 5
+## Scene path for this floor's Boss Fight (empty = endless room loop on this floor).
+@export var boss_scene_path: String = ""
+
 @export_group("Rooms")
 @export var room_scenes: Array[PackedScene] = []
 @export var avoid_repeating_last_room: bool = true

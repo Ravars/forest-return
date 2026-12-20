@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="RoomEncounterConfig" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="4_pruner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="5_siphon"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/weed_wacker/weed_wacker.tscn" id="6_ww"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mulch_spitter/mulch_spitter.tscn" id="7_mulch"]
+
+[sub_resource type="Resource" id="Entry_w1_ww"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("6_ww")
+min_count = 1
+max_count = 1
+stagger_delay = 0.25
+telegraph_duration = 0.6
+drop_height = 12.0
+drop_duration = 0.28
+
+[sub_resource type="Resource" id="Entry_w1_siphon"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("5_siphon")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.55
+drop_height = 11.0
+drop_duration = 0.26
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("2_wave")
+wave_name = "Wave 1 - Shielded Rusher"
+entries = Array[ExtResource("3_entry")]([SubResource("Entry_w1_ww"), SubResource("Entry_w1_siphon")])
+delay_before_wave = 0.2
+
+[sub_resource type="Resource" id="Entry_w2_pruner"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("4_pruner")
+min_count = 1
+max_count = 1
+stagger_delay = 0.25
+telegraph_duration = 0.55
+drop_height = 11.5
+drop_duration = 0.26
+
+[sub_resource type="Resource" id="Entry_w2_mulch"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("7_mulch")
+min_count = 2
+max_count = 2
+stagger_delay = 0.25
+telegraph_duration = 0.55
+drop_height = 11.0
+drop_duration = 0.26
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("2_wave")
+wave_name = "Wave 2 - Assassin & Zoners"
+entries = Array[ExtResource("3_entry")]([SubResource("Entry_w2_pruner"), SubResource("Entry_w2_mulch")])
+delay_before_wave = 0.55
+
+[sub_resource type="Resource" id="Entry_w3_pruner"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("4_pruner")
+min_count = 1
+max_count = 2
+stagger_delay = 0.3
+telegraph_duration = 0.55
+drop_height = 11.5
+drop_duration = 0.26
+
+[sub_resource type="Resource" id="Entry_w3_siphon"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("5_siphon")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.55
+drop_height = 11.0
+drop_duration = 0.26
+
+[sub_resource type="Resource" id="Wave_3"]
+script = ExtResource("2_wave")
+wave_name = "Wave 3 - Lab Cleanup"
+entries = Array[ExtResource("3_entry")]([SubResource("Entry_w3_pruner"), SubResource("Entry_w3_siphon")])
+delay_before_wave = 0.6
+
+[resource]
+script = ExtResource("1_enc")
+encounter_name = "Lab Security Sweep"
+waves = Array[ExtResource("2_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3")])
+player_move_trigger_distance = 0.75

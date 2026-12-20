@@ -12,6 +12,8 @@ signal elevator_exit_entered
 @export var boss_scene: PackedScene
 @export var boss_room_path: NodePath = ^"RoomBoss_Harvester"
 @export var player_path: NodePath = ^"PlayerTank"
+@export var next_floor_scene_path: String = "res://scenes/rooms/floor2_run.tscn"
+@export var auto_change_scene_on_elevator: bool = true
 
 var boss_room: Node3D = null
 var player: Node3D = null
@@ -130,3 +132,5 @@ func _on_boss_plant_liberated(defeated_boss: HarvesterBoss) -> void:
 
 func _on_elevator_door_chosen(_door: RoomExitDoor) -> void:
 	elevator_exit_entered.emit()
+	if auto_change_scene_on_elevator and not next_floor_scene_path.is_empty() and get_tree() != null:
+		get_tree().call_deferred(&"change_scene_to_file", next_floor_scene_path)

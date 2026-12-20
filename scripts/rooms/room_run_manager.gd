@@ -10,10 +10,12 @@ signal wave_started(wave_index: int, total_waves: int)
 signal wave_cleared(wave_index: int, total_waves: int)
 signal room_cleared(room_index: int)
 signal door_selected(door: RoomExitDoor, next_room_index: int)
+signal boss_transition_requested(boss_scene_path: String)
 
 @export var room_pool: FloorRoomPool
 @export var player_path: NodePath
 @export var auto_start_on_ready: bool = true
+@export var auto_change_scene_to_boss: bool = true
 
 @onready var room_container: Node3D = $RoomContainer
 
@@ -82,6 +84,22 @@ func load_room(room_scene: PackedScene) -> void:
 
 	# Configure multi-wave encounter (waits for player movement before Wave 1 drops from ceiling).
 	wave_director.configure_room(current_room_instance, player, current_encounter, room_pool)
+
+
+func get_floor_code() -> String:
+	if room_pool != null and not room_pool.floor_code.is_empty():
+		return room_pool.floor_code
+	return "FL-01"
+
+
+func get_rooms_before_boss() -> int:
+	return room_pool.rooms_before_boss if room_pool != null else 5
+
+
+func is_final_room_before_boss() -> bool:
+	if room_pool == null or room_pool.boss_scene_path.is_empty():
+		return false
+	return current_room_index >= room_pool.rooms_before_boss
 
 
 func is_room_cleared() -> bool:
@@ -181,5 +199,13 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 	if _transitioning or not _is_room_cleared:
 		return
 	_transitioning = true
+	if is_final_room_before_boss():
+		var boss_path := room_pool.boss_scene_path
+		door_selected.emit(door, current_room_index + 1)
+		boss_transition_requested.emit(boss_path)
+		if auto_change_scene_to_boss and get_tree() != null:
+			get_tree().call_deferred(&"change_scene_to_file", boss_path)
+		return
+
 	door_selected.emit(door, current_room_index + 1)
 	call_deferred(&"load_next_random_room")

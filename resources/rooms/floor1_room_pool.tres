@@ -18,6 +18,10 @@
 
 [resource]
 script = ExtResource("1_pool")
+floor_code = "FL-01"
+floor_name = "THE TRASHBIN"
+rooms_before_boss = 5
+boss_scene_path = "res://scenes/rooms/floor1_boss_fight.tscn"
 room_scenes = Array[PackedScene]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5")])
 avoid_repeating_last_room = true
 encounter_pool = Array[Resource]([ExtResource("12_enc1"), ExtResource("13_enc2"), ExtResource("14_enc3"), ExtResource("15_enc4")])

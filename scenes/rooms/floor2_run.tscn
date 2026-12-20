@@ -1,0 +1,51 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/room_run_manager.gd" id="1_manager"]
+[ext_resource type="Resource" path="res://resources/rooms/floor2_room_pool.tres" id="2_pool"]
+[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_hydro"]
+sky_top_color = Color(0.08, 0.14, 0.16, 1)
+sky_horizon_color = Color(0.16, 0.25, 0.28, 1)
+ground_bottom_color = Color(0.06, 0.1, 0.11, 1)
+ground_horizon_color = Color(0.12, 0.2, 0.22, 1)
+
+[sub_resource type="Sky" id="Sky_hydro"]
+sky_material = SubResource("ProceduralSkyMaterial_hydro")
+
+[sub_resource type="Environment" id="Environment_hydro"]
+background_mode = 1
+background_color = Color(0.065, 0.095, 0.11, 1)
+sky = SubResource("Sky_hydro")
+ambient_light_source = 3
+ambient_light_color = Color(0.56, 0.72, 0.74, 1)
+ambient_light_sky_contribution = 0.55
+ambient_light_energy = 0.85
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.14
+
+[node name="Floor2Run" type="Node3D"]
+script = ExtResource("1_manager")
+room_pool = ExtResource("2_pool")
+player_path = NodePath("PlayerTank")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_hydro")
+
+[node name="RoomContainer" type="Node3D" parent="."]
+
+[node name="PlayerTank" parent="." instance=ExtResource("3_player")]
+
+[node name="IsometricCamera" type="Camera3D" parent="."]
+fov = 42.0
+script = ExtResource("4_cam")
+target_path = NodePath("../PlayerTank")
+
+[node name="GameUI" parent="." instance=ExtResource("5_ui")]
+player_path = NodePath("../PlayerTank")
+room_run_manager_path = NodePath("..")
+default_room_code = "FL-02 · RM 01"
