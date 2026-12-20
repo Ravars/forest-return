@@ -7,6 +7,8 @@ extends Resource
 
 @export_group("Intro & Poise Overheat")
 @export_range(0.5, 4.0, 0.05) var intro_duration: float = 2.00
+## Breathing pause in Idle between consecutive boss attacks so skills don't chain non-stop.
+@export_range(0.2, 3.0, 0.05) var post_attack_idle_delay: float = 1.25
 @export_range(20.0, 500.0, 5.0) var poise_max: float = 120.0
 @export_range(0.5, 3.0, 0.05) var overheat_stagger_duration: float = 1.20
 @export_range(1.0, 2.5, 0.05) var overheat_damage_multiplier: float = 1.40

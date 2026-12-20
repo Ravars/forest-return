@@ -111,12 +111,15 @@ func _run_tests() -> void:
 	await _step_physics(16)
 	_assert_eq(isopod.state_machine.get_current_state_name(), &"Move_Skitter", "Recovers from Hit_React -> Move_Skitter")
 
-	# 5. Curl_Enter -> Roll_ChargeWindup -> Roll_AttackLoop
+	# 5. Curl_Enter -> Roll_ChargeWindup -> Roll_AttackLoop (after post-Hit_React state delay)
 	isopod.global_position = Vector3(0, 0, 0)
 	isopod.movement.halt_immediately()
 	player.position = Vector3(0, 0, -4.0) # North (-Z)
 	await _step_physics(3)
-	_assert_eq(isopod.state_machine.get_current_state_name(), &"Curl_Enter", "In range transitions Move_Skitter -> Curl_Enter")
+	_assert_eq(isopod.state_machine.get_current_state_name(), &"Move_Skitter", "Respects state_transition_delay after Hit_React before curling")
+	await _step_physics(52) # > 0.80s state_transition_delay
+	isopod.global_position = Vector3(0, 0, 0)
+	_assert_eq(isopod.state_machine.get_current_state_name(), &"Curl_Enter", "In range transitions Move_Skitter -> Curl_Enter after delay")
 
 	# Wait 0.45s curl_enter -> Roll_ChargeWindup (~30 frames)
 	await _step_physics(30)

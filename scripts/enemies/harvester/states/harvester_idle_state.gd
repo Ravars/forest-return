@@ -24,7 +24,8 @@ func physics_update(delta: float) -> void:
 
 	boss.movement.face_direction(boss.sensor.get_direction_to_target(), delta, 0.9)
 	_elapsed += delta
-	if _elapsed < _decision_delay:
+	var wait_time := boss.boss_data.post_attack_idle_delay if boss.boss_data != null else _decision_delay
+	if _elapsed < wait_time:
 		return
 
 	var next_attack := boss.ai.choose_next_attack()

@@ -24,3 +24,4 @@ heavy_stagger_knockback_scale = 1.5
 hit_react_duration = 0.22
 stagger_duration = 0.4
 death_duration = 0.7
+state_transition_delay = 0.75

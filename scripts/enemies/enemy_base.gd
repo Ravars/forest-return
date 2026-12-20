@@ -21,6 +21,7 @@ signal died(enemy: EnemyBase)
 
 var model_root: Node3D = null
 var _attack_cooldown_remaining: float = 0.0
+var _state_delay_remaining: float = 0.0
 
 
 func _ready() -> void:
@@ -44,12 +45,16 @@ func _ready() -> void:
 		health.died.connect(_on_health_died)
 
 	_on_enemy_ready()
+	if not state_machine.state_changed.is_connected(_on_state_machine_changed):
+		state_machine.state_changed.connect(_on_state_machine_changed)
 	state_machine.setup(self)
 
 
 func _process(delta: float) -> void:
 	if _attack_cooldown_remaining > 0.0:
 		_attack_cooldown_remaining = maxf(_attack_cooldown_remaining - delta, 0.0)
+	if _state_delay_remaining > 0.0:
+		_state_delay_remaining = maxf(_state_delay_remaining - delta, 0.0)
 	state_machine.update(delta)
 
 
@@ -62,10 +67,16 @@ func _physics_process(delta: float) -> void:
 
 func start_attack_cooldown(duration: float) -> void:
 	_attack_cooldown_remaining = maxf(duration, 0.0)
+	start_state_delay()
+
+
+func start_state_delay(duration: float = -1.0) -> void:
+	var delay := stats.state_transition_delay if (duration < 0.0 and stats != null) else maxf(duration, 0.0)
+	_state_delay_remaining = maxf(_state_delay_remaining, delay)
 
 
 func is_attack_ready() -> bool:
-	return _attack_cooldown_remaining <= 0.0
+	return _attack_cooldown_remaining <= 0.0 and _state_delay_remaining <= 0.0
 
 
 func alert_pack(target: Node3D) -> void:
@@ -113,6 +124,25 @@ func _on_health_died(killing_hit: HitData) -> void:
 	if state_machine.has_state(&"Death"):
 		state_machine.transition_to(&"Death", {"hit_data": killing_hit})
 	died.emit(self)
+
+
+func _on_state_machine_changed(from_state: StringName, to_state: StringName) -> void:
+	if from_state.is_empty() or to_state.is_empty():
+		return
+	# Apply a brief breathing delay after finishing reactions, staggers, or recoveries
+	# so enemies don't chain skills back-to-back instantaneously.
+	if from_state in [
+		&"Hit_React",
+		&"Stagger_Knockback",
+		&"DomeBreak_Stagger",
+		&"Attack_Recovery",
+		&"Attack_Reload",
+		&"Charge_Brake",
+		&"WallCrash_Recover",
+		&"Uncurl_DizzyLoop",
+		&"Nova_Recovery",
+	]:
+		start_state_delay()
 
 
 func _find_hitboxes(node: Node) -> Array[Hitbox3D]:

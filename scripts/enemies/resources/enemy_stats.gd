@@ -32,3 +32,5 @@ extends Resource
 @export_range(0.05, 1.5, 0.01) var hit_react_duration: float = 0.20
 @export_range(0.1, 2.0, 0.01) var stagger_duration: float = 0.45
 @export_range(0.1, 3.0, 0.01) var death_duration: float = 0.65
+## Breathing pause between completing an attack/reaction state and starting the next skill.
+@export_range(0.0, 3.0, 0.05) var state_transition_delay: float = 0.65
