@@ -1,0 +1,156 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/glasswing_skimmer_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/glasswing_skimmer/glasswing_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/glasswing_skimmer/glasswing_combat.tres" id="3_combat"]
+[ext_resource type="PackedScene" path="res://assets/enemies/glasswing_skimmer/12_TheGlasswingSkimmer.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="11_hitbox"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/glasswing_skimmer_ai_controller.gd" id="12_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="13_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_idle_hover_state.gd" id="14_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_move_strafe_glide_state.gd" id="15_glide"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_aim_lock_windup_state.gd" id="16_aim"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_needle_volley_fire_state.gd" id="17_fire"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_strafe_dash_burst_state.gd" id="18_dash"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_dive_sting_melee_state.gd" id="19_dive"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_hit_react_state.gd" id="20_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_stagger_flutter_state.gd" id="21_stagger"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_death_state.gd" id="22_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.55
+height = 1.15
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.5, 1.0, 1.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dive"]
+size = Vector3(1.5, 1.1, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_laser"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0, 0.898039, 1, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_laser"]
+material = SubResource("StandardMaterial3D_laser")
+size = Vector3(0.06, 0.06, 13.0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.04, 0.06, 0.1, 0.45)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shadow"]
+material = SubResource("StandardMaterial3D_shadow")
+top_radius = 0.65
+bottom_radius = 0.65
+height = 0.02
+radial_segments = 16
+
+[node name="GlasswingSkimmer" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+combat_data = ExtResource("3_combat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="GroundShadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_shadow")
+
+[node name="LaserSightMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -6.9)
+visible = false
+cast_shadow = 0
+mesh = SubResource("BoxMesh_laser")
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="DiveStingHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -1.0)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("11_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DiveStingHitbox3D"]
+shape = SubResource("BoxShape3D_dive")
+disabled = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "Glasswing_"
+looping_clips = Array[StringName]([&"Idle_Hover", &"Move_StrafeGlide"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="GlasswingSkimmerAIController" type="Node" parent="."]
+script = ExtResource("12_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("13_sm")
+initial_state_path = NodePath("Idle_Hover")
+
+[node name="Idle_Hover" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_idle")
+
+[node name="Move_StrafeGlide" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_glide")
+
+[node name="Aim_LockWindup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_aim")
+
+[node name="NeedleVolley_Fire" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_fire")
+
+[node name="StrafeDash_Burst" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_dash")
+
+[node name="DiveSting_Melee" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_dive")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_hit")
+
+[node name="Stagger_Flutter" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_stagger")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("22_death")

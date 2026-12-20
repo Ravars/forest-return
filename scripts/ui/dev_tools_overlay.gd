@@ -8,6 +8,7 @@ signal action_executed(action_name: StringName)
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
 const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
+const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 
 @onready var _panel: PanelContainer = $Root/Panel
 @onready var _status_label: Label = $Root/Panel/Margin/VBox/StatusLabel
@@ -129,7 +130,7 @@ func kill_all_enemies() -> int:
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		if not (node is EnemyBase):
 			continue
-		if node is HarvesterBoss:
+		if node is HarvesterBoss or node is ConduitCentipedeBoss:
 			continue
 		var enemy := node as EnemyBase
 		if enemy.health != null and not enemy.health.is_dead:
@@ -208,12 +209,12 @@ func _find_player() -> PlayerTank:
 	return get_tree().get_first_node_in_group(&"player") as PlayerTank
 
 
-func _find_boss() -> HarvesterBoss:
+func _find_boss() -> EnemyBase:
 	if get_tree() == null:
 		return null
 	for node in get_tree().get_nodes_in_group(&"enemies"):
-		if node is HarvesterBoss:
-			return node as HarvesterBoss
+		if node is HarvesterBoss or node is ConduitCentipedeBoss:
+			return node as EnemyBase
 	return null
 
 

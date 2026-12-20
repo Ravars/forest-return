@@ -1,0 +1,127 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/brood_hopper_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/brood_hopper/brood_hopper_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/brood_hopper/brood_hopper_spawn.tres" id="3_spawn"]
+[ext_resource type="PackedScene" path="res://assets/enemies/brood_hopper/11_TheBroodHopper.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="11_hitbox"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/brood_hopper_ai_controller.gd" id="12_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="13_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_idle_state.gd" id="14_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_move_small_hop_state.gd" id="15_hop"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_leap_crouch_windup_state.gd" id="16_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_leap_air_loop_state.gd" id="17_air"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_leap_land_and_shake_state.gd" id="18_land"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_brood_spawn_burst_state.gd" id="19_burst"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_tongue_snap_melee_state.gd" id="20_tongue"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_hit_react_state.gd" id="21_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_stagger_flip_state.gd" id="22_flip"]
+[ext_resource type="Script" path="res://scripts/enemies/brood_hopper/states/brood_hopper_death_state.gd" id="23_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.58
+height = 1.16
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.35, 1.0, 1.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tongue"]
+size = Vector3(1.3, 0.9, 1.8)
+
+[node name="BroodHopper" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+spawn_data = ExtResource("3_spawn")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="TongueHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -1.1)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("11_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TongueHitbox3D"]
+shape = SubResource("BoxShape3D_tongue")
+disabled = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "BroodHopper_"
+looping_clips = Array[StringName]([&"Idle", &"Move_SmallHop", &"Leap_AirLoop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="BroodHopperAIController" type="Node" parent="."]
+script = ExtResource("12_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("13_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_idle")
+
+[node name="Move_SmallHop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_hop")
+
+[node name="Leap_CrouchWindup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_windup")
+
+[node name="Leap_AirLoop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_air")
+
+[node name="Leap_LandAndShake" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_land")
+
+[node name="Brood_SpawnBurst" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_burst")
+
+[node name="TongueSnap_Melee" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_tongue")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_hit")
+
+[node name="Stagger_Flip" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("22_flip")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("23_death")

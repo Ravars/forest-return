@@ -1,0 +1,54 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/conduit_centipede_arena_controller.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/conduit_centipede/conduit_centipede_boss.tscn" id="2_boss"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_boss_centipede.tscn" id="3_room"]
+[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="5_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="6_ui"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_f2boss"]
+sky_top_color = Color(0.08, 0.14, 0.16, 1)
+sky_horizon_color = Color(0.16, 0.25, 0.28, 1)
+ground_bottom_color = Color(0.06, 0.1, 0.11, 1)
+ground_horizon_color = Color(0.12, 0.2, 0.22, 1)
+
+[sub_resource type="Sky" id="Sky_f2boss"]
+sky_material = SubResource("ProceduralSkyMaterial_f2boss")
+
+[sub_resource type="Environment" id="Environment_f2boss"]
+background_mode = 1
+background_color = Color(0.065, 0.095, 0.11, 1)
+sky = SubResource("Sky_f2boss")
+ambient_light_source = 3
+ambient_light_color = Color(0.68, 0.82, 0.84, 1)
+ambient_light_sky_contribution = 0.55
+ambient_light_energy = 1.05
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.14
+
+[node name="Floor2BossFight" type="Node3D"]
+script = ExtResource("1_ctrl")
+boss_scene = ExtResource("2_boss")
+boss_room_path = NodePath("F2RoomBossCentipede")
+player_path = NodePath("PlayerTank")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_f2boss")
+
+[node name="F2RoomBossCentipede" parent="." instance=ExtResource("3_room")]
+
+[node name="PlayerTank" parent="." instance=ExtResource("4_player")]
+
+[node name="IsometricCamera" type="Camera3D" parent="."]
+fov = 44.0
+script = ExtResource("5_cam")
+target_path = NodePath("../PlayerTank")
+offset = Vector3(0, 15.0, 14.0)
+
+[node name="GameUI" parent="." instance=ExtResource("6_ui")]
+player_path = NodePath("../PlayerTank")
+boss_arena_path = NodePath("..")
+default_room_code = "FL-02 · BOSS"

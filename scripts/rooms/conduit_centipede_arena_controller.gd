@@ -1,0 +1,83 @@
+class_name ConduitCentipedeArenaController
+extends Node3D
+## Orchestrates the Floor 2 Boss Fight inside `room_boss_centipede.tscn`.
+## Wires PlayerTank at EntryPoint, ConduitCentipedeBoss at EnemySpawn_01,
+## and unlocks the Conservatory Lift exit once the Floor 2 Plant is liberated.
+
+signal boss_fight_started(boss: ConduitCentipedeBoss)
+signal boss_fight_completed(boss: ConduitCentipedeBoss)
+signal lift_exit_entered
+
+@export var boss_scene: PackedScene
+@export var boss_room_path: NodePath = ^"F2RoomBossCentipede"
+@export var player_path: NodePath = ^"PlayerTank"
+@export var next_floor_scene_path: String = "res://scenes/temp_playtest/playtest_main_menu.tscn"
+@export var auto_change_scene_on_lift: bool = true
+
+var boss_room: Node3D = null
+var player: Node3D = null
+var boss: ConduitCentipedeBoss = null
+var lift_exit_door: RoomExitDoor = null
+var lift_unlocked: bool = false
+
+
+func _ready() -> void:
+	boss_room = get_node_or_null(boss_room_path) as Node3D
+	player = get_node_or_null(player_path) as Node3D
+	if player == null:
+		player = get_tree().get_first_node_in_group(&"player") as Node3D
+	call_deferred(&"_initialize_boss_fight")
+
+
+func _initialize_boss_fight() -> void:
+	if boss_room == null:
+		push_error("ConduitCentipedeArenaController: Boss room node not found.")
+		return
+
+	var entry := boss_room.get_node_or_null(^"InteriorSlots/EntryPoint") as Marker3D
+	if player != null and entry != null:
+		player.global_position = entry.global_position
+		if player is PlayerTank:
+			var tank := player as PlayerTank
+			tank.movement.halt_immediately()
+			tank.movement.snap_face_direction(Vector3.FORWARD)
+
+	if boss_scene != null:
+		boss = boss_scene.instantiate() as ConduitCentipedeBoss
+		boss_room.add_child(boss)
+		var spawn := boss_room.get_node_or_null(^"InteriorSlots/EnemySpawns/EnemySpawn_01") as Marker3D
+		boss.global_position = spawn.global_position if spawn != null else Vector3(0.0, 0.0, -2.5)
+		if player != null:
+			boss.sensor.set_target(player, true)
+		boss.plant_liberated.connect(_on_boss_plant_liberated)
+
+	_setup_lift_exit_door()
+
+	if boss != null:
+		boss_fight_started.emit(boss)
+
+
+func _setup_lift_exit_door() -> void:
+	var lift_node := boss_room.get_node_or_null(^"Decor/Boss_ConservatoryLift") as Node3D
+	var lift_pos := lift_node.global_position if lift_node != null else Vector3(7.8, 0.0, -6.2)
+	lift_exit_door = RoomExitDoor.new()
+	lift_exit_door.name = "Floor3ConservatoryLiftDoor"
+	lift_exit_door.door_id = &"Floor3_ConservatoryLift"
+	lift_exit_door.trigger_size = Vector3(4.2, 3.0, 4.2)
+	boss_room.add_child(lift_exit_door)
+	lift_exit_door.global_position = lift_pos
+	lift_exit_door.set_unlocked(false)
+	lift_exit_door.door_chosen.connect(_on_lift_door_chosen)
+
+
+func _on_boss_plant_liberated(defeated_boss: ConduitCentipedeBoss) -> void:
+	lift_unlocked = true
+	if lift_exit_door != null:
+		lift_exit_door.set_unlocked(true)
+	boss_fight_completed.emit(defeated_boss)
+
+
+func _on_lift_door_chosen(_door: RoomExitDoor) -> void:
+	lift_exit_entered.emit()
+	if auto_change_scene_on_lift and not next_floor_scene_path.is_empty() and get_tree() != null:
+		get_tree().call_deferred(&"change_scene_to_file", next_floor_scene_path)

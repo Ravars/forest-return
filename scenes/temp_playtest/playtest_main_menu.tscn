@@ -97,10 +97,16 @@ theme_override_font_sizes/font_size = 22
 text = "PLAY  (FLOOR 2: HYDROPONICS)"
 
 [node name="BtnBoss" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "BOSS FIGHT  (THE HARVESTER)"
+theme_override_font_sizes/font_size = 19
+text = "FLOOR 1 BOSS  (THE HARVESTER)"
+
+[node name="BtnBossFloor2" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "FLOOR 2 BOSS  (CONDUIT-CENTIPEDE)"
 
 [node name="Spacer" type="Control" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 16)

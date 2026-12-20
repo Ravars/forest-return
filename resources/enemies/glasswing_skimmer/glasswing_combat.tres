@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="GlasswingCombatData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/glasswing_combat_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+attack_name = &"needle_volley"
+damage = 9.0
+poise_damage = 6.0
+knockback_force = 3.5
+hit_strength = 0
+trigger_range = 13.5
+cooldown = 2.2
+telegraph_duration = 0.5
+tracking_lock_time = 0.32
+active_duration = 0.55
+hitbox_start_time = 0.05
+hitbox_end_time = 0.5
+recovery_duration = 0.35
+lunge_speed = 14.5
+lunge_vertical_impulse = 0.0
+volley_max_range = 13.5
+aim_lock_duration = 0.5
+aim_tracking_lock_time = 0.32
+volley_fire_duration = 0.55
+volley_bolt_count = 3
+needle_speed = 17.0
+needle_damage = 9.0
+strafe_dash_duration = 0.35
+strafe_dash_speed = 14.5
+dive_trigger_range = 2.6
+dive_duration = 0.55
+dive_hitbox_start = 0.16
+dive_hitbox_end = 0.38
+dive_damage = 15.0
+dive_cooldown = 2.0

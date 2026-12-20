@@ -6,12 +6,14 @@ extends Control
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
 const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
+const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 
 @onready var _actions_panel: PanelContainer = $Margin/VBox/ContentRow/ActionsPanel
 @onready var _tutorial_panel: PanelContainer = $Margin/VBox/ContentRow/TutorialPanel
 @onready var _btn_play: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnPlay
 @onready var _btn_play_floor2: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnPlayFloor2
 @onready var _btn_boss: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnBoss
+@onready var _btn_boss_floor2: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnBossFloor2
 @onready var _btn_quit: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnQuit
 
 
@@ -28,6 +30,7 @@ func _ready() -> void:
 	_btn_play.pressed.connect(_on_play_pressed)
 	_btn_play_floor2.pressed.connect(_on_play_floor2_pressed)
 	_btn_boss.pressed.connect(_on_boss_pressed)
+	_btn_boss_floor2.pressed.connect(_on_boss_floor2_pressed)
 	_btn_quit.pressed.connect(_on_quit_pressed)
 	_btn_play.grab_focus()
 
@@ -45,6 +48,11 @@ func _on_play_floor2_pressed() -> void:
 func _on_boss_pressed() -> void:
 	if get_tree() != null:
 		get_tree().change_scene_to_file(FLOOR1_BOSS_SCENE)
+
+
+func _on_boss_floor2_pressed() -> void:
+	if get_tree() != null:
+		get_tree().change_scene_to_file(FLOOR2_BOSS_SCENE)
 
 
 func _on_quit_pressed() -> void:

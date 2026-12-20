@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ConduitCentipedeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/conduit_centipede_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+phase2_hp_ratio = 0.5
+poise_break_threshold = 70.0
+stagger_overheat_duration = 1.2
+stagger_damage_multiplier = 1.45
+segment_break_recoil_duration = 0.55
+mandible_trigger_range = 6.2
+mandible_duration = 0.65
+mandible_hitbox_start = 0.24
+mandible_hitbox_end = 0.48
+mandible_damage = 22.0
+mandible_cooldown = 2.6
+tail_trigger_range = 5.4
+tail_duration = 0.85
+tail_hitbox_start = 0.34
+tail_hitbox_end = 0.64
+tail_damage = 20.0
+tail_cooldown = 3.2
+acid_vent_duration = 1.1
+acid_vent_cloud_count = 4
+acid_vent_radius = 2.1
+acid_vent_tick_damage = 7.0
+acid_vent_cooldown = 5.2
+coil_shield_duration = 1.6
+coil_shield_damage_multiplier = 0.45
+coil_shield_cooldown = 7.5
+pipe_dive_duration = 0.9
+pipe_erupt_duration = 0.95
+pipe_erupt_hitbox_start = 0.18
+pipe_erupt_hitbox_end = 0.52
+pipe_erupt_damage = 26.0
+pipe_ambush_cooldown = 7.0
+death_liberation_duration = 1.8

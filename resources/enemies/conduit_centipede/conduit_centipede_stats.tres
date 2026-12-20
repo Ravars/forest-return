@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"B2_conduit_centipede"
+display_name = "The Conduit-Centipede"
+max_health = 460.0
+move_speed = 4.2
+acceleration = 14.0
+friction = 16.0
+turn_speed = 5.2
+gravity = 24.0
+detection_range = 30.0
+leash_range = 40.0
+pack_aggro_radius = 10.0
+separation_radius = 2.0
+separation_weight = 1.0
+poise_threshold = 70.0
+knockback_resistance = 0.9
+light_hit_knockback_scale = 0.05
+heavy_stagger_knockback_scale = 0.2
+hit_react_duration = 0.25
+stagger_duration = 1.2
+death_duration = 1.8
+state_transition_delay = 0.75

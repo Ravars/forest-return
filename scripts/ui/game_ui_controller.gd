@@ -18,6 +18,7 @@ extends Node
 var _player: PlayerTank = null
 var _room_manager: RoomRunManager = null
 var _boss_arena: HarvesterBossArenaController = null
+var _centipede_arena: ConduitCentipedeArenaController = null
 var _last_attacker_name: String = "THE TRASHBIN"
 var _damage_by_source: Dictionary = {}
 
@@ -60,9 +61,13 @@ func _bind_scene_systems() -> void:
 			_on_room_loaded(_room_manager.current_room_index, _room_manager.current_room_scene, _room_manager.current_room_instance)
 
 	if not boss_arena_path.is_empty():
-		_boss_arena = get_node_or_null(boss_arena_path) as HarvesterBossArenaController
+		var arena_node := get_node_or_null(boss_arena_path)
+		_boss_arena = arena_node as HarvesterBossArenaController
+		_centipede_arena = arena_node as ConduitCentipedeArenaController
 	elif get_parent() is HarvesterBossArenaController:
 		_boss_arena = get_parent() as HarvesterBossArenaController
+	elif get_parent() is ConduitCentipedeArenaController:
+		_centipede_arena = get_parent() as ConduitCentipedeArenaController
 
 	if _boss_arena != null:
 		hud.set_room_code("FL-01 · BOSS")
@@ -72,6 +77,14 @@ func _bind_scene_systems() -> void:
 			_boss_arena.boss_fight_completed.connect(_on_boss_fight_completed)
 		if _boss_arena.boss != null:
 			_on_boss_fight_started(_boss_arena.boss)
+	elif _centipede_arena != null:
+		hud.set_room_code("FL-02 · BOSS")
+		if not _centipede_arena.boss_fight_started.is_connected(_on_centipede_boss_started):
+			_centipede_arena.boss_fight_started.connect(_on_centipede_boss_started)
+		if not _centipede_arena.boss_fight_completed.is_connected(_on_centipede_boss_completed):
+			_centipede_arena.boss_fight_completed.connect(_on_centipede_boss_completed)
+		if _centipede_arena.boss != null:
+			_on_centipede_boss_started(_centipede_arena.boss)
 
 
 func _resolve_node(path: NodePath, fallback_group: StringName) -> Node:
@@ -112,6 +125,18 @@ func _on_boss_fight_started(boss: HarvesterBoss) -> void:
 
 func _on_boss_fight_completed(_boss: HarvesterBoss) -> void:
 	hud.set_context_prompt("MOVE", "BOARD FLOOR 2 ELEVATOR", true)
+
+
+func _on_centipede_boss_started(boss: ConduitCentipedeBoss) -> void:
+	if boss == null:
+		return
+	hud.set_room_code("FL-02 · BOSS")
+	hud.bind_boss("THE CONDUIT-CENTIPEDE · HYDROPONICS SPINE", boss.health, [0.5], ["PIPE AMBUSH"])
+	hud.set_context_prompt("", "", false)
+
+
+func _on_centipede_boss_completed(_boss: ConduitCentipedeBoss) -> void:
+	hud.set_context_prompt("MOVE", "BOARD CONSERVATORY LIFT", true)
 
 
 func _on_player_damaged(amount: float, hit_data: HitData) -> void:

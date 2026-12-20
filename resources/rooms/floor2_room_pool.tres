@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="FloorRoomPool" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="FloorRoomPool" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/floor_room_pool.gd" id="1_pool"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_01_lab_square.tscn" id="2_r1"]
@@ -8,22 +8,24 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_05_t_incubator.tscn" id="6_r5"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="7_pruner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="8_siphon"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/bark_golem/bark_golem.tscn" id="9_ww"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/vial_hauler/vial_hauler.tscn" id="10_mulch"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/pitcher_mortar/pitcher_mortar.tscn" id="11_pod"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_pruner_siphon_ambush.tres" id="12_enc1"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_lab_security.tres" id="13_enc2"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_hydro_gauntlet.tres" id="14_enc3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/bark_golem/bark_golem.tscn" id="9_golem"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vial_hauler/vial_hauler.tscn" id="10_hauler"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/pitcher_mortar/pitcher_mortar.tscn" id="11_mortar"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/brood_hopper/brood_hopper.tscn" id="12_hopper"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/glasswing_skimmer/glasswing_skimmer.tscn" id="13_skimmer"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_pruner_siphon_ambush.tres" id="14_enc1"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_lab_security.tres" id="15_enc2"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_hydro_gauntlet.tres" id="16_enc3"]
 
 [resource]
 script = ExtResource("1_pool")
 floor_code = "FL-02"
 floor_name = "HYDROPONICS LABS"
 rooms_before_boss = 5
-boss_scene_path = ""
+boss_scene_path = "res://scenes/rooms/floor2_boss_fight.tscn"
 room_scenes = Array[PackedScene]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5")])
 avoid_repeating_last_room = true
-encounter_pool = Array[Resource]([ExtResource("12_enc1"), ExtResource("13_enc2"), ExtResource("14_enc3")])
-enemy_pool = Array[PackedScene]([ExtResource("7_pruner"), ExtResource("8_siphon"), ExtResource("9_ww"), ExtResource("10_mulch"), ExtResource("11_pod")])
+encounter_pool = Array[Resource]([ExtResource("14_enc1"), ExtResource("15_enc2"), ExtResource("16_enc3")])
+enemy_pool = Array[PackedScene]([ExtResource("7_pruner"), ExtResource("8_siphon"), ExtResource("9_golem"), ExtResource("10_hauler"), ExtResource("11_mortar"), ExtResource("12_hopper"), ExtResource("13_skimmer")])
 min_enemies_per_room = 3
 max_enemies_per_room = 6

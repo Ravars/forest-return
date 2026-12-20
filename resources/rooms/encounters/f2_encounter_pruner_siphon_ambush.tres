@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="4_pruner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="5_siphon"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/compactor/compactor.tscn" id="6_comp"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/glasswing_skimmer/glasswing_skimmer.tscn" id="6_comp"]
 
 [sub_resource type="Resource" id="Entry_w1_pruner"]
 script = ExtResource("3_entry")
