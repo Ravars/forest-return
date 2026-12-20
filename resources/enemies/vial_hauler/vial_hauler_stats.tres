@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"09_vial_hauler"
+display_name = "The Vial-Hauler"
+max_health = 70.0
+move_speed = 3.8
+acceleration = 16.0
+friction = 16.0
+turn_speed = 8.5
+gravity = 24.0
+detection_range = 16.0
+leash_range = 26.0
+pack_aggro_radius = 6.0
+separation_radius = 1.5
+separation_weight = 2.0
+poise_threshold = 24.0
+knockback_resistance = 0.15
+light_hit_knockback_scale = 0.75
+heavy_stagger_knockback_scale = 1.1
+hit_react_duration = 0.22
+stagger_duration = 0.7
+death_duration = 0.85
+state_transition_delay = 0.7

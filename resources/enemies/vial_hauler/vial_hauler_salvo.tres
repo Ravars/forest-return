@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="VialHaulerSalvoData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/vial_hauler_salvo_data.gd" id="1_salvo"]
+
+[resource]
+script = ExtResource("1_salvo")
+attack_name = &"chemical_salvo"
+damage = 10.0
+poise_damage = 8.0
+knockback_force = 4.0
+hit_strength = 0
+trigger_range = 12.5
+cooldown = 2.8
+telegraph_duration = 0.6
+tracking_lock_time = 0.45
+active_duration = 0.75
+hitbox_start_time = 0.15
+hitbox_end_time = 0.65
+recovery_duration = 0.5
+lunge_speed = 0.0
+lunge_vertical_impulse = 0.0
+retreat_distance = 5.0
+preferred_distance = 8.2
+max_throw_range = 12.5
+salvo_windup_duration = 0.6
+salvo_throw_duration = 0.75
+salvo_reload_duration = 0.5
+salvo_count = 3
+salvo_line_spacing = 2.4
+flask_flight_time = 0.65
+flask_arc_height = 3.6
+flask_impact_damage = 10.0
+mist_radius = 1.9
+mist_duration = 4.5
+mist_tick_damage = 6.0
+rack_explode_stagger_duration = 0.7
+rack_explode_radius = 4.8
+rack_explode_enemy_damage = 30.0
+rack_explode_self_bonus_damage = 18.0
+panic_speed_multiplier = 1.45

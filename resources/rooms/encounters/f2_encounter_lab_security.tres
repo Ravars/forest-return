@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="4_pruner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="5_siphon"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/bark_golem/bark_golem.tscn" id="6_ww"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/mulch_spitter/mulch_spitter.tscn" id="7_mulch"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vial_hauler/vial_hauler.tscn" id="7_mulch"]
 
 [sub_resource type="Resource" id="Entry_w1_ww"]
 script = ExtResource("3_entry")

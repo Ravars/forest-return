@@ -1,0 +1,111 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/vial_hauler_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/vial_hauler/vial_hauler_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/vial_hauler/vial_hauler_salvo.tres" id="3_salvo"]
+[ext_resource type="PackedScene" path="res://assets/enemies/vial_hauler/09_TheVialHauler.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/vial_hauler_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_idle_state.gd" id="13_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_move_strut_state.gd" id="14_strut"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_move_retreat_state.gd" id="15_retreat"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_salvo_windup_state.gd" id="16_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_salvo_throw3_state.gd" id="17_throw"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_salvo_reload_state.gd" id="18_reload"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_rack_explode_stagger_state.gd" id="19_explode"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_panic_run_state.gd" id="20_panic"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_hit_react_state.gd" id="21_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/vial_hauler/states/vial_hauler_death_state.gd" id="22_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.44
+height = 1.68
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.0, 1.7, 1.35)
+
+[node name="VialHauler" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+salvo_data = ExtResource("3_salvo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "VialHauler_"
+looping_clips = Array[StringName]([&"Idle", &"Move_Strut", &"Move_Retreat", &"Panic_Run"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="VialHaulerAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("13_idle")
+
+[node name="Move_Strut" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_strut")
+
+[node name="Move_Retreat" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_retreat")
+
+[node name="Salvo_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_windup")
+
+[node name="Salvo_Throw3" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_throw")
+
+[node name="Salvo_Reload" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_reload")
+
+[node name="RackExplode_Stagger" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_explode")
+
+[node name="Panic_Run" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_panic")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_hit")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("22_death")
