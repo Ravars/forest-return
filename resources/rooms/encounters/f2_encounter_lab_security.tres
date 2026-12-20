@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="4_pruner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="5_siphon"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/weed_wacker/weed_wacker.tscn" id="6_ww"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/bark_golem/bark_golem.tscn" id="6_ww"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mulch_spitter/mulch_spitter.tscn" id="7_mulch"]
 
 [sub_resource type="Resource" id="Entry_w1_ww"]
@@ -30,7 +30,7 @@ drop_duration = 0.26
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("2_wave")
-wave_name = "Wave 1 - Shielded Rusher"
+wave_name = "Wave 1 - Shielded Bark-Golem"
 entries = Array[ExtResource("3_entry")]([SubResource("Entry_w1_ww"), SubResource("Entry_w1_siphon")])
 delay_before_wave = 0.2
 

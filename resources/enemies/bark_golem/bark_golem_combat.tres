@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BarkGolemCombatData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/bark_golem/bark_golem_combat_data.gd" id="1_combat"]
+
+[resource]
+script = ExtResource("1_combat")
+attack_name = &"overhead_slam"
+damage = 24.0
+poise_damage = 25.0
+knockback_force = 11.0
+hit_strength = 2
+trigger_range = 5.4
+cooldown = 3.2
+telegraph_duration = 0.9
+tracking_lock_time = 0.6
+active_duration = 0.45
+hitbox_start_time = 0.06
+hitbox_end_time = 0.24
+recovery_duration = 0.65
+lunge_speed = 0.0
+lunge_vertical_impulse = 0.0
+slam_trigger_range = 5.4
+slam_windup_duration = 0.9
+slam_tracking_lock_time = 0.6
+slam_impact_duration = 0.45
+slam_hitbox_start = 0.06
+slam_hitbox_end = 0.24
+slam_recovery_duration = 0.65
+splinter_count = 7
+splinter_fan_angle_deg = 84.0
+splinter_speed = 12.5
+splinter_lifetime = 1.35
+splinter_damage = 10.0
+bash_trigger_range = 2.7
+bash_duration = 0.6
+bash_hitbox_start = 0.18
+bash_hitbox_end = 0.38
+bash_damage = 15.0
+bash_knockback = 10.0
+bash_cooldown = 2.2
+block_hit_duration = 0.25
+shield_break_stagger_duration = 0.85
+exposed_punish_duration = 1.5
+exposed_damage_multiplier = 1.45

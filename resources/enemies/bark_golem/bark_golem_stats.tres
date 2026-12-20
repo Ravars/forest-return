@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"08_bark_golem"
+display_name = "The Bark-Golem"
+max_health = 135.0
+move_speed = 2.3
+acceleration = 12.0
+friction = 16.0
+turn_speed = 4.2
+gravity = 24.0
+detection_range = 14.0
+leash_range = 24.0
+pack_aggro_radius = 6.0
+separation_radius = 1.8
+separation_weight = 2.4
+poise_threshold = 35.0
+knockback_resistance = 0.72
+light_hit_knockback_scale = 0.2
+heavy_stagger_knockback_scale = 0.55
+hit_react_duration = 0.24
+stagger_duration = 1.5
+death_duration = 1.1
+state_transition_delay = 0.85
