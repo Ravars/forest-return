@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="PrunerDashSlashData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/pruner/pruner_dash_slash_data.gd" id="1_dash"]
+
+[resource]
+script = ExtResource("1_dash")
+attack_name = &"dash_slash"
+damage = 22.0
+poise_damage = 18.0
+knockback_force = 7.5
+hit_strength = 1
+trigger_range = 8.2
+cooldown = 2.6
+telegraph_duration = 0.55
+tracking_lock_time = 0.35
+active_duration = 0.3
+hitbox_start_time = 0.04
+hitbox_end_time = 0.22
+recovery_duration = 0.6
+lunge_speed = 19.0
+lunge_vertical_impulse = 0.0
+min_trigger_range = 3.0
+max_trigger_range = 8.2
+first_snap_time = 0.16
+second_snap_time = 0.34
+dash_speed = 19.0
+max_dash_distance = 7.2
+slash_proximity_distance = 1.65
+xcross_duration = 0.3
+xcross_hitbox_start = 0.04
+xcross_hitbox_end = 0.22
+xcross_forward_slide_speed = 5.5
+blade_lock_duration = 0.6
+backstep_duration = 0.32
+backstep_speed = 10.5
+backstep_cooldown = 2.4

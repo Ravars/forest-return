@@ -1,0 +1,159 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/pruner/pruner_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/pruner/pruner_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/pruner/pruner_dash_slash.tres" id="3_dash"]
+[ext_resource type="Resource" path="res://resources/enemies/pruner/pruner_quick_snip.tres" id="4_snip"]
+[ext_resource type="PackedScene" path="res://assets/enemies/pruner/06_ThePruner.glb" id="5_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="6_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="7_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="8_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="9_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="10_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="11_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="12_hitbox"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/pruner_ai_controller.gd" id="13_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="14_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_idle_state.gd" id="15_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_move_stalk_state.gd" id="16_stalk"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_move_backstep_state.gd" id="17_backstep"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_dash_slash_double_snap_state.gd" id="18_snap"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_dash_slash_dash_loop_state.gd" id="19_dashloop"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_dash_slash_xcross_state.gd" id="20_xcross"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_dash_slash_blade_lock_state.gd" id="21_bladelock"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_quick_snip_melee_state.gd" id="22_quicksnip"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_hit_react_state.gd" id="23_hitreact"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_death_state.gd" id="24_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.38
+height = 1.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(0.95, 1.95, 1.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xslash"]
+size = Vector3(2.9, 1.2, 2.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_quicksnip"]
+size = Vector3(1.5, 1.1, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lane"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.164706, 0.372549, 0.58)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lane"]
+material = SubResource("StandardMaterial3D_lane")
+size = Vector3(0.85, 0.03, 7.6)
+
+[node name="Pruner" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+dash_slash_data = ExtResource("3_dash")
+quick_snip_data = ExtResource("4_snip")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("5_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="DashLaneDecal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -3.9)
+visible = false
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("11_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="XSlashHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -1.25)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("12_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="XSlashHitbox3D"]
+shape = SubResource("BoxShape3D_xslash")
+disabled = true
+
+[node name="QuickSnipHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -0.95)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("12_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="QuickSnipHitbox3D"]
+shape = SubResource("BoxShape3D_quicksnip")
+disabled = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("6_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("7_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("8_anim")
+clip_prefix = "Pruner_"
+looping_clips = Array[StringName]([&"Idle", &"Move_Stalk", &"DashSlash_DashLoop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("9_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("10_flash")
+
+[node name="PrunerAIController" type="Node" parent="."]
+script = ExtResource("13_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("14_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_idle")
+
+[node name="Move_Stalk" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_stalk")
+
+[node name="Move_Backstep" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_backstep")
+
+[node name="DashSlash_DoubleSnap" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_snap")
+
+[node name="DashSlash_DashLoop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_dashloop")
+
+[node name="DashSlash_XCross" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_xcross")
+
+[node name="DashSlash_BladeLock" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_bladelock")
+
+[node name="QuickSnip_Melee" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("22_quicksnip")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("23_hitreact")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("24_death")
