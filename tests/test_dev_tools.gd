@@ -32,11 +32,10 @@ func _run_tests() -> void:
 	dev.heal_player()
 	_assert(is_equal_approx(tank.health.current_health, tank.health.max_health), "heal_player() restores full HP")
 
-	# Kill All Enemies -> unlocks doors
-	var killed := dev.kill_all_enemies()
+	# Win Level -> cancels remaining waves and unlocks doors immediately
+	dev.win_level()
 	await _step_physics(3)
-	_assert(killed >= 3, "kill_all_enemies() killed all spawned enemies (%d)" % killed)
-	_assert(run_root.is_room_cleared(), "kill_all_enemies() clears room and unlocks doors")
+	_assert(run_root.is_room_cleared(), "win_level() clears all waves and unlocks doors")
 
 	# Load New Random Room
 	var prev_room := run_root.current_room_scene
@@ -45,10 +44,15 @@ func _run_tests() -> void:
 	_assert_eq(run_root.current_room_index, 2, "load_new_random_room() advances to room #2")
 	_assert(run_root.current_room_scene != prev_room, "load_new_random_room() picks a different room")
 
-	# Win Level in room #2
-	dev.win_level()
-	await _step_physics(3)
-	_assert(run_root.is_room_cleared(), "win_level() clears room #2")
+	# Trigger Wave 1, wait for at least 1 enemy to land, then test kill_all_enemies()
+	run_root.wave_director.trigger_encounter_now()
+	for _i in range(90):
+		await physics_frame
+		if run_root.active_enemies.size() >= 1:
+			break
+	var killed := dev.kill_all_enemies()
+	await _step_physics(2)
+	_assert(killed >= 1, "kill_all_enemies() killed landed enemies (%d)" % killed)
 
 	# Lose Level / Kill Player
 	dev.lose_level()

@@ -52,6 +52,8 @@ func _bind_scene_systems() -> void:
 	if _room_manager != null:
 		if not _room_manager.room_loaded.is_connected(_on_room_loaded):
 			_room_manager.room_loaded.connect(_on_room_loaded)
+		if not _room_manager.wave_started.is_connected(_on_wave_started):
+			_room_manager.wave_started.connect(_on_wave_started)
 		if not _room_manager.room_cleared.is_connected(_on_room_cleared):
 			_room_manager.room_cleared.connect(_on_room_cleared)
 		if _room_manager.current_room_index > 0:
@@ -84,6 +86,11 @@ func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: 
 	hud.set_room_code("FL-01 · RM %02d" % room_index)
 	hud.hide_boss()
 	hud.set_context_prompt("", "", false)
+
+
+func _on_wave_started(wave_index: int, total_waves: int) -> void:
+	var rm_idx := _room_manager.current_room_index if _room_manager != null else 1
+	hud.set_room_code("FL-01 · RM %02d · W%d/%d" % [rm_idx, wave_index, total_waves])
 
 
 func _on_room_cleared(_room_index: int) -> void:

@@ -29,10 +29,10 @@ func _run_tests() -> void:
 	root.add_child(manager)
 	await _step_physics(4)
 
-	# 1. Verify initial random room loaded with enemies, player at EntryPoint, and locked doors
+	# 1. Verify initial random room loaded at EntryPoint, waiting for player movement, with locked doors
 	_assert_eq(manager.current_room_index, 1, "Loaded room #1 on start")
 	_assert(manager.current_room_instance != null, "Room #1 instance exists")
-	_assert(manager.get_alive_enemy_count() >= 3, "Spawned at least 3 enemies in room #1 (count=%d)" % manager.get_alive_enemy_count())
+	_assert_eq(manager.active_enemies.size(), 0, "Zero enemies spawned before player starts moving")
 	_assert(manager.active_doors.size() >= 2, "Created exit door triggers for room #1 (doors=%d)" % manager.active_doors.size())
 	_assert(not manager.is_room_cleared(), "Room #1 starts uncleared")
 	_assert(not manager.active_doors[0].is_unlocked, "Exit doors start locked during combat")
@@ -42,24 +42,22 @@ func _run_tests() -> void:
 	_assert(entry1 != null, "Room #1 has EntryPoint")
 	_assert(manager.player.global_position.distance_to(entry1.global_position) < 0.5, "Player placed at Room #1 EntryPoint")
 
-	# 2. Walking into a LOCKED door while enemies are alive MUST NOT transition rooms
+	# 2. Walking into a LOCKED door while waves are active MUST NOT transition rooms
 	var locked_door := manager.active_doors[0]
 	manager.player.global_position = locked_door.global_position
 	await _step_physics(4)
-	_assert_eq(manager.current_room_index, 1, "Locked door does not transition while enemies are alive")
+	_assert_eq(manager.current_room_index, 1, "Locked door does not transition while encounter is active")
 	_assert_eq(door_events.size(), 0, "No door_selected emitted while locked")
 
-	# Move player back to center before killing enemies
+	# Move player back to center and clear all waves cleanly
 	manager.player.global_position = entry1.global_position
 	await _step_physics(2)
 
-	# 3. Kill all enemies -> room_cleared fires & all doors unlock!
-	for enemy in manager.active_enemies.duplicate():
-		if is_instance_valid(enemy) and not enemy.health.is_dead:
-			enemy.hurtbox.receive_hit(HitData.create(9999.0, HitData.HitStrength.HEAVY, 5.0, Vector3.FORWARD, manager.player))
+	# 3. Clear all waves -> room_cleared fires & all doors unlock!
+	manager.force_win_current_room()
 	await _step_physics(3)
 
-	_assert(manager.is_room_cleared(), "Room #1 marked cleared after all enemies die")
+	_assert(manager.is_room_cleared(), "Room #1 marked cleared after all waves finish")
 	_assert_eq(cleared_events.size(), 1, "Emitted room_cleared signal")
 	for door in manager.active_doors:
 		_assert(door.is_unlocked, "Door %s unlocked after room clear" % String(door.door_id))
@@ -72,8 +70,8 @@ func _run_tests() -> void:
 	_assert_eq(door_events.size(), 1, "Emitted door_selected signal when entering unlocked door")
 	_assert_eq(manager.current_room_index, 2, "Transitioned directly to room #2")
 	_assert(manager.current_room_scene != room1_scene, "Room #2 picked a different random room than Room #1")
-	_assert(not manager.is_room_cleared(), "Room #2 starts uncleared with fresh enemies")
-	_assert(manager.get_alive_enemy_count() >= 3, "Room #2 spawned fresh enemies (count=%d)" % manager.get_alive_enemy_count())
+	_assert(not manager.is_room_cleared(), "Room #2 starts uncleared waiting for player movement")
+	_assert_eq(manager.wave_director.state, RoomWaveDirector.DirectorState.WAITING_FOR_PLAYER_MOVE, "Room #2 waits for player movement before spawning Wave 1")
 	_assert(not manager.active_doors[0].is_unlocked, "Room #2 doors start locked again")
 
 	var entry2 := manager.current_room_instance.get_node_or_null(^"InteriorSlots/EntryPoint") as Marker3D

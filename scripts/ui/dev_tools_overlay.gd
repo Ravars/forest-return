@@ -73,8 +73,13 @@ func win_level() -> void:
 		boss.plant_liberated.emit(boss)
 		_set_status("Won level (Boss defeated & elevator unlocked)")
 	else:
-		var killed := kill_all_enemies()
-		_set_status("Won level (%d enemies cleared — doors unlocked)" % killed)
+		var manager := _find_room_run_manager()
+		if manager != null:
+			manager.force_win_current_room()
+			_set_status("Won level (All waves cleared — doors unlocked)")
+		else:
+			var killed := kill_all_enemies()
+			_set_status("Won level (%d enemies cleared — doors unlocked)" % killed)
 	action_executed.emit(&"win_level")
 
 

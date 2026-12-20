@@ -1,11 +1,13 @@
 class_name RoomRunManager
 extends Node3D
 ## Hades-style room loop controller.
-## Loads random rooms from a FloorRoomPool, spawns encounters, unlocks exit doors
-## when all enemies are defeated, and transitions to the next random room when a door is chosen.
-## Future hook: connect `door_selected` to insert a reward selection step before loading next room.
+## Loads random rooms from a FloorRoomPool, delegates staggered multi-wave ceiling-drop
+## encounters to RoomWaveDirector, unlocks exit doors once all waves are cleared,
+## and transitions to the next random room when a door is chosen.
 
 signal room_loaded(room_index: int, room_scene: PackedScene, room_instance: Node3D)
+signal wave_started(wave_index: int, total_waves: int)
+signal wave_cleared(wave_index: int, total_waves: int)
 signal room_cleared(room_index: int)
 signal door_selected(door: RoomExitDoor, next_room_index: int)
 
@@ -16,13 +18,14 @@ signal door_selected(door: RoomExitDoor, next_room_index: int)
 @onready var room_container: Node3D = $RoomContainer
 
 var player: Node3D = null
+var wave_director: RoomWaveDirector = null
 var current_room_index: int = 0
 var current_room_scene: PackedScene = null
 var current_room_instance: Node3D = null
+var current_encounter: RoomEncounterConfig = null
 var active_enemies: Array[EnemyBase] = []
 var active_doors: Array[RoomExitDoor] = []
 
-var _alive_enemy_count: int = 0
 var _is_room_cleared: bool = false
 var _transitioning: bool = false
 
@@ -32,6 +35,14 @@ func _ready() -> void:
 		player = get_node_or_null(player_path) as Node3D
 	if player == null:
 		player = get_tree().get_first_node_in_group(&"player") as Node3D
+
+	wave_director = RoomWaveDirector.new()
+	wave_director.name = "RoomWaveDirector"
+	add_child(wave_director)
+	wave_director.wave_started.connect(_on_wave_started)
+	wave_director.wave_cleared.connect(_on_wave_cleared)
+	wave_director.enemy_spawned.connect(_on_wave_enemy_spawned)
+	wave_director.all_waves_cleared.connect(_on_all_waves_cleared)
 
 	if auto_start_on_ready and room_pool != null:
 		call_deferred(&"load_next_random_room")
@@ -64,14 +75,13 @@ func load_room(room_scene: PackedScene) -> void:
 
 	_place_player_at_entry()
 	_setup_exit_doors()
-	_spawn_room_enemies()
 
+	current_encounter = room_pool.pick_random_encounter(current_encounter) if room_pool != null else null
 	_transitioning = false
 	room_loaded.emit(current_room_index, current_room_scene, current_room_instance)
 
-	# If a room has no enemy spawns configured, unlock doors immediately.
-	if _alive_enemy_count <= 0:
-		_unlock_room_doors()
+	# Configure multi-wave encounter (waits for player movement before Wave 1 drops from ceiling).
+	wave_director.configure_room(current_room_instance, player, current_encounter, room_pool)
 
 
 func is_room_cleared() -> bool:
@@ -79,20 +89,27 @@ func is_room_cleared() -> bool:
 
 
 func get_alive_enemy_count() -> int:
-	return _alive_enemy_count
+	return wave_director.get_alive_or_dropping_count() if wave_director != null else 0
+
+
+func force_win_current_room() -> void:
+	if wave_director != null:
+		wave_director.force_clear_all_waves()
+	else:
+		_unlock_room_doors()
 
 
 func _clear_current_room() -> void:
+	if wave_director != null:
+		wave_director.reset()
 	active_enemies.clear()
 	active_doors.clear()
-	_alive_enemy_count = 0
 	_is_room_cleared = false
 
 	if current_room_instance != null and is_instance_valid(current_room_instance):
 		current_room_instance.queue_free()
 		current_room_instance = null
 
-	# Clean up any stray child nodes in RoomContainer (e.g. puddles/projectiles).
 	for child in room_container.get_children():
 		child.queue_free()
 
@@ -132,48 +149,22 @@ func _setup_exit_doors() -> void:
 			active_doors.append(door)
 
 
-func _spawn_room_enemies() -> void:
-	active_enemies.clear()
-	_alive_enemy_count = 0
-	if current_room_instance == null or room_pool == null or room_pool.enemy_pool.is_empty():
+func _on_wave_started(wave_index: int, total_waves: int) -> void:
+	wave_started.emit(wave_index, total_waves)
+
+
+func _on_wave_cleared(wave_index: int, total_waves: int) -> void:
+	wave_cleared.emit(wave_index, total_waves)
+
+
+func _on_wave_enemy_spawned(enemy: EnemyBase) -> void:
+	active_enemies.append(enemy)
+
+
+func _on_all_waves_cleared() -> void:
+	if _transitioning:
 		return
-
-	var spawns_root := current_room_instance.get_node_or_null(^"InteriorSlots/EnemySpawns")
-	if spawns_root == null:
-		return
-
-	var spawn_markers: Array[Marker3D] = []
-	for child in spawns_root.get_children():
-		if child is Marker3D:
-			spawn_markers.append(child as Marker3D)
-
-	if spawn_markers.is_empty():
-		return
-
-	spawn_markers.shuffle()
-	var target_count := randi_range(room_pool.min_enemies_per_room, room_pool.max_enemies_per_room)
-	target_count = clampi(target_count, 1, spawn_markers.size())
-
-	for i in range(target_count):
-		var enemy_scene := room_pool.pick_random_enemy()
-		if enemy_scene == null:
-			continue
-		var enemy := enemy_scene.instantiate() as EnemyBase
-		if enemy == null:
-			continue
-		current_room_instance.add_child(enemy)
-		enemy.global_position = spawn_markers[i].global_position
-		enemy.died.connect(_on_enemy_died)
-		active_enemies.append(enemy)
-		_alive_enemy_count += 1
-
-
-func _on_enemy_died(_enemy: EnemyBase) -> void:
-	if _is_room_cleared or _transitioning:
-		return
-	_alive_enemy_count = maxi(_alive_enemy_count - 1, 0)
-	if _alive_enemy_count <= 0:
-		_unlock_room_doors()
+	_unlock_room_doors()
 
 
 func _unlock_room_doors() -> void:
@@ -191,6 +182,4 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 		return
 	_transitioning = true
 	door_selected.emit(door, current_room_index + 1)
-	# For now move directly to the next random room.
-	# In the future, pause here for reward selection before calling load_next_random_room().
 	call_deferred(&"load_next_random_room")

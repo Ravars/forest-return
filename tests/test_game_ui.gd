@@ -28,15 +28,17 @@ func _run_tests() -> void:
 	# Player HP live binding
 	var tank := run_root.player as PlayerTank
 	_assert(is_equal_approx(ui.hud._hp_gauge.current_value, tank.health.max_health), "Player HP gauge initialized to max_health")
-	var sample_enemy := run_root.active_enemies[0]
-	tank.hurtbox.receive_hit(HitData.create(35.0, HitData.HitStrength.MID, 4.0, Vector3.BACK, sample_enemy))
+	tank.hurtbox.receive_hit(HitData.create(35.0, HitData.HitStrength.MID, 4.0, Vector3.BACK, run_root))
 	await _step_physics(1)
 	_assert(is_equal_approx(ui.hud._hp_gauge.current_value, tank.health.max_health - 35.0), "Player HP gauge updates live on damage")
 
+	# Trigger Wave 1 -> verify wave indicator in room code
+	run_root.wave_director.trigger_encounter_now()
+	await _step_physics(2)
+	_assert(ui.hud._room_label.text.contains("W1/"), "Room code shows active wave indicator (%s)" % ui.hud._room_label.text)
+
 	# Room clear -> context prompt shows -> enter door -> RM 02 & prompt hides
-	for enemy in run_root.active_enemies.duplicate():
-		if is_instance_valid(enemy) and not enemy.health.is_dead:
-			enemy.hurtbox.receive_hit(HitData.create(9999.0, HitData.HitStrength.HEAVY, 5.0, Vector3.FORWARD, tank))
+	run_root.force_win_current_room()
 	await _step_physics(3)
 	_assert(ui.hud._context_pill.visible, "Context prompt shows on room clear")
 	_assert_eq(ui.hud._context_pill.action_text, "CHOOSE EXIT DOOR", "Context prompt says CHOOSE EXIT DOOR")
@@ -47,7 +49,9 @@ func _run_tests() -> void:
 	_assert(not ui.hud._context_pill.visible, "Context prompt hides in new combat room")
 
 	# Player death -> ReabsorbedSummaryScreen appears with nemesis name
-	var killer := run_root.active_enemies[0]
+	var killer := (load("res://scenes/enemies/compactor/compactor.tscn") as PackedScene).instantiate() as CompactorEnemy
+	run_root.current_room_instance.add_child(killer)
+	await _step_physics(1)
 	var expected_killer_name := killer.stats.display_name.to_upper()
 	tank.hurtbox.receive_hit(HitData.create(9999.0, HitData.HitStrength.HEAVY, 6.0, Vector3.BACK, killer))
 	await _step_physics(2)

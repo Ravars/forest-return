@@ -7,9 +7,31 @@ extends Resource
 @export var avoid_repeating_last_room: bool = true
 
 @export_group("Encounters")
+## Resource-based multi-wave encounter presets (2-3 balanced waves per room).
+@export var encounter_pool: Array[RoomEncounterConfig] = []
+## Fallback flat enemy pool if encounter_pool is empty.
 @export var enemy_pool: Array[PackedScene] = []
 @export_range(1, 10, 1) var min_enemies_per_room: int = 3
 @export_range(1, 12, 1) var max_enemies_per_room: int = 5
+
+
+func pick_random_encounter(exclude_encounter: RoomEncounterConfig = null) -> RoomEncounterConfig:
+	if encounter_pool.is_empty():
+		return null
+	if encounter_pool.size() == 1:
+		return encounter_pool[0]
+
+	var candidates: Array[RoomEncounterConfig] = []
+	for enc in encounter_pool:
+		if enc == null:
+			continue
+		if exclude_encounter != null and enc == exclude_encounter:
+			continue
+		candidates.append(enc)
+
+	if candidates.is_empty():
+		return encounter_pool[randi() % encounter_pool.size()]
+	return candidates[randi() % candidates.size()]
 
 
 func pick_random_room(exclude_scene: PackedScene = null) -> PackedScene:
