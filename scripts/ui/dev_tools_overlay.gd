@@ -7,6 +7,7 @@ signal action_executed(action_name: StringName)
 
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
+const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
 
 @onready var _panel: PanelContainer = $Root/Panel
 @onready var _status_label: Label = $Root/Panel/Margin/VBox/StatusLabel
@@ -17,8 +18,10 @@ const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
 @onready var _btn_kill_player: Button = $Root/Panel/Margin/VBox/Buttons/BtnKillPlayer
 @onready var _btn_kill_enemies: Button = $Root/Panel/Margin/VBox/Buttons/BtnKillEnemies
 @onready var _btn_kill_boss: Button = $Root/Panel/Margin/VBox/Buttons/BtnKillBoss
+@onready var _btn_reroll_room: Button = $Root/Panel/Margin/VBox/Buttons/BtnRerollRoom
 @onready var _btn_next_room: Button = $Root/Panel/Margin/VBox/Buttons/BtnNextRoom
 @onready var _btn_boss_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnBossScene
+@onready var _btn_floor2_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor2Scene
 
 var is_open: bool = false
 
@@ -36,8 +39,10 @@ func _ready() -> void:
 	_btn_kill_player.pressed.connect(kill_player)
 	_btn_kill_enemies.pressed.connect(kill_all_enemies)
 	_btn_kill_boss.pressed.connect(kill_boss)
+	_btn_reroll_room.pressed.connect(reroll_current_room)
 	_btn_next_room.pressed.connect(load_new_random_room)
 	_btn_boss_scene.pressed.connect(load_boss_scene)
+	_btn_floor2_scene.pressed.connect(load_floor2_scene)
 	set_open(false)
 
 
@@ -152,12 +157,25 @@ func kill_boss() -> bool:
 	return true
 
 
+func reroll_current_room() -> void:
+	var manager := _find_room_run_manager()
+	if manager != null:
+		manager.reroll_current_room()
+		_set_status("Rerolled room #%d/%d (same index)" % [manager.current_room_index, manager.get_rooms_before_boss()])
+		action_executed.emit(&"reroll_current_room")
+		return
+	_set_status("No RoomRunManager in scene")
+
+
 func load_new_random_room() -> void:
 	var manager := _find_room_run_manager()
 	if manager != null:
-		manager.load_next_random_room()
-		_set_status("Loaded random room #%d" % manager.current_room_index)
-		action_executed.emit(&"load_new_random_room")
+		if manager.advance_room_or_boss():
+			_set_status("Cleared %d rooms — entering Boss Fight!" % manager.get_rooms_before_boss())
+			action_executed.emit(&"load_boss_scene")
+		else:
+			_set_status("Advanced to room #%d/%d" % [manager.current_room_index, manager.get_rooms_before_boss()])
+			action_executed.emit(&"load_new_random_room")
 		return
 	_set_status("Switching to Floor 1 Run...")
 	action_executed.emit(&"load_new_random_room")
@@ -170,6 +188,13 @@ func load_boss_scene() -> void:
 	action_executed.emit(&"load_boss_scene")
 	if get_tree() != null:
 		get_tree().change_scene_to_file(FLOOR1_BOSS_SCENE)
+
+
+func load_floor2_scene() -> void:
+	_set_status("Switching to Floor 2 Run...")
+	action_executed.emit(&"load_floor2_scene")
+	if get_tree() != null:
+		get_tree().change_scene_to_file(FLOOR2_RUN_SCENE)
 
 
 func _set_status(msg: String) -> void:

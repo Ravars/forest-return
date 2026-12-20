@@ -37,12 +37,37 @@ func _run_tests() -> void:
 	await _step_physics(3)
 	_assert(run_root.is_room_cleared(), "win_level() clears all waves and unlocks doors")
 
-	# Load New Random Room
+	# Reroll Current Room -> picks a different room WITHOUT changing current_room_index!
 	var prev_room := run_root.current_room_scene
+	dev.reroll_current_room()
+	await _step_physics(4)
+	_assert_eq(run_root.current_room_index, 1, "reroll_current_room() keeps room index at #1")
+	_assert(run_root.current_room_scene != prev_room, "reroll_current_room() picks a different room")
+
+	# Next Room / Boss (5-Room Rule) -> advances 1->2->3->4->5, then triggers Boss Fight on Room #5!
+	run_root.auto_change_scene_to_boss = false
+	var boss_requests: Array[String] = []
+	run_root.boss_transition_requested.connect(func(p: String) -> void:
+		boss_requests.append(p)
+	)
+	prev_room = run_root.current_room_scene
 	dev.load_new_random_room()
 	await _step_physics(4)
 	_assert_eq(run_root.current_room_index, 2, "load_new_random_room() advances to room #2")
 	_assert(run_root.current_room_scene != prev_room, "load_new_random_room() picks a different room")
+
+	# Advance to Room #5 and verify next call requests Boss Fight
+	dev.load_new_random_room() # -> #3
+	await _step_physics(2)
+	dev.load_new_random_room() # -> #4
+	await _step_physics(2)
+	dev.load_new_random_room() # -> #5
+	await _step_physics(2)
+	_assert_eq(run_root.current_room_index, 5, "Reached room #5 via DevTools")
+	_assert(boss_requests.is_empty(), "Did not jump to boss before clearing room #5")
+	dev.load_new_random_room() # On Room #5 -> triggers Boss!
+	await _step_physics(2)
+	_assert(boss_requests.size() == 1 and boss_requests[0] == DevToolsOverlay.FLOOR1_BOSS_SCENE, "load_new_random_room() on Room #5 follows 5-room rule and triggers Floor 1 Boss")
 
 	# Trigger Wave 1, wait for at least 1 enemy to land, then test kill_all_enemies()
 	run_root.wave_director.trigger_encounter_now()
@@ -77,6 +102,17 @@ func _run_tests() -> void:
 	_assert(boss_root.boss.health.is_dead, "kill_boss() kills HarvesterBoss even during intro")
 
 	boss_root.queue_free()
+	await _step_physics(2)
+
+	# --- 3. PlaytestMainMenu Floor 2 direct play button ---
+	var menu := (load("res://scenes/temp_playtest/playtest_main_menu.tscn") as PackedScene).instantiate() as PlaytestMainMenu
+	_assert(menu != null, "Loaded playtest_main_menu.tscn")
+	root.add_child(menu)
+	await _step_physics(2)
+	_assert(menu._btn_play_floor2 != null, "PlaytestMainMenu has BtnPlayFloor2 button")
+	_assert(menu._btn_play_floor2.text.contains("FLOOR 2"), "BtnPlayFloor2 labeled for Floor 2")
+	_assert(PlaytestMainMenu.FLOOR2_RUN_SCENE == "res://scenes/rooms/floor2_run.tscn", "FLOOR2_RUN_SCENE points to floor2_run.tscn")
+	menu.queue_free()
 
 	if _failures.is_empty():
 		print("=== ALL DEV TOOLS TESTS PASSED ===")

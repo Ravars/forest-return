@@ -23,10 +23,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -320.0
+offset_left = -336.0
 offset_top = 68.0
 offset_right = -24.0
-offset_bottom = 520.0
+offset_bottom = 604.0
 grow_horizontal = 0
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel"]
@@ -78,13 +78,21 @@ text = "Kill All Enemies"
 layout_mode = 2
 text = "Kill Boss"
 
+[node name="BtnRerollRoom" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+text = "Reroll Current Room (Same #)"
+
 [node name="BtnNextRoom" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
-text = "Load New Random Room"
+text = "Next Room / Boss (5-Room Rule)"
 
 [node name="BtnBossScene" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
-text = "Jump to Boss Fight"
+text = "Jump to Floor 1 Boss"
+
+[node name="BtnFloor2Scene" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+text = "Jump to Floor 2 Run"
 
 [node name="StatusLabel" type="Label" parent="Root/Panel/Margin/VBox"]
 layout_mode = 2

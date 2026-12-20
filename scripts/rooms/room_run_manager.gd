@@ -60,17 +60,45 @@ func load_next_random_room() -> void:
 		push_error("RoomRunManager: FloorRoomPool has no valid room scenes.")
 		return
 
-	load_room(next_scene)
+	load_room(next_scene, true)
 
 
-func load_room(room_scene: PackedScene) -> void:
+## Re-rolls the current room to a different random room without advancing current_room_index.
+func reroll_current_room() -> void:
+	if room_pool == null:
+		push_error("RoomRunManager: No FloorRoomPool assigned.")
+		return
+
+	var next_scene := room_pool.pick_random_room(current_room_scene)
+	if next_scene == null:
+		push_error("RoomRunManager: FloorRoomPool has no valid room scenes.")
+		return
+
+	load_room(next_scene, false)
+
+
+## Advances to the next random room, or transitions to the Boss Fight after clearing rooms_before_boss.
+## Returns true if transitioning to the Boss Fight.
+func advance_room_or_boss() -> bool:
+	if is_final_room_before_boss():
+		var boss_path := room_pool.boss_scene_path
+		boss_transition_requested.emit(boss_path)
+		if auto_change_scene_to_boss and get_tree() != null:
+			get_tree().call_deferred(&"change_scene_to_file", boss_path)
+		return true
+	load_next_random_room()
+	return false
+
+
+func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	if room_scene == null:
 		return
 
 	_transitioning = true
 	_clear_current_room()
 
-	current_room_index += 1
+	if increment_index or current_room_index <= 0:
+		current_room_index += 1
 	current_room_scene = room_scene
 	current_room_instance = room_scene.instantiate() as Node3D
 	room_container.add_child(current_room_instance)

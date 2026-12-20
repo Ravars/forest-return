@@ -53,7 +53,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.72, 0.65, 1)
 theme_override_font_sizes/font_size = 20
-text = "FIRST PLAYTEST BUILD  ·  FLOOR 1: THE TRASHBIN  (TEMPORARY MENU)"
+text = "PLAYTEST BUILD  ·  FLOOR 1: THE TRASHBIN  &  FLOOR 2: HYDROPONICS LABS"
 horizontal_alignment = 1
 
 [node name="ContentRow" type="HBoxContainer" parent="Margin/VBox"]
@@ -85,13 +85,19 @@ text = "START PLAYTEST"
 horizontal_alignment = 1
 
 [node name="BtnPlay" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "PLAY  (FLOOR 1 RUN)"
 
+[node name="BtnPlayFloor2" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "PLAY  (FLOOR 2: HYDROPONICS)"
+
 [node name="BtnBoss" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "BOSS FIGHT  (THE HARVESTER)"
@@ -138,8 +144,8 @@ text = "HOW TO PLAY"
 [node name="GoalBody" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "• Defeat all enemies in each random Floor 1 room to unlock the exit doors (beacons turn GREEN).
-• Walk into either unlocked exit door to move directly into the next random room.
+text = "• Defeat all waves in 5 random Floor 1 rooms to unlock the Boss Arena (The Harvester), then board the elevator to Floor 2!
+• Walk into an unlocked exit door (beacons turn GREEN) to advance to the next room.
 • Break enemy mechanics with Heavy hits: shatter Mulch-Spitter glass domes, crack rolling Scrap-Isopod shells, and bait Weed-Wacker charges into walls!"
 autowrap_mode = 2
 
@@ -169,5 +175,5 @@ text = "DEV TOOLS  (PLAYTEST TESTING MENU)"
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "• Press [F1] or [~] (Backquote) at any time in-game to open/close the Dev Tools panel.
-• Available actions: Restart Level, Win Level, Lose Level, Heal Player, Kill Player, Kill All Enemies, Kill Boss, Load New Random Room, and Jump to Boss Fight."
+• Available actions: Restart Level, Win Level, Lose Level, Heal Player, Kill Player, Kill All Enemies, Kill Boss, Reroll Current Room (same #), Next Room / Boss (5-room rule), Jump to Floor 1 Boss, and Jump to Floor 2."
 autowrap_mode = 2
