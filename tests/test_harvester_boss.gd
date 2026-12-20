@@ -141,6 +141,40 @@ func _run_tests() -> void:
 	_assert(saw_furnace_slam, "Transitions P2_VacuumPull_Loop -> P2_FurnaceSlam_Close")
 	_assert(saw_furnace_hitbox, "FurnaceRingHitbox3D activates during P2_FurnaceSlam_Close")
 
+	# 7b. Verify HomingScrapMissile descends to player chest height and actually damages PlayerTank!
+	player.hurtbox.invulnerable = false
+	player.health.current_health = player.health.max_health
+	player.global_position = boss.global_position + Vector3(0.0, 0.0, 5.5)
+	var hp_before_missile: float = player.health.current_health
+	var live_missile := boss.spawn_homing_missile(1)
+	_assert(live_missile != null, "Spawned live HomingScrapMissile for damage check")
+	for _i in range(90):
+		await _step_physics(1)
+		if player.health.current_health < hp_before_missile:
+			break
+	_assert(player.health.current_health < hp_before_missile, "HomingScrapMissile actually damaged PlayerTank (%.1f -> %.1f)" % [hp_before_missile, player.health.current_health])
+
+	# 7c. Verify Phase 2 HeatedGrateHazard damages PlayerTank when erupting!
+	player.hurtbox.invulnerable = false
+	var hp_before_grate: float = player.health.current_health
+	var grate := arena.heated_grates[0]
+	player.global_position = Vector3(grate.global_position.x, 0.0, grate.global_position.z)
+	grate.set_enabled(true)
+	grate._set_phase(HeatedGrateHazard.Phase.ERUPTING)
+	await _step_physics(3)
+	_assert(player.health.current_health < hp_before_grate, "HeatedGrateHazard actually damaged PlayerTank (%.1f -> %.1f)" % [hp_before_grate, player.health.current_health])
+
+	# 7d. Verify Vacuum Pull VFX activates and spawns inward wind lines!
+	boss.state_machine.transition_to(&"P2_VacuumPull_Loop", {}, true)
+	await _step_physics(12)
+	_assert(boss.vacuum_vfx != null and boss.vacuum_vfx.is_vacuum_active(), "HarvesterVacuumVFX active during P2_VacuumPull_Loop")
+	var found_wind_vfx := false
+	for child in arena.boss_room.get_children():
+		if String(child.name).begins_with("VacuumWindLine") or String(child.name).begins_with("VacuumScrapDebris"):
+			found_wind_vfx = true
+			break
+	_assert(found_wind_vfx, "Vacuum Pull spawned inward wind-lines / scrap debris VFX")
+
 	# 8. Boss Defeat -> Death_PlantLiberation -> Shuts off grates & unlocks Floor 2 Elevator!
 	boss.hurtbox.receive_hit(HitData.create(9999.0, HitData.HitStrength.HEAVY, 10.0, Vector3.FORWARD, player))
 	await _step_physics(4)

@@ -25,6 +25,8 @@ func enter(_context: Dictionary = {}) -> void:
 		true
 	)
 	boss.phase2_started.emit()
+	if boss.vacuum_vfx != null:
+		boss.vacuum_vfx.play_open_furnace_blast()
 	boss.emit_vfx_event(&"phase2_open_furnace", {
 		"blast_color": Color.html("#FFF08A"),
 		"vent_color": Color.html("#FF4D00"),

@@ -37,6 +37,8 @@ func physics_update(delta: float) -> void:
 		_hitbox_triggered = true
 		var hit_data := HitData.create(data.furnace_slam_damage, HitData.HitStrength.HEAVY, data.furnace_slam_knockback, Vector3.ZERO, boss)
 		boss.furnace_ring_hitbox.activate(hit_data)
+		if boss.vacuum_vfx != null:
+			boss.vacuum_vfx.play_furnace_slam_burst()
 		boss.emit_vfx_event(&"furnace_slam_fire_ring", {"color": Color.html("#FF4D00")})
 
 	if boss.furnace_ring_hitbox.is_active() and _elapsed >= data.furnace_slam_hitbox_end:

@@ -23,6 +23,7 @@ signal plant_liberated(boss: HarvesterBoss)
 var current_phase: int = 1
 var pending_phase2_transition: bool = false
 var poise_accumulated: float = 0.0
+var vacuum_vfx: HarvesterVacuumVFX = null
 
 
 func _on_enemy_ready() -> void:
@@ -42,6 +43,10 @@ func _on_enemy_ready() -> void:
 	deactivate_all_attack_hitboxes()
 	set_crane_decal_visible(false)
 	set_furnace_ring_decal_visible(false)
+
+	vacuum_vfx = HarvesterVacuumVFX.new()
+	vacuum_vfx.name = "HarvesterVacuumVFX"
+	add_child(vacuum_vfx)
 
 	ai.setup(self)
 
@@ -161,6 +166,8 @@ func _on_health_died(killing_hit: HitData) -> void:
 	deactivate_all_attack_hitboxes()
 	set_crane_decal_visible(false)
 	set_furnace_ring_decal_visible(false)
+	if vacuum_vfx != null:
+		vacuum_vfx.set_vacuum_active(false)
 	if state_machine.has_state(&"Death_PlantLiberation"):
 		state_machine.transition_to(&"Death_PlantLiberation", {"hit_data": killing_hit}, true)
 	died.emit(self)

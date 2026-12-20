@@ -26,7 +26,7 @@ radius = 0.14
 height = 0.28
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_missile"]
-radius = 0.36
+radius = 0.45
 
 [node name="HomingScrapMissile" type="Node3D"]
 script = ExtResource("1_missile")

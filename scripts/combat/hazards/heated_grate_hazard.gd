@@ -26,6 +26,7 @@ var _timer: float = 0.0
 var _hitbox: Hitbox3D = null
 var _glow_mesh: MeshInstance3D = null
 var _glow_material: StandardMaterial3D = null
+var _hit_player_this_eruption: bool = false
 
 
 func _ready() -> void:
@@ -64,6 +65,9 @@ func _physics_process(delta: float) -> void:
 	if not enabled:
 		return
 
+	if current_phase == Phase.ERUPTING and not _hit_player_this_eruption:
+		_check_standing_player_hit()
+
 	_timer -= delta
 	if _timer > 0.0:
 		return
@@ -82,10 +86,12 @@ func _physics_process(delta: float) -> void:
 
 func _set_phase(new_phase: Phase) -> void:
 	current_phase = new_phase
+	_hit_player_this_eruption = false
 	if _hitbox != null:
 		if new_phase == Phase.ERUPTING:
 			var hit_data := HitData.create(_damage, HitData.HitStrength.MID, 6.0, Vector3.ZERO, _owner_entity)
 			_hitbox.activate(hit_data)
+			_check_standing_player_hit()
 		else:
 			_hitbox.deactivate()
 
@@ -103,6 +109,29 @@ func _set_phase(new_phase: Phase) -> void:
 	phase_changed.emit(new_phase)
 
 
+func _check_standing_player_hit() -> void:
+	if _hit_player_this_eruption or get_tree() == null:
+		return
+	var half_x := grate_size.x * 0.5
+	var half_z := grate_size.z * 0.5
+	for node in get_tree().get_nodes_in_group(&"player"):
+		if not (node is Node3D):
+			continue
+		var p := node as Node3D
+		var local_delta := p.global_position - global_position
+		if absf(local_delta.x) <= half_x and absf(local_delta.z) <= half_z and local_delta.y >= -0.2 and local_delta.y <= grate_size.y + 0.5:
+			var hurtbox := p.get_node_or_null("Hurtbox3D") as Hurtbox3D
+			if hurtbox != null and not hurtbox.invulnerable:
+				var push_dir := Vector3(local_delta.x, 0.0, local_delta.z)
+				push_dir = push_dir.normalized() if push_dir.length_squared() > 0.001 else Vector3.BACK
+				var hd := HitData.create(_damage, HitData.HitStrength.MID, 6.0, push_dir, _owner_entity)
+				if hurtbox.receive_hit(hd):
+					_hit_player_this_eruption = true
+					if _hitbox != null:
+						_hitbox.deactivate()
+					return
+
+
 func _build_hitbox() -> void:
 	_hitbox = Hitbox3D.new()
 	_hitbox.name = "GrateHitbox3D"
@@ -116,6 +145,9 @@ func _build_hitbox() -> void:
 	col.shape = box
 	col.position = Vector3(0.0, grate_size.y * 0.5, 0.0)
 	_hitbox.add_child(col)
+	_hitbox.hit_landed.connect(func(_hb: Hurtbox3D, _hd: HitData) -> void:
+		_hit_player_this_eruption = true
+	)
 	add_child(_hitbox)
 
 

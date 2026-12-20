@@ -13,11 +13,15 @@ func enter(_context: Dictionary = {}) -> void:
 	boss.movement.halt_immediately()
 	boss.ai.start_vacuum_cooldown()
 	boss.anim_controller.play(&"P2_VacuumPull_Loop", 0.06, 1.0, true)
+	if boss.vacuum_vfx != null:
+		boss.vacuum_vfx.set_vacuum_active(true)
 	boss.emit_vfx_event(&"vacuum_pull_start", {"color": Color.html("#FF4D00")})
 
 
 func exit() -> void:
 	var boss := enemy as HarvesterBoss
+	if boss.vacuum_vfx != null:
+		boss.vacuum_vfx.set_vacuum_active(false)
 	boss.emit_vfx_event(&"vacuum_pull_end", {})
 
 
