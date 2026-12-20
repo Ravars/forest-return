@@ -1,0 +1,124 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/sap_siphon_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/sap_siphon/sap_siphon_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/sap_siphon/sap_siphon_tether.tres" id="3_tether"]
+[ext_resource type="PackedScene" path="res://assets/enemies/sap_siphon/07_TheSapSiphon.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/sap_siphon_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/states/sap_siphon_idle_hover_state.gd" id="13_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/states/sap_siphon_move_glide_state.gd" id="14_glide"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/states/sap_siphon_move_flee_state.gd" id="15_flee"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/states/sap_siphon_tether_windup_state.gd" id="16_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/states/sap_siphon_tether_channel_loop_state.gd" id="17_channel"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/states/sap_siphon_tether_break_stagger_state.gd" id="18_break"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/states/sap_siphon_glass_crack_stagger_state.gd" id="19_crack"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/states/sap_siphon_hit_react_state.gd" id="20_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/states/sap_siphon_death_healing_mist_state.gd" id="21_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.45
+height = 1.45
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.05, 1.5, 1.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spotlight"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.172549, 0.94902, 0.701961, 0.28)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_spotlight"]
+material = SubResource("StandardMaterial3D_spotlight")
+top_radius = 0.35
+bottom_radius = 0.85
+height = 0.55
+radial_segments = 18
+
+[node name="SapSiphon" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+tether_data = ExtResource("3_tether")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="FloorSpotlight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_spotlight")
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "SapSiphon_"
+looping_clips = Array[StringName]([&"Idle_Hover", &"Move_Glide", &"Move_Flee", &"Tether_ChannelLoop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="SapSiphonAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle_Hover")
+
+[node name="Idle_Hover" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("13_idle")
+
+[node name="Move_Glide" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_glide")
+
+[node name="Move_Flee" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_flee")
+
+[node name="Tether_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_windup")
+
+[node name="Tether_ChannelLoop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_channel")
+
+[node name="Tether_BreakStagger" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_break")
+
+[node name="GlassCrack_Stagger" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_crack")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_hit")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("21_death")

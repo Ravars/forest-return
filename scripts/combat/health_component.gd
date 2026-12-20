@@ -53,6 +53,17 @@ func apply_damage(hit_data: HitData) -> float:
 	return amount
 
 
+func heal(amount: float) -> float:
+	if is_dead or amount <= 0.0:
+		return 0.0
+	var previous := current_health
+	current_health = minf(current_health + amount, max_health)
+	var gained := current_health - previous
+	if gained > 0.0:
+		health_changed.emit(current_health, max_health)
+	return gained
+
+
 func get_health_ratio() -> float:
 	if max_health <= 0.0:
 		return 0.0

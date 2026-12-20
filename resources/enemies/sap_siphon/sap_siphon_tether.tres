@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SapSiphonTetherData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sap_siphon/sap_siphon_tether_data.gd" id="1_tether"]
+
+[resource]
+script = ExtResource("1_tether")
+tether_range = 8.0
+tether_break_range = 11.5
+windup_duration = 0.5
+break_stagger_duration = 0.5
+glass_crack_stagger_duration = 0.45
+tether_cooldown = 1.8
+ally_damage_multiplier = 0.55
+cracked_ally_damage_multiplier = 0.75
+ally_regen_per_sec = 3.5
+flee_trigger_distance = 4.2
+flee_safe_distance = 7.2
+flee_speed_multiplier = 1.35
+cracked_speed_multiplier = 0.85
+healing_mist_amount = 20.0
+healing_mist_radius = 2.6
+healing_mist_duration = 5.5
