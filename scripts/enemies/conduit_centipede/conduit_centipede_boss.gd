@@ -7,7 +7,9 @@ extends EnemyBase
 
 signal phase2_started
 signal segment_broken(broken_count: int)
+@warning_ignore("unused_signal")
 signal poise_broken
+@warning_ignore("unused_signal")
 signal plant_liberated(boss: ConduitCentipedeBoss)
 
 const COLOR_SAP_MINT := Color(0.301961, 1.0, 0.745098, 1.0) # #4DFFBE

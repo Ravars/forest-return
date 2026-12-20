@@ -4,9 +4,12 @@ extends EnemyBase
 ## 2-phase boss with 12 animation-driven states, poise-break Stagger_Overheat,
 ## Phase 2 Open Furnace + Vacuum Pull + Heated Floor, and Plant Liberation ending.
 
+@warning_ignore("unused_signal")
 signal phase2_started
+@warning_ignore("unused_signal")
 signal poise_broken
 signal missile_launched(missile: HomingScrapMissile)
+@warning_ignore("unused_signal")
 signal plant_liberated(boss: HarvesterBoss)
 
 @export var boss_data: HarvesterBossData

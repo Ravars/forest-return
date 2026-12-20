@@ -7,6 +7,7 @@ extends CharacterBody3D
 
 signal combat_vfx_event(event_name: StringName, payload: Dictionary)
 signal hit_stop_requested(duration: float)
+@warning_ignore("unused_signal")
 signal charge_progress_changed(ratio: float)
 signal player_died
 

@@ -97,8 +97,8 @@ func clear_trade_preview() -> void:
 	_seed_counter.clear_preview()
 
 
-func set_context_prompt(key_glyph: String, action_text: String, is_visible: bool = true) -> void:
-	_context_pill.visible = is_visible
+func set_context_prompt(key_glyph: String, action_text: String, show_prompt: bool = true) -> void:
+	_context_pill.visible = show_prompt
 	_context_pill.key_text = key_glyph
 	_context_pill.action_text = action_text
 

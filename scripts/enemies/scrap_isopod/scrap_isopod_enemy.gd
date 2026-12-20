@@ -4,7 +4,9 @@ extends EnemyBase
 ## Thin scene coordinator wiring RollData, RollHitbox3D, frontal deflection armor,
 ## pinball ricochet session state, and ScrapIsopodAIController.
 
+@warning_ignore("unused_signal")
 signal shell_cracked
+@warning_ignore("unused_signal")
 signal wall_bounced(bounce_count: int, new_direction: Vector3)
 signal hit_deflected_clang(hit_data: HitData)
 
