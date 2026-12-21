@@ -1,0 +1,226 @@
+class_name EnemyAudioController
+extends Node3D
+## Spatial 3D audio controller for Forest Return enemies & bosses.
+## Auto-attaches via EnemyBase and reacts to state_machine.state_changed,
+## hurtbox.hit_deflected, health.damaged, and health.died.
+
+const MAX_DISTANCE := 34.0
+const DEFAULT_POOL_SIZE := 4
+
+# Shared fallback cues
+const SFX_SHARED_ROBOT_DEATH := preload("res://assets/audio/shared/shared_robot_death.wav")
+const SFX_SHARED_DEFLECT := preload("res://assets/audio/shared/shared_armor_deflect.wav")
+const SFX_SHARED_SPAWN := preload("res://assets/audio/shared/shared_enemy_spawn.wav")
+const SFX_SHARED_GLASS_SHATTER := preload("res://assets/audio/shared/shared_glass_shatter.wav")
+
+# Exact state -> audio cue maps per archetype.
+# Prefix "loop:" plays on the dedicated looping AudioStreamPlayer3D until state exits.
+const ARCHETYPE_MAP := {
+	"compactor": {
+		&"Attack_Telegraph": "res://assets/audio/enemies_f1/compactor/compactor_telegraph_snap.wav",
+		&"Attack_LeapBite": "res://assets/audio/enemies_f1/compactor/compactor_bite_impact.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
+		&"Death": "res://assets/audio/enemies_f1/compactor/compactor_death.wav",
+	},
+	"weed_wacker": {
+		&"Charge_Windup": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_windup.wav",
+		&"Charge_Run": "loop:res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_loop.wav",
+		&"Charge_Brake": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_brake.wav",
+		&"WallCrash_Impact": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_wallcrash.wav",
+		&"WallCrash_StunLoop": "loop:res://assets/audio/enemies_f1/weed_wacker/weedwacker_stun_loop.wav",
+		&"Death": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_death.wav",
+	},
+	"mulch_spitter": {
+		&"Attack_Windup": "res://assets/audio/enemies_f1/mulch_spitter/mulchspitter_lob_windup.wav",
+		&"Attack_Lob": "res://assets/audio/enemies_f1/mulch_spitter/mulchspitter_lob_fire.wav",
+		&"DomeBreak_Stagger": "res://assets/audio/enemies_f1/mulch_spitter/mulchspitter_dome_break.wav",
+		&"Death": "res://assets/audio/enemies_f1/mulch_spitter/mulchspitter_death.wav",
+	},
+	"scrap_isopod": {
+		&"Curl_Enter": "res://assets/audio/enemies_f1/scrap_isopod/isopod_curl_enter.wav",
+		&"Roll_AttackLoop": "loop:res://assets/audio/enemies_f1/scrap_isopod/isopod_roll_loop.wav",
+		&"Roll_WallBounce": "res://assets/audio/enemies_f1/scrap_isopod/isopod_wall_bounce.wav",
+		&"Roll_Deflect": "res://assets/audio/enemies_f1/scrap_isopod/isopod_deflect_clang.wav",
+		&"Uncurl_DizzyLoop": "loop:res://assets/audio/enemies_f1/scrap_isopod/isopod_uncurl_dizzy.wav",
+		&"Death": "res://assets/audio/enemies_f1/scrap_isopod/isopod_death.wav",
+	},
+	"care_pod": {
+		&"Hop_Takeoff": "res://assets/audio/enemies_f1/care_pod/carepod_hop_takeoff.wav",
+		&"Hop_Land": "res://assets/audio/enemies_f1/care_pod/carepod_hop_land.wav",
+		&"Nova_PlantWindup": "res://assets/audio/enemies_f1/care_pod/carepod_nova_windup.wav",
+		&"Nova_Burst": "res://assets/audio/enemies_f1/care_pod/carepod_nova_burst.wav",
+		&"Death": "res://assets/audio/enemies_f1/care_pod/carepod_death.wav",
+	},
+	"harvester": {
+		&"Intro_Awaken": "res://assets/audio/bosses/harvester/harvester_intro_awaken.wav",
+		&"Idle": "loop:res://assets/audio/bosses/harvester/harvester_idle_furnace.wav",
+		&"Move_TreadRoll": "loop:res://assets/audio/bosses/harvester/harvester_tread_roll.wav",
+		&"P1_CraneSweep_Windup": "res://assets/audio/bosses/harvester/harvester_crane_windup.wav",
+		&"P1_CraneSweep_Slash": "res://assets/audio/bosses/harvester/harvester_crane_slash.wav",
+		&"P1_CrusherSlam": "res://assets/audio/bosses/harvester/harvester_crusher_slam.wav",
+		&"P1_MissileBarrage": "res://assets/audio/bosses/harvester/harvester_missile_launch.wav",
+		&"P2_Transition_OpenFurnace": "res://assets/audio/bosses/harvester/harvester_p2_open_furnace.wav",
+		&"P2_VacuumPull_Loop": "loop:res://assets/audio/bosses/harvester/harvester_p2_vacuum_loop.wav",
+		&"P2_FurnaceSlam_Close": "res://assets/audio/bosses/harvester/harvester_p2_slam_close.wav",
+		&"Stagger_Overheat": "res://assets/audio/bosses/harvester/harvester_stagger_overheat.wav",
+		&"Death_PlantLiberation": "res://assets/audio/bosses/harvester/harvester_death_liberation.wav",
+	},
+	"pruner": {
+		&"Idle": "loop:res://assets/audio/enemies_f2/pruner/pruner_idle_hydraulic.wav",
+		&"DashSlash_DoubleSnap": "res://assets/audio/enemies_f2/pruner/pruner_doublesnap_cue.wav",
+		&"DashSlash_XCross": "res://assets/audio/enemies_f2/pruner/pruner_dash_xslash.wav",
+		&"DashSlash_BladeLock": "res://assets/audio/enemies_f2/pruner/pruner_bladelock.wav",
+		&"QuickSnip_Melee": "res://assets/audio/enemies_f2/pruner/pruner_quicksnip.wav",
+		&"Hit_React": "res://assets/audio/enemies_f2/pruner/pruner_hit.wav",
+		&"Death": "res://assets/audio/enemies_f2/pruner/pruner_death.wav",
+	},
+	"sap_siphon": {
+		&"Idle_Hover": "loop:res://assets/audio/enemies_f2/sap_siphon/siphon_hover_loop.wav",
+		&"Tether_Windup": "res://assets/audio/enemies_f2/sap_siphon/siphon_tether_windup.wav",
+		&"Tether_ChannelLoop": "loop:res://assets/audio/enemies_f2/sap_siphon/siphon_tether_loop.wav",
+		&"Tether_BreakStagger": "res://assets/audio/enemies_f2/sap_siphon/siphon_tether_break.wav",
+		&"GlassCrack_Stagger": "res://assets/audio/enemies_f2/sap_siphon/siphon_glass_crack.wav",
+		&"Death": "res://assets/audio/enemies_f2/sap_siphon/siphon_death_mist.wav",
+	},
+	"bark_golem": {
+		&"Move_Stomp": "loop:res://assets/audio/enemies_f2/bark_golem/barkgolem_stomp.wav",
+		&"Block_Hit": "res://assets/audio/enemies_f2/bark_golem/barkgolem_block_hit.wav",
+		&"ShieldBreak_Stagger": "res://assets/audio/enemies_f2/bark_golem/barkgolem_shield_break.wav",
+		&"Slam_Windup": "res://assets/audio/enemies_f2/bark_golem/barkgolem_slam_windup.wav",
+		&"Slam_Impact": "res://assets/audio/enemies_f2/bark_golem/barkgolem_slam_impact.wav",
+		&"ShieldBash_Swipe": "res://assets/audio/enemies_f2/bark_golem/barkgolem_shield_bash.wav",
+		&"Death": "res://assets/audio/enemies_f2/bark_golem/barkgolem_death_liberation.wav",
+	},
+}
+
+var _enemy: EnemyBase = null
+var _archetype_key: String = ""
+var _state_map: Dictionary = {}
+var _stream_cache: Dictionary = {}
+var _players: Array[AudioStreamPlayer3D] = []
+var _player_idx: int = 0
+var _loop_player: AudioStreamPlayer3D = null
+var _current_loop_path: String = ""
+
+
+func setup(enemy: EnemyBase) -> void:
+	_enemy = enemy
+	_archetype_key = _detect_archetype(enemy)
+	_state_map = ARCHETYPE_MAP.get(_archetype_key, {})
+
+	_build_players()
+
+	if enemy.state_machine != null and not enemy.state_machine.state_changed.is_connected(_on_state_changed):
+		enemy.state_machine.state_changed.connect(_on_state_changed)
+	if enemy.hurtbox != null and not enemy.hurtbox.hit_deflected.is_connected(_on_hit_deflected):
+		enemy.hurtbox.hit_deflected.connect(_on_hit_deflected)
+	if enemy.health != null and not enemy.health.died.is_connected(_on_died):
+		enemy.health.died.connect(_on_died)
+
+	# Play spawn cue for regular enemies (Harvester uses its own Intro_Awaken state).
+	if _archetype_key != "harvester" and _archetype_key != "centipede" and _archetype_key != "glasshouse":
+		call_deferred("_play_spawn_sfx")
+
+
+func _play_spawn_sfx() -> void:
+	_play_stream(SFX_SHARED_SPAWN, -3.5, randf_range(0.92, 1.08), &"SFX")
+
+
+func _detect_archetype(enemy: EnemyBase) -> String:
+	var src := (enemy.scene_file_path + " " + enemy.name).to_lower()
+	for key in ARCHETYPE_MAP.keys():
+		if src.contains(String(key)):
+			return String(key)
+	return ""
+
+
+func _build_players() -> void:
+	for i in range(DEFAULT_POOL_SIZE):
+		var p := _make_player3d()
+		add_child(p)
+		_players.append(p)
+	_loop_player = _make_player3d()
+	_loop_player.volume_db = -4.0
+	add_child(_loop_player)
+
+
+func _make_player3d() -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+	p.max_distance = MAX_DISTANCE
+	p.unit_size = 7.5
+	p.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
+	return p
+
+
+func _on_state_changed(_from_state: StringName, to_state: StringName) -> void:
+	if not _state_map.has(to_state):
+		_stop_loop()
+		return
+	var entry: String = String(_state_map[to_state])
+	if entry.begins_with("loop:"):
+		_start_loop(entry.substr(5))
+	else:
+		_stop_loop()
+		var vol := 0.0 if _archetype_key == "harvester" else -2.0
+		_play_path(entry, vol, randf_range(0.93, 1.07))
+
+
+func _on_hit_deflected(_hit_data: HitData) -> void:
+	_play_stream(SFX_SHARED_DEFLECT, -1.5, randf_range(0.94, 1.06), &"Impacts")
+
+
+func _on_died(_killing_hit: HitData) -> void:
+	_stop_loop()
+	# Only use shared fallback when this enemy archetype has no custom Death cue.
+	if not _state_map.has(&"Death") and not _state_map.has(&"Death_PlantLiberation"):
+		_play_stream(SFX_SHARED_ROBOT_DEATH, -2.0, randf_range(0.93, 1.07), &"Impacts")
+
+
+func _play_path(res_path: String, volume_db: float, pitch: float) -> void:
+	var stream := _load_cached(res_path)
+	if stream != null:
+		_play_stream(stream, volume_db, pitch, &"SFX")
+
+
+func _play_stream(stream: AudioStream, volume_db: float, pitch: float, bus_name: StringName) -> void:
+	if _players.is_empty() or stream == null:
+		return
+	var p := _players[_player_idx % _players.size()]
+	_player_idx += 1
+	p.stream = stream
+	p.volume_db = volume_db
+	p.pitch_scale = pitch
+	p.bus = bus_name if AudioServer.get_bus_index(bus_name) >= 0 else &"Master"
+	p.play()
+
+
+func _start_loop(res_path: String) -> void:
+	if _loop_player == null:
+		return
+	if _current_loop_path == res_path and _loop_player.playing:
+		return
+	var stream := _load_cached(res_path)
+	if stream == null:
+		return
+	if stream is AudioStreamWAV:
+		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+	_current_loop_path = res_path
+	_loop_player.stream = stream
+	_loop_player.play()
+
+
+func _stop_loop() -> void:
+	if _loop_player != null and _loop_player.playing:
+		_loop_player.stop()
+	_current_loop_path = ""
+
+
+func _load_cached(res_path: String) -> AudioStream:
+	if _stream_cache.has(res_path):
+		return _stream_cache[res_path] as AudioStream
+	if not ResourceLoader.exists(res_path):
+		return null
+	var res := load(res_path) as AudioStream
+	_stream_cache[res_path] = res
+	return res

@@ -1,11 +1,14 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3 uid="uid://b7dokgugyfjve"]
 
-[ext_resource type="Script" path="res://scripts/rooms/harvester_boss_arena_controller.gd" id="1_ctrl"]
+[ext_resource type="Script" uid="uid://ih4ntq0et5ac" path="res://scripts/rooms/harvester_boss_arena_controller.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/harvester/harvester_boss.tscn" id="2_boss"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_boss_harvester.tscn" id="3_room"]
-[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="4_player"]
-[ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="5_cam"]
+[ext_resource type="PackedScene" uid="uid://bg1xp8kbrhd4r" path="res://scenes/player/tank/player_tank.tscn" id="4_player"]
+[ext_resource type="Script" uid="uid://c0kg3r46362op" path="res://scripts/camera/isometric_follow_camera.gd" id="5_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="6_ui"]
+[ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="7_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_floor1_trashbin.wav" id="8_amb"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_boss_harvester.wav" id="9_music"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_boss"]
 sky_top_color = Color(0.2, 0.16, 0.14, 1)
@@ -26,26 +29,31 @@ ambient_light_sky_contribution = 0.55
 ambient_light_energy = 0.85
 tonemap_mode = 2
 
-[node name="Floor1BossFight" type="Node3D"]
+[node name="Floor1BossFight" type="Node3D" unique_id=756902350]
 script = ExtResource("1_ctrl")
 boss_scene = ExtResource("2_boss")
-boss_room_path = NodePath("RoomBoss_Harvester")
-player_path = NodePath("PlayerTank")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1186141215]
 environment = SubResource("Environment_boss")
 
-[node name="RoomBoss_Harvester" parent="." instance=ExtResource("3_room")]
+[node name="RoomBoss_Harvester" parent="." unique_id=1553433637 instance=ExtResource("3_room")]
 
-[node name="PlayerTank" parent="." instance=ExtResource("4_player")]
+[node name="PlayerTank" parent="." unique_id=765094399 instance=ExtResource("4_player")]
 
-[node name="IsometricCamera" type="Camera3D" parent="."]
+[node name="IsometricCamera" type="Camera3D" parent="." unique_id=879073063]
 fov = 44.0
 script = ExtResource("5_cam")
 target_path = NodePath("../PlayerTank")
 offset = Vector3(0, 14.5, 13.5)
 
-[node name="GameUI" parent="." instance=ExtResource("6_ui")]
+[node name="GameUI" parent="." unique_id=959589845 instance=ExtResource("6_ui")]
 player_path = NodePath("../PlayerTank")
 boss_arena_path = NodePath("..")
 default_room_code = "FL-01 · BOSS"
+
+[node name="RoomAudioDirector" type="Node" parent="."]
+script = ExtResource("7_audio")
+ambience_stream = ExtResource("8_amb")
+music_stream = ExtResource("9_music")
+ambience_volume_db = -11.0
+music_volume_db = -9.0

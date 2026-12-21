@@ -11,6 +11,7 @@ signal died(enemy: EnemyBase)
 @export var model_root_path: NodePath = ^"Visuals"
 @export var show_overhead_health_bar: bool = true
 @export var show_floating_damage_numbers: bool = true
+@export var enable_spatial_audio: bool = true
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var movement: EnemyMovement = $EnemyMovement
@@ -23,6 +24,7 @@ signal died(enemy: EnemyBase)
 
 var model_root: Node3D = null
 var overhead_health_bar: EnemyHealthBar3D = null
+var audio_controller: EnemyAudioController = null
 var _attack_cooldown_remaining: float = 0.0
 var _state_delay_remaining: float = 0.0
 
@@ -54,6 +56,8 @@ func _ready() -> void:
 	_on_enemy_ready()
 	if show_overhead_health_bar:
 		_setup_overhead_health_bar()
+	if enable_spatial_audio:
+		_setup_audio_controller()
 	if not state_machine.state_changed.is_connected(_on_state_machine_changed):
 		state_machine.state_changed.connect(_on_state_machine_changed)
 	state_machine.setup(self)
@@ -143,6 +147,15 @@ func _setup_overhead_health_bar() -> void:
 	add_child(overhead_health_bar)
 	overhead_health_bar.position = Vector3(0.0, _estimate_overhead_y(), 0.0)
 	overhead_health_bar.bind_health(health)
+
+
+func _setup_audio_controller() -> void:
+	if audio_controller != null:
+		return
+	audio_controller = EnemyAudioController.new()
+	audio_controller.name = "EnemyAudioController"
+	add_child(audio_controller)
+	audio_controller.setup(self)
 
 
 func _estimate_overhead_y() -> float:

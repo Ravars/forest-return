@@ -26,6 +26,8 @@ const SFX_IMPACT_HEAVY := preload("res://assets/audio/shared/shared_maul_impact_
 const SFX_ARMOR_DEFLECT := preload("res://assets/audio/shared/shared_armor_deflect.wav")
 const SFX_PLAYER_SPAWN := preload("res://assets/audio/shared/shared_player_spawn.wav")
 const SFX_REBIRTH_RISE := preload("res://assets/audio/player/tank/tank_rebirth_rise.wav")
+const SFX_FOOTSTEP := preload("res://assets/audio/player/tank/tank_footstep_wood.wav")
+const SFX_CHARGE_LOOP := preload("res://assets/audio/player/tank/tank_heavy_charge_loop.wav")
 
 const COLOR_SAP_EMERALD := Color("#4DFF33")
 const COLOR_SPIRIT_CYAN := Color("#66FFF0")
@@ -43,6 +45,8 @@ var _base_visuals_scale: Vector3 = Vector3.ONE
 var _squash_tween: Tween = null
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_index: int = 0
+var _charge_loop_player: AudioStreamPlayer = null
+var _footstep_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -66,6 +70,19 @@ func _ready() -> void:
 	_create_charge_ring()
 	_create_sfx_pool()
 	_play_sfx(SFX_REBIRTH_RISE if _player.start_with_rebirth else SFX_PLAYER_SPAWN, -2.5, 1.0, &"SFX")
+
+
+func _process(delta: float) -> void:
+	if _player == null or not enable_sfx:
+		return
+	var state := _player.state_machine.current_state
+	if state != null and state.name == &"Move_Run":
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			_footstep_timer = 0.36
+			_play_sfx(SFX_FOOTSTEP, -8.5, randf_range(0.90, 1.10), &"Foley")
+	else:
+		_footstep_timer = 0.08
 
 
 func _exit_tree() -> void:
@@ -114,7 +131,13 @@ func _on_charge_progress_changed(ratio: float) -> void:
 	if ratio <= 0.01:
 		_charge_ring.visible = false
 		_charge_ready_played = false
+		if _charge_loop_player != null and _charge_loop_player.playing:
+			_charge_loop_player.stop()
 		return
+	if _charge_loop_player != null and not _charge_loop_player.playing:
+		_charge_loop_player.play()
+	if _charge_loop_player != null:
+		_charge_loop_player.pitch_scale = lerpf(0.88, 1.28, ratio)
 	if ratio >= 0.99 and not _charge_ready_played:
 		_charge_ready_played = true
 		_play_sfx(SFX_CHARGE_READY, -3.0, 1.0, &"SFX")
@@ -429,6 +452,14 @@ func _create_sfx_pool() -> void:
 		p.bus = &"SFX"
 		add_child(p)
 		_sfx_players.append(p)
+	_charge_loop_player = AudioStreamPlayer.new()
+	var loop_stream := SFX_CHARGE_LOOP
+	if loop_stream is AudioStreamWAV:
+		(loop_stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+	_charge_loop_player.stream = loop_stream
+	_charge_loop_player.volume_db = -9.0
+	_charge_loop_player.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
+	add_child(_charge_loop_player)
 
 
 func _play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0, bus_name: StringName = &"SFX") -> void:

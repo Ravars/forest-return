@@ -1,10 +1,13 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/room_run_manager.gd" id="1_manager"]
 [ext_resource type="Resource" path="res://resources/rooms/floor1_room_pool.tres" id="2_pool"]
 [ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="3_player"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
+[ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="6_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_floor1_trashbin.wav" id="7_amb"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_floor1_combat.wav" id="8_music"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_trashbin"]
 sky_top_color = Color(0.22, 0.21, 0.18, 1)
@@ -45,3 +48,10 @@ target_path = NodePath("../PlayerTank")
 [node name="GameUI" parent="." instance=ExtResource("5_ui")]
 player_path = NodePath("../PlayerTank")
 room_run_manager_path = NodePath("..")
+
+[node name="RoomAudioDirector" type="Node" parent="."]
+script = ExtResource("6_audio")
+ambience_stream = ExtResource("7_amb")
+music_stream = ExtResource("8_music")
+ambience_volume_db = -10.0
+music_volume_db = -10.0
