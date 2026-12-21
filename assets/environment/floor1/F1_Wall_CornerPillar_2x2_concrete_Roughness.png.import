@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cuwgh1tki0l87"
 path.s3tc="res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Roughness.png-4f4949c7b5cf66f57510319dc9a2d346.s3tc.ctex"
+path.etc2="res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Roughness.png-4f4949c7b5cf66f57510319dc9a2d346.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/floor1/F1_Wall_CornerPillar_2x2_concrete_Roughness.png"
-dest_files=["res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Roughness.png-4f4949c7b5cf66f57510319dc9a2d346.s3tc.ctex"]
+dest_files=["res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Roughness.png-4f4949c7b5cf66f57510319dc9a2d346.s3tc.ctex", "res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Roughness.png-4f4949c7b5cf66f57510319dc9a2d346.etc2.ctex"]
 
 [params]
 

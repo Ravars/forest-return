@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ciqnvv6lk3fy7"
 path.s3tc="res://.godot/imported/F1_Boss_PlantPedestal_2m_concrete_Albedo.png-c3ce595d382c1e38aff8521fa083bcd0.s3tc.ctex"
+path.etc2="res://.godot/imported/F1_Boss_PlantPedestal_2m_concrete_Albedo.png-c3ce595d382c1e38aff8521fa083bcd0.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/floor1/F1_Boss_PlantPedestal_2m_concrete_Albedo.png"
-dest_files=["res://.godot/imported/F1_Boss_PlantPedestal_2m_concrete_Albedo.png-c3ce595d382c1e38aff8521fa083bcd0.s3tc.ctex"]
+dest_files=["res://.godot/imported/F1_Boss_PlantPedestal_2m_concrete_Albedo.png-c3ce595d382c1e38aff8521fa083bcd0.s3tc.ctex", "res://.godot/imported/F1_Boss_PlantPedestal_2m_concrete_Albedo.png-c3ce595d382c1e38aff8521fa083bcd0.etc2.ctex"]
 
 [params]
 

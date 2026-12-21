@@ -1,0 +1,231 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/hud_screen.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/glass_gauge.tscn" id="3_gauge"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/boon_socket.tscn" id="4_socket"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/ability_slot.tscn" id="5_ability"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/currency_counter.tscn" id="6_currency"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/prompt_pill.tscn" id="7_pill"]
+
+[node name="HudScreen" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="PreviewBackdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.141176, 0.129412, 0.109804, 1)
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="TopRight" type="MarginContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_bottom = 72.0
+grow_horizontal = 0
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 40
+
+[node name="RoomLabel" type="Label" parent="Root/TopRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
+theme_override_font_sizes/font_size = 15
+text = "FL-01 · RM 04"
+horizontal_alignment = 2
+
+[node name="BossContainer" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -380.0
+offset_top = 28.0
+offset_right = 380.0
+offset_bottom = 104.0
+grow_horizontal = 2
+theme_override_constants/separation = 6
+
+[node name="BossNameLabel" type="Label" parent="Root/BossContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.941176, 0.917647, 0.839216, 1)
+theme_override_font_sizes/font_size = 20
+text = "THE HARVESTER · FURNACE-MECH"
+horizontal_alignment = 1
+
+[node name="BossGauge" parent="Root/BossContainer" instance=ExtResource("3_gauge")]
+custom_minimum_size = Vector2(760, 26)
+layout_mode = 2
+
+[node name="LeftBoonColumn" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 36.0
+offset_top = -196.0
+offset_right = 148.0
+offset_bottom = 196.0
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="Socket0" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="Socket1" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="Socket2" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="Socket3" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="Socket4" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="MaskSocket" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="DashArc" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -64.0
+offset_top = 64.0
+offset_right = 64.0
+offset_bottom = 110.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="DashPips" type="HBoxContainer" parent="Root/DashArc"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Pip0" type="Panel" parent="Root/DashArc/DashPips"]
+custom_minimum_size = Vector2(20, 8)
+layout_mode = 2
+
+[node name="Pip1" type="Panel" parent="Root/DashArc/DashPips"]
+custom_minimum_size = Vector2(20, 8)
+layout_mode = 2
+
+[node name="Pip2" type="Panel" parent="Root/DashArc/DashPips"]
+custom_minimum_size = Vector2(20, 8)
+layout_mode = 2
+
+[node name="DashHint" type="Label" parent="Root/DashArc"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 0.6)
+theme_override_font_sizes/font_size = 11
+text = "ROOT-STEP [SPACE]"
+horizontal_alignment = 1
+
+[node name="BottomLeft" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -148.0
+offset_right = 560.0
+offset_bottom = -32.0
+grow_vertical = 0
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="ReviveRow" type="HBoxContainer" parent="Root/BottomLeft"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Revive0" type="TextureRect" parent="Root/BottomLeft/ReviveRow"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Revive1" type="TextureRect" parent="Root/BottomLeft/ReviveRow"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VitalsRow" type="HBoxContainer" parent="Root/BottomLeft"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 0
+
+[node name="HPGauge" parent="Root/BottomLeft/VitalsRow" instance=ExtResource("3_gauge")]
+custom_minimum_size = Vector2(340, 36)
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="Cooldowns" type="HBoxContainer" parent="Root/BottomLeft/VitalsRow"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpecialSlot" parent="Root/BottomLeft/VitalsRow/Cooldowns" instance=ExtResource("5_ability")]
+layout_mode = 2
+
+[node name="HeavySlot" parent="Root/BottomLeft/VitalsRow/Cooldowns" instance=ExtResource("5_ability")]
+layout_mode = 2
+
+[node name="BottomCenter" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -74.0
+offset_right = 160.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ContextPill" parent="Root/BottomCenter" instance=ExtResource("7_pill")]
+layout_mode = 2
+
+[node name="BottomRight" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -124.0
+offset_right = -40.0
+offset_bottom = -32.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="ScrapCounter" parent="Root/BottomRight" instance=ExtResource("6_currency")]
+layout_mode = 2
+
+[node name="SeedCounter" parent="Root/BottomRight" instance=ExtResource("6_currency")]
+layout_mode = 2

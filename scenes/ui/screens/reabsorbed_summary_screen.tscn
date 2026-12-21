@@ -1,0 +1,200 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/reabsorbed_summary_screen.gd" id="1_reabsorbed"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/ceremony_banner.tscn" id="3_banner"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/boon_socket.tscn" id="4_socket"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/prompt_pill.tscn" id="5_pill"]
+
+[node name="ReabsorbedSummaryScreen" type="CanvasLayer"]
+script = ExtResource("1_reabsorbed")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.05, 0.05, 0.94)
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="TopCenter" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 42.0
+offset_right = 360.0
+offset_bottom = 148.0
+grow_horizontal = 2
+
+[node name="Banner" parent="Root/TopCenter" instance=ExtResource("3_banner")]
+layout_mode = 2
+
+[node name="SummaryRow" type="HBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -165.0
+offset_right = 540.0
+offset_bottom = 195.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="NemesisCard" type="PanelContainer" parent="Root/SummaryRow"]
+custom_minimum_size = Vector2(260, 320)
+layout_mode = 2
+size_flags_vertical = 4
+rotation = -0.035
+
+[node name="VBox" type="VBoxContainer" parent="Root/SummaryRow/NemesisCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="TagLabel" type="Label" parent="Root/SummaryRow/NemesisCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.117647, 0.254902, 1)
+theme_override_font_sizes/font_size = 14
+text = "NEMESIS"
+horizontal_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/SummaryRow/NemesisCard/VBox"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnemyName" type="Label" parent="Root/SummaryRow/NemesisCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "THE HARVESTER"
+horizontal_alignment = 1
+
+[node name="DamageLabel" type="Label" parent="Root/SummaryRow/NemesisCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.419608, 0.545098, 1)
+theme_override_font_sizes/font_size = 15
+text = "DAMAGE TAKEN: 84"
+horizontal_alignment = 1
+
+[node name="LedgerPanel" type="PanelContainer" parent="Root/SummaryRow"]
+custom_minimum_size = Vector2(440, 320)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="VBox" type="VBoxContainer" parent="Root/SummaryRow/LedgerPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Heading" type="Label" parent="Root/SummaryRow/LedgerPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.721569, 0.572549, 0.290196, 1)
+theme_override_font_sizes/font_size = 16
+text = "RUN LEDGER"
+horizontal_alignment = 1
+
+[node name="RowFloor" type="Label" parent="Root/SummaryRow/LedgerPanel/VBox"]
+layout_mode = 2
+text = "FLOOR REACHED:   FL-01 · BOSS"
+
+[node name="RowTime" type="Label" parent="Root/SummaryRow/LedgerPanel/VBox"]
+layout_mode = 2
+text = "ELAPSED TIME:    07:42"
+
+[node name="RowEnemies" type="Label" parent="Root/SummaryRow/LedgerPanel/VBox"]
+layout_mode = 2
+text = "ENEMIES FREED:   29"
+
+[node name="RowScrap" type="Label" parent="Root/SummaryRow/LedgerPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+text = "SCRAP SALVAGED:  142   [NEW RECORD!]"
+
+[node name="RowSeeds" type="Label" parent="Root/SummaryRow/LedgerPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.301961, 1, 0.745098, 1)
+text = "SEEDS COLLECTED: 18"
+
+[node name="BuildPanel" type="PanelContainer" parent="Root/SummaryRow"]
+custom_minimum_size = Vector2(280, 320)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="VBox" type="VBoxContainer" parent="Root/SummaryRow/BuildPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Heading" type="Label" parent="Root/SummaryRow/BuildPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
+theme_override_font_sizes/font_size = 15
+text = "BUILD SNAPSHOT"
+horizontal_alignment = 1
+
+[node name="BoonGrid" type="GridContainer" parent="Root/SummaryRow/BuildPanel/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="B0" parent="Root/SummaryRow/BuildPanel/VBox/BoonGrid" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="B1" parent="Root/SummaryRow/BuildPanel/VBox/BoonGrid" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="B2" parent="Root/SummaryRow/BuildPanel/VBox/BoonGrid" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="B3" parent="Root/SummaryRow/BuildPanel/VBox/BoonGrid" instance=ExtResource("4_socket")]
+layout_mode = 2
+
+[node name="LoadoutText" type="Label" parent="Root/SummaryRow/BuildPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
+theme_override_font_sizes/font_size = 13
+text = "STRONG · TANK
+ROOTBOUND MAUL · CARVED BARK"
+horizontal_alignment = 1
+
+[node name="BottomBar" type="HBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -72.0
+offset_right = 240.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ManualPrompt" parent="Root/BottomBar" instance=ExtResource("5_pill")]
+layout_mode = 2
+
+[node name="ReturnPrompt" parent="Root/BottomBar" instance=ExtResource("5_pill")]
+layout_mode = 2

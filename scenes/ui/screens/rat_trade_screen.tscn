@@ -1,0 +1,157 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/rat_trade_screen.gd" id="1_trade_screen"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/trade_offering_card.tscn" id="3_offering"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/currency_counter.tscn" id="4_currency"]
+
+[node name="RatTradeScreen" type="CanvasLayer"]
+script = ExtResource("1_trade_screen")
+
+[node name="HubBackdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.18, 0.13, 0.08, 1)
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="LeftBanner" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 32.0
+offset_right = 660.0
+offset_bottom = -32.0
+grow_vertical = 2
+
+[node name="BannerVBox" type="VBoxContainer" parent="Root/LeftBanner"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TabRow" type="HBoxContainer" parent="Root/LeftBanner/BannerVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BlacksmithTab" type="Button" parent="Root/LeftBanner/BannerVBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FORGE-01 · BLACKSMITH"
+
+[node name="ShamanTab" type="Button" parent="Root/LeftBanner/BannerVBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MASKS · SHAMAN RAT"
+
+[node name="OfferingsRow" type="HBoxContainer" parent="Root/LeftBanner/BannerVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Offering0" parent="Root/LeftBanner/BannerVBox/OfferingsRow" instance=ExtResource("3_offering")]
+layout_mode = 2
+
+[node name="Offering1" parent="Root/LeftBanner/BannerVBox/OfferingsRow" instance=ExtResource("3_offering")]
+layout_mode = 2
+
+[node name="Offering2" parent="Root/LeftBanner/BannerVBox/OfferingsRow" instance=ExtResource("3_offering")]
+layout_mode = 2
+
+[node name="DetailPanel" type="PanelContainer" parent="Root/LeftBanner/BannerVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DetailVBox" type="VBoxContainer" parent="Root/LeftBanner/BannerVBox/DetailPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DetailTitle" type="Label" parent="Root/LeftBanner/BannerVBox/DetailPanel/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 26
+text = "GRANITE CAPS"
+
+[node name="DetailSubtitle" type="Label" parent="Root/LeftBanner/BannerVBox/DetailPanel/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
+theme_override_font_sizes/font_size = 13
+text = "ROOTBOUND MAUL UPGRADE"
+
+[node name="DetailEffects" type="Label" parent="Root/LeftBanner/BannerVBox/DetailPanel/DetailVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.301961, 1, 0.745098, 1)
+theme_override_font_sizes/font_size = 17
+text = "▸ +25% Heavy Impact Damage"
+autowrap_mode = 2
+
+[node name="DetailFlavor" type="Label" parent="Root/LeftBanner/BannerVBox/DetailPanel/DetailVBox"]
+layout_mode = 2
+size_flags_vertical = 10
+theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
+theme_override_font_sizes/font_size = 15
+text = "\"Heavier stone means fewer swings before the bolts fly.\""
+autowrap_mode = 2
+
+[node name="ActionRow" type="HBoxContainer" parent="Root/LeftBanner/BannerVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BuyButton" type="Button" parent="Root/LeftBanner/BannerVBox/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "[A] FORGE UPGRADE"
+
+[node name="BackButton" type="Button" parent="Root/LeftBanner/BannerVBox/ActionRow"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "[B] BACK"
+
+[node name="HubHint" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -460.0
+offset_top = -30.0
+offset_right = -60.0
+offset_bottom = 30.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 0.45)
+theme_override_font_sizes/font_size = 18
+text = "LANTERN-LIT RAT SOCIETY HUB
+(3D scene remains open here)"
+horizontal_alignment = 1
+
+[node name="BottomRight" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -124.0
+offset_right = -40.0
+offset_bottom = -32.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="ScrapCounter" parent="Root/BottomRight" instance=ExtResource("4_currency")]
+layout_mode = 2
+
+[node name="SeedCounter" parent="Root/BottomRight" instance=ExtResource("4_currency")]
+layout_mode = 2

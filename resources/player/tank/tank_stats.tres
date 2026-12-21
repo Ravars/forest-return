@@ -1,30 +1,7 @@
-[gd_resource type="Resource" script_class="PlayerStats" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="PlayerStats" format=3 uid="uid://vdlv078nndi2"]
 
-[ext_resource type="Script" path="res://scripts/player/resources/player_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://y1dc0prbla72" path="res://scripts/player/resources/player_stats.gd" id="1_stats"]
 
 [resource]
 script = ExtResource("1_stats")
-form_id = &"tank_strong"
-display_name = "The Tank (Strong Form)"
-max_health = 140.0
-move_speed = 5.4
-acceleration = 28.0
-friction = 26.0
-turn_speed = 14.0
-gravity = 24.0
-dash_speed = 11.5
-dash_friction = 34.0
-dash_end_brake_friction = 65.0
-dash_duration = 0.28
-dash_iframe_duration = 0.24
-dash_cooldown = 0.85
-input_buffer_duration = 0.22
-heavy_charge_start_duration = 0.3
-heavy_max_charge_time = 1.1
-heavy_max_charge_damage_multiplier = 1.85
-special_cooldown = 6.0
-knockback_resistance = 0.35
-hit_light_duration = 0.22
-hit_heavy_duration = 0.45
-death_duration = 0.95
-rebirth_duration = 1.4
+dash_friction = 21.0

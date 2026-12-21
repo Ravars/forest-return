@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="FloorRoomPool" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="FloorRoomPool" format=3 uid="uid://bns7sy2e7erdb"]
 
-[ext_resource type="Script" path="res://scripts/rooms/floor_room_pool.gd" id="1_pool"]
+[ext_resource type="Script" uid="uid://c4s3m85k27tb6" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_4ru12"]
+[ext_resource type="Script" uid="uid://q6tlkf2fad51" path="res://scripts/rooms/floor_room_pool.gd" id="1_pool"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_01_lab_square.tscn" id="2_r1"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_02_grow_hall.tscn" id="3_r2"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_03_l_conduit.tscn" id="4_r3"]
@@ -13,19 +14,16 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/pitcher_mortar/pitcher_mortar.tscn" id="11_mortar"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/brood_hopper/brood_hopper.tscn" id="12_hopper"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/glasswing_skimmer/glasswing_skimmer.tscn" id="13_skimmer"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_pruner_siphon_ambush.tres" id="14_enc1"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_lab_security.tres" id="15_enc2"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_hydro_gauntlet.tres" id="16_enc3"]
+[ext_resource type="Resource" uid="uid://7ba5eyugmmfg" path="res://resources/rooms/encounters/f2_encounter_pruner_siphon_ambush.tres" id="14_enc1"]
+[ext_resource type="Resource" uid="uid://cyjx6l0rncqub" path="res://resources/rooms/encounters/f2_encounter_lab_security.tres" id="15_enc2"]
+[ext_resource type="Resource" uid="uid://5yuha6rm1an4" path="res://resources/rooms/encounters/f2_encounter_hydro_gauntlet.tres" id="16_enc3"]
 
 [resource]
 script = ExtResource("1_pool")
 floor_code = "FL-02"
 floor_name = "HYDROPONICS LABS"
-rooms_before_boss = 5
 boss_scene_path = "res://scenes/rooms/floor2_boss_fight.tscn"
 room_scenes = Array[PackedScene]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5")])
-avoid_repeating_last_room = true
-encounter_pool = Array[Resource]([ExtResource("14_enc1"), ExtResource("15_enc2"), ExtResource("16_enc3")])
+encounter_pool = Array[ExtResource("1_4ru12")]([ExtResource("14_enc1"), ExtResource("15_enc2"), ExtResource("16_enc3")])
 enemy_pool = Array[PackedScene]([ExtResource("7_pruner"), ExtResource("8_siphon"), ExtResource("9_golem"), ExtResource("10_hauler"), ExtResource("11_mortar"), ExtResource("12_hopper"), ExtResource("13_skimmer")])
-min_enemies_per_room = 3
 max_enemies_per_room = 6

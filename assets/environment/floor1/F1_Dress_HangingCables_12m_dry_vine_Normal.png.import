@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6k635ol1jv52"
 path.s3tc="res://.godot/imported/F1_Dress_HangingCables_12m_dry_vine_Normal.png-f5b84509f6104e88319d31a9e0be8853.s3tc.ctex"
+path.etc2="res://.godot/imported/F1_Dress_HangingCables_12m_dry_vine_Normal.png-f5b84509f6104e88319d31a9e0be8853.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/floor1/F1_Dress_HangingCables_12m_dry_vine_Normal.png"
-dest_files=["res://.godot/imported/F1_Dress_HangingCables_12m_dry_vine_Normal.png-f5b84509f6104e88319d31a9e0be8853.s3tc.ctex"]
+dest_files=["res://.godot/imported/F1_Dress_HangingCables_12m_dry_vine_Normal.png-f5b84509f6104e88319d31a9e0be8853.s3tc.ctex", "res://.godot/imported/F1_Dress_HangingCables_12m_dry_vine_Normal.png-f5b84509f6104e88319d31a9e0be8853.etc2.ctex"]
 
 [params]
 

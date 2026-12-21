@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cd78y2cwgo5dy"
 path.s3tc="res://.godot/imported/F1_Hazard_HeatedGrate_4x4_rust_iron_Albedo.png-97075c2e36b3a8c038838b0fcb5f8788.s3tc.ctex"
+path.etc2="res://.godot/imported/F1_Hazard_HeatedGrate_4x4_rust_iron_Albedo.png-97075c2e36b3a8c038838b0fcb5f8788.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/floor1/F1_Hazard_HeatedGrate_4x4_rust_iron_Albedo.png"
-dest_files=["res://.godot/imported/F1_Hazard_HeatedGrate_4x4_rust_iron_Albedo.png-97075c2e36b3a8c038838b0fcb5f8788.s3tc.ctex"]
+dest_files=["res://.godot/imported/F1_Hazard_HeatedGrate_4x4_rust_iron_Albedo.png-97075c2e36b3a8c038838b0fcb5f8788.s3tc.ctex", "res://.godot/imported/F1_Hazard_HeatedGrate_4x4_rust_iron_Albedo.png-97075c2e36b3a8c038838b0fcb5f8788.etc2.ctex"]
 
 [params]
 

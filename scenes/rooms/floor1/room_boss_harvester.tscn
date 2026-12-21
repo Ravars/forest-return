@@ -1,0 +1,364 @@
+[gd_scene load_steps=33 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Floor_ConcreteSlab_Clean.glb" id="1_clean"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Floor_ConcreteSlab_Moss.glb" id="2_moss"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Floor_ConcreteSlab_Cracked.glb" id="3_cracked"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Floor_MetalGrate_4x4.glb" id="4_grate"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Hazard_HeatedGrate_4x4.glb" id="5_heated"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Floor_HazardTrim_4x1.glb" id="6_hazard"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Wall_BrutalistBay_4m.glb" id="7_bay"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Wall_PipeRack_4m.glb" id="8_pipe"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Boss_FurnaceBackdrop_8m.glb" id="9_furnace"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Wall_CornerPillar_2x2.glb" id="10_corner"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Boss_ElevatorLift_6x6.glb" id="11_elevator"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Wall_LowCurb_4m.glb" id="12_curb"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Boss_CraneRail_Overhead.glb" id="13_crane"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Boss_PlantPedestal_2m.glb" id="14_pedestal"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Cover_ReinforcedPillar_2x2.glb" id="15_pillar"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Dress_HangingCables_12m.glb" id="16_cable12"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Dress_HangingCables_8m.glb" id="17_cable8"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Dress_ScrapRobotWreck.glb" id="18_wreck"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Dress_Rubble_Large.glb" id="19_rub_lg"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Dress_Rubble_Medium.glb" id="20_rub_md"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Dress_DeadVineMat.glb" id="21_vinemat"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Dress_Sprout_Tall.glb" id="22_spr_t"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Dress_Sprout_Medium.glb" id="23_spr_m"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Light_CagedWorklamp.glb" id="24_lamp"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_Floor"]
+size = Vector3(24, 1, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ElevFloor"]
+size = Vector3(6, 1, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_WallNS"]
+size = Vector3(24, 5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_WallW"]
+size = Vector3(1, 5, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_WallE_N"]
+size = Vector3(1, 5, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_WallE_S"]
+size = Vector3(1, 5, 9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ElevGate"]
+size = Vector3(1, 5, 6)
+
+[sub_resource type="CylinderShape3D" id="CylShape3D_Pillar"]
+height = 4.5
+radius = 0.95
+
+[node name="RoomBoss_Harvester" type="Node3D"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 16, 0)
+light_color = Color(1, 0.92, 0.82, 1)
+shadow_enabled = true
+
+[node name="FurnaceBounceLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -7.5)
+light_color = Color(1, 0.42, 0.1, 1)
+light_energy = 4.5
+omni_range = 16.0
+
+[node name="FloorTiles" type="Node3D" parent="."]
+
+[node name="Floor_-10_-8" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -8)
+
+[node name="Floor_-10_-4" parent="FloorTiles" instance=ExtResource("2_moss")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 0, -4)
+
+[node name="Floor_-10_0" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, 0)
+
+[node name="Floor_-10_4" parent="FloorTiles" instance=ExtResource("3_cracked")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, 4)
+
+[node name="Floor_-10_8" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 8)
+
+[node name="Floor_-6_-8" parent="FloorTiles" instance=ExtResource("3_cracked")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0, -8)
+
+[node name="Floor_-6_-4" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, -4)
+
+[node name="Floor_-6_0" parent="FloorTiles" instance=ExtResource("2_moss")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6, 0, 0)
+
+[node name="Floor_-6_4" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 4)
+
+[node name="Floor_-6_8" parent="FloorTiles" instance=ExtResource("3_cracked")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0, 8)
+
+[node name="Floor_-2_-8" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, -8)
+
+[node name="Floor_-2_-4" parent="FloorTiles" instance=ExtResource("4_grate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -4)
+
+[node name="Floor_-2_8" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 8)
+
+[node name="Floor_2_-8" parent="FloorTiles" instance=ExtResource("2_moss")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, -8)
+
+[node name="Floor_2_-4" parent="FloorTiles" instance=ExtResource("4_grate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -4)
+
+[node name="Floor_2_8" parent="FloorTiles" instance=ExtResource("2_moss")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2, 0, 8)
+
+[node name="Floor_6_-8" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -8)
+
+[node name="Floor_6_-4" parent="FloorTiles" instance=ExtResource("2_moss")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 0, -4)
+
+[node name="Floor_6_0" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, 0)
+
+[node name="Floor_6_4" parent="FloorTiles" instance=ExtResource("3_cracked")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6, 0, 4)
+
+[node name="Floor_6_8" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 8)
+
+[node name="Floor_10_-8" parent="FloorTiles" instance=ExtResource("3_cracked")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -8)
+
+[node name="Floor_10_-4" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, -4)
+
+[node name="Floor_10_0" parent="FloorTiles" instance=ExtResource("2_moss")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, 0)
+
+[node name="Floor_10_4" parent="FloorTiles" instance=ExtResource("1_clean")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 4)
+
+[node name="Floor_10_8" parent="FloorTiles" instance=ExtResource("3_cracked")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, 8)
+
+[node name="Hazard_ElevatorExit" parent="FloorTiles" instance=ExtResource("6_hazard")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.45, 0.02, -2)
+
+[node name="Hazard_SouthEntry" parent="FloorTiles" instance=ExtResource("6_hazard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 9.45)
+
+[node name="Phase2HeatedGrates" type="Node3D" parent="."]
+
+[node name="HeatedGrate_-2_0" parent="Phase2HeatedGrates" instance=ExtResource("5_heated")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
+
+[node name="HeatedGrate_-2_4" parent="Phase2HeatedGrates" instance=ExtResource("5_heated")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4)
+
+[node name="HeatedGrate_2_0" parent="Phase2HeatedGrates" instance=ExtResource("5_heated")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+
+[node name="HeatedGrate_2_4" parent="Phase2HeatedGrates" instance=ExtResource("5_heated")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4)
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="Wall_N_W2" parent="Walls" instance=ExtResource("7_bay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
+
+[node name="Wall_N_W1" parent="Walls" instance=ExtResource("8_pipe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -10)
+
+[node name="Wall_N_E1" parent="Walls" instance=ExtResource("8_pipe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -10)
+
+[node name="Wall_N_E2" parent="Walls" instance=ExtResource("7_bay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
+
+[node name="Corner_NW" parent="Walls" instance=ExtResource("10_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -10.5)
+
+[node name="Corner_NE" parent="Walls" instance=ExtResource("10_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -10.5)
+
+[node name="Wall_W_-8" parent="Walls" instance=ExtResource("7_bay")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -8)
+
+[node name="Wall_W_-4" parent="Walls" instance=ExtResource("8_pipe")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -4)
+
+[node name="Wall_W_0" parent="Walls" instance=ExtResource("7_bay")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, 0)
+
+[node name="Wall_W_4" parent="Walls" instance=ExtResource("8_pipe")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, 4)
+
+[node name="Wall_W_8" parent="Walls" instance=ExtResource("7_bay")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, 8)
+
+[node name="Wall_E_N" parent="Walls" instance=ExtResource("7_bay")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, -8)
+
+[node name="Wall_E_S1" parent="Walls" instance=ExtResource("12_curb")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, 4)
+
+[node name="Wall_E_S2" parent="Walls" instance=ExtResource("12_curb")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, 8)
+
+[node name="Wall_S_-10" parent="Walls" instance=ExtResource("12_curb")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, 10)
+
+[node name="Wall_S_-6" parent="Walls" instance=ExtResource("12_curb")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, 10)
+
+[node name="Wall_S_-2" parent="Walls" instance=ExtResource("12_curb")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 10)
+
+[node name="Wall_S_2" parent="Walls" instance=ExtResource("12_curb")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, 10)
+
+[node name="Wall_S_6" parent="Walls" instance=ExtResource("12_curb")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, 10)
+
+[node name="Wall_S_10" parent="Walls" instance=ExtResource("12_curb")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, 10)
+
+[node name="BossLandmarks" type="Node3D" parent="."]
+
+[node name="FurnaceBackdrop" parent="BossLandmarks" instance=ExtResource("9_furnace")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+
+[node name="ElevatorLift" parent="BossLandmarks" instance=ExtResource("11_elevator")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15, 0, -2)
+
+[node name="CraneRail_Overhead" parent="BossLandmarks" instance=ExtResource("13_crane")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -5.5)
+
+[node name="PlantPedestal" parent="BossLandmarks" instance=ExtResource("14_pedestal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.5)
+
+[node name="CombatCover" type="Node3D" parent="."]
+
+[node name="CoverPillar_W" parent="CombatCover" instance=ExtResource("15_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 1.5)
+
+[node name="CoverPillar_E" parent="CombatCover" instance=ExtResource("15_pillar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 1.5)
+
+[node name="AtmosphereDressing" type="Node3D" parent="."]
+
+[node name="HangingCables_Main" parent="AtmosphereDressing" instance=ExtResource("16_cable12")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -2, 5.5, 0.5)
+
+[node name="HangingCables_NW" parent="AtmosphereDressing" instance=ExtResource("17_cable8")]
+transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, -5, 5.2, -4.5)
+
+[node name="ScrapRobotWreck_SW" parent="AtmosphereDressing" instance=ExtResource("18_wreck")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, -9.5, 0, 7.2)
+
+[node name="Rubble_NW" parent="AtmosphereDressing" instance=ExtResource("19_rub_lg")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -10.6, 0, -8.6)
+
+[node name="Rubble_NE" parent="AtmosphereDressing" instance=ExtResource("20_rub_md")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 10.5, 0, -8.6)
+
+[node name="DeadVineMat_NW" parent="AtmosphereDressing" instance=ExtResource("21_vinemat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 5, -9.4)
+
+[node name="DeadVineMat_W" parent="AtmosphereDressing" instance=ExtResource("21_vinemat")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.4, 5, 0)
+
+[node name="Sprout_Pedestal_E" parent="AtmosphereDressing" instance=ExtResource("22_spr_t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -6.2)
+
+[node name="Sprout_Pedestal_W" parent="AtmosphereDressing" instance=ExtResource("23_spr_m")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -1.6, 0, -6.4)
+
+[node name="Worklamp_NW" parent="AtmosphereDressing" instance=ExtResource("24_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.85, -9.65)
+
+[node name="Worklamp_NE" parent="AtmosphereDressing" instance=ExtResource("24_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.85, -9.65)
+
+[node name="Worklamp_W" parent="AtmosphereDressing" instance=ExtResource("24_lamp")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.65, 3.85, -4)
+
+[node name="Collision" type="Node3D" parent="."]
+
+[node name="FloorBody" type="StaticBody3D" parent="Collision"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ArenaFloorCol" type="CollisionShape3D" parent="Collision/FloorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_Floor")
+
+[node name="ElevatorFloorCol" type="CollisionShape3D" parent="Collision/FloorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -0.5, -2)
+shape = SubResource("BoxShape3D_ElevFloor")
+
+[node name="WallBody" type="StaticBody3D" parent="Collision"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="NorthWallCol" type="CollisionShape3D" parent="Collision/WallBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -10.5)
+shape = SubResource("BoxShape3D_WallNS")
+
+[node name="SouthWallCol" type="CollisionShape3D" parent="Collision/WallBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 10.5)
+shape = SubResource("BoxShape3D_WallNS")
+
+[node name="WestWallCol" type="CollisionShape3D" parent="Collision/WallBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 2.5, 0)
+shape = SubResource("BoxShape3D_WallW")
+
+[node name="EastWallCol_N" type="CollisionShape3D" parent="Collision/WallBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 2.5, -7.5)
+shape = SubResource("BoxShape3D_WallE_N")
+
+[node name="EastWallCol_S" type="CollisionShape3D" parent="Collision/WallBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 2.5, 5.5)
+shape = SubResource("BoxShape3D_WallE_S")
+
+[node name="ElevatorGateBlocker" type="StaticBody3D" parent="Collision"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ElevatorGateCol" type="CollisionShape3D" parent="Collision/ElevatorGateBlocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 2.5, -2)
+shape = SubResource("BoxShape3D_ElevGate")
+
+[node name="CoverPillarBody" type="StaticBody3D" parent="Collision"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="PillarCol_W" type="CollisionShape3D" parent="Collision/CoverPillarBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.25, 1.5)
+shape = SubResource("CylShape3D_Pillar")
+
+[node name="PillarCol_E" type="CollisionShape3D" parent="Collision/CoverPillarBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.25, 1.5)
+shape = SubResource("CylShape3D_Pillar")
+
+[node name="BossMarkers" type="Node3D" parent="."]
+
+[node name="EntryPoint" type="Marker3D" parent="BossMarkers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.8)
+
+[node name="BossSpawn" type="Marker3D" parent="BossMarkers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.5)
+
+[node name="Phase2VacuumAnchor" type="Marker3D" parent="BossMarkers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
+
+[node name="HeatedGrateZoneCenter" type="Marker3D" parent="BossMarkers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="PlantLiberationPoint" type="Marker3D" parent="BossMarkers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -6.5)
+
+[node name="ElevatorExitMarker" type="Marker3D" parent="BossMarkers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0, -2)

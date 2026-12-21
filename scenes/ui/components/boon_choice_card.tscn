@@ -1,0 +1,81 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/boon_choice_card.gd" id="1_boon_card"]
+
+[node name="BoonChoiceCard" type="Button"]
+custom_minimum_size = Vector2(560, 118)
+layout_mode = 2
+focus_mode = 2
+alignment = 0
+script = ExtResource("1_boon_card")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="IconFrame" type="Panel" parent="Row"]
+custom_minimum_size = Vector2(78, 78)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Row/IconFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextCol" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="TopRow" type="HBoxContainer" parent="Row/TextCol"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="Row/TextCol/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
+text = "SAP-SURGE SLAM"
+
+[node name="RarityLabel" type="Label" parent="Row/TextCol/TopRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "CANOPY"
+horizontal_alignment = 2
+
+[node name="DescLabel" type="Label" parent="Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.941176, 0.917647, 0.839216, 1)
+theme_override_font_sizes/font_size = 16
+text = "Root-Slam leaves glowing moss."
+autowrap_mode = 2
+
+[node name="StatLabel" type="Label" parent="Row/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.301961, 1, 0.745098, 1)
+theme_override_font_sizes/font_size = 15
+text = "▸ +35% Armor / Glass Break"

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqjywoxfh8yvh"
 path.s3tc="res://.godot/imported/F1_Wall_BrutalistBay_4m_concrete_Roughness.png-08da35d6f8765a9c9906a3dfd8de207b.s3tc.ctex"
+path.etc2="res://.godot/imported/F1_Wall_BrutalistBay_4m_concrete_Roughness.png-08da35d6f8765a9c9906a3dfd8de207b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/floor1/F1_Wall_BrutalistBay_4m_concrete_Roughness.png"
-dest_files=["res://.godot/imported/F1_Wall_BrutalistBay_4m_concrete_Roughness.png-08da35d6f8765a9c9906a3dfd8de207b.s3tc.ctex"]
+dest_files=["res://.godot/imported/F1_Wall_BrutalistBay_4m_concrete_Roughness.png-08da35d6f8765a9c9906a3dfd8de207b.s3tc.ctex", "res://.godot/imported/F1_Wall_BrutalistBay_4m_concrete_Roughness.png-08da35d6f8765a9c9906a3dfd8de207b.etc2.ctex"]
 
 [params]
 

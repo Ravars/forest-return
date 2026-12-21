@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="RoomEncounterConfig" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3 uid="uid://bi4d6adx7jeqh"]
 
-[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
-[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
-[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="Script" uid="uid://c4s3m85k27tb6" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" uid="uid://dh6u00j7bdhhc" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://cmre0kpsabp4o" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/compactor/compactor.tscn" id="4_comp"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/scrap_isopod/scrap_isopod.tscn" id="5_iso"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/care_pod/care_pod.tscn" id="6_pod"]
@@ -10,12 +10,9 @@
 [sub_resource type="Resource" id="Entry_w1_iso"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("5_iso")
-min_count = 1
-max_count = 1
 stagger_delay = 0.32
 telegraph_duration = 0.6
 drop_height = 11.5
-drop_duration = 0.26
 
 [sub_resource type="Resource" id="Entry_w1_comp"]
 script = ExtResource("3_entry")
@@ -36,22 +33,15 @@ delay_before_wave = 0.2
 [sub_resource type="Resource" id="Entry_w2_pod"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("6_pod")
-min_count = 1
-max_count = 1
 stagger_delay = 0.3
-telegraph_duration = 0.55
 drop_height = 11.5
-drop_duration = 0.26
 
 [sub_resource type="Resource" id="Entry_w2_iso"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("5_iso")
-min_count = 1
-max_count = 1
 stagger_delay = 0.32
 telegraph_duration = 0.6
 drop_height = 11.5
-drop_duration = 0.26
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("2_wave")
@@ -62,12 +52,9 @@ delay_before_wave = 0.6
 [sub_resource type="Resource" id="Entry_w3_pod"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("6_pod")
-min_count = 1
 max_count = 2
 stagger_delay = 0.3
-telegraph_duration = 0.55
 drop_height = 11.5
-drop_duration = 0.26
 
 [sub_resource type="Resource" id="Entry_w3_comp"]
 script = ExtResource("3_entry")
@@ -89,4 +76,3 @@ delay_before_wave = 0.6
 script = ExtResource("1_enc")
 encounter_name = "Pinball & Turret"
 waves = Array[ExtResource("2_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3")])
-player_move_trigger_distance = 0.75

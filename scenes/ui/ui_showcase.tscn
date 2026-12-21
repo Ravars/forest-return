@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/ui_showcase.gd" id="1_showcase"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/hud_screen.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/boon_liberation_screen.tscn" id="4_boon"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/rat_trade_screen.tscn" id="5_trade"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/reabsorbed_summary_screen.tscn" id="6_death"]
+
+[node name="UIShowcase" type="Node"]
+script = ExtResource("1_showcase")
+
+[node name="HudScreen" parent="." instance=ExtResource("3_hud")]
+
+[node name="BoonLiberationScreen" parent="." instance=ExtResource("4_boon")]
+visible = false
+
+[node name="RatTradeScreen" parent="." instance=ExtResource("5_trade")]
+visible = false
+
+[node name="ReabsorbedSummaryScreen" parent="." instance=ExtResource("6_death")]
+visible = false
+
+[node name="SwitcherLayer" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Bar" type="HBoxContainer" parent="SwitcherLayer"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 460.0
+offset_bottom = 48.0
+theme = ExtResource("2_theme")
+theme_override_constants/separation = 8
+
+[node name="BtnHUD" type="Button" parent="SwitcherLayer/Bar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "1: HUD"
+
+[node name="BtnBoon" type="Button" parent="SwitcherLayer/Bar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "2: BOON"
+
+[node name="BtnTrade" type="Button" parent="SwitcherLayer/Bar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "3: TRADE"
+
+[node name="BtnDeath" type="Button" parent="SwitcherLayer/Bar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "4: DEATH"

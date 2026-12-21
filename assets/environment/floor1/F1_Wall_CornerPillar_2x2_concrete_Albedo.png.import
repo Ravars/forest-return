@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://22hi33nevija"
 path.s3tc="res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Albedo.png-74f949ad4ef5cdeee7c3ba0d3b571dbf.s3tc.ctex"
+path.etc2="res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Albedo.png-74f949ad4ef5cdeee7c3ba0d3b571dbf.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/floor1/F1_Wall_CornerPillar_2x2_concrete_Albedo.png"
-dest_files=["res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Albedo.png-74f949ad4ef5cdeee7c3ba0d3b571dbf.s3tc.ctex"]
+dest_files=["res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Albedo.png-74f949ad4ef5cdeee7c3ba0d3b571dbf.s3tc.ctex", "res://.godot/imported/F1_Wall_CornerPillar_2x2_concrete_Albedo.png-74f949ad4ef5cdeee7c3ba0d3b571dbf.etc2.ctex"]
 
 [params]
 

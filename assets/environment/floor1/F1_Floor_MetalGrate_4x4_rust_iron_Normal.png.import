@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://4py7ugop8u3i"
 path.s3tc="res://.godot/imported/F1_Floor_MetalGrate_4x4_rust_iron_Normal.png-d864a76099201887fbbb6448eef4426a.s3tc.ctex"
+path.etc2="res://.godot/imported/F1_Floor_MetalGrate_4x4_rust_iron_Normal.png-d864a76099201887fbbb6448eef4426a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/floor1/F1_Floor_MetalGrate_4x4_rust_iron_Normal.png"
-dest_files=["res://.godot/imported/F1_Floor_MetalGrate_4x4_rust_iron_Normal.png-d864a76099201887fbbb6448eef4426a.s3tc.ctex"]
+dest_files=["res://.godot/imported/F1_Floor_MetalGrate_4x4_rust_iron_Normal.png-d864a76099201887fbbb6448eef4426a.s3tc.ctex", "res://.godot/imported/F1_Floor_MetalGrate_4x4_rust_iron_Normal.png-d864a76099201887fbbb6448eef4426a.etc2.ctex"]
 
 [params]
 

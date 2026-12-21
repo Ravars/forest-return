@@ -1,39 +1,41 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene format=3 uid="uid://bg1xp8kbrhd4r"]
 
-[ext_resource type="Script" path="res://scripts/player/player_tank.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://bavp6y5mcp2cd" path="res://scripts/player/player_tank.gd" id="1_player"]
 [ext_resource type="Resource" path="res://resources/player/tank/tank_stats.tres" id="2_stats"]
 [ext_resource type="Resource" path="res://resources/player/tank/tank_combo1_cleave.tres" id="3_c1"]
+[ext_resource type="Script" uid="uid://cj6h6awo44flx" path="res://scripts/player/resources/player_attack_data.gd" id="3_ten70"]
 [ext_resource type="Resource" path="res://resources/player/tank/tank_combo2_reverse.tres" id="4_c2"]
 [ext_resource type="Resource" path="res://resources/player/tank/tank_combo3_earthshatter.tres" id="5_c3"]
 [ext_resource type="Resource" path="res://resources/player/tank/tank_dash_attack_uppercut.tres" id="6_dash_atk"]
 [ext_resource type="Resource" path="res://resources/player/tank/tank_heavy_timber_breaker.tres" id="7_heavy"]
 [ext_resource type="Resource" path="res://resources/player/tank/tank_special_root_slam.tres" id="8_special"]
-[ext_resource type="PackedScene" path="res://assets/player/tank/Player_Tank_WithMaul.glb" id="9_model"]
-[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="10_health"]
-[ext_resource type="Script" path="res://scripts/player/components/player_movement.gd" id="11_move"]
-[ext_resource type="Script" path="res://scripts/player/components/player_input_controller.gd" id="12_input"]
-[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="13_anim"]
-[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="14_flash"]
-[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="15_hurtbox"]
-[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="16_hitbox"]
-[ext_resource type="Script" path="res://scripts/player/state_machine/player_state_machine.gd" id="17_sm"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_idle_state.gd" id="18_idle"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_move_run_state.gd" id="19_run"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_dash_root_step_state.gd" id="20_dash"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_combo_attack_state.gd" id="21_combo"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_heavy_charge_state.gd" id="22_charge"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_heavy_release_slam_state.gd" id="23_release"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_special_root_slam_state.gd" id="24_special"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_hit_heavy_state.gd" id="25_hit"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_death_state.gd" id="26_death"]
-[ext_resource type="Script" path="res://scripts/player/tank/states/tank_rebirth_state.gd" id="27_rebirth"]
+[ext_resource type="PackedScene" uid="uid://xftffwk28eu7" path="res://assets/player/tank/Player_Tank_WithMaul.glb" id="9_model"]
+[ext_resource type="Script" uid="uid://bfeecnfewqkvi" path="res://scripts/combat/health_component.gd" id="10_health"]
+[ext_resource type="Script" uid="uid://c16e54gje7owa" path="res://scripts/player/components/player_movement.gd" id="11_move"]
+[ext_resource type="Script" uid="uid://diwwgroekikef" path="res://scripts/player/components/player_input_controller.gd" id="12_input"]
+[ext_resource type="Script" uid="uid://cojilc6xnmg47" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="13_anim"]
+[ext_resource type="Script" uid="uid://b1t43f5eaqe5m" path="res://scripts/enemies/components/hit_flash_controller.gd" id="14_flash"]
+[ext_resource type="Script" uid="uid://6wg401x8x5nq" path="res://scripts/combat/hurtbox_3d.gd" id="15_hurtbox"]
+[ext_resource type="Script" uid="uid://sf34opy4etu1" path="res://scripts/combat/hitbox_3d.gd" id="16_hitbox"]
+[ext_resource type="Script" uid="uid://bpqll1m3u0ckf" path="res://scripts/player/state_machine/player_state_machine.gd" id="17_sm"]
+[ext_resource type="Script" uid="uid://b0gus5hs6k6v2" path="res://scripts/player/tank/states/tank_idle_state.gd" id="18_idle"]
+[ext_resource type="Script" uid="uid://cb34ps0nlcmur" path="res://scripts/player/tank/states/tank_move_run_state.gd" id="19_run"]
+[ext_resource type="Script" uid="uid://uxqtpk03suf0" path="res://scripts/player/tank/states/tank_dash_root_step_state.gd" id="20_dash"]
+[ext_resource type="Script" uid="uid://b300sth6kkrp2" path="res://scripts/player/tank/states/tank_combo_attack_state.gd" id="21_combo"]
+[ext_resource type="Script" uid="uid://caqdtpvpovpko" path="res://scripts/player/tank/states/tank_heavy_charge_state.gd" id="22_charge"]
+[ext_resource type="Script" uid="uid://cgfyprghrbyye" path="res://scripts/player/tank/states/tank_heavy_release_slam_state.gd" id="23_release"]
+[ext_resource type="Script" uid="uid://bqsnq3j5xfrq3" path="res://scripts/player/tank/states/tank_special_root_slam_state.gd" id="24_special"]
+[ext_resource type="Script" uid="uid://kcywckeuasie" path="res://scripts/player/tank/states/tank_hit_heavy_state.gd" id="25_hit"]
+[ext_resource type="Script" uid="uid://cvmxukb5t4qmd" path="res://scripts/player/tank/states/tank_death_state.gd" id="26_death"]
+[ext_resource type="Script" uid="uid://rd0e04f0ew2f" path="res://scripts/player/tank/states/tank_rebirth_state.gd" id="27_rebirth"]
+[ext_resource type="Script" uid="uid://b4y0b4q5k87ie" path="res://scripts/vfx/combat_juice_controller.gd" id="28_juice"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.52
 height = 1.95
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
-size = Vector3(1.05, 1.9, 1.0)
+size = Vector3(1.05, 1.9, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_maul"]
 size = Vector3(2.8, 1.4, 2.2)
@@ -42,36 +44,36 @@ size = Vector3(2.8, 1.4, 2.2)
 height = 1.6
 radius = 3.4
 
-[node name="PlayerTank" type="CharacterBody3D" groups=["player"]]
+[node name="PlayerTank" type="CharacterBody3D" unique_id=1422396942 groups=["player"]]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
 stats = ExtResource("2_stats")
-combo_attacks = Array[Resource]([ExtResource("3_c1"), ExtResource("4_c2"), ExtResource("5_c3")])
+combo_attacks = Array[ExtResource("3_ten70")]([ExtResource("3_c1"), ExtResource("4_c2"), ExtResource("5_c3")])
 dash_attack = ExtResource("6_dash_atk")
 heavy_attack = ExtResource("7_heavy")
 special_attack = ExtResource("8_special")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=934681855]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0)
 shape = SubResource("CapsuleShape3D_body")
 
-[node name="Visuals" type="Node3D" parent="."]
+[node name="Visuals" type="Node3D" parent="." unique_id=245832740]
 
-[node name="Model" parent="Visuals" instance=ExtResource("9_model")]
+[node name="Model" parent="Visuals" unique_id=1676348404 instance=ExtResource("9_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="Hurtbox3D" type="Area3D" parent="."]
+[node name="Hurtbox3D" type="Area3D" parent="." unique_id=1605022491]
 collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("15_hurtbox")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D" unique_id=1360246314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("BoxShape3D_hurtbox")
 
-[node name="MaulHitbox3D" type="Area3D" parent="."]
+[node name="MaulHitbox3D" type="Area3D" parent="." unique_id=969601113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.35)
 collision_layer = 8
 collision_mask = 64
@@ -79,11 +81,11 @@ monitoring = false
 monitorable = false
 script = ExtResource("16_hitbox")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MaulHitbox3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MaulHitbox3D" unique_id=2088198964]
 shape = SubResource("BoxShape3D_maul")
 disabled = true
 
-[node name="RadialSlamHitbox3D" type="Area3D" parent="."]
+[node name="RadialSlamHitbox3D" type="Area3D" parent="." unique_id=423223544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 collision_layer = 8
 collision_mask = 64
@@ -91,57 +93,60 @@ monitoring = false
 monitorable = false
 script = ExtResource("16_hitbox")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RadialSlamHitbox3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RadialSlamHitbox3D" unique_id=458330868]
 shape = SubResource("CylinderShape3D_radial")
 disabled = true
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="HealthComponent" type="Node" parent="." unique_id=827018790]
 script = ExtResource("10_health")
 
-[node name="PlayerMovement" type="Node" parent="."]
+[node name="PlayerMovement" type="Node" parent="." unique_id=2081189422]
 script = ExtResource("11_move")
 
-[node name="PlayerInputController" type="Node" parent="."]
+[node name="PlayerInputController" type="Node" parent="." unique_id=2074302373]
 script = ExtResource("12_input")
 
-[node name="PlayerAnimationController" type="Node" parent="."]
+[node name="PlayerAnimationController" type="Node" parent="." unique_id=1404660195]
 script = ExtResource("13_anim")
 clip_prefix = "Tank_"
 looping_clips = Array[StringName]([&"Idle_Combat", &"Idle_Hub", &"Move_Run", &"Heavy_ChargeLoop"])
 
-[node name="HitFlashController" type="Node" parent="."]
+[node name="HitFlashController" type="Node" parent="." unique_id=209723030]
 script = ExtResource("14_flash")
 
-[node name="PlayerStateMachine" type="Node" parent="."]
+[node name="PlayerStateMachine" type="Node" parent="." unique_id=1287172040]
 script = ExtResource("17_sm")
 initial_state_path = NodePath("Idle_Combat")
 
-[node name="Idle_Combat" type="Node" parent="PlayerStateMachine"]
+[node name="Idle_Combat" type="Node" parent="PlayerStateMachine" unique_id=1051143072]
 script = ExtResource("18_idle")
 
-[node name="Move_Run" type="Node" parent="PlayerStateMachine"]
+[node name="Move_Run" type="Node" parent="PlayerStateMachine" unique_id=1420266496]
 script = ExtResource("19_run")
 
-[node name="Dash_RootStep" type="Node" parent="PlayerStateMachine"]
+[node name="Dash_RootStep" type="Node" parent="PlayerStateMachine" unique_id=1154355117]
 script = ExtResource("20_dash")
 
-[node name="Combo_Attack" type="Node" parent="PlayerStateMachine"]
+[node name="Combo_Attack" type="Node" parent="PlayerStateMachine" unique_id=1552838830]
 script = ExtResource("21_combo")
 
-[node name="Heavy_Charge" type="Node" parent="PlayerStateMachine"]
+[node name="Heavy_Charge" type="Node" parent="PlayerStateMachine" unique_id=1160092121]
 script = ExtResource("22_charge")
 
-[node name="Heavy_ReleaseSlam" type="Node" parent="PlayerStateMachine"]
+[node name="Heavy_ReleaseSlam" type="Node" parent="PlayerStateMachine" unique_id=47449492]
 script = ExtResource("23_release")
 
-[node name="Special_RootSlam" type="Node" parent="PlayerStateMachine"]
+[node name="Special_RootSlam" type="Node" parent="PlayerStateMachine" unique_id=1889022328]
 script = ExtResource("24_special")
 
-[node name="Hit_Heavy" type="Node" parent="PlayerStateMachine"]
+[node name="Hit_Heavy" type="Node" parent="PlayerStateMachine" unique_id=1241438891]
 script = ExtResource("25_hit")
 
-[node name="Death_Collapse" type="Node" parent="PlayerStateMachine"]
+[node name="Death_Collapse" type="Node" parent="PlayerStateMachine" unique_id=104152176]
 script = ExtResource("26_death")
 
-[node name="Rebirth_Rise" type="Node" parent="PlayerStateMachine"]
+[node name="Rebirth_Rise" type="Node" parent="PlayerStateMachine" unique_id=373764072]
 script = ExtResource("27_rebirth")
+
+[node name="CombatJuiceController" type="Node" parent="." unique_id=1549327688]
+script = ExtResource("28_juice")

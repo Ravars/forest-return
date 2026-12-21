@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="RoomEncounterConfig" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3 uid="uid://cvb77sy06rwl2"]
 
-[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
-[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
-[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="Script" uid="uid://c4s3m85k27tb6" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" uid="uid://dh6u00j7bdhhc" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://cmre0kpsabp4o" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/compactor/compactor.tscn" id="4_comp"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/weed_wacker/weed_wacker.tscn" id="5_ww"]
 
@@ -25,8 +25,6 @@ delay_before_wave = 0.2
 [sub_resource type="Resource" id="Entry_w2_ww"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("5_ww")
-min_count = 1
-max_count = 1
 stagger_delay = 0.35
 telegraph_duration = 0.65
 drop_height = 12.0
@@ -52,4 +50,3 @@ delay_before_wave = 0.55
 script = ExtResource("1_enc")
 encounter_name = "Trashbin Pack Ambush"
 waves = Array[ExtResource("2_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])
-player_move_trigger_distance = 0.75

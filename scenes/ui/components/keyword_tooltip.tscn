@@ -1,0 +1,24 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/keyword_tooltip.gd" id="1_tooltip"]
+
+[node name="KeywordTooltip" type="PanelContainer"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+script = ExtResource("1_tooltip")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "GLASS-BREAK"
+
+[node name="BodyLabel" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
+theme_override_font_sizes/font_size = 13
+text = "Shattering enemy fluid domes staggers and exposes weak cores."
+autowrap_mode = 2

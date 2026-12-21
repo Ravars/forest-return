@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://6e73fy3xu5io"
 path.s3tc="res://.godot/imported/F1_Wall_PipeRack_4m_dial_cream_Normal.png-e3076445fb46a58542b5c639580fab29.s3tc.ctex"
+path.etc2="res://.godot/imported/F1_Wall_PipeRack_4m_dial_cream_Normal.png-e3076445fb46a58542b5c639580fab29.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/floor1/F1_Wall_PipeRack_4m_dial_cream_Normal.png"
-dest_files=["res://.godot/imported/F1_Wall_PipeRack_4m_dial_cream_Normal.png-e3076445fb46a58542b5c639580fab29.s3tc.ctex"]
+dest_files=["res://.godot/imported/F1_Wall_PipeRack_4m_dial_cream_Normal.png-e3076445fb46a58542b5c639580fab29.s3tc.ctex", "res://.godot/imported/F1_Wall_PipeRack_4m_dial_cream_Normal.png-e3076445fb46a58542b5c639580fab29.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b83nnclyo3bsl"
 path.s3tc="res://.godot/imported/F1_Boss_CraneRail_Overhead_rust_iron_Roughness.png-cdfd6bb8e30f67fc5f8110512027e225.s3tc.ctex"
+path.etc2="res://.godot/imported/F1_Boss_CraneRail_Overhead_rust_iron_Roughness.png-cdfd6bb8e30f67fc5f8110512027e225.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/environment/floor1/F1_Boss_CraneRail_Overhead_rust_iron_Roughness.png"
-dest_files=["res://.godot/imported/F1_Boss_CraneRail_Overhead_rust_iron_Roughness.png-cdfd6bb8e30f67fc5f8110512027e225.s3tc.ctex"]
+dest_files=["res://.godot/imported/F1_Boss_CraneRail_Overhead_rust_iron_Roughness.png-cdfd6bb8e30f67fc5f8110512027e225.s3tc.ctex", "res://.godot/imported/F1_Boss_CraneRail_Overhead_rust_iron_Roughness.png-cdfd6bb8e30f67fc5f8110512027e225.etc2.ctex"]
 
 [params]
 
