@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_ui_controller.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/hud_screen.tscn" id="2_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/reabsorbed_summary_screen.tscn" id="3_death"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dev_tools_overlay.tscn" id="4_dev"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mobile_controls_overlay.tscn" id="5_mobile"]
 
 [node name="GameUI" type="Node"]
 script = ExtResource("1_ctrl")
@@ -15,3 +16,5 @@ show_backdrop_preview = false
 visible = false
 
 [node name="DevToolsOverlay" parent="." instance=ExtResource("4_dev")]
+
+[node name="MobileControlsOverlay" parent="." instance=ExtResource("5_mobile")]

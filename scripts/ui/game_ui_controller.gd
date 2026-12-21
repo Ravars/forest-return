@@ -14,6 +14,8 @@ extends Node
 
 @onready var hud: HudScreen = $HudScreen
 @onready var death_screen: ReabsorbedSummaryScreen = $ReabsorbedSummaryScreen
+@onready var dev_tools: DevToolsOverlay = $DevToolsOverlay
+@onready var mobile_controls: MobileControlsOverlay = $MobileControlsOverlay
 
 var _player: PlayerTank = null
 var _room_manager: RoomRunManager = null
@@ -32,6 +34,9 @@ func _ready() -> void:
 
 	if not death_screen.return_to_tree_pressed.is_connected(_on_return_to_tree_pressed):
 		death_screen.return_to_tree_pressed.connect(_on_return_to_tree_pressed)
+	if mobile_controls != null and dev_tools != null:
+		if not mobile_controls.dev_tools_toggled.is_connected(dev_tools.toggle):
+			mobile_controls.dev_tools_toggled.connect(dev_tools.toggle)
 
 	call_deferred(&"_bind_scene_systems")
 
@@ -40,6 +45,8 @@ func _bind_scene_systems() -> void:
 	_player = _resolve_node(player_path, &"player") as PlayerTank
 	if _player != null:
 		hud.bind_player(_player)
+		if mobile_controls != null:
+			mobile_controls.bind_player(_player)
 		if not _player.health.damaged.is_connected(_on_player_damaged):
 			_player.health.damaged.connect(_on_player_damaged)
 		if not _player.player_died.is_connected(_on_player_died):
@@ -162,6 +169,8 @@ func _on_player_damaged(amount: float, hit_data: HitData) -> void:
 
 
 func _on_player_died() -> void:
+	if mobile_controls != null:
+		mobile_controls.set_suppressed(true)
 	var nemesis_dmg := int(round(float(_damage_by_source.get(_last_attacker_name, 0.0))))
 	death_screen.set_nemesis(_last_attacker_name, nemesis_dmg)
 	death_screen.visible = true

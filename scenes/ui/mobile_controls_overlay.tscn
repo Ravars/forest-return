@@ -1,0 +1,167 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/mobile/mobile_controls_overlay.gd" id="1_overlay"]
+[ext_resource type="Script" path="res://scripts/ui/mobile/virtual_joystick.gd" id="2_joystick"]
+[ext_resource type="Script" path="res://scripts/ui/mobile/touch_action_button.gd" id="3_button"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/joystick_circle_pad_a.png" id="4_pad"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/joystick_circle_pad_highlight.png" id="5_pad_hi"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/joystick_circle_nub_a.png" id="6_nub"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/joystick_circle_nub_highlight.png" id="7_nub_hi"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/button_circle.png" id="8_btn_circle"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/button_circle_highlight.png" id="9_btn_circle_hi"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/button_square.png" id="10_btn_square"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/button_square_highlight.png" id="11_btn_square_hi"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/icon_sword.png" id="12_icon_sword"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/icon_burst.png" id="13_icon_burst"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/icon_jump.png" id="14_icon_jump"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/icon_fire.png" id="15_icon_fire"]
+[ext_resource type="Texture2D" path="res://assets/third_party/kenney_mobile_controls/sprites/icon_cog.png" id="16_icon_cog"]
+
+[node name="MobileControlsOverlay" type="CanvasLayer"]
+layer = 35
+visible = false
+script = ExtResource("1_overlay")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftZone" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = -348.0
+offset_right = 358.0
+offset_bottom = -58.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="VirtualJoystick" type="Control" parent="Root/LeftZone"]
+custom_minimum_size = Vector2(264, 264)
+layout_mode = 0
+offset_left = 13.0
+offset_top = 13.0
+offset_right = 277.0
+offset_bottom = 277.0
+script = ExtResource("2_joystick")
+pad_texture = ExtResource("4_pad")
+pad_highlight_texture = ExtResource("5_pad_hi")
+nub_texture = ExtResource("6_nub")
+nub_highlight_texture = ExtResource("7_nub_hi")
+max_radius = 96.0
+
+[node name="RightZone" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -476.0
+offset_top = -410.0
+offset_right = -56.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="BtnAttack" type="Control" parent="Root/RightZone"]
+custom_minimum_size = Vector2(164, 164)
+layout_mode = 0
+offset_left = 242.0
+offset_top = 186.0
+offset_right = 406.0
+offset_bottom = 350.0
+script = ExtResource("3_button")
+action_name = &"attack_light"
+base_texture = ExtResource("8_btn_circle")
+highlight_texture = ExtResource("9_btn_circle_hi")
+icon_texture = ExtResource("12_icon_sword")
+caption_text = "ATK"
+icon_tint = Color(0.95, 0.98, 0.9, 0.96)
+highlight_tint = Color(0.54, 0.92, 0.62, 0.92)
+
+[node name="BtnHeavy" type="Control" parent="Root/RightZone"]
+custom_minimum_size = Vector2(132, 132)
+layout_mode = 0
+offset_left = 96.0
+offset_top = 114.0
+offset_right = 228.0
+offset_bottom = 246.0
+script = ExtResource("3_button")
+action_name = &"attack_heavy"
+base_texture = ExtResource("8_btn_circle")
+highlight_texture = ExtResource("9_btn_circle_hi")
+icon_texture = ExtResource("13_icon_burst")
+caption_text = "HOLD"
+icon_tint = Color(1, 0.82, 0.36, 0.96)
+highlight_tint = Color(0.96, 0.74, 0.26, 0.94)
+
+[node name="BtnDash" type="Control" parent="Root/RightZone"]
+custom_minimum_size = Vector2(126, 126)
+layout_mode = 0
+offset_left = 86.0
+offset_top = 248.0
+offset_right = 212.0
+offset_bottom = 374.0
+script = ExtResource("3_button")
+action_name = &"dash"
+base_texture = ExtResource("8_btn_circle")
+highlight_texture = ExtResource("9_btn_circle_hi")
+icon_texture = ExtResource("14_icon_jump")
+caption_text = "DASH"
+icon_tint = Color(0.55, 0.94, 0.92, 0.96)
+highlight_tint = Color(0.45, 0.9, 0.88, 0.92)
+
+[node name="BtnSpecial" type="Control" parent="Root/RightZone"]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 0
+offset_left = 252.0
+offset_top = 36.0
+offset_right = 380.0
+offset_bottom = 164.0
+script = ExtResource("3_button")
+action_name = &"special"
+base_texture = ExtResource("8_btn_circle")
+highlight_texture = ExtResource("9_btn_circle_hi")
+icon_texture = ExtResource("15_icon_fire")
+caption_text = "SLAM"
+icon_tint = Color(1, 0.62, 0.28, 0.96)
+highlight_tint = Color(1, 0.56, 0.22, 0.94)
+
+[node name="TopRightZone" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_top = 96.0
+offset_right = -40.0
+offset_bottom = 180.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="BtnDevTools" type="Control" parent="Root/TopRightZone"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 79.0
+offset_bottom = 79.0
+script = ExtResource("3_button")
+action_name = &"dev_tools"
+base_texture = ExtResource("10_btn_square")
+highlight_texture = ExtResource("11_btn_square_hi")
+icon_texture = ExtResource("16_icon_cog")
+caption_text = "DEV"
+icon_scale_ratio = 0.46
+is_circular_hitbox = false
+icon_tint = Color(0.92, 0.88, 0.76, 0.92)
+highlight_tint = Color(0.95, 0.74, 0.28, 0.9)

@@ -8,9 +8,12 @@ extends Node
 
 var body: Node3D
 var use_simulated_input: bool = false
+var touch_controls_active: bool = false
 
 var _simulated_move: Vector3 = Vector3.ZERO
 var _simulated_held: Dictionary = {}
+var _virtual_move: Vector2 = Vector2.ZERO
+var _virtual_held: Dictionary = {}
 var _buffers: Dictionary = {
 	&"attack_light": 0.0,
 	&"attack_heavy": 0.0,
@@ -29,7 +32,7 @@ func update_inputs(delta: float) -> void:
 		if _buffers[action] > 0.0:
 			_buffers[action] = maxf(_buffers[action] - delta, 0.0)
 
-	if use_simulated_input:
+	if use_simulated_input or touch_controls_active:
 		return
 
 	for action in _buffers.keys():
@@ -41,7 +44,7 @@ func get_move_direction() -> Vector3:
 	if use_simulated_input:
 		return _simulated_move.normalized() if _simulated_move.length_squared() > 0.0001 else Vector3.ZERO
 
-	var raw := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var raw := _virtual_move if _virtual_move.length_squared() > 0.0001 else Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if raw.length_squared() < 0.0001:
 		return Vector3.ZERO
 
@@ -64,7 +67,7 @@ func get_aim_direction(fallback_forward: Vector3) -> Vector3:
 	if move_dir.length_squared() > 0.0001:
 		return move_dir
 
-	if not use_simulated_input and body != null and get_viewport() != null:
+	if not use_simulated_input and not touch_controls_active and body != null and get_viewport() != null:
 		var cam := get_viewport().get_camera_3d()
 		if cam != null:
 			var mouse_pos := get_viewport().get_mouse_position()
@@ -95,7 +98,29 @@ func consume_buffer(action: StringName) -> bool:
 func is_action_held(action: StringName) -> bool:
 	if use_simulated_input:
 		return bool(_simulated_held.get(action, false))
+	if touch_controls_active:
+		return bool(_virtual_held.get(action, false))
 	return Input.is_action_pressed(action)
+
+
+## Mobile virtual touch control methods
+func set_virtual_move_input(input_vec: Vector2) -> void:
+	_virtual_move = input_vec.limit_length(1.0)
+
+
+func press_virtual_action(action: StringName) -> void:
+	if _buffers.has(action):
+		_buffers[action] = buffer_duration
+	_virtual_held[action] = true
+
+
+func release_virtual_action(action: StringName) -> void:
+	_virtual_held[action] = false
+
+
+func clear_virtual_inputs() -> void:
+	_virtual_move = Vector2.ZERO
+	_virtual_held.clear()
 
 
 ## Test / AI helper methods
