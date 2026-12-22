@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SprinklerSpireTurretData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/sprinkler_spire_turret_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+nozzle_count = 3
+windup_duration = 0.7
+fire_duration = 3.2
+spin_speed_rad = 3.92
+shot_interval = 0.24
+projectile_speed = 7.5
+projectile_damage = 10.0
+projectile_lifetime = 3.4
+overheat_duration = 1.4
+overheat_damage_multiplier = 1.35
+attack_cooldown = 1.6
+fire_range = 16.5
+nozzle_height = 1.25
+nozzle_radius = 0.65

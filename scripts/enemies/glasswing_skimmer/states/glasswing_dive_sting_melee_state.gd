@@ -23,6 +23,7 @@ func enter(_context: Dictionary = {}) -> void:
 		sk.movement.face_direction(_dir, 1.0, 100.0)
 	else:
 		_dir = sk.movement.get_forward()
+	sk.set_player_body_passthrough(true)
 	sk.movement.apply_impulse(_dir * 7.5, 0.0, 10.0)
 	sk.anim_controller.play_scaled_to_duration(&"DiveSting_Melee", sk.combat_data.dive_duration, 0.04, true)
 
@@ -30,6 +31,7 @@ func enter(_context: Dictionary = {}) -> void:
 func exit() -> void:
 	var sk := enemy as GlasswingSkimmerEnemy
 	sk.dive_hitbox.deactivate()
+	sk.set_player_body_passthrough(false)
 
 
 func physics_update(delta: float) -> void:

@@ -6,16 +6,28 @@ extends Node
 ## door/elevator prompts, and death summary) while keeping unimplemented UI elements
 ## (boons, scrap/seeds, revives) visible as dummy placeholders.
 
+signal play_again_requested(target_scene_path: String)
+signal return_to_tree_requested(target_scene_path: String)
+signal main_menu_requested(target_scene_path: String)
+
+const BASE_HUB_SCENE := "res://scenes/rooms/base_level.tscn"
+const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
+const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
+
 @export var player_path: NodePath
 @export var room_run_manager_path: NodePath
 @export var boss_arena_path: NodePath
 @export var default_room_code: String = "FL-01 · RM 01"
 @export var reload_on_return_to_tree: bool = true
+@export_file("*.tscn") var play_again_scene_path: String = FLOOR1_RUN_SCENE
+@export_file("*.tscn") var return_to_tree_scene_path: String = BASE_HUB_SCENE
+@export_file("*.tscn") var main_menu_scene_path: String = MAIN_MENU_SCENE
 
 @onready var hud: HudScreen = $HudScreen
 @onready var death_screen: ReabsorbedSummaryScreen = $ReabsorbedSummaryScreen
 @onready var dev_tools: DevToolsOverlay = $DevToolsOverlay
 @onready var mobile_controls: MobileControlsOverlay = $MobileControlsOverlay
+@onready var temp_config_menu: TempConfigMenu = $TempConfigMenu
 
 var _player: PlayerTank = null
 var _room_manager: RoomRunManager = null
@@ -32,11 +44,20 @@ func _ready() -> void:
 	hud.set_room_code(default_room_code)
 	death_screen.visible = false
 
+	if not death_screen.play_again_pressed.is_connected(_on_play_again_pressed):
+		death_screen.play_again_pressed.connect(_on_play_again_pressed)
 	if not death_screen.return_to_tree_pressed.is_connected(_on_return_to_tree_pressed):
 		death_screen.return_to_tree_pressed.connect(_on_return_to_tree_pressed)
-	if mobile_controls != null and dev_tools != null:
-		if not mobile_controls.dev_tools_toggled.is_connected(dev_tools.toggle):
+	if not death_screen.main_menu_pressed.is_connected(_on_main_menu_pressed):
+		death_screen.main_menu_pressed.connect(_on_main_menu_pressed)
+	if mobile_controls != null:
+		hud.set_mobile_layout(mobile_controls.should_show_controls())
+		if dev_tools != null and not mobile_controls.dev_tools_toggled.is_connected(dev_tools.toggle):
 			mobile_controls.dev_tools_toggled.connect(dev_tools.toggle)
+	if temp_config_menu != null:
+		temp_config_menu.bind_mobile_controls(mobile_controls)
+		if not hud.config_button_pressed.is_connected(temp_config_menu.toggle_menu):
+			hud.config_button_pressed.connect(temp_config_menu.toggle_menu)
 
 	call_deferred(&"_bind_scene_systems")
 
@@ -176,6 +197,32 @@ func _on_player_died() -> void:
 	death_screen.visible = true
 
 
-func _on_return_to_tree_pressed() -> void:
-	if reload_on_return_to_tree and get_tree() != null:
+func _transition_to_scene(scene_path: String) -> void:
+	if get_tree() == null:
+		return
+	if not scene_path.is_empty() and ResourceLoader.exists(scene_path):
+		var perf := get_tree().root.get_node_or_null("PerformanceDirector")
+		if perf != null and perf.has_method(&"change_scene"):
+			perf.call(&"change_scene", scene_path)
+		else:
+			get_tree().change_scene_to_file(scene_path)
+	else:
 		get_tree().reload_current_scene()
+
+
+func _on_play_again_pressed() -> void:
+	play_again_requested.emit(play_again_scene_path)
+	if reload_on_return_to_tree:
+		_transition_to_scene(play_again_scene_path)
+
+
+func _on_return_to_tree_pressed() -> void:
+	return_to_tree_requested.emit(return_to_tree_scene_path)
+	if reload_on_return_to_tree:
+		_transition_to_scene(return_to_tree_scene_path)
+
+
+func _on_main_menu_pressed() -> void:
+	main_menu_requested.emit(main_menu_scene_path)
+	if reload_on_return_to_tree:
+		_transition_to_scene(main_menu_scene_path)

@@ -1,0 +1,118 @@
+class_name PollenSeedOrbProjectile
+extends Area3D
+## Solar-gold seed-orb flung outward in an expanding radial ring by N2 The Pollen-Gyro.
+## Reuses cached SphereMesh & StandardMaterial3D to prevent Android GPU shader stalls.
+
+const COLOR_SOLAR_GOLD := Color(1.0, 0.831373, 0.278431, 1.0) # #FFD447
+
+static var _shared_mesh: SphereMesh = null
+static var _shared_mat: StandardMaterial3D = null
+
+var velocity: Vector3 = Vector3.ZERO
+var damage: float = 12.0
+var lifetime: float = 2.6
+var source_enemy: Node3D = null
+
+var _elapsed: float = 0.0
+var _consumed: bool = false
+
+
+static func spawn_orb(
+	parent: Node,
+	origin: Vector3,
+	direction: Vector3,
+	speed: float,
+	dmg: float,
+	max_life: float,
+	source: Node3D
+) -> PollenSeedOrbProjectile:
+	var proj := PollenSeedOrbProjectile.new()
+	proj.name = "PollenSeedOrb"
+	var flat_dir := Vector3(direction.x, 0.0, direction.z).normalized()
+	if flat_dir.length_squared() < 0.001:
+		flat_dir = Vector3.FORWARD
+	proj.velocity = flat_dir * speed
+	proj.damage = dmg
+	proj.lifetime = max_life
+	proj.source_enemy = source
+	proj.position = origin
+	parent.add_child(proj)
+	proj.global_position = origin
+	return proj
+
+
+func _ready() -> void:
+	collision_layer = 32 # EnemyHitbox
+	collision_mask = 17 # World (1) + PlayerHurtbox (16)
+	monitoring = true
+	monitorable = false
+
+	var col := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.26
+	col.shape = sphere
+	add_child(col)
+
+	if _shared_mesh == null:
+		_shared_mesh = SphereMesh.new()
+		_shared_mesh.radius = 0.22
+		_shared_mesh.height = 0.44
+		_shared_mesh.radial_segments = 10
+		_shared_mesh.rings = 6
+	if _shared_mat == null:
+		_shared_mat = StandardMaterial3D.new()
+		_shared_mat.albedo_color = COLOR_SOLAR_GOLD
+		_shared_mat.emission_enabled = true
+		_shared_mat.emission = COLOR_SOLAR_GOLD
+		_shared_mat.emission_energy_multiplier = 2.3
+		_shared_mat.roughness = 0.2
+
+	var mi := MeshInstance3D.new()
+	mi.mesh = _shared_mesh
+	mi.material_override = _shared_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+	area_entered.connect(_on_area_entered)
+	body_entered.connect(_on_body_entered)
+
+
+func _physics_process(delta: float) -> void:
+	if _consumed:
+		return
+	global_position += velocity * delta
+	_elapsed += delta
+	if _elapsed >= lifetime:
+		_consume()
+
+
+func _on_area_entered(area: Area3D) -> void:
+	if _consumed:
+		return
+	if area is Hurtbox3D:
+		var hb := area as Hurtbox3D
+		if hb.owner_entity != null and hb.owner_entity == source_enemy:
+			return
+		var hit := HitData.create(
+			damage,
+			HitData.HitStrength.LIGHT,
+			2.5,
+			velocity.normalized(),
+			source_enemy
+		)
+		if hb.receive_hit(hit):
+			_consume()
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if _consumed or body == source_enemy:
+		return
+	if body is StaticBody3D or body is CSGShape3D:
+		_consume()
+
+
+func _consume() -> void:
+	if _consumed:
+		return
+	_consumed = true
+	queue_free()

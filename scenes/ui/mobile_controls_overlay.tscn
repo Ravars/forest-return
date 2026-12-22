@@ -137,6 +137,7 @@ icon_tint = Color(1, 0.62, 0.28, 0.96)
 highlight_tint = Color(1, 0.56, 0.22, 0.94)
 
 [node name="TopRightZone" type="Control" parent="Root"]
+visible = false
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0

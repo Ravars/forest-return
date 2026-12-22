@@ -19,11 +19,14 @@ func enter(_context: Dictionary = {}) -> void:
 		boss.movement.face_direction(_dir, 1.0, 100.0)
 	else:
 		_dir = boss.movement.get_forward()
+	boss.set_player_body_passthrough(true)
 	boss.anim_controller.play_scaled_to_duration(&"Mandible_SnapLunge", boss.boss_data.mandible_duration, 0.05, true)
 
 
 func exit() -> void:
-	(enemy as ConduitCentipedeBoss).mandible_hitbox.deactivate()
+	var boss := enemy as ConduitCentipedeBoss
+	boss.mandible_hitbox.deactivate()
+	boss.set_player_body_passthrough(false)
 
 
 func physics_update(delta: float) -> void:

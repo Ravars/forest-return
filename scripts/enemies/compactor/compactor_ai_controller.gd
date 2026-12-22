@@ -35,11 +35,20 @@ func compute_pursuit_direction() -> Vector3:
 
 	var to_target := compactor.sensor.get_direction_to_target()
 	var dist := compactor.sensor.get_distance_to_target()
+	var separation := compactor.movement.compute_pack_separation()
+
+	# While attack is on cooldown, disengage/backpedal to reset leap spacing instead of hugging the player.
+	var disengage_dist := maxf(compactor.leap_bite_attack.trigger_range * 1.45, 4.2)
+	if not compactor.is_attack_ready() and dist < disengage_dist:
+		var strafe_sign := 1.0 if _flank_angle_rad >= 0.0 else -1.0
+		var strafe := Vector3(-to_target.z, 0.0, to_target.x) * strafe_sign
+		var retreat := (-to_target * 0.85) + (strafe * 0.55) + separation
+		retreat.y = 0.0
+		return retreat.normalized() if retreat.length_squared() > 0.0001 else -to_target
 
 	# Fan out while closing distance; straighten directly toward target near leap range.
 	var flank_weight := clampf((dist - compactor.leap_bite_attack.trigger_range) / maxf(flank_blend_distance, 0.1), 0.0, 1.0)
 	var steered := to_target.rotated(Vector3.UP, _flank_angle_rad * flank_weight)
-	var separation := compactor.movement.compute_pack_separation()
 	var combined := steered + separation
 	combined.y = 0.0
 	return combined.normalized() if combined.length_squared() > 0.0001 else to_target

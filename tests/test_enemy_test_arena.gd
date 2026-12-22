@@ -1,0 +1,117 @@
+extends SceneTree
+## Headless integration test verifying EnemyTestArena across all 16 enemies & bosses.
+
+const ARENA_SCENE := preload("res://scenes/test/enemy_test_arena.tscn")
+const MENU_SCENE := preload("res://scenes/temp_playtest/playtest_main_menu.tscn")
+
+var _failed: bool = false
+
+
+func _assert(cond: bool, msg: String) -> void:
+	if not cond:
+		push_error("ASSERT FAILED: %s" % msg)
+		print("FAIL: %s" % msg)
+		_failed = true
+	else:
+		print("PASS: %s" % msg)
+
+
+func _step_physics(frames: int) -> void:
+	for _i in range(frames):
+		await physics_frame
+
+
+func _initialize() -> void:
+	call_deferred(&"_run_tests")
+
+
+func _run_tests() -> void:
+	var arena := ARENA_SCENE.instantiate() as EnemyTestArenaController
+	root.add_child(arena)
+	await process_frame
+	await _step_physics(4)
+
+	_assert(arena != null, "Loaded EnemyTestArena scene")
+	_assert(arena.player != null, "PlayerTank spawned in arena")
+	_assert(arena.player.global_position.distance_to(Vector3(0, 0.25, 0)) < 0.5, "PlayerTank starts at center")
+	_assert(arena.get_entry_count() == 17, "Catalog contains all 17 implemented enemies & bosses (count=%d)" % arena.get_entry_count())
+	_assert(arena.arena_ui != null, "EnemyTestArenaUI present")
+	_assert(arena.arena_ui.enemy_option.item_count == 17, "Dropdown populated with all 17 entries")
+
+	# 1. Cycle through every single enemy and boss in the catalog.
+	for i in range(arena.get_entry_count()):
+		arena.select_enemy(i, true)
+		await process_frame
+		await _step_physics(2)
+		var entry := arena.get_selected_entry()
+		var primary := arena.get_primary_enemy()
+		var skills := arena.get_available_skill_states()
+		_assert(primary != null, "Spawned [%d] %s cleanly" % [i, entry.display_name])
+		_assert(skills.size() >= 2, "Populated %d skill states for %s" % [skills.size(), entry.display_name])
+		if entry.is_boss:
+			_assert(arena.game_ui.hud._boss_container.visible, "Boss HP bar visible for %s" % entry.display_name)
+		else:
+			_assert(not arena.game_ui.hud._boss_container.visible, "Boss HP bar hidden for regular enemy %s" % entry.display_name)
+
+	# 2. Test +1 More Same enemy spawning at distinct positions (using N1 Sprinkler-Spire index 5).
+	arena.select_enemy(5, true)
+	await process_frame
+	_assert(arena.get_living_enemy_count() == 1, "Replace spawns 1 enemy")
+	var e2 := arena.spawn_more_same()
+	var e3 := arena.spawn_more_same()
+	await process_frame
+	_assert(arena.get_living_enemy_count() == 3, "+1 Same spawns additional enemies (count=3)")
+	_assert(e2.global_position.distance_to(e3.global_position) > 2.0, "Multiple spawned enemies placed at distinct ring positions")
+
+	# 3. Test triggering skill on demand (Spin_Windup on Sprinkler-Spire).
+	var triggered := arena.trigger_skill_on_enemies(&"Spin_Windup")
+	await _step_physics(2)
+	_assert(triggered == 3, "Triggered Spin_Windup on all 3 Sprinkler-Spires")
+	_assert(arena.get_primary_enemy().state_machine.get_current_state_name() == &"Spin_Windup", "Primary enemy transitioned immediately to Spin_Windup")
+
+	# 4. Test Heal Enemies and Heal Player (including reviving dead player).
+	var e_hit := HitData.create(30.0, HitData.HitStrength.LIGHT, 0.0, Vector3.LEFT, arena.player)
+	arena.get_primary_enemy().hurtbox.receive_hit(e_hit)
+	_assert(arena.get_primary_enemy().health.current_health < arena.get_primary_enemy().health.max_health, "Enemy took damage before Heal Enemies")
+	arena.heal_all_enemies()
+	_assert(is_equal_approx(arena.get_primary_enemy().health.current_health, arena.get_primary_enemy().health.max_health), "Heal Enemies restored full HP")
+
+	var p_lethal := HitData.create(9999.0, HitData.HitStrength.HEAVY, 0.0, Vector3.LEFT, arena.get_primary_enemy())
+	arena.player.health.apply_damage(p_lethal)
+	await process_frame
+	_assert(arena.player.health.is_dead and arena.game_ui.death_screen.visible, "Player died and death screen opened")
+	arena.heal_player()
+	await process_frame
+	_assert(not arena.player.health.is_dead and is_equal_approx(arena.player.health.current_health, arena.player.health.max_health), "Heal Player revived player to full HP")
+	_assert(not arena.game_ui.death_screen.visible, "Heal Player closed death screen")
+
+	# 5. Test God Mode toggle.
+	arena.set_player_invulnerable(true)
+	_assert(arena.player.hurtbox.invulnerable, "God Mode sets player hurtbox invulnerable")
+	arena.set_player_invulnerable(false)
+
+	# 6. Test Reset Everything.
+	arena.player.global_position = Vector3(8.0, 0.25, 6.0)
+	arena.reset_everything()
+	await process_frame
+	_assert(arena.player.global_position.distance_to(Vector3(0.0, 0.25, 0.0)) < 0.2, "Reset Everything returned player to center")
+	_assert(arena.get_living_enemy_count() == 1, "Reset Everything cleared extra enemies and spawned 1 fresh enemy")
+
+	arena.queue_free()
+	await process_frame
+
+	# 7. Verify Main Menu button exists.
+	var menu := MENU_SCENE.instantiate() as PlaytestMainMenu
+	root.add_child(menu)
+	await process_frame
+	var btn_arena := menu.get_node_or_null("Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnTestArena") as Button
+	_assert(btn_arena != null, "PlaytestMainMenu has BtnTestArena button")
+	menu.queue_free()
+	await process_frame
+
+	if _failed:
+		print("ENEMY TEST ARENA SUITE FAILED")
+		quit(1)
+	else:
+		print("ALL ENEMY TEST ARENA TESTS PASSED")
+		quit(0)

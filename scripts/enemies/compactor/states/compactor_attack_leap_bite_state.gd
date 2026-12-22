@@ -28,6 +28,7 @@ func enter(context: Dictionary = {}) -> void:
 		_lunge_direction = compactor.movement.get_forward()
 	_lunge_direction = _lunge_direction.normalized()
 
+	compactor.set_player_body_passthrough(true)
 	compactor.movement.face_direction(_lunge_direction, 1.0, 20.0)
 	compactor.movement.apply_impulse(
 		_lunge_direction * attack.lunge_speed,
@@ -46,6 +47,7 @@ func enter(context: Dictionary = {}) -> void:
 func exit() -> void:
 	var compactor := enemy as CompactorEnemy
 	compactor.jaw_hitbox.deactivate()
+	compactor.set_player_body_passthrough(false)
 
 
 func physics_update(delta: float) -> void:

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/prompt_pill.tscn" id="5_pill"]
 
 [node name="ReabsorbedSummaryScreen" type="CanvasLayer"]
+layer = 40
 script = ExtResource("1_reabsorbed")
 
 [node name="Backdrop" type="ColorRect" parent="."]
@@ -184,17 +185,29 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -240.0
-offset_top = -72.0
-offset_right = 240.0
-offset_bottom = -30.0
+offset_left = -450.0
+offset_top = -112.0
+offset_right = 450.0
+offset_bottom = -38.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 20
+theme_override_constants/separation = 24
 alignment = 1
 
-[node name="ManualPrompt" parent="Root/BottomBar" instance=ExtResource("5_pill")]
+[node name="BtnPlayAgain" type="Button" parent="Root/BottomBar"]
+custom_minimum_size = Vector2(280, 64)
 layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "PLAY AGAIN (FLOOR 1)"
 
-[node name="ReturnPrompt" parent="Root/BottomBar" instance=ExtResource("5_pill")]
+[node name="BtnReturnToTree" type="Button" parent="Root/BottomBar"]
+custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "RETURN TO BASE"
+
+[node name="BtnMainMenu" type="Button" parent="Root/BottomBar"]
+custom_minimum_size = Vector2(220, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "MAIN MENU"

@@ -5,6 +5,8 @@ const GAME_UI_SCENE := preload("res://scenes/ui/game_ui.tscn")
 const PLAYER_SCENE := preload("res://scenes/player/tank/player_tank.tscn")
 
 var _failed: bool = false
+var _play_again_target: String = ""
+var _main_menu_target: String = ""
 
 
 func _assert(cond: bool, msg: String) -> void:
@@ -140,18 +142,24 @@ func _run_tests() -> void:
 	)
 	await _step_physics(55)
 
-	# 10. Test Dev Tools toggle button.
+	# 10. Test Android Dev Tools toggle button on DevToolsOverlay (always accessible above UI).
 	_assert(not game_ui.dev_tools.is_open, "DevToolsOverlay starts closed")
-	mobile.btn_dev_tools.simulate_press()
-	mobile.btn_dev_tools.simulate_release()
+	if not OS.has_feature("android"):
+		_assert(not game_ui.dev_tools.mobile_toggle_button.visible, "DevTools mobile toggle button hidden on non-Android")
+	game_ui.dev_tools.set_mobile_toggle_forced(true)
 	await process_frame
-	_assert(game_ui.dev_tools.is_open, "BtnDevTools opens DevToolsOverlay")
-	mobile.btn_dev_tools.simulate_press()
-	mobile.btn_dev_tools.simulate_release()
+	_assert(game_ui.dev_tools.mobile_toggle_button.visible, "DevTools mobile toggle button visible when forced (simulating Android)")
+	game_ui.dev_tools.mobile_toggle_button.pressed.emit()
 	await process_frame
-	_assert(not game_ui.dev_tools.is_open, "BtnDevTools closes DevToolsOverlay on second tap")
+	_assert(game_ui.dev_tools.is_open, "DevTools mobile toggle button opens DevToolsOverlay")
+	game_ui.dev_tools.mobile_toggle_button.pressed.emit()
+	await process_frame
+	_assert(not game_ui.dev_tools.is_open, "DevTools mobile toggle button closes DevToolsOverlay on second tap")
 
-	# 11. Test player death suppresses mobile controls cleanly.
+	# 11. Test player death suppresses combat controls, shows Play Again / Base / Main Menu buttons, and keeps DEV button accessible.
+	game_ui.play_again_requested.connect(func(p: String) -> void: _play_again_target = p)
+	game_ui.main_menu_requested.connect(func(p: String) -> void: _main_menu_target = p)
+
 	var lethal := HitData.new()
 	lethal.damage = 9999.0
 	player.health.apply_damage(lethal)
@@ -159,6 +167,13 @@ func _run_tests() -> void:
 	await process_frame
 	_assert(game_ui.death_screen.visible, "Death screen opens on player death")
 	_assert(not mobile.visible, "MobileControlsOverlay hides automatically when player dies")
+	_assert(game_ui.dev_tools.mobile_toggle_button.visible, "DevTools mobile button remains accessible even when dead")
+
+	game_ui.death_screen.btn_play_again.pressed.emit()
+	game_ui.death_screen.btn_main_menu.pressed.emit()
+	await process_frame
+	_assert(_play_again_target == "res://scenes/rooms/floor1_run.tscn", "Death screen Play Again button targets floor1_run.tscn")
+	_assert(_main_menu_target == "res://scenes/temp_playtest/playtest_main_menu.tscn", "Death screen Main Menu button targets playtest_main_menu.tscn")
 
 	world.queue_free()
 	await process_frame

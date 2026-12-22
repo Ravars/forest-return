@@ -19,12 +19,17 @@ func enter(_context: Dictionary = {}) -> void:
 	var pruner := enemy as PrunerEnemy
 	_distance_traveled = 0.0
 	_dash_dir = pruner.get_locked_dash_direction()
+	pruner.set_player_body_passthrough(true)
 	pruner.movement.face_direction(_dash_dir, 1.0, 100.0)
 	pruner.anim_controller.play(&"DashSlash_DashLoop", 0.04, true)
 	pruner.emit_vfx_event(&"pruner_dash_start", {
 		"direction": _dash_dir,
 		"color": PrunerEnemy.COLOR_DANGER_CRIMSON,
 	})
+
+
+func exit() -> void:
+	(enemy as PrunerEnemy).set_player_body_passthrough(false)
 
 
 func physics_update(delta: float) -> void:

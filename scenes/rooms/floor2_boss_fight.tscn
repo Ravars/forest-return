@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/conduit_centipede_arena_controller.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/conduit_centipede/conduit_centipede_boss.tscn" id="2_boss"]
@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="4_player"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="5_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="6_ui"]
+[ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="7_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_floor2_hydroponics.wav" id="8_amb"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_boss_harvester.wav" id="9_music"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_f2boss"]
 sky_top_color = Color(0.08, 0.14, 0.16, 1)
@@ -52,3 +55,10 @@ offset = Vector3(0, 15.0, 14.0)
 player_path = NodePath("../PlayerTank")
 boss_arena_path = NodePath("..")
 default_room_code = "FL-02 · BOSS"
+
+[node name="RoomAudioDirector" type="Node" parent="."]
+script = ExtResource("7_audio")
+ambience_stream = ExtResource("8_amb")
+music_stream = ExtResource("9_music")
+ambience_volume_db = -4.0
+music_volume_db = -9.0

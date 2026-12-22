@@ -55,5 +55,5 @@ default_room_code = "FL-01 · BOSS"
 script = ExtResource("7_audio")
 ambience_stream = ExtResource("8_amb")
 music_stream = ExtResource("9_music")
-ambience_volume_db = -11.0
+ambience_volume_db = -4.0
 music_volume_db = -9.0

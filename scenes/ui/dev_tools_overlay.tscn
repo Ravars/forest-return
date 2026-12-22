@@ -17,6 +17,20 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("2_theme")
 
+[node name="BtnMobileToggle" type="Button" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -114.0
+offset_top = 16.0
+offset_right = -24.0
+offset_bottom = 60.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 16
+text = "DEV"
+
 [node name="Panel" type="PanelContainer" parent="Root"]
 visible = false
 layout_mode = 1
@@ -26,7 +40,7 @@ anchor_right = 1.0
 offset_left = -336.0
 offset_top = 68.0
 offset_right = -24.0
-offset_bottom = 604.0
+offset_bottom = 648.0
 grow_horizontal = 0
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel"]
@@ -93,6 +107,10 @@ text = "Jump to Floor 1 Boss"
 [node name="BtnFloor2Scene" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
 text = "Jump to Floor 2 Run"
+
+[node name="BtnClose" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+text = "Close Dev Tools"
 
 [node name="StatusLabel" type="Label" parent="Root/Panel/Margin/VBox"]
 layout_mode = 2

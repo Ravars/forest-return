@@ -15,9 +15,14 @@ func can_be_interrupted_by_heavy_hit() -> bool:
 func enter(_context: Dictionary = {}) -> void:
 	var hopper := enemy as BroodHopperEnemy
 	_elapsed = 0.0
+	hopper.set_player_body_passthrough(true)
 	var dir := hopper.get_leap_direction()
 	hopper.movement.apply_impulse(dir * hopper.spawn_data.leap_horizontal_speed, hopper.spawn_data.leap_vertical_impulse, 4.0)
 	hopper.anim_controller.play(&"Leap_AirLoop", 0.05, true)
+
+
+func exit() -> void:
+	(enemy as BroodHopperEnemy).set_player_body_passthrough(false)
 
 
 func physics_update(delta: float) -> void:

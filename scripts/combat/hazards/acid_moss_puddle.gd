@@ -10,6 +10,8 @@ signal puddle_expired(puddle: AcidMossPuddle)
 @export var radius: float = 2.1
 @export var duration: float = 6.0
 @export_range(0.1, 1.0, 0.05) var slow_multiplier: float = 0.55
+@export var tick_damage: float = 5.0
+@export var tick_interval: float = 0.75
 
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var puddle_mesh: MeshInstance3D = $PuddleMesh
@@ -17,6 +19,7 @@ signal puddle_expired(puddle: AcidMossPuddle)
 
 var _elapsed: float = 0.0
 var _slowed_targets: Array[Node] = []
+var _tick_timers: Dictionary = {}
 
 
 func _ready() -> void:
@@ -37,10 +40,29 @@ func configure(p_radius: float, p_duration: float, p_slow_multiplier: float) -> 
 
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
+	_process_damage_ticks(delta)
 	if _elapsed >= duration:
 		_clear_all_slows()
 		puddle_expired.emit(self)
 		queue_free()
+
+
+func _process_damage_ticks(delta: float) -> void:
+	if tick_damage <= 0.0 or _slowed_targets.is_empty():
+		return
+	for target in _slowed_targets.duplicate():
+		if not is_instance_valid(target):
+			_slowed_targets.erase(target)
+			_tick_timers.erase(target)
+			continue
+		var t := float(_tick_timers.get(target, 0.35)) - delta
+		if t <= 0.0:
+			t = maxf(tick_interval, 0.2)
+			var hb := target.get_node_or_null("Hurtbox3D") as Hurtbox3D
+			if hb != null:
+				var hit := HitData.create(tick_damage, HitData.HitStrength.LIGHT, 0.0, Vector3.ZERO, self)
+				hb.receive_hit(hit)
+		_tick_timers[target] = t
 
 
 func get_slowed_targets() -> Array[Node]:
@@ -94,6 +116,7 @@ func _add_slow_target(target: Node) -> void:
 	if target in _slowed_targets:
 		return
 	_slowed_targets.append(target)
+	_tick_timers[target] = 0.35
 	if target.has_method(&"apply_slow"):
 		target.call(&"apply_slow", slow_multiplier, self)
 	target_slow_started.emit(target, slow_multiplier)
@@ -103,6 +126,7 @@ func _remove_slow_target(target: Node) -> void:
 	if not (target in _slowed_targets):
 		return
 	_slowed_targets.erase(target)
+	_tick_timers.erase(target)
 	if is_instance_valid(target) and target.has_method(&"remove_slow"):
 		target.call(&"remove_slow", self)
 	target_slow_ended.emit(target)

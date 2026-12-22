@@ -108,6 +108,20 @@ func remove_slow(source: Object) -> void:
 	movement.remove_slow(source)
 
 
+## Applies a strong external launch/shove impulse (e.g., from heavy ramming/rolling enemies)
+## so the player is cleanly knocked out of the enemy's lane instead of wedging against it.
+func apply_external_launch(direction: Vector3, force: float, friction: float = 9.0) -> void:
+	if health == null or health.is_dead:
+		return
+	var current := state_machine.current_state
+	if current != null and current.has_super_armor():
+		return
+	var flat := Vector3(direction.x, 0.0, direction.z)
+	if flat.length_squared() < 0.0001:
+		return
+	movement.apply_impulse(flat.normalized() * force, 0.0, friction)
+
+
 func get_combo_attack(step_index: int) -> PlayerAttackData:
 	if step_index >= 0 and step_index < combo_attacks.size():
 		return combo_attacks[step_index]

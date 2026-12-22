@@ -1,42 +1,33 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene format=3 uid="uid://32y1jgwooyor"]
 
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/bark_golem_enemy.gd" id="1_enemy"]
+[ext_resource type="Script" uid="uid://dl8ssmgaaqxvl" path="res://scripts/enemies/bark_golem/bark_golem_enemy.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://resources/enemies/bark_golem/bark_golem_stats.tres" id="2_stats"]
 [ext_resource type="Resource" path="res://resources/enemies/bark_golem/bark_golem_combat.tres" id="3_combat"]
-[ext_resource type="PackedScene" path="res://assets/enemies/bark_golem/08_TheBarkGolem.glb" id="4_model"]
-[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
-[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
-[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
-[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
-[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
-[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
-[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="11_hitbox"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/bark_golem_ai_controller.gd" id="12_ai"]
-[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="13_sm"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_idle_state.gd" id="14_idle"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_move_stomp_state.gd" id="15_stomp"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_block_hit_state.gd" id="16_block"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_shield_break_stagger_state.gd" id="17_break"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_stagger_exposed_loop_state.gd" id="18_exposed"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_slam_windup_state.gd" id="19_windup"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_slam_impact_state.gd" id="20_impact"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_slam_recovery_state.gd" id="21_recov"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_shield_bash_swipe_state.gd" id="22_bash"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_hit_react_state.gd" id="23_hit"]
-[ext_resource type="Script" path="res://scripts/enemies/bark_golem/states/bark_golem_death_liberation_state.gd" id="24_death"]
+[ext_resource type="PackedScene" uid="uid://bxvr3vsmkxmd5" path="res://assets/enemies/bark_golem/08_TheBarkGolem.glb" id="4_model"]
+[ext_resource type="Script" uid="uid://bfeecnfewqkvi" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" uid="uid://bpk3aawgnmihw" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" uid="uid://cojilc6xnmg47" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" uid="uid://imj1gu42nqwr" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" uid="uid://b1t43f5eaqe5m" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" uid="uid://6wg401x8x5nq" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" uid="uid://sf34opy4etu1" path="res://scripts/combat/hitbox_3d.gd" id="11_hitbox"]
+[ext_resource type="Script" uid="uid://b8mmll1pr6ha8" path="res://scripts/enemies/bark_golem/bark_golem_ai_controller.gd" id="12_ai"]
+[ext_resource type="Script" uid="uid://c85bke4v4cyso" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="13_sm"]
+[ext_resource type="Script" uid="uid://b7ao5w2l24678" path="res://scripts/enemies/bark_golem/states/bark_golem_idle_state.gd" id="14_idle"]
+[ext_resource type="Script" uid="uid://kbfo3os58lmt" path="res://scripts/enemies/bark_golem/states/bark_golem_move_stomp_state.gd" id="15_stomp"]
+[ext_resource type="Script" uid="uid://c3ejcywlotgkx" path="res://scripts/enemies/bark_golem/states/bark_golem_block_hit_state.gd" id="16_block"]
+[ext_resource type="Script" uid="uid://b0p86mf0l1dcs" path="res://scripts/enemies/bark_golem/states/bark_golem_shield_break_stagger_state.gd" id="17_break"]
+[ext_resource type="Script" uid="uid://bqs0c4dgpfi5e" path="res://scripts/enemies/bark_golem/states/bark_golem_stagger_exposed_loop_state.gd" id="18_exposed"]
+[ext_resource type="Script" uid="uid://c4ikqet3llr08" path="res://scripts/enemies/bark_golem/states/bark_golem_slam_windup_state.gd" id="19_windup"]
+[ext_resource type="Script" uid="uid://c33p7qi5r3u63" path="res://scripts/enemies/bark_golem/states/bark_golem_slam_impact_state.gd" id="20_impact"]
+[ext_resource type="Script" uid="uid://lg06iv34nbmh" path="res://scripts/enemies/bark_golem/states/bark_golem_slam_recovery_state.gd" id="21_recov"]
+[ext_resource type="Script" uid="uid://pjdff2fksv4n" path="res://scripts/enemies/bark_golem/states/bark_golem_shield_bash_swipe_state.gd" id="22_bash"]
+[ext_resource type="Script" uid="uid://dyufps6e6ny11" path="res://scripts/enemies/bark_golem/states/bark_golem_hit_react_state.gd" id="23_hit"]
+[ext_resource type="Script" uid="uid://dgstnrk5wk4v0" path="res://scripts/enemies/bark_golem/states/bark_golem_death_liberation_state.gd" id="24_death"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.72
 height = 2.45
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
-size = Vector3(1.85, 2.45, 1.45)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_slam"]
-size = Vector3(3.1, 1.5, 2.8)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_bash"]
-size = Vector3(2.4, 1.4, 1.8)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wedge"]
 transparency = 1
@@ -47,29 +38,38 @@ albedo_color = Color(1, 0.164706, 0.372549, 0.52)
 material = SubResource("StandardMaterial3D_wedge")
 size = Vector3(3.2, 0.04, 5.2)
 
-[node name="BarkGolem" type="CharacterBody3D"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.85, 2.45, 1.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_slam"]
+size = Vector3(3.1, 1.5, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bash"]
+size = Vector3(2.4, 1.4, 1.8)
+
+[node name="BarkGolem" type="CharacterBody3D" unique_id=1388090688]
 collision_layer = 4
 collision_mask = 7
 script = ExtResource("1_enemy")
-stats = ExtResource("2_stats")
 combat_data = ExtResource("3_combat")
+stats = ExtResource("2_stats")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1840380042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.225, 0)
 shape = SubResource("CapsuleShape3D_body")
 
-[node name="Visuals" type="Node3D" parent="."]
+[node name="Visuals" type="Node3D" parent="." unique_id=213765486]
 
-[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+[node name="Model" parent="Visuals" unique_id=1866730141 instance=ExtResource("4_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="SlamWedgeDecal" type="MeshInstance3D" parent="."]
+[node name="SlamWedgeDecal" type="MeshInstance3D" parent="." unique_id=850891171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -3.1)
 visible = false
 cast_shadow = 0
 mesh = SubResource("BoxMesh_wedge")
 
-[node name="Hurtbox3D" type="Area3D" parent="."]
+[node name="Hurtbox3D" type="Area3D" parent="." unique_id=1922331838]
 collision_layer = 64
 collision_mask = 0
 monitoring = false
@@ -77,11 +77,11 @@ script = ExtResource("10_hurtbox")
 deflects_light_frontal = true
 frontal_deflect_dot_threshold = 0.2
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D" unique_id=756371545]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.225, 0)
 shape = SubResource("BoxShape3D_hurtbox")
 
-[node name="SlamHitbox3D" type="Area3D" parent="."]
+[node name="SlamHitbox3D" type="Area3D" parent="." unique_id=344334324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.75)
 collision_layer = 32
 collision_mask = 16
@@ -89,11 +89,11 @@ monitoring = false
 monitorable = false
 script = ExtResource("11_hitbox")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SlamHitbox3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SlamHitbox3D" unique_id=250336488]
 shape = SubResource("BoxShape3D_slam")
 disabled = true
 
-[node name="ShieldBashHitbox3D" type="Area3D" parent="."]
+[node name="ShieldBashHitbox3D" type="Area3D" parent="." unique_id=422976923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -1.2)
 collision_layer = 32
 collision_mask = 16
@@ -101,63 +101,63 @@ monitoring = false
 monitorable = false
 script = ExtResource("11_hitbox")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ShieldBashHitbox3D"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShieldBashHitbox3D" unique_id=2112660787]
 shape = SubResource("BoxShape3D_bash")
 disabled = true
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="HealthComponent" type="Node" parent="." unique_id=378084956]
 script = ExtResource("5_health")
 
-[node name="EnemyMovement" type="Node" parent="."]
+[node name="EnemyMovement" type="Node" parent="." unique_id=721241005]
 script = ExtResource("6_movement")
 
-[node name="EnemyAnimationController" type="Node" parent="."]
+[node name="EnemyAnimationController" type="Node" parent="." unique_id=394611266]
 script = ExtResource("7_anim")
 clip_prefix = "BarkGolem_"
 looping_clips = Array[StringName]([&"Idle", &"Move_Stomp", &"Stagger_ExposedLoop"])
 
-[node name="EnemyTargetSensor" type="Node" parent="."]
+[node name="EnemyTargetSensor" type="Node" parent="." unique_id=1095147571]
 script = ExtResource("8_sensor")
 
-[node name="HitFlashController" type="Node" parent="."]
+[node name="HitFlashController" type="Node" parent="." unique_id=814333751]
 script = ExtResource("9_flash")
 
-[node name="BarkGolemAIController" type="Node" parent="."]
+[node name="BarkGolemAIController" type="Node" parent="." unique_id=1753496187]
 script = ExtResource("12_ai")
 
-[node name="EnemyStateMachine" type="Node" parent="."]
+[node name="EnemyStateMachine" type="Node" parent="." unique_id=1121425155]
 script = ExtResource("13_sm")
 initial_state_path = NodePath("Idle")
 
-[node name="Idle" type="Node" parent="EnemyStateMachine"]
+[node name="Idle" type="Node" parent="EnemyStateMachine" unique_id=498367163]
 script = ExtResource("14_idle")
 
-[node name="Move_Stomp" type="Node" parent="EnemyStateMachine"]
+[node name="Move_Stomp" type="Node" parent="EnemyStateMachine" unique_id=349106915]
 script = ExtResource("15_stomp")
 
-[node name="Block_Hit" type="Node" parent="EnemyStateMachine"]
+[node name="Block_Hit" type="Node" parent="EnemyStateMachine" unique_id=1656675884]
 script = ExtResource("16_block")
 
-[node name="ShieldBreak_Stagger" type="Node" parent="EnemyStateMachine"]
+[node name="ShieldBreak_Stagger" type="Node" parent="EnemyStateMachine" unique_id=163145989]
 script = ExtResource("17_break")
 
-[node name="Stagger_ExposedLoop" type="Node" parent="EnemyStateMachine"]
+[node name="Stagger_ExposedLoop" type="Node" parent="EnemyStateMachine" unique_id=929851553]
 script = ExtResource("18_exposed")
 
-[node name="Slam_Windup" type="Node" parent="EnemyStateMachine"]
+[node name="Slam_Windup" type="Node" parent="EnemyStateMachine" unique_id=867164336]
 script = ExtResource("19_windup")
 
-[node name="Slam_Impact" type="Node" parent="EnemyStateMachine"]
+[node name="Slam_Impact" type="Node" parent="EnemyStateMachine" unique_id=225056792]
 script = ExtResource("20_impact")
 
-[node name="Slam_Recovery" type="Node" parent="EnemyStateMachine"]
+[node name="Slam_Recovery" type="Node" parent="EnemyStateMachine" unique_id=1052790884]
 script = ExtResource("21_recov")
 
-[node name="ShieldBash_Swipe" type="Node" parent="EnemyStateMachine"]
+[node name="ShieldBash_Swipe" type="Node" parent="EnemyStateMachine" unique_id=709173077]
 script = ExtResource("22_bash")
 
-[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+[node name="Hit_React" type="Node" parent="EnemyStateMachine" unique_id=842628301]
 script = ExtResource("23_hit")
 
-[node name="Death" type="Node" parent="EnemyStateMachine"]
+[node name="Death" type="Node" parent="EnemyStateMachine" unique_id=448304151]
 script = ExtResource("24_death")

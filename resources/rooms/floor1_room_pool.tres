@@ -12,12 +12,16 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/mulch_spitter/mulch_spitter.tscn" id="9_e3"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/scrap_isopod/scrap_isopod.tscn" id="10_e4"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/care_pod/care_pod.tscn" id="11_e5"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_pack_ambush.tres" id="12_enc1"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_bait_and_zone.tres" id="13_enc2"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_pinball_turret.tres" id="14_enc3"]
-[ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_trashbin_gauntlet.tres" id="15_enc4"]
+[ext_resource type="Resource" uid="uid://cvb77sy06rwl2" path="res://resources/rooms/encounters/f1_encounter_pack_ambush.tres" id="12_enc1"]
+[ext_resource type="Resource" uid="uid://buflpnrocv5p0" path="res://resources/rooms/encounters/f1_encounter_bait_and_zone.tres" id="13_enc2"]
+[ext_resource type="Resource" uid="uid://bi4d6adx7jeqh" path="res://resources/rooms/encounters/f1_encounter_pinball_turret.tres" id="14_enc3"]
+[ext_resource type="Resource" uid="uid://ck0budwkp2d1f" path="res://resources/rooms/encounters/f1_encounter_trashbin_gauntlet.tres" id="15_enc4"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_01_cozy_camp.tscn" id="16_rh1"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_02_supply_alley.tscn" id="17_rh2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sprinkler_spire/sprinkler_spire.tscn" id="18_n1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/magnet_wench/magnet_wench.tscn" id="19_n3"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_pin_and_poke.tres" id="20_enc5"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_hook_and_brawl.tres" id="21_enc6"]
 
 [resource]
 script = ExtResource("1_pool")
@@ -25,5 +29,5 @@ boss_scene_path = "res://scenes/rooms/floor1_boss_fight.tscn"
 room_scenes = Array[PackedScene]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5")])
 hideout_room_scenes = Array[PackedScene]([ExtResource("16_rh1"), ExtResource("17_rh2")])
 hideout_door_chance = 0.4
-encounter_pool = Array[ExtResource("1_1gnuu")]([ExtResource("12_enc1"), ExtResource("13_enc2"), ExtResource("14_enc3"), ExtResource("15_enc4")])
-enemy_pool = Array[PackedScene]([ExtResource("7_e1"), ExtResource("8_e2"), ExtResource("9_e3"), ExtResource("10_e4"), ExtResource("11_e5")])
+encounter_pool = Array[ExtResource("1_1gnuu")]([ExtResource("12_enc1"), ExtResource("13_enc2"), ExtResource("14_enc3"), ExtResource("15_enc4"), ExtResource("20_enc5"), ExtResource("21_enc6")])
+enemy_pool = Array[PackedScene]([ExtResource("7_e1"), ExtResource("8_e2"), ExtResource("9_e3"), ExtResource("10_e4"), ExtResource("11_e5"), ExtResource("18_n1"), ExtResource("19_n3")])

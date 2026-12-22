@@ -9,6 +9,7 @@ signal shattered(impact_pos: Vector3, mist: CorrosiveMistHazard)
 const COLOR_GLASS := Color(0.9, 0.95, 0.96, 0.78)
 const COLOR_FLUID := Color(0.682353, 0.909804, 0.117647, 1.0) # #AEE81E
 const COLOR_CAP := Color(0.184314, 0.560784, 0.470588, 1.0) # #2F8F78
+const SFX_FLASK_SHATTER := preload("res://assets/audio/enemies_f2/vial_hauler/vialhauler_flask_shatter.wav")
 
 var _start_pos: Vector3 = Vector3.ZERO
 var _target_pos: Vector3 = Vector3.ZERO
@@ -137,6 +138,7 @@ func _shatter() -> void:
 			null
 		)
 		_spawn_glass_burst(parent_node)
+		_play_shatter_sfx(parent_node)
 
 	shattered.emit(_target_pos, mist)
 	queue_free()
@@ -170,3 +172,20 @@ func _spawn_glass_burst(host: Node) -> void:
 		if is_instance_valid(root):
 			root.queue_free()
 	)
+
+
+func _play_shatter_sfx(host: Node) -> void:
+	if SFX_FLASK_SHATTER == null:
+		return
+	var p := AudioStreamPlayer3D.new()
+	p.stream = SFX_FLASK_SHATTER
+	p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+	p.max_distance = 32.0
+	p.unit_size = 7.5
+	p.volume_db = -1.5
+	p.pitch_scale = randf_range(0.92, 1.08)
+	p.bus = &"Impacts" if AudioServer.get_bus_index(&"Impacts") >= 0 else &"Master"
+	host.add_child(p)
+	p.global_position = _target_pos
+	p.finished.connect(p.queue_free)
+	p.play()

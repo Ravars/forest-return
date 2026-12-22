@@ -15,10 +15,15 @@ func can_be_interrupted_by_heavy_hit() -> bool:
 func enter(_context: Dictionary = {}) -> void:
 	var sk := enemy as GlasswingSkimmerEnemy
 	_elapsed = 0.0
+	sk.set_player_body_passthrough(true)
 	var dir := sk.get_next_strafe_direction()
 	sk.movement.apply_impulse(dir * sk.combat_data.strafe_dash_speed, 0.0, 8.0)
 	sk.start_attack_cooldown(sk.combat_data.cooldown)
 	sk.anim_controller.play_scaled_to_duration(&"StrafeDash_Burst", sk.combat_data.strafe_dash_duration, 0.04, true)
+
+
+func exit() -> void:
+	(enemy as GlasswingSkimmerEnemy).set_player_body_passthrough(false)
 
 
 func physics_update(delta: float) -> void:

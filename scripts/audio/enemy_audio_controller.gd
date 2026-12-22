@@ -90,6 +90,49 @@ const ARCHETYPE_MAP := {
 		&"Slam_Impact": "res://assets/audio/enemies_f2/bark_golem/barkgolem_slam_impact.wav",
 		&"ShieldBash_Swipe": "res://assets/audio/enemies_f2/bark_golem/barkgolem_shield_bash.wav",
 		&"Death": "res://assets/audio/enemies_f2/bark_golem/barkgolem_death_liberation.wav",
+		&"Death_Liberation": "res://assets/audio/enemies_f2/bark_golem/barkgolem_death_liberation.wav",
+	},
+	"vial_hauler": {
+		&"Move_Strut": "loop:res://assets/audio/enemies_f2/vial_hauler/vialhauler_strut.wav",
+		&"Move_Retreat": "loop:res://assets/audio/enemies_f2/vial_hauler/vialhauler_strut.wav",
+		&"Panic_Run": "loop:res://assets/audio/enemies_f2/vial_hauler/vialhauler_panic_run.wav",
+		&"Salvo_Throw3": "res://assets/audio/enemies_f2/vial_hauler/vialhauler_salvo_throw.wav",
+		&"RackExplode_Stagger": "res://assets/audio/enemies_f2/vial_hauler/vialhauler_rack_explode.wav",
+		&"Death": "res://assets/audio/enemies_f2/vial_hauler/vialhauler_death.wav",
+	},
+	"pitcher_mortar": {
+		&"Idle": "loop:res://assets/audio/enemies_f2/pitcher_mortar/pitcher_idle_bubble.wav",
+		&"Aim_Turn": "res://assets/audio/enemies_f2/pitcher_mortar/pitcher_aim_creak.wav",
+		&"Mortar_ChargeWindup": "res://assets/audio/enemies_f2/pitcher_mortar/pitcher_charge_windup.wav",
+		&"Mortar_Fire": "res://assets/audio/enemies_f2/pitcher_mortar/pitcher_fire_thoomp.wav",
+		&"TripleLob_Barrage": "res://assets/audio/enemies_f2/pitcher_mortar/pitcher_fire_thoomp.wav",
+		&"Stagger_LidSnap": "res://assets/audio/enemies_f2/pitcher_mortar/pitcher_lid_snap.wav",
+		&"Death": "res://assets/audio/enemies_f2/pitcher_mortar/pitcher_death.wav",
+	},
+	"brood_hopper": {
+		&"Idle": "loop:res://assets/audio/enemies_f2/brood_hopper/broodhopper_idle_croak.wav",
+		&"Leap_AirLoop": "res://assets/audio/enemies_f2/brood_hopper/broodhopper_leap.wav",
+		&"Leap_LandAndShake": "res://assets/audio/enemies_f2/brood_hopper/broodhopper_land_shake.wav",
+		&"Brood_SpawnBurst": "res://assets/audio/enemies_f2/brood_hopper/broodhopper_tadpole_pop.wav",
+		&"Death": "res://assets/audio/enemies_f2/brood_hopper/broodhopper_death.wav",
+	},
+	"glasswing_skimmer": {
+		&"Idle_Hover": "loop:res://assets/audio/enemies_f2/glasswing/glasswing_wings_loop.wav",
+		&"Move_StrafeGlide": "loop:res://assets/audio/enemies_f2/glasswing/glasswing_wings_loop.wav",
+		&"Aim_LockWindup": "res://assets/audio/enemies_f2/glasswing/glasswing_laser_lock.wav",
+		&"NeedleVolley_Fire": "res://assets/audio/enemies_f2/glasswing/glasswing_needle_volley.wav",
+		&"StrafeDash_Burst": "res://assets/audio/enemies_f2/glasswing/glasswing_strafe_dash.wav",
+		&"DiveSting_Melee": "res://assets/audio/enemies_f2/glasswing/glasswing_strafe_dash.wav",
+		&"Death": "res://assets/audio/enemies_f2/glasswing/glasswing_death.wav",
+	},
+	"centipede": {
+		&"Move_SlitherWave": "loop:res://assets/audio/bosses/centipede/centipede_slither_loop.wav",
+		&"Mandible_SnapLunge": "res://assets/audio/bosses/centipede/centipede_mandible_snap.wav",
+		&"TailPincer_Sweep": "res://assets/audio/bosses/centipede/centipede_tail_sweep.wav",
+		&"AcidVent_Barrage": "res://assets/audio/bosses/centipede/centipede_acid_barrage.wav",
+		&"PipeErupt_Ambush": "res://assets/audio/bosses/centipede/centipede_pipe_erupt.wav",
+		&"SegmentBreak_Recoil": "res://assets/audio/bosses/centipede/centipede_segment_break.wav",
+		&"Death_Liberation": "res://assets/audio/bosses/centipede/centipede_death_liberation.wav",
 	},
 }
 
@@ -162,7 +205,7 @@ func _on_state_changed(_from_state: StringName, to_state: StringName) -> void:
 		_start_loop(entry.substr(5))
 	else:
 		_stop_loop()
-		var vol := 0.0 if _archetype_key == "harvester" else -2.0
+		var vol := 0.0 if (_archetype_key == "harvester" or _archetype_key == "centipede") else -2.0
 		_play_path(entry, vol, randf_range(0.93, 1.07))
 
 
@@ -173,7 +216,7 @@ func _on_hit_deflected(_hit_data: HitData) -> void:
 func _on_died(_killing_hit: HitData) -> void:
 	_stop_loop()
 	# Only use shared fallback when this enemy archetype has no custom Death cue.
-	if not _state_map.has(&"Death") and not _state_map.has(&"Death_PlantLiberation"):
+	if not _state_map.has(&"Death") and not _state_map.has(&"Death_PlantLiberation") and not _state_map.has(&"Death_Liberation"):
 		_play_stream(SFX_SHARED_ROBOT_DEATH, -2.0, randf_range(0.93, 1.07), &"Impacts")
 
 

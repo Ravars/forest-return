@@ -53,5 +53,5 @@ room_run_manager_path = NodePath("..")
 script = ExtResource("6_audio")
 ambience_stream = ExtResource("7_amb")
 music_stream = ExtResource("8_music")
-ambience_volume_db = -10.0
+ambience_volume_db = -4.0
 music_volume_db = -10.0

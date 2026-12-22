@@ -1,0 +1,153 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/test/enemy_test_arena_ui.gd" id="1_ui"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
+
+[node name="EnemyTestArenaUI" type="CanvasLayer"]
+layer = 38
+script = ExtResource("1_ui")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="BtnTogglePanel" type="Button" parent="Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 152.0
+offset_right = 204.0
+offset_bottom = 194.0
+theme_override_font_sizes/font_size = 15
+text = "TEST PANEL ▴"
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 202.0
+offset_right = 408.0
+offset_bottom = 738.0
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 17
+text = "ENEMY TEST ARENA"
+horizontal_alignment = 1
+
+[node name="SelectorRow" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnPrev" type="Button" parent="Root/Panel/Margin/VBox/SelectorRow"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+text = "◀"
+
+[node name="EnemyOption" type="OptionButton" parent="Root/Panel/Margin/VBox/SelectorRow"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BtnNext" type="Button" parent="Root/Panel/Margin/VBox/SelectorRow"]
+custom_minimum_size = Vector2(44, 38)
+layout_mode = 2
+text = "▶"
+
+[node name="SpawnRow" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnReplace" type="Button" parent="Root/Panel/Margin/VBox/SpawnRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Replace"
+
+[node name="BtnSpawnMore" type="Button" parent="Root/Panel/Margin/VBox/SpawnRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "+1 Same"
+
+[node name="BtnClear" type="Button" parent="Root/Panel/Margin/VBox/SpawnRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Clear"
+
+[node name="VitalsRow" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnHealPlayer" type="Button" parent="Root/Panel/Margin/VBox/VitalsRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Heal Player"
+
+[node name="BtnHealEnemies" type="Button" parent="Root/Panel/Margin/VBox/VitalsRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Heal Enemies"
+
+[node name="UtilityRow" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnResetAll" type="Button" parent="Root/Panel/Margin/VBox/UtilityRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Reset All"
+
+[node name="BtnGodMode" type="Button" parent="Root/Panel/Margin/VBox/UtilityRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "God Mode: OFF"
+
+[node name="StatusLabel" type="Label" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+text = "Alive: 0 · State: None"
+horizontal_alignment = 1
+
+[node name="SkillsHeader" type="Label" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 14
+text = "TRIGGER ENEMY SKILLS"
+horizontal_alignment = 1
+
+[node name="SkillsScroll" type="ScrollContainer" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SkillsVBox" type="VBoxContainer" parent="Root/Panel/Margin/VBox/SkillsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="BtnMainMenu" type="Button" parent="Root/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Back to Main Menu"

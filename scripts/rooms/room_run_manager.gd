@@ -88,7 +88,11 @@ func advance_room_or_boss() -> bool:
 		var boss_path := room_pool.boss_scene_path
 		boss_transition_requested.emit(boss_path)
 		if auto_change_scene_to_boss and get_tree() != null:
-			get_tree().call_deferred(&"change_scene_to_file", boss_path)
+			var perf := get_tree().root.get_node_or_null("PerformanceDirector")
+			if perf != null and perf.has_method(&"change_scene"):
+				perf.call_deferred(&"change_scene", boss_path)
+			else:
+				get_tree().call_deferred(&"change_scene_to_file", boss_path)
 		return true
 	load_next_random_room()
 	return false

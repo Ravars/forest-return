@@ -27,6 +27,10 @@ var overhead_health_bar: EnemyHealthBar3D = null
 var audio_controller: EnemyAudioController = null
 var _attack_cooldown_remaining: float = 0.0
 var _state_delay_remaining: float = 0.0
+var _saved_collision_layer: int = -1
+var _saved_collision_mask: int = -1
+var _player_passthrough_active: bool = false
+var _pending_passthrough_restore: bool = false
 
 
 func _ready() -> void:
@@ -76,6 +80,8 @@ func _physics_process(delta: float) -> void:
 		sensor.update_sensor()
 	state_machine.physics_update(delta)
 	movement.step_physics(delta)
+	if _pending_passthrough_restore:
+		_try_finish_passthrough_restore(delta)
 
 
 func start_attack_cooldown(duration: float) -> void:
@@ -102,7 +108,58 @@ func emit_vfx_event(event_name: StringName, payload: Dictionary = {}) -> void:
 	combat_vfx_event.emit(event_name, payload)
 
 
+func set_player_body_passthrough(enabled: bool) -> void:
+	if health != null and health.is_dead:
+		return
+	if enabled:
+		_pending_passthrough_restore = false
+		if not _player_passthrough_active:
+			_saved_collision_layer = collision_layer
+			_saved_collision_mask = collision_mask
+			_player_passthrough_active = true
+		# Keep World floor/walls (bit 1), clear Player (bit 2) from mask and Enemy (bit 4) from layer
+		# so CharacterBody3D capsules don't snag while Hitbox3D/Hurtbox3D (Area3D) remain 100% active.
+		collision_mask = collision_mask & (~2)
+		collision_layer = collision_layer & (~4)
+	elif _player_passthrough_active:
+		# Defer restoring solid collision until we are no longer overlapping the player's capsule
+		# so Jolt Physics never snaps/teleports the enemy backward on re-enable.
+		_pending_passthrough_restore = true
+		_try_finish_passthrough_restore(0.0)
+
+
+func _try_finish_passthrough_restore(delta: float) -> void:
+	if not _player_passthrough_active or (health != null and health.is_dead):
+		_pending_passthrough_restore = false
+		return
+	var target_player: Node3D = sensor.target if (sensor != null and sensor.has_valid_target()) else null
+	if target_player == null and get_tree() != null:
+		target_player = get_tree().get_first_node_in_group(&"player") as Node3D
+	if target_player != null and is_instance_valid(target_player):
+		var diff := global_position - target_player.global_position
+		diff.y = 0.0
+		var dist := diff.length()
+		const MIN_CLEARANCE := 1.55
+		if dist < MIN_CLEARANCE:
+			if delta > 0.0:
+				var push_dir := diff.normalized() if dist > 0.05 else movement.get_forward()
+				global_position += push_dir * (3.5 * delta)
+			return
+	_pending_passthrough_restore = false
+	_player_passthrough_active = false
+	if _saved_collision_layer >= 0:
+		collision_layer = _saved_collision_layer
+	if _saved_collision_mask >= 0:
+		collision_mask = _saved_collision_mask
+
+
+func is_player_body_passthrough_active() -> bool:
+	return _player_passthrough_active
+
+
 func disable_combat_collisions() -> void:
+	_player_passthrough_active = false
+	_pending_passthrough_restore = false
 	hurtbox.set_active(false)
 	hurtbox.invulnerable = true
 	# Keep World floor collision (layer 1) so dead enemies stay grounded instead of falling through the floor.

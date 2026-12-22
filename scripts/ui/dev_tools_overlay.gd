@@ -10,6 +10,9 @@ const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
 const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
 const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 
+@export var force_show_mobile_toggle_in_editor: bool = false
+
+@onready var mobile_toggle_button: Button = $Root/BtnMobileToggle
 @onready var _panel: PanelContainer = $Root/Panel
 @onready var _status_label: Label = $Root/Panel/Margin/VBox/StatusLabel
 @onready var _btn_restart: Button = $Root/Panel/Margin/VBox/Buttons/BtnRestart
@@ -23,8 +26,10 @@ const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 @onready var _btn_next_room: Button = $Root/Panel/Margin/VBox/Buttons/BtnNextRoom
 @onready var _btn_boss_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnBossScene
 @onready var _btn_floor2_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor2Scene
+@onready var _btn_close: Button = $Root/Panel/Margin/VBox/Buttons/BtnClose
 
 var is_open: bool = false
+var _forced_mobile_toggle: bool = false
 
 
 func _ready() -> void:
@@ -44,7 +49,27 @@ func _ready() -> void:
 	_btn_next_room.pressed.connect(load_new_random_room)
 	_btn_boss_scene.pressed.connect(load_boss_scene)
 	_btn_floor2_scene.pressed.connect(load_floor2_scene)
+	if _btn_close != null:
+		_btn_close.pressed.connect(func() -> void: set_open(false))
+	if mobile_toggle_button != null:
+		mobile_toggle_button.pressed.connect(toggle)
+	_refresh_mobile_toggle_visibility()
 	set_open(false)
+
+
+func is_android_platform() -> bool:
+	return OS.has_feature("android") or OS.get_name() == "Android"
+
+
+func set_mobile_toggle_forced(forced: bool) -> void:
+	_forced_mobile_toggle = forced
+	_refresh_mobile_toggle_visibility()
+
+
+func _refresh_mobile_toggle_visibility() -> void:
+	if mobile_toggle_button == null:
+		return
+	mobile_toggle_button.visible = is_android_platform() or _forced_mobile_toggle or (force_show_mobile_toggle_in_editor and OS.has_feature("editor"))
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

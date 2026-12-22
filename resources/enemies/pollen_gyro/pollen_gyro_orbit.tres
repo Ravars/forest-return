@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PollenGyroOrbitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/pollen_gyro/pollen_gyro_orbit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+preferred_min_range = 6.0
+preferred_max_range = 11.5
+fire_range = 15.5
+pod_count = 4
+pod_hp = 18.0
+broken_pods_for_recoil = 2
+idle_orbit_radius = 1.95
+contract_orbit_radius = 1.05
+orbit_height = 1.35
+orbit_spin_speed_rad = 2.4
+contract_spin_multiplier = 2.6
+contract_duration = 0.6
+burst_duration = 0.7
+shots_per_active_pod = 2
+ring_projectile_speed = 8.5
+ring_projectile_damage = 12.0
+ring_projectile_lifetime = 2.6
+recoil_duration = 1.25
+attack_cooldown = 2.0

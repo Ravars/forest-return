@@ -3,10 +3,14 @@ extends CanvasLayer
 ## Translated Combat HUD & Boss Arena screen (from Stitch mockup `hud-boss-arena`).
 ## Connects cleanly to PlayerTank and any boss HealthComponent via signals.
 
+signal config_button_pressed
+
 @export var show_backdrop_preview: bool = true
 
 @onready var _preview_backdrop: ColorRect = $PreviewBackdrop
-@onready var _room_label: Label = $Root/TopRight/RoomLabel
+@onready var _top_right: MarginContainer = $Root/TopRight
+@onready var _room_label: Label = $Root/TopRight/TopRightRow/RoomLabel
+@onready var _config_button: Button = $Root/TopRight/TopRightRow/BtnConfig
 @onready var _boss_container: VBoxContainer = $Root/BossContainer
 @onready var _boss_name_label: Label = $Root/BossContainer/BossNameLabel
 @onready var _boss_gauge: GlassGauge = $Root/BossContainer/BossGauge
@@ -19,6 +23,9 @@ extends CanvasLayer
 @onready var _dash_pips: HBoxContainer = $Root/DashArc/DashPips
 @onready var _revive_row: HBoxContainer = $Root/BottomLeft/ReviveRow
 @onready var _boon_col: VBoxContainer = $Root/LeftBoonColumn
+@onready var _bottom_left: VBoxContainer = $Root/BottomLeft
+@onready var _bottom_right: VBoxContainer = $Root/BottomRight
+@onready var _dash_arc: VBoxContainer = $Root/DashArc
 
 const ICON_PLANT := preload("res://assets/ui/icon_plant_core.svg")
 const ICON_DASH := preload("res://assets/ui/icon_dash.svg")
@@ -30,20 +37,35 @@ const ICON_REVIVE := preload("res://assets/ui/icon_revive.svg")
 
 var _bound_player: PlayerTank = null
 var _bound_boss_health: HealthComponent = null
+var _last_ready_pips: int = -1
+var _last_special_cd: float = -1.0
+var _pip_style_filled: StyleBoxFlat = null
+var _pip_style_empty: StyleBoxFlat = null
 
 
 func _ready() -> void:
 	_preview_backdrop.visible = show_backdrop_preview
+	_pip_style_filled = UITokens.make_panel_style(UITokens.ACCENT_SPIRIT_CYAN, UITokens.INK_OUTLINE, 2, 8, 0, 0)
+	_pip_style_empty = UITokens.make_panel_style(UITokens.SURFACE_OBSIDIAN, UITokens.ACCENT_RUST, 2, 8, 0, 0)
 	_apply_default_mockup_state()
+	if _config_button != null and not _config_button.pressed.is_connected(_on_config_button_pressed):
+		_config_button.pressed.connect(_on_config_button_pressed)
+
+
+func _on_config_button_pressed() -> void:
+	config_button_pressed.emit()
 
 
 func _process(_delta: float) -> void:
 	if _bound_player == null or not is_instance_valid(_bound_player):
 		return
-	_special_slot.cooldown_remaining = _bound_player._special_cooldown_remaining
-	_heavy_slot.cooldown_remaining = 0.0
+	var spec_cd: float = _bound_player._special_cooldown_remaining
+	if not is_equal_approx(spec_cd, _last_special_cd):
+		_last_special_cd = spec_cd
+		_special_slot.cooldown_remaining = spec_cd
 	var ready_pips := 3 if _bound_player.can_dash() else 1
-	update_dash_pips(ready_pips)
+	if ready_pips != _last_ready_pips:
+		update_dash_pips(ready_pips)
 
 
 func bind_player(player: PlayerTank) -> void:
@@ -103,21 +125,57 @@ func set_context_prompt(key_glyph: String, action_text: String, show_prompt: boo
 	_context_pill.action_text = action_text
 
 
+func set_mobile_layout(enabled: bool) -> void:
+	if _bottom_left == null or _bottom_right == null:
+		return
+	if enabled:
+		# Move HP bar + cooldowns to top-left so they never sit behind the virtual joystick.
+		_bottom_left.anchor_top = 0.0
+		_bottom_left.anchor_bottom = 0.0
+		_bottom_left.offset_left = 36.0
+		_bottom_left.offset_top = 24.0
+		_bottom_left.offset_right = 556.0
+		_bottom_left.offset_bottom = 140.0
+		# Keep RoomLabel to the left of Android's top-right DEV toggle button.
+		if _top_right != null:
+			_top_right.add_theme_constant_override("margin_right", 132)
+		# Move Scrap/Seed counters to top-right (left of room code/dev button) so right thumb cluster is clear.
+		_bottom_right.anchor_top = 0.0
+		_bottom_right.anchor_bottom = 0.0
+		_bottom_right.offset_left = -460.0
+		_bottom_right.offset_top = 64.0
+		_bottom_right.offset_right = -132.0
+		_bottom_right.offset_bottom = 156.0
+		if _dash_arc != null:
+			_dash_arc.visible = false
+	else:
+		if _top_right != null:
+			_top_right.add_theme_constant_override("margin_right", 40)
+		_bottom_left.anchor_top = 1.0
+		_bottom_left.anchor_bottom = 1.0
+		_bottom_left.offset_left = 40.0
+		_bottom_left.offset_top = -148.0
+		_bottom_left.offset_right = 560.0
+		_bottom_left.offset_bottom = -32.0
+		_bottom_right.anchor_top = 1.0
+		_bottom_right.anchor_bottom = 1.0
+		_bottom_right.offset_left = -260.0
+		_bottom_right.offset_top = -124.0
+		_bottom_right.offset_right = -40.0
+		_bottom_right.offset_bottom = -32.0
+		if _dash_arc != null:
+			_dash_arc.visible = true
+
+
 func update_dash_pips(ready_count: int) -> void:
+	_last_ready_pips = ready_count
 	var children := _dash_pips.get_children()
 	for i in children.size():
 		var pip := children[i] as Panel
 		if pip == null:
 			continue
 		var filled := i < ready_count
-		pip.add_theme_stylebox_override(
-			"panel",
-			UITokens.make_panel_style(
-				UITokens.ACCENT_SPIRIT_CYAN if filled else UITokens.SURFACE_OBSIDIAN,
-				UITokens.INK_OUTLINE if filled else UITokens.ACCENT_RUST,
-				2, 8, 0, 0
-			)
-		)
+		pip.add_theme_stylebox_override("panel", _pip_style_filled if filled else _pip_style_empty)
 
 
 func _on_player_health_changed(current_hp: float, max_hp: float) -> void:

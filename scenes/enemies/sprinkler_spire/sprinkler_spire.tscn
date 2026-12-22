@@ -1,0 +1,95 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/sprinkler_spire_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/sprinkler_spire/sprinkler_spire_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/sprinkler_spire/sprinkler_spire_turret.tres" id="3_turret"]
+[ext_resource type="PackedScene" path="res://assets/enemies/sprinkler_spire/N1_TheSprinklerSpire.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/sprinkler_spire_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/states/sprinkler_spire_idle_state.gd" id="13_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/states/sprinkler_spire_spin_windup_state.gd" id="14_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/states/sprinkler_spire_spin_fire_loop_state.gd" id="15_fire"]
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/states/sprinkler_spire_overheat_vent_state.gd" id="16_overheat"]
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/states/sprinkler_spire_hit_react_state.gd" id="17_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/states/sprinkler_spire_death_state.gd" id="18_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.58
+height = 1.85
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.25, 1.85, 1.25)
+
+[node name="SprinklerSpire" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+turret_data = ExtResource("3_turret")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "SprinklerSpire_"
+looping_clips = Array[StringName]([&"Idle", &"Spin_FireLoop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="SprinklerSpireAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("13_idle")
+
+[node name="Spin_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_windup")
+
+[node name="Spin_FireLoop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_fire")
+
+[node name="Overheat_Vent" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_overheat")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_hit")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_death")

@@ -1,0 +1,176 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/test/enemy_test_arena_controller.gd" id="1_ctrl"]
+[ext_resource type="Resource" path="res://resources/test/default_enemy_test_catalog.tres" id="2_catalog"]
+[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
+[ext_resource type="PackedScene" path="res://scenes/test/enemy_test_arena_ui.tscn" id="6_test_ui"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_test"]
+sky_top_color = Color(0.16, 0.19, 0.21, 1)
+sky_horizon_color = Color(0.28, 0.31, 0.3, 1)
+ground_bottom_color = Color(0.12, 0.13, 0.12, 1)
+ground_horizon_color = Color(0.22, 0.23, 0.22, 1)
+
+[sub_resource type="Sky" id="Sky_test"]
+sky_material = SubResource("SkyMat_test")
+
+[sub_resource type="Environment" id="Environment_test"]
+background_mode = 1
+background_color = Color(0.11, 0.13, 0.13, 1)
+sky = SubResource("Sky_test")
+ambient_light_source = 3
+ambient_light_color = Color(0.84, 0.85, 0.82, 1)
+ambient_light_sky_contribution = 0.55
+ambient_light_energy = 1.0
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.22, 0.23, 0.21, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.32, 0.31, 0.29, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_pillar"]
+albedo_color = Color(0.45, 0.36, 0.24, 1)
+roughness = 0.72
+
+[sub_resource type="BoxShape3D" id="Sh_floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+material = SubResource("Mat_floor")
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="Sh_wall_ns"]
+size = Vector3(40, 3.5, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_ns"]
+material = SubResource("Mat_wall")
+size = Vector3(40, 3.5, 1.2)
+
+[sub_resource type="BoxShape3D" id="Sh_wall_ew"]
+size = Vector3(1.2, 3.5, 40)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_ew"]
+material = SubResource("Mat_wall")
+size = Vector3(1.2, 3.5, 40)
+
+[sub_resource type="BoxShape3D" id="Sh_pillar"]
+size = Vector3(2.2, 3.0, 2.2)
+
+[sub_resource type="BoxMesh" id="Mesh_pillar"]
+material = SubResource("Mat_pillar")
+size = Vector3(2.2, 3.0, 2.2)
+
+[node name="EnemyTestArena" type="Node3D"]
+script = ExtResource("1_ctrl")
+catalog = ExtResource("2_catalog")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_test")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 16, 0)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="ArenaGeometry" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/Floor"]
+shape = SubResource("Sh_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/Floor"]
+mesh = SubResource("Mesh_floor")
+
+[node name="NorthWall" type="StaticBody3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -18)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/NorthWall"]
+shape = SubResource("Sh_wall_ns")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/NorthWall"]
+mesh = SubResource("Mesh_wall_ns")
+
+[node name="SouthWall" type="StaticBody3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 18)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/SouthWall"]
+shape = SubResource("Sh_wall_ns")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/SouthWall"]
+mesh = SubResource("Mesh_wall_ns")
+
+[node name="WestWall" type="StaticBody3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.75, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WestWall"]
+shape = SubResource("Sh_wall_ew")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WestWall"]
+mesh = SubResource("Mesh_wall_ew")
+
+[node name="EastWall" type="StaticBody3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1.75, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/EastWall"]
+shape = SubResource("Sh_wall_ew")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/EastWall"]
+mesh = SubResource("Mesh_wall_ew")
+
+[node name="PillarWest" type="StaticBody3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 1.5, -6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/PillarWest"]
+shape = SubResource("Sh_pillar")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/PillarWest"]
+mesh = SubResource("Mesh_pillar")
+
+[node name="PillarEast" type="StaticBody3D" parent="ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.5, -6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/PillarEast"]
+shape = SubResource("Sh_pillar")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/PillarEast"]
+mesh = SubResource("Mesh_pillar")
+
+[node name="PlayerTank" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+
+[node name="EnemyContainer" type="Node3D" parent="."]
+
+[node name="IsometricCamera" type="Camera3D" parent="."]
+fov = 44.0
+script = ExtResource("4_cam")
+target_path = NodePath("../PlayerTank")
+
+[node name="GameUI" parent="." instance=ExtResource("5_ui")]
+player_path = NodePath("../PlayerTank")
+default_room_code = "TEST · ENEMY ARENA"
+play_again_scene_path = "res://scenes/test/enemy_test_arena.tscn"
+return_to_tree_scene_path = "res://scenes/test/enemy_test_arena.tscn"
+
+[node name="EnemyTestArenaUI" parent="." instance=ExtResource("6_test_ui")]

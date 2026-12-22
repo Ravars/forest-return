@@ -1,0 +1,135 @@
+[gd_resource type="Resource" script_class="EnemyTestCatalog" format=3 uid="uid://dkjdc34sln1vt"]
+
+[ext_resource type="Script" uid="uid://b84hyx2l8cx30" path="res://scripts/test/enemy_test_catalog.gd" id="1_cat"]
+[ext_resource type="Script" uid="uid://di0icdf55lmwp" path="res://scripts/test/enemy_test_entry.gd" id="2_entry"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/compactor/compactor.tscn" id="3_e01"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/weed_wacker/weed_wacker.tscn" id="4_e02"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mulch_spitter/mulch_spitter.tscn" id="5_e03"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/scrap_isopod/scrap_isopod.tscn" id="6_e04"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/care_pod/care_pod.tscn" id="7_e05"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sprinkler_spire/sprinkler_spire.tscn" id="8_n1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/magnet_wench/magnet_wench.tscn" id="9_n3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="10_e06"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="11_e07"]
+[ext_resource type="PackedScene" uid="uid://32y1jgwooyor" path="res://scenes/enemies/bark_golem/bark_golem.tscn" id="12_e08"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vial_hauler/vial_hauler.tscn" id="13_e09"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/pitcher_mortar/pitcher_mortar.tscn" id="14_e10"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/brood_hopper/brood_hopper.tscn" id="15_e11"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/glasswing_skimmer/glasswing_skimmer.tscn" id="16_e12"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/harvester/harvester_boss.tscn" id="17_b1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/conduit_centipede/conduit_centipede_boss.tscn" id="18_b2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/pollen_gyro/pollen_gyro.tscn" id="19_n2"]
+
+[sub_resource type="Resource" id="Entry_01"]
+script = ExtResource("2_entry")
+display_name = "F1 · 01 Compactor"
+enemy_scene = ExtResource("3_e01")
+spawn_distance = 7.5
+
+[sub_resource type="Resource" id="Entry_02"]
+script = ExtResource("2_entry")
+display_name = "F1 · 02 Weed-Wacker"
+enemy_scene = ExtResource("4_e02")
+spawn_distance = 8.5
+
+[sub_resource type="Resource" id="Entry_03"]
+script = ExtResource("2_entry")
+display_name = "F1 · 03 Mulch-Spitter"
+enemy_scene = ExtResource("5_e03")
+spawn_distance = 9.0
+
+[sub_resource type="Resource" id="Entry_04"]
+script = ExtResource("2_entry")
+display_name = "F1 · 04 Scrap-Isopod"
+enemy_scene = ExtResource("6_e04")
+
+[sub_resource type="Resource" id="Entry_05"]
+script = ExtResource("2_entry")
+display_name = "F1 · 05 Care-Pod"
+enemy_scene = ExtResource("7_e05")
+
+[sub_resource type="Resource" id="Entry_N1"]
+script = ExtResource("2_entry")
+display_name = "F1 · N1 Sprinkler-Spire"
+enemy_scene = ExtResource("8_n1")
+
+[sub_resource type="Resource" id="Entry_N3"]
+script = ExtResource("2_entry")
+display_name = "F1 · N3 Magnet-Wench"
+enemy_scene = ExtResource("9_n3")
+spawn_distance = 9.0
+
+[sub_resource type="Resource" id="Entry_06"]
+script = ExtResource("2_entry")
+display_name = "F2 · 06 Pruner"
+category = "Floor 2"
+enemy_scene = ExtResource("10_e06")
+
+[sub_resource type="Resource" id="Entry_07"]
+script = ExtResource("2_entry")
+display_name = "F2 · 07 Sap-Siphon"
+category = "Floor 2"
+enemy_scene = ExtResource("11_e07")
+spawn_distance = 9.0
+
+[sub_resource type="Resource" id="Entry_08"]
+script = ExtResource("2_entry")
+display_name = "F2 · 08 Bark-Golem"
+category = "Floor 2"
+enemy_scene = ExtResource("12_e08")
+spawn_distance = 8.5
+
+[sub_resource type="Resource" id="Entry_09"]
+script = ExtResource("2_entry")
+display_name = "F2 · 09 Vial-Hauler"
+category = "Floor 2"
+enemy_scene = ExtResource("13_e09")
+spawn_distance = 9.0
+
+[sub_resource type="Resource" id="Entry_10"]
+script = ExtResource("2_entry")
+display_name = "F2 · 10 Pitcher-Mortar"
+category = "Floor 2"
+enemy_scene = ExtResource("14_e10")
+spawn_distance = 10.0
+
+[sub_resource type="Resource" id="Entry_11"]
+script = ExtResource("2_entry")
+display_name = "F2 · 11 Brood-Hopper"
+category = "Floor 2"
+enemy_scene = ExtResource("15_e11")
+spawn_distance = 8.5
+
+[sub_resource type="Resource" id="Entry_12"]
+script = ExtResource("2_entry")
+display_name = "F2 · 12 Glasswing Skimmer"
+category = "Floor 2"
+enemy_scene = ExtResource("16_e12")
+spawn_distance = 9.5
+
+[sub_resource type="Resource" id="Entry_N2"]
+script = ExtResource("2_entry")
+display_name = "F3 · N2 Pollen-Gyro"
+category = "Floor 3"
+enemy_scene = ExtResource("19_n2")
+spawn_distance = 9.0
+
+[sub_resource type="Resource" id="Entry_B1"]
+script = ExtResource("2_entry")
+display_name = "BOSS · B1 The Harvester"
+category = "Boss"
+enemy_scene = ExtResource("17_b1")
+spawn_distance = 10.5
+is_boss = true
+
+[sub_resource type="Resource" id="Entry_B2"]
+script = ExtResource("2_entry")
+display_name = "BOSS · B2 Conduit-Centipede"
+category = "Boss"
+enemy_scene = ExtResource("18_b2")
+spawn_distance = 10.5
+is_boss = true
+
+[resource]
+script = ExtResource("1_cat")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_N1"), SubResource("Entry_N3"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_N2"), SubResource("Entry_B1"), SubResource("Entry_B2")])

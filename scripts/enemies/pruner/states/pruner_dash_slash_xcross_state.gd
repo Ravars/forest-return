@@ -24,7 +24,7 @@ func enter(_context: Dictionary = {}) -> void:
 	_hitbox_active = false
 	_vfx_spawned = false
 	_slash_dir = pruner.get_locked_dash_direction()
-
+	pruner.set_player_body_passthrough(true)
 	pruner.movement.apply_impulse(_slash_dir * data.xcross_forward_slide_speed, 0.0, 14.0)
 	pruner.anim_controller.play_scaled_to_duration(
 		&"DashSlash_XCross",
@@ -37,6 +37,7 @@ func enter(_context: Dictionary = {}) -> void:
 func exit() -> void:
 	var pruner := enemy as PrunerEnemy
 	pruner.xslash_hitbox.deactivate()
+	pruner.set_player_body_passthrough(false)
 
 
 func physics_update(delta: float) -> void:

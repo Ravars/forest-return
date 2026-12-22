@@ -67,3 +67,10 @@ func get_current_state_name() -> StringName:
 
 func has_state(state_name: StringName) -> bool:
 	return _states.has(state_name)
+
+
+func get_state_names() -> Array[StringName]:
+	var names: Array[StringName] = []
+	for k in _states.keys():
+		names.append(k as StringName)
+	return names
