@@ -8,6 +8,10 @@ var _elapsed: float = 0.0
 var _charge_ratio: float = 0.0
 var _attack_dir: Vector3 = Vector3.FORWARD
 var _hitbox_triggered: bool = false
+var _perfect: bool = false
+
+## From this charge onwards the slam also sends a shockwave along the ground.
+const SHOCKWAVE_MIN_CHARGE := 0.6
 
 
 func has_super_armor() -> bool:
@@ -29,7 +33,8 @@ func enter(context: Dictionary = {}) -> void:
 	_attack_dir = context.get("aim_direction", player.movement.get_forward())
 	if _attack_dir.length_squared() < 0.0001:
 		_attack_dir = player.movement.get_forward()
-	_attack_dir = _attack_dir.normalized()
+	_attack_dir = player.get_assisted_aim(_attack_dir.normalized())
+	_perfect = bool(context.get("perfect", false))
 
 	player.movement.snap_face_direction(_attack_dir)
 	player.movement.apply_impulse(_attack_dir * attack.forward_lunge_speed, 0.0, attack.lunge_friction)
@@ -41,6 +46,7 @@ func enter(context: Dictionary = {}) -> void:
 	)
 	player.emit_vfx_event(&"timber_breaker_release", {
 		"charge_ratio": _charge_ratio,
+		"perfect": _perfect,
 		"color": Color.html("#66FFF0"),
 	})
 
@@ -58,17 +64,22 @@ func physics_update(delta: float) -> void:
 	_elapsed += delta
 	if not _hitbox_triggered and _elapsed >= attack.hitbox_start_time and _elapsed < attack.hitbox_end_time:
 		_hitbox_triggered = true
-		var dmg_scale := lerpf(1.0, player.stats.heavy_max_charge_damage_multiplier, _charge_ratio)
+		var dmg_scale := lerpf(1.0, player.stats.heavy_max_charge_damage_multiplier, _charge_ratio) * player.consume_counter()
+		if _perfect:
+			dmg_scale *= player.stats.perfect_release_damage_multiplier
 		var hit_data := attack.build_hit_data(_attack_dir, player, dmg_scale)
 		player.maul_hitbox.activate(hit_data)
+		if _charge_ratio >= SHOCKWAVE_MIN_CHARGE:
+			player.activate_shockwave(attack, _attack_dir, dmg_scale * 0.5)
 		player.emit_vfx_event(&"timber_breaker_impact", {
 			"charge_ratio": _charge_ratio,
+			"perfect": _perfect,
 			"rune_color": Color.html("#66FFF0"),
 			"sap_color": Color.html("#4DFF33"),
 		})
 
 	if player.maul_hitbox.is_active() and _elapsed >= attack.hitbox_end_time:
-		player.maul_hitbox.deactivate()
+		player.deactivate_all_hitboxes()
 
 	if _elapsed >= attack.dash_cancel_window_start:
 		if player.input_controller.consume_buffer(&"dash") and player.can_dash():

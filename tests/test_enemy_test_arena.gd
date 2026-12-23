@@ -34,9 +34,9 @@ func _run_tests() -> void:
 	_assert(arena != null, "Loaded EnemyTestArena scene")
 	_assert(arena.player != null, "PlayerTank spawned in arena")
 	_assert(arena.player.global_position.distance_to(Vector3(0, 0.25, 0)) < 0.5, "PlayerTank starts at center")
-	_assert(arena.get_entry_count() == 17, "Catalog contains all 17 implemented enemies & bosses (count=%d)" % arena.get_entry_count())
+	_assert(arena.get_entry_count() == 21, "Catalog contains all 21 implemented enemies & bosses (count=%d)" % arena.get_entry_count())
 	_assert(arena.arena_ui != null, "EnemyTestArenaUI present")
-	_assert(arena.arena_ui.enemy_option.item_count == 17, "Dropdown populated with all 17 entries")
+	_assert(arena.arena_ui.enemy_option.item_count == 21, "Dropdown populated with all 21 entries")
 
 	# 1. Cycle through every single enemy and boss in the catalog.
 	for i in range(arena.get_entry_count()):
@@ -97,10 +97,47 @@ func _run_tests() -> void:
 	_assert(arena.player.global_position.distance_to(Vector3(0.0, 0.25, 0.0)) < 0.2, "Reset Everything returned player to center")
 	_assert(arena.get_living_enemy_count() == 1, "Reset Everything cleared extra enemies and spawned 1 fresh enemy")
 
+	# 7. Test configured Game Encounters (Floor 1 + Floor 2 pools).
+	_assert(arena.get_encounter_count() == 13, "Loaded all 13 configured encounters from Floor 1 + Floor 2 pools (count=%d)" % arena.get_encounter_count())
+	_assert(arena.arena_ui.encounter_option.item_count == 13, "Encounter dropdown populated with all 13 encounters")
+
+	arena.select_encounter(0, false)
+	var started := arena.spawn_selected_encounter()
+	_assert(started, "spawn_selected_encounter() started encounter 0")
+	_assert(arena.wave_director.current_wave_index == 1, "Encounter started at Wave 1")
+	_assert(arena.is_encounter_active(), "Arena reports encounter active")
+
+	# Wait for Wave 1 staggered ceiling drops to land.
+	var landed_w1 := false
+	for _f in range(180):
+		await physics_frame
+		if arena.get_living_enemy_count() >= 1 and arena.wave_director.spawner.get_active_drop_count() == 0:
+			landed_w1 = true
+			break
+	_assert(landed_w1, "Wave 1 ceiling-drop enemies landed in EnemyContainer (alive=%d)" % arena.get_living_enemy_count())
+
+	# Clear Wave 1 and verify Wave 2 starts automatically.
+	var cleared_count := arena.clear_current_wave()
+	_assert(cleared_count >= 1, "clear_current_wave() defeated Wave 1 enemies (count=%d)" % cleared_count)
+	var reached_w2 := false
+	for _f in range(180):
+		await physics_frame
+		if arena.wave_director.current_wave_index == 2:
+			reached_w2 = true
+			break
+	_assert(reached_w2, "Clearing Wave 1 automatically advanced to Wave 2")
+
+	# Switching back to single-enemy mode cleanly cancels the encounter.
+	arena.select_enemy(0, true)
+	await process_frame
+	_assert(not arena.is_encounter_active(), "Selecting single enemy cancelled active encounter")
+	_assert(arena.wave_director.state == RoomWaveDirector.DirectorState.IDLE, "Wave director reset to IDLE")
+	_assert(arena.get_living_enemy_count() == 1, "Single enemy mode spawned exactly 1 enemy")
+
 	arena.queue_free()
 	await process_frame
 
-	# 7. Verify Main Menu button exists.
+	# 8. Verify Main Menu button exists.
 	var menu := MENU_SCENE.instantiate() as PlaytestMainMenu
 	root.add_child(menu)
 	await process_frame

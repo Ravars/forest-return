@@ -26,6 +26,9 @@ func _run_tests() -> void:
 		door_events.append(door.door_id)
 	)
 
+	# Hideout doors have their own suite; a random one here would not advance the room index.
+	manager.room_pool = manager.room_pool.duplicate() as FloorRoomPool
+	manager.room_pool.hideout_door_chance = 0.0
 	root.add_child(manager)
 	await _step_physics(4)
 

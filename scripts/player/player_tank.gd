@@ -10,6 +10,9 @@ signal hit_stop_requested(duration: float)
 @warning_ignore("unused_signal")
 signal charge_progress_changed(ratio: float)
 signal player_died
+signal perfect_dodge_performed
+## Any of the player's own swings connected. Run powers build on this.
+signal attack_landed(hurtbox: Hurtbox3D, hit_data: HitData)
 
 @export var stats: PlayerStats
 @export var combo_attacks: Array[PlayerAttackData] = []
@@ -17,6 +20,7 @@ signal player_died
 @export var heavy_attack: PlayerAttackData
 @export var special_attack: PlayerAttackData
 @export var start_with_rebirth: bool = false
+@export var player_index: int = 0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var movement: PlayerMovement = $PlayerMovement
@@ -33,16 +37,32 @@ signal player_died
 var _dash_cooldown_remaining: float = 0.0
 var _special_cooldown_remaining: float = 0.0
 var _light_flinch_remaining: float = 0.0
+var _coop_ring: MeshInstance3D = null
+var _counter_remaining: float = 0.0
+var _perfect_dodge_used: bool = false
+var _shockwave_hitbox: Hitbox3D = null
+var _shockwave_hit: HitData = null
+var _shockwave_delay: float = 0.0
+
+const SHOCKWAVE_SIZE := Vector3(2.6, 1.4, 2.6)
+## The maul lands first; the wave follows so close enemies always take the full hit.
+const SHOCKWAVE_DELAY := 0.05
+const SHOCKWAVE_CENTER := Vector3(0.0, 0.8, -3.55)
+## Enemies at or below this much max health are popped off the ground by the dash uppercut.
+const LAUNCH_MAX_HEALTH := 90.0
 
 
 func _ready() -> void:
 	add_to_group(&"player")
+	# Levels are authored with the Tank in place; the chosen form takes over before the UI binds.
+	PlayerForms.replace_placeholder(self)
 
 	if stats == null:
 		stats = PlayerStats.new()
 
-	health.initialize(stats.max_health)
+	health.initialize(stats.max_health + RunPowers.bonus_health(player_index))
 	movement.setup(self, stats)
+	input_controller.player_index = player_index
 	input_controller.setup(self, stats.input_buffer_duration)
 	anim_controller.setup(visuals if visuals != null else self)
 	hit_flash.setup(visuals if visuals != null else self)
@@ -50,11 +70,14 @@ func _ready() -> void:
 	hurtbox.owner_entity = self
 	maul_hitbox.owner_entity = self
 	radial_slam_hitbox.owner_entity = self
+	_build_shockwave_hitbox()
 	maul_hitbox.deactivate()
 	radial_slam_hitbox.deactivate()
 
 	if not hurtbox.hit_received.is_connected(_on_hurtbox_hit_received):
 		hurtbox.hit_received.connect(_on_hurtbox_hit_received)
+	if not hurtbox.hit_evaded.is_connected(_on_hurtbox_hit_evaded):
+		hurtbox.hit_evaded.connect(_on_hurtbox_hit_evaded)
 	if not health.died.is_connected(_on_health_died):
 		health.died.connect(_on_health_died)
 	if not maul_hitbox.hit_landed.is_connected(_on_attack_hit_landed):
@@ -63,8 +86,55 @@ func _ready() -> void:
 		radial_slam_hitbox.hit_landed.connect(_on_attack_hit_landed)
 
 	state_machine.setup(self)
+	add_child(PlayerPowers.new())
 	if start_with_rebirth and state_machine.has_state(&"Rebirth_Rise"):
 		state_machine.transition_to(&"Rebirth_Rise", {}, true)
+	refresh_coop_indicator()
+
+
+func refresh_coop_indicator() -> void:
+	var csm := get_tree().root.get_node_or_null("CoopSessionManager") if get_tree() != null else null
+	var show_ring := csm != null and csm.has_method(&"is_coop_enabled") and bool(csm.call(&"is_coop_enabled"))
+	if not show_ring:
+		if _coop_ring != null and is_instance_valid(_coop_ring):
+			_coop_ring.visible = false
+		return
+
+	var ring_color: Color = csm.call(&"get_slot_ring_color", player_index) as Color
+	if _coop_ring == null or not is_instance_valid(_coop_ring):
+		_coop_ring = MeshInstance3D.new()
+		_coop_ring.name = "CoopIndicatorRing"
+		_coop_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.72
+		torus.outer_radius = 0.86
+		_coop_ring.mesh = torus
+		_coop_ring.position = Vector3(0.0, 0.04, 0.0)
+		add_child(_coop_ring)
+
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(ring_color.r, ring_color.g, ring_color.b, 0.78)
+	_coop_ring.material_override = mat
+	_coop_ring.visible = true
+
+
+func revive_at(pos: Vector3, hp_ratio: float = 0.5) -> void:
+	if health == null:
+		return
+	health.is_dead = false
+	health.current_health = clampf(health.max_health * hp_ratio, 1.0, health.max_health)
+	health.health_changed.emit(health.current_health, health.max_health)
+	collision_layer = 2
+	collision_mask = 5
+	global_position = pos
+	velocity = Vector3.ZERO
+	if hurtbox != null:
+		hurtbox.set_active(true)
+		hurtbox.invulnerable = false
+	if state_machine != null and state_machine.has_state(&"Idle_Combat"):
+		state_machine.transition_to(&"Idle_Combat", {}, true)
 
 
 func _process(delta: float) -> void:
@@ -72,6 +142,8 @@ func _process(delta: float) -> void:
 		_dash_cooldown_remaining = maxf(_dash_cooldown_remaining - delta, 0.0)
 	if _special_cooldown_remaining > 0.0:
 		_special_cooldown_remaining = maxf(_special_cooldown_remaining - delta, 0.0)
+	if _counter_remaining > 0.0:
+		_counter_remaining = maxf(_counter_remaining - delta, 0.0)
 	if _light_flinch_remaining > 0.0:
 		_light_flinch_remaining = maxf(_light_flinch_remaining - delta, 0.0)
 
@@ -81,6 +153,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	state_machine.physics_update(delta)
+	_update_shockwave(delta)
 	movement.step_physics(delta)
 
 
@@ -88,7 +161,13 @@ func can_dash() -> bool:
 	return _dash_cooldown_remaining <= 0.0
 
 
+## Dash pips shown on the HUD: x = ready, y = total.
+func get_dash_pips() -> Vector2i:
+	return Vector2i(3 if can_dash() else 1, 3)
+
+
 func start_dash_cooldown() -> void:
+	_perfect_dodge_used = false
 	_dash_cooldown_remaining = stats.dash_cooldown
 
 
@@ -135,6 +214,86 @@ func emit_vfx_event(event_name: StringName, payload: Dictionary = {}) -> void:
 func deactivate_all_hitboxes() -> void:
 	maul_hitbox.deactivate()
 	radial_slam_hitbox.deactivate()
+	_shockwave_hit = null
+	if _shockwave_hitbox != null:
+		_shockwave_hitbox.deactivate()
+
+
+## Bends `raw_direction` onto the best enemy in front so heavy swings do not whiff past targets.
+func get_assisted_aim(raw_direction: Vector3) -> Vector3:
+	var flat := Vector3(raw_direction.x, 0.0, raw_direction.z)
+	if flat.length_squared() < 0.0001 or stats.aim_assist_range <= 0.0:
+		return raw_direction
+	flat = flat.normalized()
+	var best := flat
+	var best_score := INF
+	var max_angle := deg_to_rad(stats.aim_assist_half_angle)
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as EnemyBase
+		if enemy == null or enemy.health == null or enemy.health.is_dead or enemy.hurtbox.invulnerable:
+			continue
+		var offset := enemy.global_position - global_position
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance > stats.aim_assist_range or distance < 0.05:
+			continue
+		var angle := flat.angle_to(offset / distance)
+		if angle > max_angle:
+			continue
+		var score := angle / max_angle + distance / stats.aim_assist_range * 0.6
+		if score < best_score:
+			best_score = score
+			best = offset / distance
+	return best
+
+
+func has_counter_ready() -> bool:
+	return _counter_remaining > 0.0
+
+
+## Spends the perfect-dodge bonus. Returns the damage multiplier for this swing.
+func consume_counter() -> float:
+	if _counter_remaining <= 0.0:
+		return 1.0
+	_counter_remaining = 0.0
+	return stats.counter_damage_multiplier
+
+
+## Ground shockwave that carries a slam past the reach of the maul head.
+## Enemies already struck by the maul itself are skipped.
+func activate_shockwave(attack: PlayerAttackData, direction: Vector3, damage_scale: float) -> void:
+	_shockwave_hit = attack.build_hit_data(direction, self, damage_scale)
+	_shockwave_hit.hit_stop_duration *= 0.5
+	_shockwave_delay = SHOCKWAVE_DELAY
+
+
+func _update_shockwave(delta: float) -> void:
+	if _shockwave_hit == null:
+		return
+	_shockwave_delay -= delta
+	if _shockwave_delay > 0.0:
+		return
+	var struck: Array[Hurtbox3D] = maul_hitbox._already_hit.duplicate()
+	_shockwave_hitbox.activate(_shockwave_hit)
+	_shockwave_hitbox._already_hit.append_array(struck)
+	_shockwave_hit = null
+
+
+func _build_shockwave_hitbox() -> void:
+	_shockwave_hitbox = Hitbox3D.new()
+	_shockwave_hitbox.name = "ShockwaveHitbox3D"
+	_shockwave_hitbox.owner_entity = self
+	_shockwave_hitbox.collision_layer = maul_hitbox.collision_layer
+	_shockwave_hitbox.collision_mask = maul_hitbox.collision_mask
+	_shockwave_hitbox.monitorable = false
+	_shockwave_hitbox.position = SHOCKWAVE_CENTER
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = SHOCKWAVE_SIZE
+	shape.shape = box
+	_shockwave_hitbox.add_child(shape)
+	add_child(_shockwave_hitbox)
+	_shockwave_hitbox.hit_landed.connect(_on_attack_hit_landed)
 
 
 func try_transition_to_action_from_neutral() -> bool:
@@ -154,13 +313,42 @@ func try_transition_to_action_from_neutral() -> bool:
 	return false
 
 
-func _on_attack_hit_landed(_target_hurtbox: Hurtbox3D, hit_data: HitData) -> void:
+func _on_attack_hit_landed(target_hurtbox: Hurtbox3D, hit_data: HitData) -> void:
+	_apply_hit_rewards(target_hurtbox)
+	attack_landed.emit(target_hurtbox, hit_data)
 	if hit_data != null and hit_data.hit_stop_duration > 0.0:
 		hit_stop_requested.emit(hit_data.hit_stop_duration)
 	emit_vfx_event(&"maul_impact", {
 		"strength": hit_data.hit_strength if hit_data != null else HitData.HitStrength.MID,
 		"position": hit_data.hit_position if hit_data != null else global_position,
 	})
+
+
+func _apply_hit_rewards(target_hurtbox: Hurtbox3D) -> void:
+	var enemy := target_hurtbox.owner_entity as EnemyBase if target_hurtbox != null else null
+	if state_machine.get_current_state_name() == &"Special_RootSlam":
+		RootBindEffect.apply(enemy, stats.root_bind_duration)
+		return
+	_special_cooldown_remaining = maxf(_special_cooldown_remaining - stats.special_refund_per_hit, 0.0)
+
+	var combo_state := state_machine.current_state as TankComboAttackState
+	if combo_state == null or not combo_state.is_dash_attack() or enemy == null or enemy.health.is_dead:
+		return
+	if enemy.stats.max_health <= LAUNCH_MAX_HEALTH and enemy.is_on_floor():
+		enemy.movement.apply_impulse(movement.get_forward() * 3.0, 6.0, 9.0)
+
+
+## Dashing through a real attack refunds the dash and empowers the next swing.
+func _on_hurtbox_hit_evaded(hit_data: HitData) -> void:
+	if _perfect_dodge_used or state_machine.get_current_state_name() != &"Dash_RootStep":
+		return
+	if hit_data.hit_strength == HitData.HitStrength.LIGHT and hit_data.damage < 8.0:
+		return
+	_perfect_dodge_used = true
+	_dash_cooldown_remaining = minf(_dash_cooldown_remaining, stats.dash_duration)
+	_counter_remaining = stats.counter_window
+	perfect_dodge_performed.emit()
+	emit_vfx_event(&"perfect_dodge", {})
 
 
 func _on_hurtbox_hit_received(hit_data: HitData) -> void:

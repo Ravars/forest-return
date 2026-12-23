@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_spore.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"rooting_spores"
+title = "ROOTING SPORES"
+family = "spore"
+second_family = "root"
+description = "Spore bursts also root everyone they hit for {v} s."
+values = Array[float]([1.2])
+needs_any = Array[StringName]([&"wall_bloom", &"last_breath"])
+forms_without_needs = Array[StringName]([])
+icon = ExtResource("2_icon")
+keyword_title = "COMBINED"
+keyword_text = "Unlocked by owning a Spore and a Root power."

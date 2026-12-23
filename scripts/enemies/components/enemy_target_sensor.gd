@@ -13,6 +13,7 @@ var body: Node3D
 var stats: EnemyStats
 var target: Node3D = null
 var is_aggroed: bool = false
+var _retarget_ticks: int = 0
 
 
 func setup(p_body: Node3D, p_stats: EnemyStats) -> void:
@@ -42,8 +43,15 @@ func update_sensor() -> Node3D:
 	if body == null:
 		return null
 
-	if target == null or not is_instance_valid(target):
-		target = _find_nearest_target()
+	_retarget_ticks += 1
+	var target_dead := _is_target_dead(target)
+	if target == null or not is_instance_valid(target) or target_dead or _retarget_ticks >= 30:
+		_retarget_ticks = 0
+		var nearest := _find_nearest_target()
+		if nearest != null:
+			target = nearest
+		elif target_dead:
+			target = null
 
 	if target == null:
 		if is_aggroed:
@@ -98,6 +106,14 @@ func alert_nearby_allies() -> void:
 				node.call(&"alert_pack", target)
 
 
+func _is_target_dead(node: Node3D) -> bool:
+	if node == null or not is_instance_valid(node):
+		return true
+	if node is PlayerTank and (node as PlayerTank).health != null:
+		return (node as PlayerTank).health.is_dead
+	return false
+
+
 func _find_nearest_target() -> Node3D:
 	var tree := get_tree()
 	if tree == null:
@@ -105,7 +121,7 @@ func _find_nearest_target() -> Node3D:
 	var nearest: Node3D = null
 	var best_dist_sq := INF
 	for node in tree.get_nodes_in_group(target_group):
-		if not (node is Node3D):
+		if not (node is Node3D) or _is_target_dead(node as Node3D):
 			continue
 		var d_sq := body.global_position.distance_squared_to((node as Node3D).global_position)
 		if d_sq < best_dist_sq:

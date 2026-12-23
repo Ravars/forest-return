@@ -10,6 +10,7 @@ func enter(_context: Dictionary = {}) -> void:
 	var spitter := enemy as MulchSpitterEnemy
 	_elapsed = 0.0
 	spitter.movement.stop_horizontal()
+	spitter.ai.release_claim()
 	spitter.start_attack_cooldown(spitter.lob_attack.cooldown)
 	spitter.anim_controller.play_scaled_to_duration(
 		&"Attack_Reload",

@@ -1,7 +1,7 @@
 class_name MulchSpitterMoveGroundedHobbleState
 extends EnemyState
 ## Degraded post-glass-break movement (HP <= 50%).
-## Replaces Move_Glide and Move_Retreat permanently; slower and cannot kite effectively.
+## It stops zoning, limps at the player leaking sludge and throws panic splashes up close.
 
 
 func enter(_context: Dictionary = {}) -> void:
@@ -14,8 +14,9 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to(&"Idle_Hover")
 		return
 
-	if spitter.ai.should_start_lob():
-		state_machine.transition_to(&"Attack_Windup")
+	spitter.leak_trail()
+	if spitter.ai.should_start_panic_splash():
+		state_machine.transition_to(&"Panic_Splash")
 		return
 
 	var move_dir := spitter.ai.compute_reposition_direction()

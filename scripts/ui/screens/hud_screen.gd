@@ -36,11 +36,17 @@ const ICON_SEED := preload("res://assets/ui/icon_seed.svg")
 const ICON_REVIVE := preload("res://assets/ui/icon_revive.svg")
 
 var _bound_player: PlayerTank = null
+var _bound_player2: PlayerTank = null
 var _bound_boss_health: HealthComponent = null
 var _last_ready_pips: int = -1
+var _powers_revision: int = -1
+var _extra_sockets: GridContainer = null
 var _last_special_cd: float = -1.0
 var _pip_style_filled: StyleBoxFlat = null
 var _pip_style_empty: StyleBoxFlat = null
+var _p2_panel: PanelContainer = null
+var _p2_hp_bar: ProgressBar = null
+var _p2_hp_label: Label = null
 
 
 func _ready() -> void:
@@ -59,13 +65,16 @@ func _on_config_button_pressed() -> void:
 func _process(_delta: float) -> void:
 	if _bound_player == null or not is_instance_valid(_bound_player):
 		return
+	if _powers_revision != RunPowers.revision:
+		_powers_revision = RunPowers.revision
+		show_powers(RunPowers.get_owned(_bound_player.player_index))
 	var spec_cd: float = _bound_player._special_cooldown_remaining
 	if not is_equal_approx(spec_cd, _last_special_cd):
 		_last_special_cd = spec_cd
 		_special_slot.cooldown_remaining = spec_cd
-	var ready_pips := 3 if _bound_player.can_dash() else 1
-	if ready_pips != _last_ready_pips:
-		update_dash_pips(ready_pips)
+	var pips := _bound_player.get_dash_pips()
+	if pips.x != _last_ready_pips:
+		update_dash_pips(pips.x)
 
 
 func bind_player(player: PlayerTank) -> void:
@@ -75,6 +84,105 @@ func bind_player(player: PlayerTank) -> void:
 	if not player.health.health_changed.is_connected(_on_player_health_changed):
 		player.health.health_changed.connect(_on_player_health_changed)
 	_on_player_health_changed(player.health.current_health, player.health.max_health)
+	_show_form(player)
+
+
+## Fills the sockets on the left edge. The last one is kept for the mask; more than five powers
+## continue in a second block beside them.
+func show_powers(owned: Array[Dictionary]) -> void:
+	var sockets := _boon_col.get_children().slice(0, 5)
+	(_boon_col.get_child(5) as BoonSocket).filled = false
+	if _extra_sockets == null:
+		_extra_sockets = GridContainer.new()
+		_extra_sockets.columns = 2
+		_extra_sockets.add_theme_constant_override("h_separation", 8)
+		_extra_sockets.add_theme_constant_override("v_separation", 8)
+		_boon_col.get_parent().add_child(_extra_sockets)
+	while _extra_sockets.get_child_count() + 5 < owned.size():
+		var extra := (load("res://scenes/ui/components/boon_socket.tscn") as PackedScene).instantiate() as BoonSocket
+		# As wide as the ones in the column, whose level text sits at the right end.
+		extra.custom_minimum_size.x = _boon_col.size.x
+		_extra_sockets.add_child(extra)
+	_extra_sockets.position = _boon_col.position + Vector2(_boon_col.size.x + 8.0, 0.0)
+	sockets.append_array(_extra_sockets.get_children())
+	for i in sockets.size():
+		var socket := sockets[i] as BoonSocket
+		if i < owned.size():
+			var power: PowerData = owned[i]["power"]
+			var level: int = owned[i]["level"]
+			socket.configure(power.icon, UITokens.Rarity.SYMBIOSIS if power.is_combined() else level - 1, level, true)
+		else:
+			socket.filled = false
+		socket.visible = i < 5 or i < owned.size()
+
+
+## Dash name, pip count and heavy icon follow the form being played.
+func _show_form(player: PlayerTank) -> void:
+	_heavy_slot.icon_texture = player.stats.heavy_icon if player.stats.heavy_icon != null else ICON_HAMMER
+	var label := _dash_arc.get_node_or_null(^"DashHint") as Label
+	if label != null:
+		label.text = "%s [SPACE]" % player.stats.dash_label
+	var pips := player.get_dash_pips()
+	for i in _dash_pips.get_child_count():
+		(_dash_pips.get_child(i) as CanvasItem).visible = i < pips.y
+	update_dash_pips(pips.x)
+
+
+func bind_second_player(player2: PlayerTank) -> void:
+	_bound_player2 = player2
+	if player2 == null or player2.health == null:
+		if _p2_panel != null:
+			_p2_panel.visible = false
+		return
+	_ensure_p2_panel()
+	_p2_panel.visible = true
+	if not player2.health.health_changed.is_connected(_on_player2_health_changed):
+		player2.health.health_changed.connect(_on_player2_health_changed)
+	_on_player2_health_changed(player2.health.current_health, player2.health.max_health)
+
+
+func _ensure_p2_panel() -> void:
+	if _p2_panel != null and is_instance_valid(_p2_panel):
+		return
+	var root_ctrl := get_node_or_null("Root") as Control
+	if root_ctrl == null:
+		return
+	_p2_panel = PanelContainer.new()
+	_p2_panel.name = "P2VitalsPanel"
+	_p2_panel.offset_left = 24.0
+	_p2_panel.offset_top = 24.0
+	_p2_panel.offset_right = 290.0
+	_p2_panel.offset_bottom = 94.0
+	_p2_panel.add_theme_stylebox_override(
+		"panel",
+		UITokens.make_panel_style(Color(0.09, 0.12, 0.13, 0.90), Color("#4AC8D9"), 2, 6, 10, 8)
+	)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 4)
+	_p2_hp_label = Label.new()
+	_p2_hp_label.text = "P2 · 100 / 100"
+	_p2_hp_label.add_theme_color_override("font_color", Color("#4AC8D9"))
+	_p2_hp_label.add_theme_font_size_override("font_size", 14)
+	_p2_hp_bar = ProgressBar.new()
+	_p2_hp_bar.custom_minimum_size = Vector2(0, 18)
+	_p2_hp_bar.show_percentage = false
+	vb.add_child(_p2_hp_label)
+	vb.add_child(_p2_hp_bar)
+	_p2_panel.add_child(vb)
+	root_ctrl.add_child(_p2_panel)
+
+
+func _on_player2_health_changed(current_hp: float, max_hp: float) -> void:
+	if _p2_hp_bar == null or _p2_hp_label == null:
+		return
+	_p2_hp_bar.max_value = maxf(max_hp, 1.0)
+	_p2_hp_bar.value = clampf(current_hp, 0.0, max_hp)
+	if current_hp <= 0.0:
+		_p2_hp_label.text = "P2 · DOWNED (REVIVES ON CLEAR)"
+		_p2_hp_label.add_theme_color_override("font_color", Color("#FF2A5F"))
+	else:
+		_p2_hp_label.text = "P2 · %d / %d" % [int(round(current_hp)), int(round(max_hp))]
+		_p2_hp_label.add_theme_color_override("font_color", Color("#4AC8D9"))
 
 
 func bind_boss(boss_name: String, boss_health: HealthComponent, phase_ticks: Array[float] = [0.5], phase_labels: Array[String] = ["VACUUM"]) -> void:
@@ -87,6 +195,20 @@ func bind_boss(boss_name: String, boss_health: HealthComponent, phase_ticks: Arr
 		if not boss_health.health_changed.is_connected(_on_boss_health_changed):
 			boss_health.health_changed.connect(_on_boss_health_changed)
 		_on_boss_health_changed(boss_health.current_health, boss_health.max_health)
+
+
+## Floor 2 boss bar: phase ticks plus a live count of intact armour plates.
+func bind_centipede(boss: ConduitCentipedeBoss) -> void:
+	var ticks: Array[float] = [boss.boss_data.phase2_hp_ratio, boss.boss_data.frenzy_hp_ratio]
+	bind_boss(_centipede_title(boss), boss.health, ticks, ["PIPE AMBUSH", "FRENZY"])
+	boss.segment_broken.connect(func(_count: int) -> void:
+		if _bound_boss_health == boss.health:
+			_boss_name_label.text = _centipede_title(boss)
+	)
+
+
+func _centipede_title(boss: ConduitCentipedeBoss) -> String:
+	return "THE CONDUIT-CENTIPEDE · ARMOUR %d/%d" % [boss.get_intact_plate_count(), ConduitCentipedeBoss.PLATES.size()]
 
 
 func hide_boss() -> void:

@@ -13,6 +13,13 @@ func should_pursue() -> bool:
 	return isopod != null and isopod.sensor.is_aggroed and isopod.sensor.has_valid_target()
 
 
+## Close range answer: hop and slam. Never more than twice in a row, so it always returns to rolling.
+func should_start_slam() -> bool:
+	if not should_pursue() or not isopod.is_attack_ready() or isopod.slams_in_a_row >= 2:
+		return false
+	return isopod.sensor.get_distance_to_target() <= isopod.roll_attack.slam_trigger_range
+
+
 func should_start_curl() -> bool:
 	if not should_pursue() or not isopod.is_attack_ready():
 		return false
@@ -38,11 +45,11 @@ func route_hit_reaction(hit_data: HitData) -> void:
 	var state_name := current.name
 
 	# Strong / Heavy strike while curled cracks its shell immediately into Uncurl_DizzyLoop!
-	if state_name in [&"Roll_ChargeWindup", &"Roll_AttackLoop", &"Roll_Deflect"]:
+	if state_name in [&"Roll_ChargeWindup", &"Roll_AttackLoop", &"Roll_Deflect", &"Slam_Windup"]:
 		if hit_data.is_heavy():
 			isopod.shell_cracked.emit()
 			isopod.emit_vfx_event(&"shell_crack_flip", {"color": Color.html("#FFE14D")})
-			isopod.state_machine.transition_to(&"Uncurl_DizzyLoop", {"cracked_by_heavy": true}, true)
+			isopod.state_machine.transition_to(&"Uncurl_DizzyLoop", {"cracked_by_heavy": true, "hit_data": hit_data}, true)
 		return
 
 	# Heavy hit before plates finish locking in Curl_Enter interrupts into Hit_React.
@@ -56,8 +63,9 @@ func route_hit_reaction(hit_data: HitData) -> void:
 		isopod.state_machine.transition_to(&"Hit_React", {"hit_data": hit_data}, true)
 
 
-func handle_deflected_hit(_hit_data: HitData) -> void:
+func handle_deflected_hit(hit_data: HitData) -> void:
 	if isopod == null or isopod.health.is_dead:
 		return
 	if isopod.state_machine.get_current_state_name() == &"Roll_AttackLoop":
+		isopod.bat_away(hit_data)
 		isopod.state_machine.transition_to(&"Roll_Deflect", {}, true)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environment/base_hub/Hub_BaseLevel_Assembled.glb" id="1_hub"]
 [ext_resource type="PackedScene" path="res://assets/environment/floor1/F1_Floor_ConcreteSlab_Cracked.glb" id="2_slab_cracked"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="8_player"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="9_cam"]
 [ext_resource type="Script" path="res://scripts/rooms/base_level_exit.gd" id="10_exit"]
+[ext_resource type="Script" path="res://scripts/rooms/form_pedestal.gd" id="40_form"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="11_game_ui"]
 [ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="12_audio"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_hub_rat_village.wav" id="13_amb"]
@@ -403,6 +404,16 @@ text = "FLOOR 1 · THE TRASHBIN"
 font_size = 42
 outline_size = 10
 modulate = Color(0.45, 1, 0.72, 1)
+
+[node name="FormPedestal_Tank" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.05, 8.2)
+script = ExtResource("40_form")
+form_id = &"tank_strong"
+
+[node name="FormPedestal_Rose" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.05, 8.2)
+script = ExtResource("40_form")
+form_id = &"rose_fast"
 
 [node name="MotherTreeSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0, 0.15, 4.2)

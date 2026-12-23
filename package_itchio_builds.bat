@@ -7,7 +7,7 @@ REM Outputs clean, ready-to-upload packages into builds\itchio\
 REM   - forest-return-web.zip      (index.html at root for itch.io HTML5)
 REM   - forest-return-windows.zip
 REM   - forest-return-linux.zip
-REM   - forest-return-android.zip  (+ forest-return-android.apk direct copy)
+REM   - forest-return-android.apk  (direct APK for itch.io Android)
 REM ============================================================================
 
 set "ROOT_DIR=%~dp0"
@@ -72,7 +72,7 @@ goto :eof
 set "SRC_DIR=%BUILDS_DIR%\android"
 set "APK_SRC=%SRC_DIR%\ForestReturn.apk"
 set "APK_DST=%OUT_DIR%\forest-return-android.apk"
-set "ZIP_DST=%OUT_DIR%\forest-return-android.zip"
+set "OLD_ZIP=%OUT_DIR%\forest-return-android.zip"
 
 if not exist "%APK_SRC%" (
     echo [SKIP] Android APK not found: "%APK_SRC%"
@@ -80,12 +80,11 @@ if not exist "%APK_SRC%" (
 )
 
 if exist "%APK_DST%" del /f /q "%APK_DST%"
-if exist "%ZIP_DST%" del /f /q "%ZIP_DST%"
+if exist "%OLD_ZIP%" del /f /q "%OLD_ZIP%"
 
-echo [APK] android -^> forest-return-android.apk + forest-return-android.zip
+echo [APK] android -^> forest-return-android.apk
 copy /y "%APK_SRC%" "%APK_DST%" >nul
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "Compress-Archive -LiteralPath '%APK_SRC%' -DestinationPath '%ZIP_DST%' -Force; " ^
-  "$mb = [Math]::Round((Get-Item '%ZIP_DST%').Length / 1MB, 2); " ^
-  "Write-Host ('  OK: forest-return-android.zip (' + $mb + ' MB) + forest-return-android.apk')"
+  "$mb = [Math]::Round((Get-Item '%APK_DST%').Length / 1MB, 2); " ^
+  "Write-Host ('  OK: forest-return-android.apk (' + $mb + ' MB)')"
 goto :eof

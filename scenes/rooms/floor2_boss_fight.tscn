@@ -21,16 +21,23 @@ sky_material = SubResource("ProceduralSkyMaterial_f2boss")
 
 [sub_resource type="Environment" id="Environment_f2boss"]
 background_mode = 1
-background_color = Color(0.065, 0.095, 0.11, 1)
+background_color = Color(0.018, 0.032, 0.036, 1)
 sky = SubResource("Sky_f2boss")
 ambient_light_source = 3
 ambient_light_color = Color(0.68, 0.82, 0.84, 1)
 ambient_light_sky_contribution = 0.55
-ambient_light_energy = 1.05
+ambient_light_energy = 0.8
 tonemap_mode = 2
 glow_enabled = true
 glow_intensity = 0.55
-glow_bloom = 0.14
+glow_bloom = 0.03
+fog_enabled = true
+fog_light_color = Color(0.03, 0.065, 0.068, 1)
+fog_light_energy = 1.0
+fog_density = 0.0
+fog_sky_affect = 0.0
+fog_height = -1.2
+fog_height_density = 0.28
 
 [node name="Floor2BossFight" type="Node3D"]
 script = ExtResource("1_ctrl")

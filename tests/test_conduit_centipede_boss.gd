@@ -35,18 +35,19 @@ func _run_tests() -> void:
 	_assert(player != null, "PlayerTank placed at EntryPoint")
 	_assert(arena.lift_exit_door != null and not arena.lift_unlocked, "Floor 3 Conservatory Lift starts locked")
 
-	# 1. Verify all 12 ConduitCentipede_* animation clips bound
+	# 1. Verify all 16 ConduitCentipede_* animation clips bound
 	var expected := [
 		&"Idle_CoilBreath", &"Move_SlitherWave", &"Mandible_SnapLunge",
 		&"TailPincer_Sweep", &"AcidVent_Barrage", &"CoilShield_Guard",
 		&"SegmentBreak_Recoil", &"PipeDive_Submerge", &"PipeErupt_Ambush",
-		&"Hit_React", &"Stagger_Overheat", &"Death_Liberation"
+		&"Hit_React", &"Stagger_Overheat", &"Death_Liberation",
+		&"Acid_Spit", &"Slither_Rush", &"Wall_Crash", &"Vent_Winded"
 	]
 	var missing: Array[StringName] = []
 	for c in expected:
 		if not boss.anim_controller.has_clip(c):
 			missing.append(c)
-	_assert(missing.is_empty(), "All 12 ConduitCentipede_* animation clips bound (missing=%s)" % [str(missing)])
+	_assert(missing.is_empty(), "All 16 ConduitCentipede_* animation clips bound (missing=%s)" % [str(missing)])
 
 	# 2. Verify HUD Boss Bar binding
 	var ui := arena.get_node_or_null(^"GameUI") as GameUIController
@@ -81,16 +82,17 @@ func _run_tests() -> void:
 	_assert(boss.hurtbox.invulnerable, "Boss invulnerable while submerged in floor pipes")
 
 	var saw_erupt := false
-	for _i in range(90):
+	# Dive, geyser hunt and the final marker all play out before the boss surfaces.
+	for _i in range(300):
 		await _step_physics(1)
 		if boss.state_machine.get_current_state_name() == &"PipeErupt_Ambush":
 			saw_erupt = true
 			break
 	_assert(saw_erupt, "Transitions PipeDive_Submerge -> PipeErupt_Ambush")
-	await _step_physics(65)
+	await _step_physics(70)
 
 	# 6. Poise break -> Stagger_Overheat
-	boss.hurtbox.receive_hit(HitData.create(10.0, HitData.HitStrength.HEAVY, 5.0, Vector3.FORWARD, player, 80.0, true))
+	boss.hurtbox.receive_hit(HitData.create(10.0, HitData.HitStrength.HEAVY, 5.0, Vector3.FORWARD, player, boss.boss_data.poise_break_threshold + 10.0, true))
 	await _step_physics(2)
 	_assert(boss.state_machine.get_current_state_name() == &"Stagger_Overheat", "Poise break triggers Stagger_Overheat")
 	_assert(is_equal_approx(boss.health.damage_multiplier, 1.45), "Stagger_Overheat grants 1.45x punish vulnerability")

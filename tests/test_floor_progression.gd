@@ -114,7 +114,7 @@ func _run_tests() -> void:
 
 	_assert(f2.get_floor_code() == "FL-02", "Floor 2 floor_code is FL-02")
 	_assert(f2.room_pool.room_scenes.size() == 5, "Floor 2 pool includes all 5 Floor 2 rooms")
-	_assert(f2.room_pool.encounter_pool.size() == 3, "Floor 2 pool has 3 multi-wave encounter presets")
+	_assert(f2.room_pool.encounter_pool.size() == 5, "Floor 2 pool has 5 multi-wave encounter presets")
 	_assert(f2.current_room_index == 1, "Floor 2 started on Room #1")
 	_assert(f2.active_doors.size() >= 1, "Floor 2 Room #1 has interactive Airlock exit door")
 	_assert(not f2.active_doors[0].is_unlocked, "Floor 2 exit door starts locked")

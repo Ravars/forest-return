@@ -24,12 +24,35 @@ extends Resource
 @export_range(0.05, 1.0, 0.01) var dash_iframe_duration: float = 0.24
 @export_range(0.1, 3.0, 0.05) var dash_cooldown: float = 0.85
 
+@export_group("HUD")
+@export var dash_label: String = "ROOT-STEP"
+## Icon of the charged heavy attack; empty keeps the hammer.
+@export var heavy_icon: Texture2D
+
 @export_group("Combat & Charge")
 @export_range(0.05, 0.5, 0.01) var input_buffer_duration: float = 0.22
 @export_range(0.1, 1.5, 0.05) var heavy_charge_start_duration: float = 0.30
 @export_range(0.2, 3.0, 0.05) var heavy_max_charge_time: float = 1.10
 @export_range(1.0, 3.0, 0.05) var heavy_max_charge_damage_multiplier: float = 1.85
 @export_range(1.0, 20.0, 0.25) var special_cooldown: float = 6.0
+
+## Releasing the maul within this window after full charge triggers a Perfect Timber-Breaker.
+@export_range(0.0, 0.6, 0.01) var perfect_release_window: float = 0.24
+@export_range(1.0, 2.0, 0.05) var perfect_release_damage_multiplier: float = 1.25
+@export_range(0.0, 1.0, 0.05) var charge_move_speed_multiplier: float = 0.35
+## Each enemy struck by a swing shaves this much off the Root-Slam cooldown.
+@export_range(0.0, 2.0, 0.05) var special_refund_per_hit: float = 0.35
+@export_range(0.0, 4.0, 0.1) var root_bind_duration: float = 1.3
+@export_range(0.0, 10.0, 0.1) var projectile_reflect_radius: float = 4.4
+
+@export_group("Aim Assist")
+@export_range(0.0, 8.0, 0.1) var aim_assist_range: float = 3.8
+@export_range(0.0, 90.0, 1.0) var aim_assist_half_angle: float = 50.0
+
+@export_group("Perfect Dodge")
+## Damage bonus on the next swing after dashing through an attack.
+@export_range(1.0, 3.0, 0.05) var counter_damage_multiplier: float = 1.5
+@export_range(0.0, 4.0, 0.1) var counter_window: float = 1.6
 
 @export_group("Reactions & Lifecycle")
 @export_range(0.0, 1.0, 0.05) var knockback_resistance: float = 0.35

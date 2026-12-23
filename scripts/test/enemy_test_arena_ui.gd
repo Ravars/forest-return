@@ -12,6 +12,11 @@ extends CanvasLayer
 @onready var btn_replace: Button = $Root/Panel/Margin/VBox/SpawnRow/BtnReplace
 @onready var btn_spawn_more: Button = $Root/Panel/Margin/VBox/SpawnRow/BtnSpawnMore
 @onready var btn_clear: Button = $Root/Panel/Margin/VBox/SpawnRow/BtnClear
+@onready var btn_prev_encounter: Button = $Root/Panel/Margin/VBox/EncounterSelectorRow/BtnPrevEncounter
+@onready var encounter_option: OptionButton = $Root/Panel/Margin/VBox/EncounterSelectorRow/EncounterOption
+@onready var btn_next_encounter: Button = $Root/Panel/Margin/VBox/EncounterSelectorRow/BtnNextEncounter
+@onready var btn_spawn_encounter: Button = $Root/Panel/Margin/VBox/EncounterActionRow/BtnSpawnEncounter
+@onready var btn_clear_wave: Button = $Root/Panel/Margin/VBox/EncounterActionRow/BtnClearWave
 @onready var btn_heal_player: Button = $Root/Panel/Margin/VBox/VitalsRow/BtnHealPlayer
 @onready var btn_heal_enemies: Button = $Root/Panel/Margin/VBox/VitalsRow/BtnHealEnemies
 @onready var btn_reset_all: Button = $Root/Panel/Margin/VBox/UtilityRow/BtnResetAll
@@ -21,6 +26,9 @@ extends CanvasLayer
 @onready var btn_main_menu: Button = $Root/Panel/Margin/VBox/BtnMainMenu
 
 var _controller: EnemyTestArenaController = null
+## The Power Test Arena keeps this panel folded, so the power icons behind it can be seen.
+@export var start_folded: bool = false
+
 var _is_expanded: bool = true
 
 
@@ -50,6 +58,22 @@ func _ready() -> void:
 	btn_clear.pressed.connect(func() -> void:
 		if _controller != null:
 			_controller.clear_all_enemies())
+	btn_prev_encounter.pressed.connect(func() -> void:
+		if _controller != null:
+			_controller.select_prev_encounter(false))
+	btn_next_encounter.pressed.connect(func() -> void:
+		if _controller != null:
+			_controller.select_next_encounter(false))
+	encounter_option.item_selected.connect(func(idx: int) -> void:
+		if _controller != null:
+			_controller.select_encounter(idx, false))
+	btn_spawn_encounter.pressed.connect(func() -> void:
+		if _controller != null:
+			_controller.spawn_selected_encounter())
+	btn_clear_wave.pressed.connect(func() -> void:
+		if _controller != null:
+			var n := _controller.clear_current_wave()
+			_set_status("Cleared %d wave enemy(ies)" % n))
 	btn_heal_player.pressed.connect(func() -> void:
 		if _controller != null:
 			_controller.heal_player()
@@ -67,7 +91,7 @@ func _ready() -> void:
 		if _controller != null:
 			_controller.return_to_main_menu())
 
-	_set_expanded(true)
+	_set_expanded(not start_folded)
 
 
 func bind_controller(controller: EnemyTestArenaController) -> void:
@@ -78,8 +102,13 @@ func bind_controller(controller: EnemyTestArenaController) -> void:
 		_controller.selection_changed.connect(_on_selection_changed)
 	if not _controller.enemies_changed.is_connected(_on_enemies_changed):
 		_controller.enemies_changed.connect(_on_enemies_changed)
+	if not _controller.encounter_selection_changed.is_connected(_on_encounter_selection_changed):
+		_controller.encounter_selection_changed.connect(_on_encounter_selection_changed)
+	if not _controller.encounter_state_changed.is_connected(_on_encounter_state_changed):
+		_controller.encounter_state_changed.connect(_on_encounter_state_changed)
 
 	_populate_enemy_dropdown()
+	_populate_encounter_dropdown()
 	_rebuild_skill_buttons()
 	_refresh_status()
 
@@ -98,6 +127,21 @@ func _populate_enemy_dropdown() -> void:
 		enemy_option.add_item(entry.display_name)
 	if enemy_option.item_count > 0:
 		enemy_option.select(clampi(_controller.selected_index, 0, enemy_option.item_count - 1))
+
+
+func _populate_encounter_dropdown() -> void:
+	encounter_option.clear()
+	if _controller == null:
+		return
+	for label in _controller.get_encounter_labels():
+		encounter_option.add_item(label)
+	var has_encounters := encounter_option.item_count > 0
+	btn_spawn_encounter.disabled = not has_encounters
+	btn_prev_encounter.disabled = not has_encounters
+	btn_next_encounter.disabled = not has_encounters
+	if has_encounters:
+		encounter_option.select(clampi(_controller.selected_encounter_index, 0, encounter_option.item_count - 1))
+	_update_encounter_buttons()
 
 
 func _rebuild_skill_buttons() -> void:
@@ -135,6 +179,26 @@ func _on_selection_changed(index: int, _entry: EnemyTestEntry) -> void:
 		enemy_option.select(index)
 
 
+func _on_encounter_selection_changed(index: int, _label: String) -> void:
+	if index >= 0 and index < encounter_option.item_count:
+		encounter_option.select(index)
+
+
+func _on_encounter_state_changed(_summary: String) -> void:
+	_update_encounter_buttons()
+	_refresh_status()
+
+
+func _update_encounter_buttons() -> void:
+	if btn_clear_wave == null or _controller == null:
+		return
+	var wave_active := (
+		_controller.wave_director != null
+		and _controller.wave_director.state == RoomWaveDirector.DirectorState.WAVE_ACTIVE
+	)
+	btn_clear_wave.disabled = not wave_active
+
+
 func _on_enemies_changed(_active_count: int) -> void:
 	_rebuild_skill_buttons()
 	_refresh_status()
@@ -166,6 +230,11 @@ func _set_status(msg: String) -> void:
 func _refresh_status() -> void:
 	if _controller == null or status_label == null:
 		return
+	_update_encounter_buttons()
 	var primary := _controller.get_primary_enemy()
 	var state_str := String(primary.state_machine.get_current_state_name()) if (primary != null and primary.state_machine != null) else "None"
-	status_label.text = "Alive: %d  ·  State: %s" % [_controller.get_living_enemy_count(), state_str]
+	var enc_status := _controller.get_encounter_status_text()
+	if not enc_status.is_empty():
+		status_label.text = "%s · Alive: %d · %s" % [enc_status, _controller.get_living_enemy_count(), state_str]
+	else:
+		status_label.text = "Alive: %d  ·  State: %s" % [_controller.get_living_enemy_count(), state_str]

@@ -57,8 +57,12 @@ func physics_update(delta: float) -> void:
 		# Direction = ZERO so Hitbox3D computes radial outward knockback per enemy!
 		var hit_data := attack.build_hit_data(Vector3.ZERO, player, 1.0)
 		player.radial_slam_hitbox.activate(hit_data)
+		var reflected := ProjectileReflector.reflect_around(
+			player, player.global_position, player.stats.projectile_reflect_radius
+		)
 		player.emit_vfx_event(&"seismic_root_slam_shockwave", {
 			"origin": player.global_position,
+			"reflected": reflected,
 			"rune_color": Color.html("#66FFF0"),
 			"sap_color": Color.html("#4DFF33"),
 		})

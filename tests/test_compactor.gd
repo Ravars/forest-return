@@ -147,6 +147,8 @@ func _run_tests() -> void:
 	_assert(not compactor.jaw_hitbox.is_active(), "JawHitbox3D disabled on Death")
 	_assert(compactor.hurtbox.invulnerable, "Hurtbox3D invulnerable on Death")
 
+	await _test_pack_features(arena, packed, player, player_hurtbox)
+
 	arena.queue_free()
 
 	if _failures.is_empty():
@@ -157,6 +159,117 @@ func _run_tests() -> void:
 		for f in _failures:
 			print("  FAIL: ", f)
 		quit(1)
+
+
+func _spawn(arena: Node3D, packed: PackedScene, at: Vector3, frozen: bool = true) -> CompactorEnemy:
+	var c := packed.instantiate() as CompactorEnemy
+	c.position = at
+	arena.add_child(c)
+	if frozen:
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	return c
+
+
+func _test_pack_features(arena: Node3D, packed: PackedScene, player: Node3D, player_hurtbox: Hurtbox3D) -> void:
+	player_hurtbox.name = "Hurtbox3D"
+	_assert_eq(get_nodes_in_group(CompactorScrapPile.GROUP).size(), 1, "A destroyed Compactor leaves one scrap pile")
+	var pile := get_first_node_in_group(CompactorScrapPile.GROUP) as CompactorScrapPile
+
+	# 10. Eats the scrap, grows, spits three chunks and shrinks back
+	player.position = pile.global_position + Vector3(0, 0, 6.0)
+	var eater := _spawn(arena, packed, pile.global_position + Vector3(1.5, 0, 0), false)
+	eater.sensor.set_target(player, true)
+	for i in range(90):
+		await physics_frame
+		if eater.state_machine.get_current_state_name() == &"Scrap_Feast":
+			break
+	_assert_eq(eater.state_machine.get_current_state_name(), &"Scrap_Feast", "Rolls to the scrap and eats it")
+	await _step_physics(20)
+	eater.hurtbox.receive_hit(HitData.create(2.0, HitData.HitStrength.LIGHT, 1.0, Vector3.RIGHT, player))
+	_assert(eater.state_machine.get_current_state_name() == &"Hit_React" and not eater.is_crammed and not pile.is_claimed(), "A light hit spoils the meal")
+	for i in range(200):
+		await physics_frame
+		if eater.is_crammed:
+			break
+	_assert(eater.is_crammed and eater.health.current_health > eater.stats.max_health, "Finishing the meal leaves it crammed and tougher")
+	var volleys: Array = []
+	eater.scrap_spat.connect(func(targets: Array) -> void: volleys.append(targets))
+	var hits: Array[HitData] = []
+	player_hurtbox.hit_received.connect(func(hd: HitData) -> void: hits.append(hd))
+	for i in range(200):
+		await physics_frame
+		if not volleys.is_empty():
+			break
+	_assert(volleys.size() == 1 and volleys[0].size() == 3, "Crammed Compactor spits three chunks")
+	_assert(not eater.is_crammed and hits.is_empty(), "Shrinks back; nothing hurts before the chunks land")
+	await _step_physics(50)
+	_assert_eq(hits.size(), 1, "Standing still is hit once by the volley")
+	eater.free()
+
+	# 11. Bowling and wall slam
+	player.position = Vector3(0, 0, 30)
+	for node in get_nodes_in_group(CompactorScrapPile.GROUP):
+		node.free()
+	var ball := _spawn(arena, packed, Vector3(8, 0, 0), false)
+	var pin := _spawn(arena, packed, Vector3(8, 0, -1.6))
+	await _step_physics(3)
+	var bowled: Array = []
+	ball.bowled_into.connect(func(e: EnemyBase) -> void: bowled.append(e))
+	ball.hurtbox.receive_hit(HitData.create(5.0, HitData.HitStrength.HEAVY, 9.0, Vector3.FORWARD, player, 30.0))
+	await _step_physics(12)
+	_assert(bowled == [pin] and pin.health.current_health < pin.health.max_health, "Heavy-hit Compactor bowls over another enemy once")
+	pin.free()
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 1
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(6, 3, 1)
+	shape.shape = box
+	wall.add_child(shape)
+	arena.add_child(wall)
+	wall.position = Vector3(8, 1.5, -12)
+	ball.global_position = Vector3(8, 0, -10)
+	ball.health.current_health = ball.health.max_health
+	ball.hurtbox.receive_hit(HitData.create(5.0, HitData.HitStrength.HEAVY, 9.0, Vector3.FORWARD, player, 30.0))
+	await _step_physics(30)
+	_assert(is_equal_approx(ball.health.max_health - ball.health.current_health, 5.0 + ball.pack_data.wall_damage), "Hitting a wall costs extra health once")
+
+	# 12. Missed bite plants the jaws
+	ball.global_position = Vector3(8, 0, 0)
+	ball.state_machine.transition_to(&"Attack_LeapBite", {"lunge_direction": Vector3.FORWARD}, true)
+	await _step_physics(26)
+	_assert(ball.state_machine.get_current_state_name() == &"Attack_Recovery" and ball.health.damage_multiplier > 1.0, "A missed bite leaves it stuck and vulnerable")
+	await _step_physics(56)
+	_assert(is_equal_approx(ball.health.damage_multiplier, 1.0) and ball.model_root.rotation.is_zero_approx(), "It pulls free and recovers")
+
+	# 13. Killed while crammed: hurts its friends, leaves no scrap
+	ball.cram()
+	var friend := _spawn(arena, packed, ball.global_position + Vector3(1.5, 0, 0))
+	await _step_physics(2)
+	ball.hurtbox.receive_hit(HitData.create(999.0, HitData.HitStrength.HEAVY, 1.0, Vector3.FORWARD, player))
+	_assert(friend.health.current_health < friend.health.max_health, "Crammed Compactor bursts among its friends")
+	_assert(get_nodes_in_group(CompactorScrapPile.GROUP).is_empty(), "and leaves no scrap to eat")
+	ball.free()
+	friend.free()
+
+	# 14. A pack takes turns
+	player.position = Vector3.ZERO
+	var pack: Array[CompactorEnemy] = []
+	for i in range(5):
+		var angle := TAU * float(i) / 5.0
+		pack.append(_spawn(arena, packed, Vector3(cos(angle), 0, sin(angle)) * 3.5, false))
+	var most := 0
+	var attacked := {}
+	for f in range(600):
+		await physics_frame
+		var now := 0
+		for c in pack:
+			if c.state_machine.get_current_state_name() in CompactorAIController.ATTACK_STATES:
+				now += 1
+				attacked[c] = true
+		most = maxi(most, now)
+	_assert(most >= 1 and most <= pack[0].pack_data.max_attackers, "Never more than two attack at once (most %d)" % most)
+	_assert_eq(attacked.size(), 5, "Everyone gets a turn within ten seconds")
 
 
 func _step_physics(frames: int) -> void:

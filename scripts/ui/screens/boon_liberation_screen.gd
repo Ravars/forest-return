@@ -4,6 +4,7 @@ extends CanvasLayer
 ## Hades-inspired 3-card vertical choice stack + overlapping portrait + right keyword tooltips.
 
 signal boon_chosen(boon_title: String)
+signal offer_chosen(index: int)
 signal closed
 
 @onready var _modal_panel: PanelContainer = $Root/Center/Layout/ModalPanel
@@ -13,6 +14,16 @@ signal closed
 @onready var _tooltip_stack: VBoxContainer = $Root/Center/Layout/TooltipStack
 @onready var _prompt_choose: PromptPill = $Root/BottomBar/ChoosePrompt
 @onready var _prompt_inspect: PromptPill = $Root/BottomBar/InspectPrompt
+
+## Cards ignore presses for this long, so a swing still being mashed does not pick one.
+const INPUT_GUARD := 0.45
+
+@onready var _capsule_label: Label = $Root/Center/Layout/PortraitFrame/PortraitVBox/CapsuleLabel
+@onready var _header_label: Label = $Root/Center/Layout/ModalPanel/ModalVBox/HeaderLabel
+@onready var _sub_label: Label = $Root/Center/Layout/ModalPanel/ModalVBox/SubLabel
+
+var _guard: float = 0.0
+var _answered: bool = false
 
 const ICON_PLANT := preload("res://assets/ui/icon_plant_core.svg")
 const ICON_DASH := preload("res://assets/ui/icon_dash.svg")
@@ -70,6 +81,61 @@ func _ready() -> void:
 			UIAudioHelper.play(self, UIAudioHelper.SFX_BOON_OPEN, -2.5))
 
 
+## Shows a real choice. `reward` is a RunRewards.INFO entry; offers and owned are {"power", "level"}.
+func present(reward: Dictionary, offers: Array[Dictionary], owned: Array[Dictionary], player_label: String = "") -> void:
+	var color: Color = reward["color"]
+	_portrait_icon.texture = reward["icon"]
+	_portrait_panel.add_theme_stylebox_override("panel", UITokens.make_panel_style(UITokens.SURFACE_OBSIDIAN, color, 3, 6, 20, 20))
+	_header_label.text = String(reward["title"])
+	_header_label.add_theme_color_override("font_color", color)
+	_sub_label.text = "CHOOSE ONE" if player_label.is_empty() else "%s  ·  CHOOSE ONE" % player_label
+	var lines: Array[String] = ["YOUR POWERS"]
+	for entry in owned:
+		lines.append("%s  %d" % [(entry["power"] as PowerData).title.capitalize(), entry["level"]])
+	if owned.is_empty():
+		lines.append("None yet")
+	_capsule_label.text = "\n".join(lines)
+	_prompt_inspect.visible = false
+
+	var boons: Array[Dictionary] = []
+	for offer in offers:
+		boons.append(_card_data(offer["power"], offer["level"], owned))
+	var cards := _cards_container.get_children()
+	for i in cards.size():
+		(cards[i] as Control).visible = i < boons.size()
+	populate_boons(boons)
+	_guard = INPUT_GUARD
+	_answered = false
+	(cards[0] as Control).grab_focus()
+
+
+func _card_data(power: PowerData, level: int, owned: Array[Dictionary]) -> Dictionary:
+	var was := 0
+	for entry in owned:
+		if entry["power"] == power:
+			was = entry["level"]
+	var stat := "Level %d" % level
+	if was > 0:
+		stat = "Level %d → %d" % [was, level]
+	elif power.is_combined():
+		stat = "%s + %s" % [power.family.capitalize(), power.second_family.capitalize()]
+	var keywords: Array[Dictionary] = []
+	if power.keyword_title != "":
+		keywords.append({"title": power.keyword_title, "body": power.keyword_text, "color": RunRewards.INFO[StringName(power.family)]["color"]})
+	return {
+		"title": power.title,
+		"rarity": UITokens.Rarity.SYMBIOSIS if power.is_combined() else level - 1,
+		"description": power.describe(level),
+		"stat": stat,
+		"icon": power.icon,
+		"keywords": keywords,
+	}
+
+
+func _process(delta: float) -> void:
+	_guard = maxf(_guard - delta, 0.0)
+
+
 func populate_boons(boons: Array[Dictionary]) -> void:
 	var cards := _cards_container.get_children()
 	for i in cards.size():
@@ -84,6 +150,7 @@ func populate_boons(boons: Array[Dictionary]) -> void:
 			card.boon_selected.connect(_on_card_selected)
 
 	# Wire controller vertical focus loop
+	cards = cards.filter(func(c: Node) -> bool: return (c as Control).visible)
 	for i in cards.size():
 		var c := cards[i] as Control
 		c.focus_neighbor_top = cards[(i - 1 + cards.size()) % cards.size()].get_path()
@@ -102,6 +169,10 @@ func _on_card_hovered(card: BoonChoiceCard) -> void:
 
 
 func _on_card_selected(card: BoonChoiceCard) -> void:
+	if _guard > 0.0 or _answered:
+		return
+	_answered = true
+	offer_chosen.emit(card.get_index())
 	UIAudioHelper.play(self, UIAudioHelper.SFX_BOON_CHOOSE, -1.5)
 	boon_chosen.emit(card.boon_title)
 	closed.emit()

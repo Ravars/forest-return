@@ -26,6 +26,7 @@ var total_waves: int = 0
 var active_enemies: Array[EnemyBase] = []
 
 var _room_instance: Node3D = null
+var _spawn_parent: Node3D = null
 var _player: Node3D = null
 var _encounter: RoomEncounterConfig = null
 var _spawn_markers: Array[Marker3D] = []
@@ -54,6 +55,7 @@ func reset() -> void:
 	active_enemies.clear()
 	_spawn_markers.clear()
 	_room_instance = null
+	_spawn_parent = null
 	_encounter = null
 
 
@@ -61,10 +63,13 @@ func configure_room(
 	room_instance: Node3D,
 	player_node: Node3D,
 	encounter_config: RoomEncounterConfig,
-	fallback_pool: FloorRoomPool = null
+	fallback_pool: FloorRoomPool = null,
+	spawn_parent: Node3D = null
 ) -> void:
+	FloorDrawOrder.apply(room_instance)
 	reset()
 	_room_instance = room_instance
+	_spawn_parent = spawn_parent if spawn_parent != null else _room_instance
 	_player = player_node
 	_encounter = encounter_config
 
@@ -132,22 +137,27 @@ func force_clear_all_waves() -> void:
 
 
 func _has_player_started_moving() -> bool:
-	if _player == null or not is_instance_valid(_player):
-		return false
 	var threshold := _encounter.player_move_trigger_distance if _encounter != null else 0.75
-	var flat_dist := Vector2(
-		_player.global_position.x - _entry_origin.x,
-		_player.global_position.z - _entry_origin.z
-	).length()
-	if flat_dist >= threshold:
-		return true
+	var candidates: Array[Node3D] = []
+	if get_tree() != null:
+		for node in get_tree().get_nodes_in_group(&"player"):
+			if node is Node3D and is_instance_valid(node):
+				candidates.append(node as Node3D)
+	if candidates.is_empty() and _player != null and is_instance_valid(_player):
+		candidates.append(_player)
 
-	# Also trigger immediately if player dashes or attacks while standing near EntryPoint.
-	if _player is PlayerTank:
-		var tank := _player as PlayerTank
-		var st := tank.state_machine.get_current_state_name()
-		if st not in [&"Idle_Combat", &"Rebirth_Rise", &""]:
+	for p in candidates:
+		var flat_dist := Vector2(
+			p.global_position.x - _entry_origin.x,
+			p.global_position.z - _entry_origin.z
+		).length()
+		if flat_dist >= threshold:
 			return true
+		if p is PlayerTank:
+			var tank := p as PlayerTank
+			var st := tank.state_machine.get_current_state_name()
+			if st not in [&"Idle_Combat", &"Rebirth_Rise", &""]:
+				return true
 	return false
 
 
@@ -182,7 +192,8 @@ func _start_wave(wave_num: int) -> void:
 				pos += Vector3(cos(angle) * 1.35, 0.0, sin(angle) * 1.35)
 			marker_idx += 1
 
-			spawner.spawn_with_ceiling_drop(_room_instance, entry.enemy_scene, pos, entry, cumulative_delay)
+			var target_parent := _spawn_parent if _spawn_parent != null else _room_instance
+			spawner.spawn_with_ceiling_drop(target_parent, entry.enemy_scene, pos, entry, cumulative_delay)
 			cumulative_delay += entry.stagger_delay
 			queued_any = true
 

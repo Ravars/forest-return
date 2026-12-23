@@ -6,8 +6,8 @@
 script = ExtResource("1_stats")
 enemy_id = &"B2_conduit_centipede"
 display_name = "The Conduit-Centipede"
-max_health = 460.0
-move_speed = 4.2
+max_health = 1800.0
+move_speed = 4.4
 acceleration = 14.0
 friction = 16.0
 turn_speed = 5.2

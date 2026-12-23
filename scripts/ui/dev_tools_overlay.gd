@@ -4,6 +4,7 @@ extends CanvasLayer
 ## Provides instant combat & level testing actions without modifying gameplay scripts.
 
 signal action_executed(action_name: StringName)
+signal power_panel_requested
 
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
@@ -49,6 +50,14 @@ func _ready() -> void:
 	_btn_next_room.pressed.connect(load_new_random_room)
 	_btn_boss_scene.pressed.connect(load_boss_scene)
 	_btn_floor2_scene.pressed.connect(load_floor2_scene)
+	var btn_powers := Button.new()
+	btn_powers.name = "BtnPowers"
+	btn_powers.text = "Powers & Rewards  [F2]"
+	btn_powers.pressed.connect(func() -> void:
+		set_open(false)
+		power_panel_requested.emit())
+	_btn_restart.get_parent().add_child(btn_powers)
+	_btn_restart.get_parent().move_child(btn_powers, 0)
 	if _btn_close != null:
 		_btn_close.pressed.connect(func() -> void: set_open(false))
 	if mobile_toggle_button != null:

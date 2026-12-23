@@ -1,0 +1,99 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/crate_dropper_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/crate_dropper/crate_dropper_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/crate_dropper/crate_dropper_drop.tres" id="3_turret"]
+[ext_resource type="PackedScene" path="res://assets/enemies/crate_dropper/N6_TheCrateDropper.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/crate_dropper_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/states/crate_dropper_idle_state.gd" id="13_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/states/crate_dropper_hover_move_state.gd" id="14_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/states/crate_dropper_drop_telegraph_state.gd" id="15_fire"]
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/states/crate_dropper_drop_release_state.gd" id="16_overheat"]
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/states/crate_dropper_hit_react_state.gd" id="17_hit"]
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/states/crate_dropper_death_state.gd" id="18_death"]
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/states/crate_dropper_reload_state.gd" id="19_reload"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.5
+height = 2.6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.6, 2.7, 1.6)
+
+[node name="CrateDropper" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+drop_data = ExtResource("3_turret")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "CrateDropper_"
+looping_clips = Array[StringName]([&"Idle", &"Hover_Move"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="CrateDropperAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("13_idle")
+
+[node name="Hover_Move" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_windup")
+
+[node name="Drop_Telegraph" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_fire")
+
+[node name="Drop_Release" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_overheat")
+
+[node name="Reload" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_reload")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_hit")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_death")

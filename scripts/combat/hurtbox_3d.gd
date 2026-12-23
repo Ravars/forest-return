@@ -5,6 +5,8 @@ extends Area3D
 
 signal hit_received(hit_data: HitData)
 signal hit_deflected(hit_data: HitData)
+## A hit that connected during invulnerability frames (used for perfect-dodge rewards).
+signal hit_evaded(hit_data: HitData)
 
 @export var owner_entity: Node
 @export var invulnerable: bool = false
@@ -25,7 +27,10 @@ func set_active(enabled: bool) -> void:
 
 
 func receive_hit(hit_data: HitData) -> bool:
-	if hit_data == null or invulnerable or not monitorable:
+	if hit_data == null or not monitorable:
+		return false
+	if invulnerable:
+		hit_evaded.emit(hit_data)
 		return false
 
 	if deflects_light_frontal and not hit_data.is_heavy() and _is_frontal_hit(hit_data):

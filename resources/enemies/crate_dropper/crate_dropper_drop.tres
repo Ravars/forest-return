@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CrateDropperData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/crate_dropper/crate_dropper_data.gd" id="1_drop"]
+
+[resource]
+script = ExtResource("1_drop")
+keep_distance = 4.6
+hover_height = 0.75
+drop_height = 1.4
+reload_height = -0.7
+trigger_range = 8.5
+telegraph_duration = 1.15
+lock_time = 0.7
+glide_speed = 7.5
+fall_duration = 0.34
+release_duration = 0.5
+drop_cooldown = 1.4
+drop_stagger = 1.6
+crate_radius = 1.35
+crate_damage = 18.0
+crate_enemy_damage = 28.0
+max_crates = 4
+barrel_every = 3
+barrel_damage = 14.0
+jolt_damage = 26.0
+reload_after_hit = 1.6
+reload_after_miss = 2.5
+reload_damage_multiplier = 1.35

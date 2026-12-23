@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/rose/player_rose.gd" id="1_player"]
+[ext_resource type="Resource" path="res://resources/player/rose/rose_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/player/rose/rose_combo1_thrust.tres" id="3_c1"]
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="3_ten70"]
+[ext_resource type="Resource" path="res://resources/player/rose/rose_combo2_cut.tres" id="4_c2"]
+[ext_resource type="Resource" path="res://resources/player/rose/rose_combo3_flurry.tres" id="5_c3"]
+[ext_resource type="Resource" path="res://resources/player/rose/rose_combo4_pirouette.tres" id="5_c4"]
+[ext_resource type="Resource" path="res://resources/player/rose/rose_dash_attack_fleche.tres" id="6_dash_atk"]
+[ext_resource type="Resource" path="res://resources/player/rose/rose_heavy_lance.tres" id="7_heavy"]
+[ext_resource type="Resource" path="res://resources/player/rose/rose_special_tempest.tres" id="8_special"]
+[ext_resource type="PackedScene" path="res://assets/player/rose/P2_TheBriarRose.glb" id="9_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="10_health"]
+[ext_resource type="Script" path="res://scripts/player/components/player_movement.gd" id="11_move"]
+[ext_resource type="Script" path="res://scripts/player/components/player_input_controller.gd" id="12_input"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="13_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="14_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="15_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="16_hitbox"]
+[ext_resource type="Script" path="res://scripts/player/state_machine/player_state_machine.gd" id="17_sm"]
+[ext_resource type="Script" path="res://scripts/player/tank/states/tank_idle_state.gd" id="18_idle"]
+[ext_resource type="Script" path="res://scripts/player/tank/states/tank_move_run_state.gd" id="19_run"]
+[ext_resource type="Script" path="res://scripts/player/rose/states/rose_dash_petal_step_state.gd" id="20_dash"]
+[ext_resource type="Script" path="res://scripts/player/tank/states/tank_combo_attack_state.gd" id="21_combo"]
+[ext_resource type="Script" path="res://scripts/player/tank/states/tank_heavy_charge_state.gd" id="22_charge"]
+[ext_resource type="Script" path="res://scripts/player/rose/states/rose_heavy_lance_state.gd" id="23_release"]
+[ext_resource type="Script" path="res://scripts/player/rose/states/rose_special_tempest_state.gd" id="24_special"]
+[ext_resource type="Script" path="res://scripts/player/tank/states/tank_hit_heavy_state.gd" id="25_hit"]
+[ext_resource type="Script" path="res://scripts/player/tank/states/tank_death_state.gd" id="26_death"]
+[ext_resource type="Script" path="res://scripts/player/tank/states/tank_rebirth_state.gd" id="27_rebirth"]
+[ext_resource type="Script" path="res://scripts/vfx/rose/rose_juice_controller.gd" id="28_juice"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.36
+height = 1.6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(0.72, 1.6, 0.72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_maul"]
+size = Vector3(1.9, 1.5, 2.7)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_radial"]
+height = 1.6
+radius = 3.3
+
+[node name="PlayerRose" type="CharacterBody3D" groups=["player"]]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_player")
+stats = ExtResource("2_stats")
+combo_attacks = Array[ExtResource("3_ten70")]([ExtResource("3_c1"), ExtResource("4_c2"), ExtResource("5_c3"), ExtResource("5_c4")])
+dash_attack = ExtResource("6_dash_atk")
+heavy_attack = ExtResource("7_heavy")
+special_attack = ExtResource("8_special")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("9_model")]
+transform = Transform3D(-1.12, 0, 0, 0, 1.12, 0, 0, 0, -1.12, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("15_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="MaulHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.45)
+collision_layer = 8
+collision_mask = 64
+monitoring = false
+monitorable = false
+script = ExtResource("16_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MaulHitbox3D"]
+shape = SubResource("BoxShape3D_maul")
+disabled = true
+
+[node name="RadialSlamHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+collision_layer = 8
+collision_mask = 64
+monitoring = false
+monitorable = false
+script = ExtResource("16_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RadialSlamHitbox3D"]
+shape = SubResource("CylinderShape3D_radial")
+disabled = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("10_health")
+
+[node name="PlayerMovement" type="Node" parent="."]
+script = ExtResource("11_move")
+
+[node name="PlayerInputController" type="Node" parent="."]
+script = ExtResource("12_input")
+
+[node name="PlayerAnimationController" type="Node" parent="."]
+script = ExtResource("13_anim")
+clip_prefix = "Rose_"
+looping_clips = Array[StringName]([&"Idle_Combat", &"Idle_Hub", &"Move_Run", &"Heavy_ChargeLoop", &"Heavy_ChargeWalk"])
+blend_forced_restarts = true
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("14_flash")
+
+[node name="PlayerStateMachine" type="Node" parent="."]
+script = ExtResource("17_sm")
+initial_state_path = NodePath("Idle_Combat")
+
+[node name="Idle_Combat" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("18_idle")
+
+[node name="Move_Run" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("19_run")
+
+[node name="Dash_RootStep" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("20_dash")
+
+[node name="Combo_Attack" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("21_combo")
+
+[node name="Heavy_Charge" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("22_charge")
+
+[node name="Heavy_ReleaseSlam" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("23_release")
+
+[node name="Special_RootSlam" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("24_special")
+
+[node name="Hit_Heavy" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("25_hit")
+
+[node name="Death_Collapse" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("26_death")
+
+[node name="Rebirth_Rise" type="Node" parent="PlayerStateMachine"]
+script = ExtResource("27_rebirth")
+
+[node name="CombatJuiceController" type="Node" parent="."]
+script = ExtResource("28_juice")

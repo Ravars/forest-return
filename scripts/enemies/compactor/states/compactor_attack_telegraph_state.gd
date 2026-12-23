@@ -25,6 +25,7 @@ func enter(_context: Dictionary = {}) -> void:
 	if _locked_direction.length_squared() < 0.0001:
 		_locked_direction = compactor.movement.get_forward()
 
+	compactor.ai.note_attack_started()
 	compactor.movement.halt_immediately()
 	compactor.set_telegraph_visible(true)
 	compactor.anim_controller.play_scaled_to_duration(
@@ -52,6 +53,8 @@ func physics_update(delta: float) -> void:
 		if dir.length_squared() > 0.0001:
 			_locked_direction = dir
 			compactor.movement.face_direction(_locked_direction, delta, 1.8)
+
+	compactor.vfx.set_lane_progress(_elapsed / attack.telegraph_duration)
 
 	# 2-frame #FFFFFF tooth flash cue right before launch.
 	if not _tooth_flash_emitted and _elapsed >= maxf(attack.telegraph_duration - 0.05, 0.0):

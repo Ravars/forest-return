@@ -7,10 +7,6 @@ extends Node3D
 
 signal detonated(position: Vector3, hit_player: bool)
 
-const COLOR_BLAST_ORANGE := Color(1.0, 0.301961, 0.0, 0.92)
-const COLOR_BLAST_CORE := Color(1.0, 0.941176, 0.541176, 0.95)
-const COLOR_SMOKE := Color(0.14, 0.13, 0.12, 0.55)
-
 @export var target_cruise_height: float = 0.95
 @export var vertical_homing_speed: float = 7.5
 @export var proximity_hit_radius: float = 0.85
@@ -26,11 +22,13 @@ var _speed: float = 8.5
 var _turn_rate: float = 2.4
 var _lifetime: float = 4.0
 var _elapsed: float = 0.0
-var _smoke_timer: float = 0.0
+var _smoke: CPUParticles3D = null
+var _flame: CPUParticles3D = null
 var _active: bool = false
 
 
 func _ready() -> void:
+	_build_trail()
 	if hitbox != null and not hitbox.hit_landed.is_connected(_on_hit_landed):
 		hitbox.hit_landed.connect(_on_hit_landed)
 	if wall_detector != null and not wall_detector.body_entered.is_connected(_on_wall_body_entered):
@@ -57,8 +55,9 @@ func launch(
 	_turn_rate = maxf(p_turn_rate, 0.1)
 	_lifetime = maxf(p_lifetime, 0.2)
 	_elapsed = 0.0
-	_smoke_timer = 0.0
 	_active = true
+	_smoke.emitting = true
+	_flame.emitting = true
 
 	rotation.y = atan2(-_direction.x, -_direction.z)
 	if hitbox != null:
@@ -92,12 +91,6 @@ func _physics_process(delta: float) -> void:
 		global_position.z + _direction.z * _speed * delta
 	)
 	rotation.x = clampf(atan2(dy, maxf(_speed * delta, 0.001)), -0.5, 0.5)
-
-	# Smoke ribbon puff trail
-	_smoke_timer += delta
-	if _smoke_timer >= 0.08:
-		_smoke_timer = 0.0
-		_spawn_smoke_puff()
 
 	# Guaranteed proximity hit check against player Hurtbox3D (handles fast movement & first-frame spawns)
 	if _check_direct_target_hit():
@@ -138,85 +131,32 @@ func _detonate(hit_player: bool) -> void:
 	_active = false
 	if hitbox != null:
 		hitbox.deactivate()
+	_release_smoke()
 	_spawn_explosion_vfx()
 	detonated.emit(global_position, hit_player)
 	queue_free()
 
 
-func _spawn_smoke_puff() -> void:
-	var parent_node := get_parent()
-	if parent_node == null:
-		return
-	var puff := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.14
-	sphere.height = 0.28
-	sphere.radial_segments = 8
-	sphere.rings = 4
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = COLOR_SMOKE
-	sphere.material = mat
-	puff.mesh = sphere
-	puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent_node.add_child(puff)
-	puff.global_position = global_position - _direction * 0.35
+func _build_trail() -> void:
+	_smoke = CentipedeFx.make_particles(CentipedeFx.PUFF, HarvesterFx.SMOKE, 22, 0.35, 0.62, 0.42, -0.5)
+	_flame = CentipedeFx.make_particles(CentipedeFx.PUFF, HarvesterFx.FIRE, 10, 0.2, 0.14, 0.34, 0.0)
+	for trail: CPUParticles3D in [_smoke, _flame]:
+		trail.explosiveness = 0.0
+		trail.local_coords = false
+		trail.position = Vector3(0.0, 0.0, 0.42)
+		add_child(trail)
 
-	var tw := parent_node.create_tween().set_parallel(true)
-	tw.tween_property(puff, "scale", Vector3(2.2, 2.2, 2.2), 0.32)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.32)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(puff):
-			puff.queue_free()
-	)
+
+## Leaves the smoke ribbon behind so it fades out instead of vanishing with the missile.
+func _release_smoke() -> void:
+	if _smoke == null or get_parent() == null:
+		return
+	_smoke.emitting = false
+	_smoke.reparent(get_parent())
+	CentipedeFx.free_after(_smoke, _smoke.lifetime)
+	_smoke = null
 
 
 func _spawn_explosion_vfx() -> void:
-	var parent_node := get_parent()
-	if parent_node == null:
-		return
-	var blast := Node3D.new()
-	blast.name = "MissileExplosionVFX"
-	parent_node.add_child(blast)
-	blast.global_position = global_position
-
-	var outer_mat := StandardMaterial3D.new()
-	outer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	outer_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	outer_mat.albedo_color = COLOR_BLAST_ORANGE
-	var outer := MeshInstance3D.new()
-	var outer_sphere := SphereMesh.new()
-	outer_sphere.radius = 0.45
-	outer_sphere.height = 0.9
-	outer_sphere.radial_segments = 12
-	outer_sphere.rings = 6
-	outer_sphere.material = outer_mat
-	outer.mesh = outer_sphere
-	outer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	blast.add_child(outer)
-
-	var core_mat := StandardMaterial3D.new()
-	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	core_mat.albedo_color = COLOR_BLAST_CORE
-	var core := MeshInstance3D.new()
-	var core_sphere := SphereMesh.new()
-	core_sphere.radius = 0.28
-	core_sphere.height = 0.56
-	core_sphere.radial_segments = 10
-	core_sphere.rings = 5
-	core_sphere.material = core_mat
-	core.mesh = core_sphere
-	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	blast.add_child(core)
-
-	var tw := parent_node.create_tween().set_parallel(true)
-	tw.tween_property(outer, "scale", Vector3(2.8, 2.8, 2.8), 0.24).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tw.tween_property(outer_mat, "albedo_color:a", 0.0, 0.24)
-	tw.tween_property(core, "scale", Vector3(2.0, 2.0, 2.0), 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tw.tween_property(core_mat, "albedo_color:a", 0.0, 0.16)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(blast):
-			blast.queue_free()
-	)
+	if get_parent() != null:
+		HarvesterFx.explosion(get_parent(), global_position, 1.0)

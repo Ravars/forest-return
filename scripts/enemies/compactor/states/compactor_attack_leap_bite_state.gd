@@ -7,6 +7,7 @@ extends EnemyState
 var _elapsed: float = 0.0
 var _lunge_direction: Vector3 = Vector3.FORWARD
 var _hitbox_triggered: bool = false
+var _connected: bool = false
 
 
 func can_be_interrupted_by_light_hit() -> bool:
@@ -22,6 +23,9 @@ func enter(context: Dictionary = {}) -> void:
 	var attack := compactor.leap_bite_attack
 	_elapsed = 0.0
 	_hitbox_triggered = false
+	_connected = false
+	if not compactor.jaw_hitbox.hit_landed.is_connected(_on_bite_landed):
+		compactor.jaw_hitbox.hit_landed.connect(_on_bite_landed)
 
 	_lunge_direction = context.get("lunge_direction", compactor.movement.get_forward())
 	if _lunge_direction.length_squared() < 0.0001:
@@ -46,8 +50,15 @@ func enter(context: Dictionary = {}) -> void:
 
 func exit() -> void:
 	var compactor := enemy as CompactorEnemy
+	if compactor.jaw_hitbox.hit_landed.is_connected(_on_bite_landed):
+		compactor.jaw_hitbox.hit_landed.disconnect(_on_bite_landed)
 	compactor.jaw_hitbox.deactivate()
 	compactor.set_player_body_passthrough(false)
+
+
+func _on_bite_landed(target_hurtbox: Hurtbox3D, _hit_data: HitData) -> void:
+	_connected = true
+	enemy.emit_vfx_event(&"bite_landed", {"position": target_hurtbox.global_position + Vector3(0.0, 0.7, 0.0)})
 
 
 func physics_update(delta: float) -> void:
@@ -65,4 +76,4 @@ func physics_update(delta: float) -> void:
 		compactor.jaw_hitbox.deactivate()
 
 	if _elapsed >= attack.active_duration:
-		state_machine.transition_to(&"Attack_Recovery")
+		state_machine.transition_to(&"Attack_Recovery", {"missed": not _connected})

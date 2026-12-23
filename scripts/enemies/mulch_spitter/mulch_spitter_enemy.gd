@@ -2,7 +2,7 @@ class_name MulchSpitterEnemy
 extends EnemyBase
 ## 03 — The Mulch-Spitter (Ranged / Area Denial).
 ## Thin scene coordinator wiring LobAttackData, predictive landing reticle,
-## 50% HP glass-dome shatter state change, and MulchSpitterAIController.
+## 50% HP glass-dome shatter state change, MulchSpitterVfx and MulchSpitterAIController.
 
 signal dome_broken
 signal projectile_launched(projectile: SludgeGlobProjectile)
@@ -15,6 +15,7 @@ signal projectile_launched(projectile: SludgeGlobProjectile)
 @onready var landing_reticle: MeshInstance3D = $LandingReticle
 
 var is_dome_broken: bool = false
+var _last_drip: Vector3 = Vector3.ZERO
 var _glass_dome_node: Node3D = null
 var _dome_crack_node: Node3D = null
 var _last_target_pos: Vector3 = Vector3.ZERO
@@ -40,6 +41,10 @@ func _on_enemy_ready() -> void:
 		landing_reticle.visible = false
 
 	ai.setup(self)
+	var vfx := MulchSpitterVfx.new()
+	vfx.name = "MulchSpitterVfx"
+	add_child(vfx)
+	vfx.setup(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -88,7 +93,15 @@ func trigger_dome_break_stagger(hit_data: HitData = null) -> void:
 	state_machine.transition_to(&"DomeBreak_Stagger", {"hit_data": hit_data}, true)
 
 
-func spawn_sludge_projectile(target_pos: Vector3) -> SludgeGlobProjectile:
+## Its broken dome leaks: call while it moves.
+func leak_trail() -> void:
+	if global_position.distance_to(_last_drip) < lob_attack.drip_spacing:
+		return
+	_last_drip = global_position
+	AcidMossPuddle.spawn(get_parent(), global_position, lob_attack, lob_attack.drip_radius, lob_attack.drip_duration, false, true)
+
+
+func spawn_sludge_projectile(target_pos: Vector3, small: bool = false) -> SludgeGlobProjectile:
 	if lob_attack == null or lob_attack.projectile_scene == null or get_parent() == null:
 		return null
 	var proj := lob_attack.projectile_scene.instantiate() as SludgeGlobProjectile
@@ -96,7 +109,7 @@ func spawn_sludge_projectile(target_pos: Vector3) -> SludgeGlobProjectile:
 		return null
 	get_parent().add_child(proj)
 	var start_pos := lob_muzzle.global_position if lob_muzzle != null else (global_position + Vector3(0.0, 0.9, 0.0))
-	proj.launch(start_pos, target_pos, lob_attack, self)
+	proj.launch(start_pos, target_pos, lob_attack, self, small)
 	projectile_launched.emit(proj)
 	return proj
 

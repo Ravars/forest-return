@@ -1,35 +1,19 @@
 class_name HarvesterP1CraneSweepWindupState
-extends EnemyState
-## 0.85s Right-Arm 140-degree Molten Crane Sweep Telegraph.
+extends HarvesterState
+## Coils the crane back while the floor warning fills, then hands over to the slash.
 
-var _elapsed: float = 0.0
-
-
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as HarvesterBoss
-	_elapsed = 0.0
-	boss.movement.halt_immediately()
-	boss.set_crane_decal_visible(true)
-	boss.anim_controller.play_scaled_to_duration(
-		&"P1_CraneSweep_Windup",
-		boss.boss_data.crane_sweep_windup,
-		0.06,
-		true
-	)
-	boss.emit_vfx_event(&"crane_sweep_windup", {"color": Color.html("#FF5E00")})
+const CLIP := &"P1_CraneSweep_Windup"
+const CLIP_LENGTH := 0.85
 
 
-func exit() -> void:
-	var boss := enemy as HarvesterBoss
-	boss.set_crane_decal_visible(false)
+func _begin(_context: Dictionary) -> void:
+	boss.ai.begin_attack(&"P1_CraneSweep_Windup", data.crane_sweep_cooldown)
+	boss.play_windup(CLIP, CLIP_LENGTH, phase_value(data.crane_sweep_windup))
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as HarvesterBoss
-	_elapsed += delta
-	# Slowly track player during first 60% of windup, then lock aim.
-	if _elapsed <= boss.boss_data.crane_sweep_windup * 0.6 and boss.sensor.has_valid_target():
-		boss.movement.face_direction(boss.sensor.get_direction_to_target(), delta, 0.8)
-
-	if _elapsed >= boss.boss_data.crane_sweep_windup:
+func _tick(delta: float) -> void:
+	# The aim locks before the strike so the warning on the floor stays honest.
+	if elapsed < boss.attack_windup * 0.6:
+		boss.movement.face_direction(aim_direction(), delta, 1.3)
+	if elapsed >= boss.attack_windup:
 		state_machine.transition_to(&"P1_CraneSweep_Slash")

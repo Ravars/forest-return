@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"combo1_thrust"
+animation_name = &"Combo1_Thrust"
+damage = 10.0
+poise_damage = 8.0
+knockback_force = 2.0
+hit_strength = 0
+can_break_armor = false
+hit_stop_duration = 0.02
+total_duration = 0.36
+hitbox_start_time = 0.08
+hitbox_end_time = 0.16
+combo_chain_window_start = 0.2
+dash_cancel_window_start = 0.18
+forward_lunge_speed = 5.5
+lunge_friction = 24.0

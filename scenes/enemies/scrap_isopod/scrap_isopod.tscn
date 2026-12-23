@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/scrap_isopod_enemy.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://resources/enemies/scrap_isopod/scrap_isopod_stats.tres" id="2_stats"]
@@ -23,6 +23,8 @@
 [ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_uncurl_dizzy_loop_state.gd" id="21_dizzy"]
 [ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_hit_react_state.gd" id="22_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_death_state.gd" id="23_death"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_slam_windup_state.gd" id="24_slam"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_isopod/states/scrap_isopod_slam_land_state.gd" id="25_land"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_body"]
 radius = 0.48
@@ -115,6 +117,12 @@ script = ExtResource("19_bounce")
 
 [node name="Roll_Deflect" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("20_deflect")
+
+[node name="Slam_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("24_slam")
+
+[node name="Slam_Land" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("25_land")
 
 [node name="Uncurl_DizzyLoop" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("21_dizzy")

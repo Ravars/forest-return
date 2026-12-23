@@ -9,6 +9,8 @@ enum Phase {
 	ERUPTING,
 }
 
+const GRATE_SHADER := preload("res://assets/vfx/harvester/shaders/hv_grate.gdshader")
+
 signal phase_changed(new_phase: Phase)
 
 @export var grate_size: Vector3 = Vector3(3.6, 1.2, 3.6)
@@ -25,7 +27,10 @@ var _timer: float = 0.0
 
 var _hitbox: Hitbox3D = null
 var _glow_mesh: MeshInstance3D = null
-var _glow_material: StandardMaterial3D = null
+var _glow_material: ShaderMaterial = null
+var _flames: CPUParticles3D = null
+var _embers: CPUParticles3D = null
+var _warn_tween: Tween = null
 var _hit_player_this_eruption: bool = false
 
 
@@ -95,16 +100,19 @@ func _set_phase(new_phase: Phase) -> void:
 		else:
 			_hitbox.deactivate()
 
-	if _glow_mesh != null and _glow_material != null:
-		match new_phase:
-			Phase.IDLE:
-				_glow_mesh.visible = false
-			Phase.WARNING:
-				_glow_mesh.visible = true
-				_glow_material.albedo_color = Color(1.0, 0.301961, 0.0, 0.35) # #FF4D00 warning
-			Phase.ERUPTING:
-				_glow_mesh.visible = true
-				_glow_material.albedo_color = Color(1.0, 0.941176, 0.486275, 0.78) # #FFF07C molten erupt
+	if _glow_mesh != null:
+		_glow_mesh.visible = new_phase != Phase.IDLE
+		_flames.emitting = new_phase == Phase.ERUPTING
+		_embers.emitting = new_phase == Phase.WARNING
+		_glow_material.set_shader_parameter(&"active", 1.0)
+		_glow_material.set_shader_parameter(&"erupt", 1.0 if new_phase == Phase.ERUPTING else 0.0)
+		if _warn_tween != null:
+			_warn_tween.kill()
+		if new_phase == Phase.WARNING:
+			_warn_tween = create_tween()
+			CentipedeFx.tween_param(_warn_tween, _glow_material, &"warn", 0.0, 1.0, _warn_duration)
+		elif new_phase == Phase.ERUPTING and is_inside_tree():
+			CentipedeFx.burst(self, global_position + Vector3(0.0, 0.3, 0.0), CentipedeFx.SPARK, HarvesterFx.HOT, 10, 7.0, 0.4, 0.34, 12.0)
 
 	phase_changed.emit(new_phase)
 
@@ -155,13 +163,25 @@ func _build_glow_visual() -> void:
 	_glow_mesh = MeshInstance3D.new()
 	_glow_mesh.name = "HeatGlowOverlay"
 	_glow_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(grate_size.x, 0.05, grate_size.z)
-	_glow_material = StandardMaterial3D.new()
-	_glow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_glow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mesh.material = _glow_material
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(grate_size.x, grate_size.z)
+	_glow_material = ShaderMaterial.new()
+	_glow_material.shader = GRATE_SHADER
 	_glow_mesh.mesh = mesh
+	_glow_mesh.material_override = _glow_material
 	_glow_mesh.position = Vector3(0.0, 0.06, 0.0)
+	_flames = _build_emitter(CentipedeFx.PUFF, HarvesterFx.FIRE, 26, 4.2, 0.5, 0.95)
+	_embers = _build_emitter(CentipedeFx.PUFF, HarvesterFx.SMOKE, 8, 1.2, 0.7, 0.6)
 	_glow_mesh.visible = false
 	add_child(_glow_mesh)
+
+
+func _build_emitter(tex: Texture2D, color: Color, amount: int, speed: float, life: float, size: float) -> CPUParticles3D:
+	var p := CentipedeFx.make_particles(tex, color, amount, speed, life, size, -2.0)
+	p.explosiveness = 0.0
+	p.spread = 8.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(grate_size.x * 0.42, 0.05, grate_size.z * 0.42)
+	p.position = Vector3(0.0, 0.15, 0.0)
+	add_child(p)
+	return p

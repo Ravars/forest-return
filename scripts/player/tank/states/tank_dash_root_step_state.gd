@@ -66,4 +66,4 @@ func physics_update(delta: float) -> void:
 		elif player.input_controller.get_move_direction().length_squared() > 0.001:
 			state_machine.transition_to(&"Move_Run")
 		else:
-			state_machine.transition_to(&"Idle_Combat")
+			state_machine.transition_to(&"Idle_Combat", {"recover_clip": &"Dash_Recover"})

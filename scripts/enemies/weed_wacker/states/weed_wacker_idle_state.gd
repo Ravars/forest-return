@@ -10,6 +10,9 @@ func enter(_context: Dictionary = {}) -> void:
 
 func physics_update(_delta: float) -> void:
 	var ww := enemy as WeedWackerEnemy
+	if ww.ai.should_start_spin():
+		state_machine.transition_to(&"Spin_Windup")
+		return
 	if ww.ai.should_start_charge():
 		state_machine.transition_to(&"Charge_Windup")
 		return

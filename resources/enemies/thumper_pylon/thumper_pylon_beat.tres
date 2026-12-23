@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ThumperPylonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/thumper_pylon_data.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+hoist_duration = 0.85
+impact_duration = 0.3
+retract_duration = 1.1
+beat_stagger = 1.0
+plant_range = 5.0
+stay_range = 7.5
+slam_radius = 2.1
+slam_damage = 20.0
+ring_count = 2
+ring_interval = 0.45
+ring_speed = 6.5
+ring_reach = 7.5
+ring_half_width = 0.34
+ring_damage = 12.0
+toss_damage = 4.0
+toss_lift = 7.0
+toss_push = 3.0
+jam_damage = 26.0
+jam_duration = 2.4
+jam_damage_multiplier = 1.5
+gold_ring_damage = 20.0

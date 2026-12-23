@@ -9,6 +9,19 @@ var _combo_index: int = 0
 var _elapsed: float = 0.0
 var _attack_dir: Vector3 = Vector3.FORWARD
 var _hitbox_triggered: bool = false
+var _is_dash_attack: bool = false
+var _hits_left: int = 0
+var _next_hit_time: float = 0.0
+var _hit_data: HitData = null
+var _damage_scale: float = 1.0
+var _countered: bool = false
+
+## Holding a direction lets the player walk out of the last part of a swing's recovery.
+const MOVE_CANCEL_FRACTION := 0.80
+
+
+func is_dash_attack() -> bool:
+	return _is_dash_attack
 
 
 func has_super_armor() -> bool:
@@ -18,6 +31,7 @@ func has_super_armor() -> bool:
 func enter(context: Dictionary = {}) -> void:
 	_elapsed = 0.0
 	_hitbox_triggered = false
+	_hits_left = 0
 	_combo_index = int(context.get("combo_index", 0))
 	_attack = context.get("attack_data", null) as PlayerAttackData
 	if _attack == null:
@@ -26,7 +40,8 @@ func enter(context: Dictionary = {}) -> void:
 		state_machine.transition_to(&"Idle_Combat")
 		return
 
-	_attack_dir = player.input_controller.get_aim_direction(player.movement.get_forward())
+	_is_dash_attack = _attack == player.dash_attack
+	_attack_dir = player.get_assisted_aim(player.input_controller.get_aim_direction(player.movement.get_forward()))
 	player.movement.snap_face_direction(_attack_dir)
 	player.movement.stop_horizontal()
 	if _attack.forward_lunge_speed > 0.0:
@@ -59,12 +74,17 @@ func physics_update(delta: float) -> void:
 
 	if not _hitbox_triggered and _elapsed >= _attack.hitbox_start_time and _elapsed < _attack.hitbox_end_time:
 		_hitbox_triggered = true
-		var hit_data := _attack.build_hit_data(_attack_dir, player, 1.0)
-		active_hitbox.activate(hit_data)
-		player.emit_vfx_event(&"combo_swing_active", {"attack_name": _attack.attack_name})
+		_countered = player.has_counter_ready()
+		_damage_scale = player.consume_counter()
+		_hit_data = _attack.build_hit_data(_attack_dir, player, _damage_scale)
+		_hit_data.can_break_armor = _hit_data.can_break_armor or _countered
+		_hits_left = _attack.hit_count
+		_next_hit_time = _elapsed
+	if _hits_left > 0 and _elapsed >= _next_hit_time:
+		_strike(active_hitbox)
 
 	if active_hitbox.is_active() and _elapsed >= _attack.hitbox_end_time:
-		active_hitbox.deactivate()
+		player.deactivate_all_hitboxes()
 
 	# Dash-cancel recovery window (especially rewarding after Combo 3 Earthshatter!).
 	if _elapsed >= _attack.dash_cancel_window_start:
@@ -81,9 +101,36 @@ func physics_update(delta: float) -> void:
 				"attack_data": next_attack,
 			}, true)
 			return
+		# Any swing can also roll straight into a charged Timber-Breaker or the Root-Slam.
+		if player.input_controller.consume_buffer(&"special") and player.can_use_special():
+			state_machine.transition_to(&"Special_RootSlam")
+			return
+		if player.input_controller.consume_buffer(&"attack_heavy") and player.heavy_attack != null:
+			state_machine.transition_to(&"Heavy_Charge")
+			return
 
-	if _elapsed >= _attack.total_duration:
+	var walking_out := _elapsed >= _attack.total_duration * MOVE_CANCEL_FRACTION \
+		and player.input_controller.get_move_direction().length_squared() > 0.001 \
+		and not player.input_controller.is_buffered(&"attack_light")
+	if _elapsed >= _attack.total_duration or walking_out:
 		if player.input_controller.get_move_direction().length_squared() > 0.001:
 			state_machine.transition_to(&"Move_Run")
 		else:
 			state_machine.transition_to(&"Idle_Combat")
+
+
+func _strike(active_hitbox: Hitbox3D) -> void:
+	_hits_left -= 1
+	_next_hit_time += _attack.multi_hit_interval
+	active_hitbox.activate(_hit_data)
+	if _is_finisher() and _hits_left == 0:
+		player.activate_shockwave(_attack, _attack_dir, _damage_scale * 0.5)
+	player.emit_vfx_event(&"combo_swing_active", {
+		"attack_name": _attack.attack_name,
+		"countered": _countered,
+		"hit_index": _attack.hit_count - _hits_left - 1,
+	})
+
+
+func _is_finisher() -> bool:
+	return not _is_dash_attack and _combo_index == player.combo_attacks.size() - 1

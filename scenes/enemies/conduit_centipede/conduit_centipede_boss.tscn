@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/conduit_centipede_boss.gd" id="1_boss"]
 [ext_resource type="Resource" path="res://resources/enemies/conduit_centipede/conduit_centipede_stats.tres" id="2_stats"]
@@ -25,13 +25,20 @@
 [ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/states/centipede_hit_react_state.gd" id="23_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/states/centipede_stagger_overheat_state.gd" id="24_stagger"]
 [ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/states/centipede_death_liberation_state.gd" id="25_death"]
+[ext_resource type="Script" path="res://scripts/vfx/centipede/centipede_vfx_controller.gd" id="26_vfx"]
+[ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/states/centipede_acid_spit_state.gd" id="27_spit"]
+[ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/states/centipede_slither_rush_state.gd" id="28_rush"]
+[ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/states/centipede_wall_crash_state.gd" id="29_crash"]
+[ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/states/centipede_vent_winded_state.gd" id="30_winded"]
+[ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/states/centipede_pipe_hunt_state.gd" id="31_hunt"]
+[ext_resource type="Script" path="res://scripts/enemies/conduit_centipede/states/centipede_intro_emerge_state.gd" id="32_intro"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 1.15
 height = 2.3
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
-size = Vector3(3.4, 1.6, 3.8)
+[sub_resource type="BoxShape3D" id="BoxShape3D_rush"]
+size = Vector3(2.2, 1.3, 5.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mandible"]
 size = Vector3(2.4, 1.3, 3.2)
@@ -65,10 +72,6 @@ collision_layer = 64
 collision_mask = 0
 monitoring = false
 script = ExtResource("10_hurtbox")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-shape = SubResource("BoxShape3D_hurtbox")
 
 [node name="MandibleHitbox3D" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -2.4)
@@ -106,6 +109,18 @@ script = ExtResource("11_hitbox")
 shape = SubResource("CylinderShape3D_erupt")
 disabled = true
 
+[node name="RushHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -0.4)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("11_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RushHitbox3D"]
+shape = SubResource("BoxShape3D_rush")
+disabled = true
+
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("5_health")
 
@@ -115,7 +130,8 @@ script = ExtResource("6_movement")
 [node name="EnemyAnimationController" type="Node" parent="."]
 script = ExtResource("7_anim")
 clip_prefix = "ConduitCentipede_"
-looping_clips = Array[StringName]([&"Idle_CoilBreath", &"Move_SlitherWave", &"CoilShield_Guard"])
+looping_clips = Array[StringName]([&"Idle_CoilBreath", &"Move_SlitherWave", &"CoilShield_Guard", &"Slither_Rush", &"Vent_Winded"])
+blend_forced_restarts = true
 
 [node name="EnemyTargetSensor" type="Node" parent="."]
 script = ExtResource("8_sensor")
@@ -125,6 +141,9 @@ script = ExtResource("9_flash")
 
 [node name="ConduitCentipedeAIController" type="Node" parent="."]
 script = ExtResource("12_ai")
+
+[node name="CentipedeVfxController" type="Node3D" parent="."]
+script = ExtResource("26_vfx")
 
 [node name="EnemyStateMachine" type="Node" parent="."]
 script = ExtResource("13_sm")
@@ -165,3 +184,21 @@ script = ExtResource("24_stagger")
 
 [node name="Death_Liberation" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("25_death")
+
+[node name="Acid_Spit" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("27_spit")
+
+[node name="Slither_Rush" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("28_rush")
+
+[node name="Wall_Crash" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("29_crash")
+
+[node name="Vent_Winded" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("30_winded")
+
+[node name="Pipe_Hunt" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("31_hunt")
+
+[node name="Intro_Emerge" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("32_intro")

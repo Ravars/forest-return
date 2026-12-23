@@ -1,47 +1,36 @@
 class_name HarvesterP1CrusherSlamState
-extends EnemyState
-## 0.95s Left-Flank Anti-Hug Crusher Slam (~0.50s windup -> radial slam impact -> recovery).
+extends HarvesterState
+## Overhead fist on the crusher side. From Phase 2 on the impact sends out a shock ring.
 
-var _elapsed: float = 0.0
-var _hitbox_triggered: bool = false
+const CLIP := &"P1_CrusherSlam"
+const CLIP_STRIKE := 0.62
+const RECOVERY := 0.63
+
+var _struck: bool = false
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as HarvesterBoss
-	_elapsed = 0.0
-	_hitbox_triggered = false
-	boss.movement.halt_immediately()
-	boss.ai.start_crusher_cooldown()
-	boss.anim_controller.play_scaled_to_duration(
-		&"P1_CrusherSlam",
-		boss.boss_data.crusher_slam_duration,
-		0.05,
-		true
-	)
-	boss.emit_vfx_event(&"crusher_slam_windup", {})
+func _begin(_context: Dictionary) -> void:
+	_struck = false
+	boss.ai.begin_attack(&"P1_CrusherSlam", data.crusher_slam_cooldown)
+	boss.play_windup(CLIP, CLIP_STRIKE, phase_value(data.crusher_slam_windup))
 
 
 func exit() -> void:
-	var boss := enemy as HarvesterBoss
 	boss.crusher_slam_hitbox.deactivate()
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as HarvesterBoss
-	var data := boss.boss_data
-	_elapsed += delta
-
-	if not _hitbox_triggered and _elapsed >= data.crusher_slam_hitbox_start and _elapsed < data.crusher_slam_hitbox_end:
-		_hitbox_triggered = true
-		var hit_data := HitData.create(data.crusher_slam_damage, HitData.HitStrength.HEAVY, data.crusher_slam_knockback, Vector3.ZERO, boss)
-		boss.crusher_slam_hitbox.activate(hit_data)
-		boss.emit_vfx_event(&"crusher_slam_impact", {"screen_shake": true})
-
-	if boss.crusher_slam_hitbox.is_active() and _elapsed >= data.crusher_slam_hitbox_end:
+func _tick(delta: float) -> void:
+	if elapsed < boss.attack_windup * 0.6:
+		# Turn so that the fist, not the chest, lines up with the player.
+		var offset := atan2(HarvesterBoss.CRUSHER_IMPACT.x, -HarvesterBoss.CRUSHER_IMPACT.z)
+		boss.movement.face_direction(aim_direction().rotated(Vector3.UP, offset), delta, 1.3)
+	if not _struck and elapsed >= boss.attack_windup:
+		_struck = true
+		boss.play_strike(CLIP)
+		boss.crusher_slam_hitbox.activate(make_hit(data.crusher_slam_damage, data.crusher_slam_knockback))
+		if boss.current_phase >= 2:
+			boss.release_shock_ring(boss.to_global(HarvesterBoss.CRUSHER_IMPACT))
+	if boss.crusher_slam_hitbox.is_active() and elapsed >= boss.attack_windup + data.crusher_slam_active_time:
 		boss.crusher_slam_hitbox.deactivate()
-
-	if _elapsed >= data.crusher_slam_duration:
-		if boss.pending_phase2_transition and boss.current_phase < 2:
-			state_machine.transition_to(&"P2_Transition_OpenFurnace")
-		else:
-			state_machine.transition_to(&"Idle")
+	if elapsed >= boss.attack_windup + RECOVERY:
+		boss.finish_attack()

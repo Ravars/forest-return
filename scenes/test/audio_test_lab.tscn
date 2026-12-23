@@ -1,0 +1,355 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/test/audio_test_lab.gd" id="1_lab"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
+
+[node name="AudioTestLab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_lab")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.105, 0.095, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Margin/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 32
+text = "AUDIO TEST LAB"
+
+[node name="CountLabel" type="Label" parent="Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.66, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 16
+text = "Showing 0 / 0 clips"
+vertical_alignment = 1
+
+[node name="BtnRescan" type="Button" parent="Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+text = "Rescan"
+
+[node name="BtnStopAll" type="Button" parent="Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+text = "Stop All (Esc)"
+
+[node name="BtnMainMenu" type="Button" parent="Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(170, 40)
+layout_mode = 2
+text = "Back to Main Menu"
+
+[node name="BodyRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="BrowserPanel" type="PanelContainer" parent="Margin/VBox/BodyRow"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.35
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/BodyRow/BrowserPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/BodyRow/BrowserPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BrowserTitle" type="Label" parent="Margin/VBox/BodyRow/BrowserPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 17
+text = "CLIP BROWSER  (CLICK OR ↑/↓ + SPACE)"
+
+[node name="CategoryRow" type="HBoxContainer" parent="Margin/VBox/BodyRow/BrowserPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CategoryLabel" type="Label" parent="Margin/VBox/BodyRow/BrowserPanel/Margin/VBox/CategoryRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Category:"
+
+[node name="CategoryOption" type="OptionButton" parent="Margin/VBox/BodyRow/BrowserPanel/Margin/VBox/CategoryRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SubgroupRow" type="HBoxContainer" parent="Margin/VBox/BodyRow/BrowserPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SubgroupLabel" type="Label" parent="Margin/VBox/BodyRow/BrowserPanel/Margin/VBox/SubgroupRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Subgroup:"
+
+[node name="SubgroupOption" type="OptionButton" parent="Margin/VBox/BodyRow/BrowserPanel/Margin/VBox/SubgroupRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SearchInput" type="LineEdit" parent="Margin/VBox/BodyRow/BrowserPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+placeholder_text = "Search clips (e.g. combo, death, loop, harvester)..."
+clear_button_enabled = true
+
+[node name="ClipList" type="ItemList" parent="Margin/VBox/BodyRow/BrowserPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+allow_reselect = true
+
+[node name="AuditionPanel" type="PanelContainer" parent="Margin/VBox/BodyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/BodyRow/AuditionPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/BodyRow/AuditionPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AuditionTitle" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 17
+text = "NOW PLAYING"
+
+[node name="NowPlayingLabel" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 1, 0.941176, 1)
+theme_override_font_sizes/font_size = 20
+text = "(Select a clip to audition)"
+autowrap_mode = 3
+
+[node name="MetaLabel" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.75, 0.7, 1)
+theme_override_font_sizes/font_size = 14
+text = "Path: —"
+autowrap_mode = 3
+
+[node name="ProgressBar" type="ProgressBar" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+show_percentage = false
+
+[node name="TransportRow" type="HBoxContainer" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnPlay" type="Button" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/TransportRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "▶ Play (Space)"
+
+[node name="BtnStop" type="Button" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/TransportRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "■ Stop"
+
+[node name="ToggleRow" type="HBoxContainer" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ChkLoop" type="CheckBox" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/ToggleRow"]
+layout_mode = 2
+text = "Loop Clip"
+
+[node name="ChkRandomPitch" type="CheckBox" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/ToggleRow"]
+layout_mode = 2
+text = "Random Combat Pitch (0.93–1.07x)"
+
+[node name="PitchRow" type="HBoxContainer" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PitchLabel" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/PitchRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "Pitch:"
+
+[node name="PitchSlider" type="HSlider" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/PitchRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.5
+max_value = 1.5
+step = 0.01
+value = 1.0
+
+[node name="PitchValue" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/PitchRow"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "1.00x"
+horizontal_alignment = 2
+
+[node name="VolRow" type="HBoxContainer" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VolLabel" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/VolRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "Volume:"
+
+[node name="VolSlider" type="HSlider" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/VolRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = -24.0
+max_value = 6.0
+step = 0.5
+
+[node name="VolValue" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/VolRow"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "+0.0 dB"
+horizontal_alignment = 2
+
+[node name="BusRow" type="HBoxContainer" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BusLabel" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/BusRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "Bus:"
+
+[node name="BusOption" type="OptionButton" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/BusRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BedSeparator" type="HSeparator" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="BedTitle" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 16
+text = "BACKGROUND MIX BEDS (TEST CLARITY UNDER SFX)"
+
+[node name="AmbienceRow" type="HBoxContainer" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AmbienceLabel" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/AmbienceRow"]
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+text = "Ambience:"
+
+[node name="AmbienceOption" type="OptionButton" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/AmbienceRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="BtnAmbienceToggle" type="Button" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/AmbienceRow"]
+custom_minimum_size = Vector2(76, 34)
+layout_mode = 2
+toggle_mode = true
+text = "Play"
+
+[node name="MusicRow" type="HBoxContainer" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MusicLabel" type="Label" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+text = "Music:"
+
+[node name="MusicOption" type="OptionButton" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="BtnMusicToggle" type="Button" parent="Margin/VBox/BodyRow/AuditionPanel/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(76, 34)
+layout_mode = 2
+toggle_mode = true
+text = "Play"
+
+[node name="MixerPanel" type="PanelContainer" parent="Margin/VBox/BodyRow"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/BodyRow/MixerPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/BodyRow/MixerPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MixerTitle" type="Label" parent="Margin/VBox/BodyRow/MixerPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 17
+text = "LIVE BUS MIXER"
+
+[node name="MixerScroll" type="ScrollContainer" parent="Margin/VBox/BodyRow/MixerPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MixerVBox" type="VBoxContainer" parent="Margin/VBox/BodyRow/MixerPanel/Margin/VBox/MixerScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="BtnResetBuses" type="Button" parent="Margin/VBox/BodyRow/MixerPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Reset Bus Levels"

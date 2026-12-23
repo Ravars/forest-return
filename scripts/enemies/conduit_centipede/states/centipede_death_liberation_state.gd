@@ -1,26 +1,19 @@
 class_name CentipedeDeathLiberationState
-extends EnemyState
+extends CentipedeState
 
-var _elapsed: float = 0.0
 var _liberated: bool = false
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed = 0.0
+func _begin(_context: Dictionary) -> void:
 	_liberated = false
+	boss.set_submerged(false)
 	boss.disable_combat_collisions()
 	boss.deactivate_all_attack_hitboxes()
 	boss.clear_ambush_marker()
-	boss.movement.halt_immediately()
-	boss.anim_controller.play_scaled_to_duration(&"Death_Liberation", boss.boss_data.death_liberation_duration, 0.06, true)
+	boss.anim_controller.play_scaled_to_duration(&"Death_Liberation", data.death_liberation_duration, 0.06, true)
 
 
-func physics_update(delta: float) -> void:
-	if _liberated:
-		return
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed += delta
-	if _elapsed >= boss.boss_data.death_liberation_duration:
+func _tick(_delta: float) -> void:
+	if not _liberated and elapsed >= data.death_liberation_duration:
 		_liberated = true
 		boss.plant_liberated.emit(boss)

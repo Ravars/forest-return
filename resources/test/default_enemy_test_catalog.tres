@@ -19,6 +19,10 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/harvester/harvester_boss.tscn" id="17_b1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/conduit_centipede/conduit_centipede_boss.tscn" id="18_b2"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pollen_gyro/pollen_gyro.tscn" id="19_n2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/thorn_rifleman/thorn_rifleman.tscn" id="20_n10"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/aegis_canister/aegis_canister.tscn" id="21_n11"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/crate_dropper/crate_dropper.tscn" id="22_n6"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/thumper_pylon/thumper_pylon.tscn" id="23_n8"]
 
 [sub_resource type="Resource" id="Entry_01"]
 script = ExtResource("2_entry")
@@ -58,6 +62,20 @@ script = ExtResource("2_entry")
 display_name = "F1 · N3 Magnet-Wench"
 enemy_scene = ExtResource("9_n3")
 spawn_distance = 9.0
+
+[sub_resource type="Resource" id="Entry_N6"]
+script = ExtResource("2_entry")
+display_name = "F1 · N6 Crate-Dropper"
+category = "Floor 1"
+enemy_scene = ExtResource("22_n6")
+spawn_distance = 7.0
+
+[sub_resource type="Resource" id="Entry_N8"]
+script = ExtResource("2_entry")
+display_name = "F1 · N8 Thumper-Pylon"
+category = "Floor 1"
+enemy_scene = ExtResource("23_n8")
+spawn_distance = 7.0
 
 [sub_resource type="Resource" id="Entry_06"]
 script = ExtResource("2_entry")
@@ -107,6 +125,20 @@ category = "Floor 2"
 enemy_scene = ExtResource("16_e12")
 spawn_distance = 9.5
 
+[sub_resource type="Resource" id="Entry_N10"]
+script = ExtResource("2_entry")
+display_name = "F2 · N10 Thorn-Rifleman"
+category = "Floor 2"
+enemy_scene = ExtResource("20_n10")
+spawn_distance = 10.0
+
+[sub_resource type="Resource" id="Entry_N11"]
+script = ExtResource("2_entry")
+display_name = "F2 · N11 Aegis-Canister"
+category = "Floor 2"
+enemy_scene = ExtResource("21_n11")
+spawn_distance = 8.0
+
 [sub_resource type="Resource" id="Entry_N2"]
 script = ExtResource("2_entry")
 display_name = "F3 · N2 Pollen-Gyro"
@@ -132,4 +164,4 @@ is_boss = true
 
 [resource]
 script = ExtResource("1_cat")
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_N1"), SubResource("Entry_N3"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_N2"), SubResource("Entry_B1"), SubResource("Entry_B2")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_N1"), SubResource("Entry_N3"), SubResource("Entry_N6"), SubResource("Entry_N8"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_N10"), SubResource("Entry_N11"), SubResource("Entry_N2"), SubResource("Entry_B1"), SubResource("Entry_B2")])

@@ -1,6 +1,8 @@
 class_name WeedWackerChargeRunState
 extends EnemyState
 ## Active unstoppable ram charge with continuous front sawblade Hitbox3D and hyper-armor.
+## Throws other enemies aside and shreds scrap. Player hits bend it; bent past `takeover_degrees`
+## it stops hurting the player and can be driven into walls, enemies or a crusher pit.
 ## Outcome A: Reaches max_charge_distance (or stalls against a blocking player / max time) -> Charge_Brake.
 ## Outcome B: Collides with a wall/pillar -> WallCrash_Impact.
 
@@ -11,6 +13,9 @@ var _elapsed: float = 0.0
 var _max_charge_time: float = 1.6
 var _hit_player: bool = false
 var _stall_timer: float = 0.0
+var _bent_degrees: float = 0.0
+var _steered_by: Node = null
+var _mowed: Array[EnemyBase] = []
 
 
 func can_be_interrupted_by_light_hit() -> bool:
@@ -28,6 +33,9 @@ func enter(context: Dictionary = {}) -> void:
 	_elapsed = 0.0
 	_hit_player = false
 	_stall_timer = 0.0
+	_bent_degrees = 0.0
+	_steered_by = null
+	_mowed.clear()
 	_max_charge_time = maxf((attack.max_charge_distance / maxf(attack.charge_speed, 1.0)) * 1.4, 0.9)
 	_last_position = ww.global_position
 	ww.cancel_flinch()
@@ -38,6 +46,7 @@ func enter(context: Dictionary = {}) -> void:
 	_charge_direction = _charge_direction.normalized()
 
 	ww.set_player_body_passthrough(true)
+	ww.set_ally_body_passthrough(true)
 	ww.movement.face_direction(_charge_direction, 1.0, 20.0)
 	var hit_data := attack.build_hit_data(_charge_direction, ww)
 	ww.saw_hitbox.activate(hit_data)
@@ -52,7 +61,41 @@ func exit() -> void:
 	if ww.saw_hitbox.hit_landed.is_connected(_on_saw_hit_landed):
 		ww.saw_hitbox.hit_landed.disconnect(_on_saw_hit_landed)
 	ww.saw_hitbox.deactivate()
+	ww.is_out_of_control = false
+	ww.set_ally_body_passthrough(false)
 	ww.set_player_body_passthrough(false)
+
+
+## Bends the charge towards where the player's hit pushes it.
+func on_hit_received(hit_data: HitData) -> bool:
+	if not is_instance_valid(hit_data.source) or not hit_data.source.is_in_group(&"player"):
+		return true
+	var ww := enemy as WeedWackerEnemy
+	var attack := ww.charge_attack
+	var push := Vector3(hit_data.knockback_direction.x, 0.0, hit_data.knockback_direction.z)
+	if push.length_squared() < 0.0001:
+		return true
+	var limit := attack.steer_light
+	if hit_data.is_heavy():
+		limit = attack.steer_heavy
+	elif hit_data.hit_strength == HitData.HitStrength.MID:
+		limit = attack.steer_mid
+	var bend := clampf(rad_to_deg(_charge_direction.signed_angle_to(push.normalized(), Vector3.UP)), -limit, limit)
+	if absf(bend) < 1.0:
+		return true
+	_charge_direction = _charge_direction.rotated(Vector3.UP, deg_to_rad(bend)).normalized()
+	_bent_degrees += absf(bend)
+	ww.movement.face_direction(_charge_direction, 1.0, 20.0)
+	if _steered_by == null and _bent_degrees >= attack.takeover_degrees:
+		_steered_by = hit_data.source
+		_distance_traveled -= attack.steered_extra_distance
+		_max_charge_time += attack.steered_extra_distance / attack.charge_speed
+		ww.is_out_of_control = true
+		ww.saw_hitbox.deactivate()
+		_mowed.clear()
+		ww.charge_taken_over.emit(_charge_direction)
+	ww.emit_vfx_event(&"charge_bent", {"direction": _charge_direction, "steered": _steered_by != null})
+	return true
 
 
 func _on_saw_hit_landed(target_hurtbox: Hurtbox3D, _hit_data: HitData) -> void:
@@ -79,9 +122,21 @@ func physics_update(delta: float) -> void:
 	_distance_traveled += step_dist
 	_last_position = ww.global_position
 
+	var steered := is_instance_valid(_steered_by)
+	var credit: Node = _steered_by if steered else ww
+	ww.shred_scrap(credit)
+	for ally in ww.find_allies_within(attack.mow_radius, _charge_direction):
+		if not _mowed.has(ally):
+			_mowed.append(ally)
+			ww.mow_ally(ally, _charge_direction, attack.steered_mow_damage if steered else attack.mow_damage, credit)
+
 	# Outcome B: Wall or pillar collision triggers WallCrash_Impact!
 	if ww.movement.has_hit_wall_along(_charge_direction, attack.wall_normal_dot_threshold, 1):
-		state_machine.transition_to(&"WallCrash_Impact", {"charge_direction": _charge_direction})
+		if steered:
+			ww.health.apply_damage(HitData.create(attack.steered_crash_damage, HitData.HitStrength.MID, 0.0, -_charge_direction, _steered_by))
+			if ww.health.is_dead:
+				return
+		state_machine.transition_to(&"WallCrash_Impact", {"charge_direction": _charge_direction, "wedged": ww.hit_scrap_metal()})
 		return
 
 	# If blocked/stalled pushing into a stationary player after landing the hit, brake cleanly instead of grinding forever.

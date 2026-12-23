@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/weed_wacker/weed_wacker_enemy.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://resources/enemies/weed_wacker/weed_wacker_stats.tres" id="2_stats"]
@@ -22,6 +22,10 @@
 [ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_wall_crash_stun_loop_state.gd" id="20_stun"]
 [ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_wall_crash_recover_state.gd" id="21_recover"]
 [ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_death_state.gd" id="22_death"]
+
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_saw_wedged_state.gd" id="23_wedged"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_spin_windup_state.gd" id="24_spin_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/weed_wacker/states/weed_wacker_spin_attack_state.gd" id="25_spin"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.52
@@ -133,6 +137,15 @@ script = ExtResource("20_stun")
 
 [node name="WallCrash_Recover" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("21_recover")
+
+[node name="Saw_Wedged" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("23_wedged")
+
+[node name="Spin_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("24_spin_windup")
+
+[node name="Spin_Attack" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("25_spin")
 
 [node name="Death" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("22_death")

@@ -114,7 +114,7 @@ func _run_tests() -> void:
 	# 5. Curl_Enter -> Roll_ChargeWindup -> Roll_AttackLoop (after post-Hit_React state delay)
 	isopod.global_position = Vector3(0, 0, 0)
 	isopod.movement.halt_immediately()
-	player.position = Vector3(0, 0, -4.0) # North (-Z)
+	player.position = Vector3(0, 0, -8.0) # North (-Z), beyond slam range
 	await _step_physics(3)
 	_assert_eq(isopod.state_machine.get_current_state_name(), &"Move_Skitter", "Respects state_transition_delay after Hit_React before curling")
 	await _step_physics(52) # > 0.80s state_transition_delay
@@ -135,6 +135,7 @@ func _run_tests() -> void:
 	_assert(isopod.roll_hitbox.is_active(), "RollHitbox3D active during Roll_AttackLoop")
 
 	# 6. Frontal light hit during Roll_AttackLoop -> Deflected into Roll_Deflect with zero damage!
+	_assert(isopod.vfx._spin.visible, "Motion-blur shell visible while rolling")
 	var hp_before_deflect := isopod.health.current_health
 	# Isopod is rolling toward -Z (forward = (0,0,-1)), so a frontal hit pushes it toward +Z (knockback_direction = BACK)
 	isopod.hurtbox.receive_hit(HitData.create(8.0, HitData.HitStrength.LIGHT, 4.0, Vector3.BACK, player))
@@ -142,14 +143,18 @@ func _run_tests() -> void:
 	_assert(is_equal_approx(isopod.health.current_health, hp_before_deflect), "Deflected frontal hit deals 0 damage")
 	_assert_eq(isopod.state_machine.get_current_state_name(), &"Roll_Deflect", "Deflected hit transitions Roll_AttackLoop -> Roll_Deflect")
 
+	_assert(isopod.is_batted and isopod.active_roll_direction.dot(Vector3.BACK) > 0.99, "Frontal light hit bats the ball away from the player")
+
 	# Wait 0.20s deflect -> resumes Roll_AttackLoop (~14 frames)
 	await _step_physics(15)
 	_assert_eq(isopod.state_machine.get_current_state_name(), &"Roll_AttackLoop", "Resumes Roll_AttackLoop after Roll_Deflect")
 
+	_assert(not isopod.roll_hitbox.is_active(), "Batted ball cannot hurt the player")
+
 	# 7. Pinball Bounce #1 (North wall at Z=-5) -> Roll_WallBounce -> Roll_AttackLoop -> Bounce #2 (South wall at Z=+5) -> Uncurl_DizzyLoop
 	var saw_wall_bounce := false
 	var saw_dizzy := false
-	for _i in range(130):
+	for _i in range(260):
 		await physics_frame
 		var st := isopod.state_machine.get_current_state_name()
 		if st == &"Roll_WallBounce":
@@ -158,8 +163,8 @@ func _run_tests() -> void:
 			saw_dizzy = true
 			break
 	_assert(saw_wall_bounce, "Entered Roll_WallBounce on wall collision")
-	_assert(bounce_events.size() >= 2, "Ricocheted off walls twice before uncurling")
-	_assert(saw_dizzy, "Transitioned to Uncurl_DizzyLoop after 2nd wall bounce")
+	_assert(bounce_events == [1, 2, 3], "Three wall hits, the third one crashes it")
+	_assert(saw_dizzy, "Transitioned to Uncurl_DizzyLoop after the last wall hit")
 	_assert(not isopod.is_curled_armored, "Armor off during Uncurl_DizzyLoop")
 	_assert(isopod.health.damage_multiplier > 1.0, "Exposed underbelly damage multiplier active in Uncurl_DizzyLoop")
 
@@ -183,6 +188,45 @@ func _run_tests() -> void:
 	isopod.hurtbox.receive_hit(HitData.create(10.0, HitData.HitStrength.HEAVY, 10.0, Vector3.BACK, player, 30.0, true))
 	_assert_eq(crack_events.size(), 1, "Strong/Heavy hit emits shell_cracked")
 	_assert_eq(isopod.state_machine.get_current_state_name(), &"Uncurl_DizzyLoop", "Strong/Heavy hit cracks rolling shell -> Uncurl_DizzyLoop")
+
+	# 8b. Batted into another enemy: hurts it and stuns the isopod
+	var dummy := packed.instantiate() as ScrapIsopodEnemy
+	arena.add_child(dummy)
+	await _step_physics(2)
+	dummy.process_mode = Node.PROCESS_MODE_DISABLED
+	dummy.global_position = Vector3(0, 0, 3.0)
+	isopod.global_position = Vector3.ZERO
+	isopod.reset_roll_session(Vector3.FORWARD)
+	isopod.state_machine.transition_to(&"Roll_AttackLoop", {}, true)
+	isopod.hurtbox.receive_hit(HitData.create(8.0, HitData.HitStrength.LIGHT, 4.0, Vector3.BACK, player))
+	await _step_physics(40)
+	_assert(is_equal_approx(dummy.health.max_health - dummy.health.current_health, isopod.roll_attack.batted_damage), "Batted ball damages the enemy it hits")
+	_assert_eq(isopod.state_machine.get_current_state_name(), &"Uncurl_DizzyLoop", "Hitting an enemy flips the isopod open")
+	dummy.free()
+
+	# 8c. Shell Slam at close range
+	isopod.global_position = Vector3.ZERO
+	isopod.movement.halt_immediately()
+	player.position = Vector3(2.0, 0, 0)
+	isopod.state_machine.transition_to(&"Move_Skitter", {}, true)
+	isopod._attack_cooldown_remaining = 0.0
+	isopod._state_delay_remaining = 0.0
+	var slam_hits: Array[HitData] = []
+	player_hurtbox.hit_received.connect(func(hd: HitData) -> void: slam_hits.append(hd))
+	player_hurtbox.name = "Hurtbox3D"
+	await _step_physics(2)
+	_assert_eq(isopod.state_machine.get_current_state_name(), &"Slam_Windup", "Close player triggers Shell Slam instead of a roll")
+	await _step_physics(48)
+	_assert(slam_hits.is_empty(), "Slam telegraph gives over 0.8s before any damage")
+	await _step_physics(10)
+	_assert_eq(isopod.state_machine.get_current_state_name(), &"Slam_Land", "Slam lands")
+	_assert_eq(slam_hits.size(), 1, "Slam hits a player who stayed inside the disc once")
+	_assert(is_zero_approx(isopod.model_root.position.y), "Model is back on the floor after the hop")
+
+	# 8d. The drawn route is the real one, and a bank shot exists between the walls
+	var legs := ScrapIsopodRoute.trace(isopod, Vector3.ZERO, Vector3(1, 0, -1).normalized())
+	_assert(legs.size() == 2 and legs[1]["direction"].distance_to(Vector3(1, 0, 1).normalized()) < 0.05, "Route predicts the ricochet")
+	_assert(ScrapIsopodRoute.find_bank_shot(isopod, Vector3.ZERO, Vector3(5, 0, 0)) != Vector3.ZERO, "Finds a bank shot off the walls")
 
 	# 9. Lethal hit -> Death
 	isopod.hurtbox.receive_hit(HitData.create(999.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, player))

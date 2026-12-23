@@ -2,7 +2,7 @@ class_name RoomExitDoor
 extends Area3D
 ## Interactive exit trigger placed at each room's ExitDoor_*_Marker.
 ## Starts locked during combat and unlocks once all enemies are defeated.
-## Carries a `reward_id` slot for future Hades-style door reward selection.
+## `reward_id` is what the room behind it holds (see RunRewards); it is shown above the open door.
 
 enum DoorDestination {
 	COMBAT_ROOM,
@@ -16,6 +16,8 @@ const COLOR_HIDEOUT_UNLOCKED := Color(1.0, 0.78, 0.18, 0.88) # Warm Lantern Gold
 const COLOR_BOSS_UNLOCKED := Color(1.0, 0.32, 0.08, 0.85) # Fiery Boss Orange-Crimson
 
 signal door_chosen(door: RoomExitDoor)
+## Lock state or destination changed; `color` is the beacon colour now shown.
+signal look_changed(unlocked: bool, color: Color)
 
 @export var door_id: StringName = &"ExitDoor_A"
 @export var reward_id: StringName = &""
@@ -26,6 +28,7 @@ var is_unlocked: bool = false
 var _chosen: bool = false
 var _beacon_mesh: MeshInstance3D = null
 var _beacon_material: StandardMaterial3D = null
+var _reward_sign: Node3D = null
 
 
 func _ready() -> void:
@@ -45,8 +48,29 @@ func set_destination(dest: DoorDestination) -> void:
 	_refresh_beacon_color()
 
 
+func set_reward(id: StringName) -> void:
+	reward_id = id
+	if _reward_sign != null:
+		_reward_sign.queue_free()
+		_reward_sign = null
+	if id == &"":
+		return
+	var info: Dictionary = RunRewards.INFO[id]
+	_reward_sign = Node3D.new()
+	_reward_sign.name = "RewardSign"
+	_reward_sign.position = Vector3(0.0, 2.5, 0.0)
+	var label := RewardPod.make_label(info["title"], info["color"])
+	label.position.y = -0.85
+	_reward_sign.add_child(label)
+	_reward_sign.add_child(RewardPod.make_icon(info["icon"], 1.1))
+	add_child(_reward_sign)
+	_reward_sign.visible = is_unlocked
+
+
 func set_unlocked(unlocked: bool) -> void:
 	is_unlocked = unlocked
+	if _reward_sign != null:
+		_reward_sign.visible = unlocked
 	_chosen = false
 	_refresh_beacon_color()
 
@@ -59,6 +83,11 @@ func set_unlocked(unlocked: bool) -> void:
 func _refresh_beacon_color() -> void:
 	if _beacon_material == null:
 		return
+	_pick_beacon_color()
+	look_changed.emit(is_unlocked, Color(_beacon_material.albedo_color, 1.0))
+
+
+func _pick_beacon_color() -> void:
 	if not is_unlocked:
 		_beacon_material.albedo_color = COLOR_LOCKED
 		return

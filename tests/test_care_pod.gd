@@ -108,14 +108,17 @@ func _run_tests() -> void:
 	_assert(saw_nova_windup, "Hop_Land immediately transitions into Nova_PlantWindup when cooldown ready")
 	_assert(pod.danger_ring.visible, "DangerRing visible during Nova_PlantWindup")
 
-	# 4. Light hit during Nova_PlantWindup does NOT cancel; Strong/Heavy hit DOES cancel!
+	# 4. Light hit during Nova_PlantWindup does NOT cancel; a heavy hit kicks the pod away.
 	pod.hurtbox.receive_hit(HitData.create(4.0, HitData.HitStrength.LIGHT, 4.0, Vector3.FORWARD, player))
 	_assert_eq(pod.state_machine.get_current_state_name(), &"Nova_PlantWindup", "Light hit does not interrupt Nova_PlantWindup")
 
 	pod.hurtbox.receive_hit(HitData.create(6.0, HitData.HitStrength.HEAVY, 10.0, Vector3.FORWARD, player, 30.0, true))
-	_assert_eq(pod.state_machine.get_current_state_name(), &"Hit_React", "Strong/Heavy hit interrupts Nova_PlantWindup -> Hit_React")
+	_assert_eq(pod.state_machine.get_current_state_name(), &"Kicked", "A heavy hit kicks the hissing pod")
 	_assert(not pod.danger_ring.visible, "DangerRing hides on Heavy interrupt")
 
+	await _step_physics(40)
+	pod.health.initialize(45.0)
+	nova_batches.clear()
 	# 5. Full Nova cycle: Nova_PlantWindup -> Nova_Burst (6 seeds!) -> Nova_Recovery -> Idle
 	pod.global_position = Vector3.ZERO
 	pod.movement.halt_immediately()
@@ -133,6 +136,12 @@ func _run_tests() -> void:
 	# Wait for spoke #0 to travel 3.0m at 5.2 m/s (~0.58s -> ~40 frames) and hit player
 	await _step_physics(45)
 	_assert(player_hits.size() >= 1, "ThornSeedProjectile hit player Hurtbox3D")
+
+	await _test_second_nova(arena, pod, player, nova_batches)
+	await _test_kick(arena, player, player_hits)
+	await _test_steam_out(arena, player)
+	await _test_sprout(arena, player)
+	await _test_rooting_seeds(arena, player)
 
 	# 6. Lethal hit -> Death (stays grounded on floor!)
 	pod.hurtbox.receive_hit(HitData.create(999.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, player))
@@ -152,6 +161,161 @@ func _run_tests() -> void:
 		for f in _failures:
 			print("  FAIL: ", f)
 		quit(1)
+
+
+func _spawn(arena: Node3D, at: Vector3) -> CarePodEnemy:
+	var pod := (load("res://scenes/enemies/care_pod/care_pod.tscn") as PackedScene).instantiate() as CarePodEnemy
+	pod.position = at
+	arena.add_child(pod)
+	return pod
+
+
+func _count_lanes(arena: Node3D) -> int:
+	var count := 0
+	for child in arena.get_children():
+		var mi := child as MeshInstance3D
+		if mi != null and mi.material_override is ShaderMaterial and (mi.material_override as ShaderMaterial).shader == CentipedeFx.LANE_SHADER:
+			count += 1
+	return count
+
+
+func _test_second_nova(arena: Node3D, pod: CarePodEnemy, player: Node3D, batches: Array[int]) -> void:
+	player.position = Vector3(0, 0, 9.0)
+	pod.global_position = Vector3.ZERO
+	pod.health.current_health = pod.health.max_health * 0.4
+	batches.clear()
+	pod.state_machine.transition_to(&"Nova_PlantWindup", {}, true)
+	await _step_physics(4)
+	_assert_eq(_count_lanes(arena), 6, "The six seed lines are drawn on the floor")
+	await _step_physics(56)
+	_assert_eq(batches.size(), 1, "The second nova has not fired yet")
+	_assert_eq(_count_lanes(arena), 6, "The second nova draws its own six lines")
+	await _step_physics(36)
+	_assert_eq(batches.size(), 2, "Below half health a second nova follows")
+	var first := pod.get_nova_directions()
+	var second := pod.get_nova_directions(pod.nova_attack.second_nova_turn_degrees)
+	_assert(is_equal_approx(rad_to_deg(first[0].angle_to(second[0])), 30.0), "It covers the gaps of the first one")
+	pod.health.initialize(45.0)
+
+
+func _test_kick(arena: Node3D, player: Node3D, player_hits: Array[HitData]) -> void:
+	player.position = Vector3(-12, 0, 10)
+	var pod := _spawn(arena, Vector3(-12, 0, 8))
+	var victim := _spawn(arena, Vector3(-12, 0, 4))
+	await _step_physics(2)
+	victim.process_mode = Node.PROCESS_MODE_DISABLED
+	player_hits.clear()
+	var popped: Array[int] = []
+	pod.kicked_nova_popped.connect(func(victims: Array[EnemyBase]) -> void: popped.append(victims.size()))
+	pod.state_machine.transition_to(&"Nova_PlantWindup", {}, true)
+	await _step_physics(3)
+	# More than its whole health: it must still fly and only fall apart after its nova went off.
+	pod.hurtbox.receive_hit(HitData.create(80.0, HitData.HitStrength.HEAVY, 9.0, Vector3.FORWARD, player, 65.0))
+	_assert_eq(pod.state_machine.get_current_state_name(), &"Kicked", "Even a killing blow launches the pod first")
+	_assert(not pod.health.is_dead and pod.is_out_of_control, "It is alive and a crusher pit may take it")
+	await _step_physics(45)
+	_assert_eq(popped, [1] as Array[int], "Its nova pops on the enemy it hits")
+	_assert(victim.health.current_health <= victim.health.max_health - 26.0, "The pop hurts that enemy")
+	_assert(pod.health.is_dead, "The rest of the killing blow lands with it")
+	_assert(player_hits.is_empty(), "The kicked nova never hurts the player")
+	victim.queue_free()
+
+	var light := _spawn(arena, Vector3(-12, 0, 8))
+	await _step_physics(2)
+	light.state_machine.transition_to(&"Nova_PlantWindup", {}, true)
+	for poise: float in [8.0, 9.0, 5.0]:
+		_assert_eq(light.state_machine.get_current_state_name(), &"Nova_PlantWindup", "Not enough light hits yet")
+		light.hurtbox.receive_hit(HitData.create(5.0, HitData.HitStrength.LIGHT, 3.0, Vector3.FORWARD, player, poise))
+	_assert_eq(light.state_machine.get_current_state_name(), &"Kicked", "Three of Briar Rose's light hits launch it too")
+	await _step_physics(45)
+	_assert_eq(light.state_machine.get_current_state_name(), &"Steam_Out", "A surviving pod sits open after its pop")
+	_assert(not light.hurtbox.invulnerable and light.health.damage_multiplier > 1.0, "It can be hit, for bonus damage")
+	light.queue_free()
+
+
+func _test_steam_out(arena: Node3D, player: Node3D) -> void:
+	var pod := _spawn(arena, Vector3(12, 0, 0))
+	player.position = Vector3(12, 0, 1.5)
+	await _step_physics(2)
+	pod.start_attack_cooldown(60.0)
+	var hops := 0
+	var last: StringName = &""
+	for _i in range(600):
+		await physics_frame
+		player.position = Vector3(pod.global_position.x * 0.9, 0, pod.global_position.z * 0.9 + 1.0)
+		var state := pod.state_machine.get_current_state_name()
+		if state == &"Hop_AirLoop" and last != state:
+			hops += 1
+		last = state
+		if state == &"Steam_Out":
+			break
+	_assert_eq(last, &"Steam_Out", "Chasing it runs it out of steam")
+	_assert_eq(hops, 3, "That takes three hops")
+	pod.hurtbox.receive_hit(HitData.create(4.0, HitData.HitStrength.HEAVY, 4.0, Vector3.FORWARD, player))
+	await _step_physics(40)
+	_assert_eq(pod.state_machine.get_current_state_name(), &"Steam_Out", "Hits do not wake it early")
+	await _step_physics(40)
+	_assert(is_equal_approx(pod.health.damage_multiplier, 1.0), "The opening ends after 1.2 s")
+	pod.queue_free()
+
+
+func _clear_bushes() -> void:
+	for node in get_nodes_in_group(ThornBush.GROUP):
+		node.queue_free()
+	await _step_physics(2)
+
+
+func _test_rooting_seeds(arena: Node3D, player: Node3D) -> void:
+	await _step_physics(150) # let seeds of earlier tests finish
+	await _clear_bushes()
+	player.position = Vector3(-14, 0, -8)
+	var pod := _spawn(arena, Vector3(-14, 0, -14))
+	await _step_physics(2)
+	pod.state_machine.transition_to(&"Nova_PlantWindup", {}, true)
+	var spots := pod.get_root_spots()
+	_assert_eq(spots.size(), 2, "Every nova plants two seeds")
+	_assert(spots.all(func(at: Vector3) -> bool: return at.distance_to(pod.global_position) > 6.0), "They root behind the player")
+	# A Compactor stands on one of the spots.
+	var victim := (load("res://scenes/enemies/compactor/compactor.tscn") as PackedScene).instantiate() as EnemyBase
+	victim.position = spots[1]
+	arena.add_child(victim)
+	victim.process_mode = Node.PROCESS_MODE_DISABLED
+	await _step_physics(190)
+	var bushes := get_nodes_in_group(ThornBush.GROUP)
+	_assert(bushes.any(func(node: Node) -> bool: return (node as Node3D).global_position.distance_to(spots[0]) < 0.3), "A bush stands exactly where the floor was marked")
+	_assert(victim.health.current_health < victim.health.max_health, "The thorns hurt an enemy standing there")
+	victim.queue_free()
+	pod.queue_free()
+	await _clear_bushes()
+	for i in range(ThornBush.MAX_BUSHES + 2):
+		ThornBush.grow(arena, Vector3(-20 + i * 2.0, 0, 18))
+		await _step_physics(1)
+	await _step_physics(40)
+	_assert_eq(get_nodes_in_group(ThornBush.GROUP).size(), ThornBush.MAX_BUSHES, "Too many bushes: the oldest wither")
+	await _clear_bushes()
+
+
+func _test_sprout(arena: Node3D, player: Node3D) -> void:
+	await _step_physics(150)
+	await _clear_bushes()
+	player.position = Vector3(12, 0, -8)
+	var pod := _spawn(arena, Vector3(12, 0, 8))
+	CompactorScrapPile.drop(arena, Vector3(12, 0, 5))
+	await _step_physics(2)
+	pod.rotation.y = 0.0
+	pod.spawn_thorn_seed_nova()
+	await _step_physics(45)
+	var bushes := get_nodes_in_group(ThornBush.GROUP)
+	_assert(bushes.size() == 1 and get_nodes_in_group(CompactorScrapPile.GROUP).is_empty(), "A seed on scrap grows a thorn bush")
+	if bushes.is_empty():
+		return
+	pod.rotation.y = 0.0
+	_assert(pod.trace_clear_distance(Vector3.FORWARD, 10.0, 0.0) < 3.0, "The bush blocks the next seed line")
+	var hurtbox := (bushes[0] as Node).find_children("*", "Area3D", true, false)[0] as Hurtbox3D
+	hurtbox.receive_hit(HitData.create(1.0))
+	await _step_physics(2)
+	_assert(get_nodes_in_group(ThornBush.GROUP).is_empty(), "One hit breaks it")
+	pod.queue_free()
 
 
 func _step_physics(frames: int) -> void:

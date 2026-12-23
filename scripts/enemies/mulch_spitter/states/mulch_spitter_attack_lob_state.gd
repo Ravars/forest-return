@@ -45,6 +45,7 @@ func physics_update(delta: float) -> void:
 
 	if not _projectile_spawned and _elapsed >= attack.lob_release_time:
 		_projectile_spawned = true
+		spitter.hide_landing_reticle() # The glob draws its own from here on.
 		spitter.spawn_sludge_projectile(_target_pos)
 		spitter.emit_vfx_event(&"sludge_lob_released", {"target": _target_pos})
 

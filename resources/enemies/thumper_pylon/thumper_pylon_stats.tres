@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"n8_thumper_pylon"
+display_name = "The Thumper-Pylon"
+max_health = 130.0
+move_speed = 1.9
+acceleration = 14.0
+friction = 22.0
+turn_speed = 3.5
+gravity = 24.0
+detection_range = 18.0
+leash_range = 24.0
+pack_aggro_radius = 6.0
+separation_radius = 3.0
+separation_weight = 1.6
+poise_threshold = 60.0
+knockback_resistance = 0.95
+light_hit_knockback_scale = 0.0
+heavy_stagger_knockback_scale = 0.0
+hit_react_duration = 0.35
+stagger_duration = 0.6
+death_duration = 1.15
+state_transition_delay = 0.0

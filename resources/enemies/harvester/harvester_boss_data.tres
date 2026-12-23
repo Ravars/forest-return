@@ -1,54 +1,8 @@
-[gd_resource type="Resource" script_class="HarvesterBossData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="HarvesterBossData" format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/harvester/harvester_boss_data.gd" id="1_data"]
 [ext_resource type="PackedScene" path="res://scenes/combat/projectiles/homing_scrap_missile.tscn" id="2_missile"]
 
 [resource]
 script = ExtResource("1_data")
-intro_duration = 2.0
-post_attack_idle_delay = 1.25
-poise_max = 120.0
-overheat_stagger_duration = 1.2
-overheat_damage_multiplier = 1.4
-death_liberation_duration = 2.6
-crane_sweep_range = 5.4
-crane_sweep_windup = 0.85
-crane_sweep_slash = 0.55
-crane_sweep_hitbox_start = 0.08
-crane_sweep_hitbox_end = 0.34
-crane_sweep_damage = 24.0
-crane_sweep_knockback = 11.0
-crane_sweep_cooldown = 3.2
-crusher_slam_range = 4.4
-crusher_slam_duration = 0.95
-crusher_slam_hitbox_start = 0.48
-crusher_slam_hitbox_end = 0.66
-crusher_slam_damage = 26.0
-crusher_slam_knockback = 12.0
-crusher_slam_cooldown = 3.5
-missile_trigger_min_range = 6.2
-missile_barrage_duration = 1.1
-missile_count = 4
-missile_speed = 8.5
-missile_turn_rate = 2.4
-missile_lifetime = 4.0
-missile_damage = 14.0
-missile_cooldown = 5.5
 missile_scene = ExtResource("2_missile")
-phase2_hp_ratio = 0.5
-phase2_transition_duration = 1.4
-phase2_pushback_force = 12.0
-phase2_pushback_radius = 6.5
-vacuum_pull_duration = 2.4
-vacuum_pull_strength = 6.2
-vacuum_close_trigger_distance = 2.8
-vacuum_cooldown = 7.5
-furnace_slam_duration = 0.65
-furnace_slam_hitbox_start = 0.16
-furnace_slam_hitbox_end = 0.42
-furnace_slam_damage = 28.0
-furnace_slam_knockback = 13.0
-heated_grate_cooldown = 2.8
-heated_grate_warn_duration = 0.9
-heated_grate_active_duration = 1.3
-heated_grate_damage = 12.0

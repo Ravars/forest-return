@@ -1,36 +1,19 @@
 class_name HarvesterStaggerOverheatState
-extends EnemyState
-## 1.20s Stance-Break Overheat Punish Window.
-## Arms sag limp, chimneys vent steam, exposed vulnerability damage multiplier active.
-
-var _elapsed: float = 0.0
+extends HarvesterState
+## Poise broken or furnace choked: slumped and overheating, taking bonus damage.
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as HarvesterBoss
-	_elapsed = 0.0
+func _begin(_context: Dictionary) -> void:
 	boss.deactivate_all_attack_hitboxes()
-	boss.movement.halt_immediately()
-	boss.health.damage_multiplier = boss.boss_data.overheat_damage_multiplier
-	boss.anim_controller.play_scaled_to_duration(
-		&"Stagger_Overheat",
-		boss.boss_data.overheat_stagger_duration,
-		0.06,
-		true
-	)
-	boss.emit_vfx_event(&"harvester_overheat_stagger", {"color": Color.html("#FFE14D")})
+	boss.ai.reset_string()
+	boss.set_damage_bonus(data.overheat_damage_multiplier)
+	boss.anim_controller.play_scaled_to_duration(&"Stagger_Overheat", data.overheat_stagger_duration, 0.05, true)
 
 
 func exit() -> void:
-	var boss := enemy as HarvesterBoss
-	boss.health.damage_multiplier = 1.0
+	boss.set_damage_bonus(1.0)
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as HarvesterBoss
-	_elapsed += delta
-	if _elapsed >= boss.boss_data.overheat_stagger_duration:
-		if boss.pending_phase2_transition and boss.current_phase < 2:
-			state_machine.transition_to(&"P2_Transition_OpenFurnace")
-		else:
-			state_machine.transition_to(&"Idle")
+func _tick(_delta: float) -> void:
+	if elapsed >= data.overheat_stagger_duration:
+		state_machine.transition_to(&"Idle")

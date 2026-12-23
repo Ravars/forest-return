@@ -17,4 +17,7 @@ func physics_update(delta: float) -> void:
 		return
 
 	player.movement.set_move_direction(move_dir)
+	# Match the stride to the real ground speed so slows and start-up do not skate.
+	var speed := Vector2(player.velocity.x, player.velocity.z).length()
+	player.anim_controller.play(&"Move_Run", 0.08, clampf(speed / player.stats.move_speed, 0.55, 1.15))
 	player.movement.face_direction(move_dir, delta)

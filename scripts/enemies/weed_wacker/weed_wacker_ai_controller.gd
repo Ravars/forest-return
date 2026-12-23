@@ -7,6 +7,9 @@ extends Node
 
 var weed_wacker: WeedWackerEnemy
 
+## Physics frame on which any Weed-Wacker last began a charge; two never start together.
+static var _last_charge_frame: int = -100000
+
 
 func setup(p_weed_wacker: WeedWackerEnemy) -> void:
 	weed_wacker = p_weed_wacker
@@ -20,9 +23,25 @@ func should_start_charge() -> bool:
 	if not should_pursue() or not weed_wacker.is_attack_ready():
 		return false
 	var dist := weed_wacker.sensor.get_distance_to_target()
-	if dist > weed_wacker.charge_attack.trigger_range:
+	if dist > weed_wacker.charge_attack.trigger_range or not _has_charge_turn():
 		return false
 	return has_line_of_sight_to_target()
+
+
+## Close range answer: one spin, then it always goes back to charging.
+func should_start_spin() -> bool:
+	if not should_pursue() or not weed_wacker.is_attack_ready() or weed_wacker.just_spun:
+		return false
+	return weed_wacker.sensor.get_distance_to_target() <= weed_wacker.charge_attack.spin_trigger_range
+
+
+func note_charge_started() -> void:
+	_last_charge_frame = Engine.get_physics_frames()
+
+
+func _has_charge_turn() -> bool:
+	var gap := float(Engine.get_physics_frames() - _last_charge_frame) / float(Engine.physics_ticks_per_second)
+	return gap >= weed_wacker.charge_attack.charge_stagger
 
 
 func has_line_of_sight_to_target() -> bool:

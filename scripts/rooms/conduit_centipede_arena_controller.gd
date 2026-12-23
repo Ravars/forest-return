@@ -13,6 +13,8 @@ signal lift_exit_entered
 @export var player_path: NodePath = ^"PlayerTank"
 @export var next_floor_scene_path: String = "res://scenes/temp_playtest/playtest_main_menu.tscn"
 @export var auto_change_scene_on_lift: bool = true
+## The boss bursts out of the floor hatch when the fight starts.
+@export var play_intro: bool = true
 
 var boss_room: Node3D = null
 var player: Node3D = null
@@ -34,13 +36,14 @@ func _initialize_boss_fight() -> void:
 		push_error("ConduitCentipedeArenaController: Boss room node not found.")
 		return
 
+	if player is PlayerTank:
+		CoopPlayerSpawner.ensure_coop_players(self, player as PlayerTank)
 	var entry := boss_room.get_node_or_null(^"InteriorSlots/EntryPoint") as Marker3D
 	if player != null and entry != null:
-		player.global_position = entry.global_position
 		if player is PlayerTank:
-			var tank := player as PlayerTank
-			tank.movement.halt_immediately()
-			tank.movement.snap_face_direction(Vector3.FORWARD)
+			CoopPlayerSpawner.place_players_at(self, entry.global_position, Vector3.FORWARD)
+		else:
+			player.global_position = entry.global_position
 
 	if boss_scene != null:
 		boss = boss_scene.instantiate() as ConduitCentipedeBoss
@@ -50,6 +53,8 @@ func _initialize_boss_fight() -> void:
 		if player != null:
 			boss.sensor.set_target(player, true)
 		boss.plant_liberated.connect(_on_boss_plant_liberated)
+		if play_intro:
+			boss.state_machine.transition_to(&"Intro_Emerge")
 
 	_setup_lift_exit_door()
 

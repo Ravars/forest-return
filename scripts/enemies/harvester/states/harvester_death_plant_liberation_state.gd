@@ -1,35 +1,18 @@
 class_name HarvesterDeathPlantLiberationState
-extends EnemyState
-## 2.60s Defeat & Floor 1 Plant Liberation Ending.
-## Emits plant_liberated so the Boss Arena opens the Floor 2 elevator gate!
+extends HarvesterState
+## The machine dies, the dome opens and the plant rises out of it.
+## Emits plant_liberated so the arena unlocks the Floor 2 elevator.
 
-var _elapsed: float = 0.0
 var _liberated: bool = false
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as HarvesterBoss
-	_elapsed = 0.0
+func _begin(_context: Dictionary) -> void:
 	_liberated = false
-	boss.health.damage_multiplier = 1.0
-	boss.movement.halt_immediately()
-	boss.anim_controller.play_scaled_to_duration(
-		&"Death_PlantLiberation",
-		boss.boss_data.death_liberation_duration,
-		0.06,
-		true
-	)
-	boss.emit_vfx_event(&"harvester_death_plant_liberation", {
-		"mist_color": Color.html("#5CE1E6"),
-		"plant_color": Color.html("#2ECC71"),
-	})
+	boss.set_damage_bonus(1.0)
+	boss.anim_controller.play_scaled_to_duration(&"Death_PlantLiberation", data.death_liberation_duration, 0.05, true)
 
 
-func physics_update(delta: float) -> void:
-	if _liberated:
-		return
-	var boss := enemy as HarvesterBoss
-	_elapsed += delta
-	if _elapsed >= boss.boss_data.death_liberation_duration:
+func _tick(_delta: float) -> void:
+	if not _liberated and elapsed >= data.death_liberation_duration:
 		_liberated = true
 		boss.plant_liberated.emit(boss)

@@ -1,19 +1,17 @@
 class_name CentipedeSegmentBreakRecoilState
-extends EnemyState
+extends CentipedeState
+## Convulsion after losing a plate. Context "duration" stretches it (shield break, frenzy roar).
 
-var _elapsed: float = 0.0
+var _duration: float = 0.0
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed = 0.0
+func _begin(context: Dictionary) -> void:
+	_duration = context.get("duration", data.segment_break_recoil_duration)
 	boss.deactivate_all_attack_hitboxes()
-	boss.movement.halt_immediately()
-	boss.anim_controller.play_scaled_to_duration(&"SegmentBreak_Recoil", boss.boss_data.segment_break_recoil_duration, 0.04, true)
+	boss.anim_controller.play_scaled_to_duration(&"SegmentBreak_Recoil", _duration, 0.04, true)
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed += delta
-	if _elapsed >= boss.boss_data.segment_break_recoil_duration:
+func _tick(_delta: float) -> void:
+	if elapsed >= _duration:
+		boss.start_state_delay(0.25)
 		state_machine.transition_to(&"Idle_CoilBreath")

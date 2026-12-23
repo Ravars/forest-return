@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/harvester/harvester_boss.gd" id="1_boss"]
 [ext_resource type="Resource" path="res://resources/enemies/harvester/harvester_stats.tres" id="2_stats"]
@@ -25,6 +25,14 @@
 [ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_p2_furnace_slam_close_state.gd" id="23_fslam"]
 [ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_stagger_overheat_state.gd" id="24_stag"]
 [ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_death_plant_liberation_state.gd" id="25_death"]
+[ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_p1_crane_sweep_reverse_state.gd" id="26_rev"]
+[ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_tread_charge_state.gd" id="27_charge"]
+[ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_wall_crash_state.gd" id="28_crash"]
+[ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_slag_mortar_state.gd" id="29_slag"]
+[ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_p2_flame_sweep_state.gd" id="30_flame"]
+[ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_vent_winded_state.gd" id="31_vent"]
+[ext_resource type="Script" path="res://scripts/enemies/harvester/states/harvester_part_break_recoil_state.gd" id="32_recoil"]
+[ext_resource type="Script" path="res://scripts/vfx/harvester/harvester_vfx_controller.gd" id="33_vfx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 1.15
@@ -33,35 +41,8 @@ height = 3.2
 [sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
 size = Vector3(2.4, 3.1, 2.2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_crane"]
-size = Vector3(5.6, 2.0, 3.6)
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_crusher"]
-height = 1.8
-radius = 2.8
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_ring"]
-height = 1.8
-radius = 4.2
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crane_decal"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.368627, 0, 0.45)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crane_decal"]
-material = SubResource("StandardMaterial3D_crane_decal")
-size = Vector3(5.4, 0.04, 3.4)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring_decal"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.301961, 0, 0.55)
-
-[sub_resource type="TorusMesh" id="TorusMesh_ring_decal"]
-material = SubResource("StandardMaterial3D_ring_decal")
-inner_radius = 3.7
-outer_radius = 4.2
+[sub_resource type="BoxShape3D" id="BoxShape3D_ram"]
+size = Vector3(2.9, 1.8, 2.4)
 
 [node name="HarvesterBoss" type="CharacterBody3D"]
 collision_layer = 4
@@ -78,21 +59,6 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Model" parent="Visuals" instance=ExtResource("4_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
-
-[node name="MissileMuzzle" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 2.35, -0.4)
-
-[node name="CraneArcDecal" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.05, -2.6)
-visible = false
-cast_shadow = 0
-mesh = SubResource("BoxMesh_crane_decal")
-
-[node name="FurnaceRingDecal" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
-visible = false
-cast_shadow = 0
-mesh = SubResource("TorusMesh_ring_decal")
 
 [node name="Hurtbox3D" type="Area3D" parent="."]
 collision_layer = 64
@@ -113,7 +79,6 @@ monitorable = false
 script = ExtResource("11_hitbox")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CraneSweepHitbox3D"]
-shape = SubResource("BoxShape3D_crane")
 disabled = true
 
 [node name="CrusherSlamHitbox3D" type="Area3D" parent="."]
@@ -125,7 +90,6 @@ monitorable = false
 script = ExtResource("11_hitbox")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CrusherSlamHitbox3D"]
-shape = SubResource("CylinderShape3D_crusher")
 disabled = true
 
 [node name="FurnaceRingHitbox3D" type="Area3D" parent="."]
@@ -137,8 +101,22 @@ monitorable = false
 script = ExtResource("11_hitbox")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="FurnaceRingHitbox3D"]
-shape = SubResource("CylinderShape3D_ring")
 disabled = true
+
+[node name="RamHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.6)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("11_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RamHitbox3D"]
+shape = SubResource("BoxShape3D_ram")
+disabled = true
+
+[node name="HarvesterVfxController" type="Node3D" parent="."]
+script = ExtResource("33_vfx")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("5_health")
@@ -149,7 +127,8 @@ script = ExtResource("6_movement")
 [node name="EnemyAnimationController" type="Node" parent="."]
 script = ExtResource("7_anim")
 clip_prefix = "Harvester_"
-looping_clips = Array[StringName]([&"Idle", &"Move_TreadRoll", &"P2_VacuumPull_Loop"])
+looping_clips = Array[StringName]([&"Idle", &"Move_TreadRoll", &"P2_VacuumPull_Loop", &"P2_FlameSweep", &"Tread_Charge", &"Vent_Winded"])
+blend_forced_restarts = true
 
 [node name="EnemyTargetSensor" type="Node" parent="."]
 script = ExtResource("8_sensor")
@@ -199,3 +178,24 @@ script = ExtResource("24_stag")
 
 [node name="Death_PlantLiberation" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("25_death")
+
+[node name="P1_CraneSweep_Reverse" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("26_rev")
+
+[node name="Tread_Charge" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("27_charge")
+
+[node name="Wall_Crash" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("28_crash")
+
+[node name="Slag_Mortar" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("29_slag")
+
+[node name="P2_FlameSweep" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("30_flame")
+
+[node name="Vent_Winded" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("31_vent")
+
+[node name="PartBreak_Recoil" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("32_recoil")

@@ -1,8 +1,8 @@
 class_name CombatJuiceController
 extends Node
-## Drives Forest Return's procedural 3D VFX, hit-stop, squash & stretch,
-## dash afterimages, swing arcs, ground shockwaves, root spikes, and camera shake.
-## Self-contained and GL-Compatibility safe (no external shader/texture dependencies).
+## Turns the Tank's combat events into feedback: effects (TankFx), sound, hit-stop,
+## squash & stretch and camera shake. Lasting glow lives in TankAuraController.
+## GL-Compatibility safe: CPU particles and unshaded shaders only.
 
 @export var player_path: NodePath
 @export var enable_hit_stop: bool = true
@@ -29,17 +29,16 @@ const SFX_REBIRTH_RISE := preload("res://assets/audio/player/tank/tank_rebirth_r
 const SFX_FOOTSTEP := preload("res://assets/audio/player/tank/tank_footstep_wood.wav")
 const SFX_CHARGE_LOOP := preload("res://assets/audio/player/tank/tank_heavy_charge_loop.wav")
 
-const COLOR_SAP_EMERALD := Color("#4DFF33")
-const COLOR_SPIRIT_CYAN := Color("#66FFF0")
-const COLOR_HEARTWOOD_GOLD := Color("#E8A848")
-const COLOR_SPARK_AMBER := Color("#FF9E2C")
-const COLOR_FLASH_WHITE := Color("#FFFFFF")
-const COLOR_BARK_DARK := Color("#523A28")
+## A swing's crescent is drawn slightly before the hit so it peaks on contact.
+const SLAM_TRAIL_LEAD := 0.08
+const SLOW_MOTION_SCALE := 0.35
+## Distance from the Tank to the maul head at the bottom of an overhead slam.
+const SLAM_REACH := 1.65
 
 var _player: PlayerTank = null
 var _hit_stop_until_msec: int = 0
 var _hit_stop_active: bool = false
-var _charge_ring: MeshInstance3D = null
+var _aura: TankAuraController = null
 var _charge_ready_played: bool = false
 var _base_visuals_scale: Vector3 = Vector3.ONE
 var _squash_tween: Tween = null
@@ -47,6 +46,7 @@ var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_index: int = 0
 var _charge_loop_player: AudioStreamPlayer = null
 var _footstep_timer: float = 0.0
+var _footstep_interval: float = 0.36
 
 
 func _ready() -> void:
@@ -67,9 +67,22 @@ func _ready() -> void:
 	if not _player.charge_progress_changed.is_connected(_on_charge_progress_changed):
 		_player.charge_progress_changed.connect(_on_charge_progress_changed)
 
-	_create_charge_ring()
+	_aura = _make_aura()
+	_aura.name = "TankAura"
+	_player.add_child.call_deferred(_aura)
+	_aura.setup.call_deferred(_player)
 	_create_sfx_pool()
 	_play_sfx(SFX_REBIRTH_RISE if _player.start_with_rebirth else SFX_PLAYER_SPAWN, -2.5, 1.0, &"SFX")
+
+
+## Other forms bring their own living-light controller.
+func _make_aura() -> TankAuraController:
+	return TankAuraController.new()
+
+
+## Lets another form swap the Tank's sounds for its own.
+func _voice(stream: AudioStream) -> AudioStream:
+	return stream
 
 
 func _process(delta: float) -> void:
@@ -79,7 +92,7 @@ func _process(delta: float) -> void:
 	if state != null and state.name == &"Move_Run":
 		_footstep_timer -= delta
 		if _footstep_timer <= 0.0:
-			_footstep_timer = 0.36
+			_footstep_timer = _footstep_interval
 			_play_sfx(SFX_FOOTSTEP, -8.5, randf_range(0.90, 1.10), &"Foley")
 	else:
 		_footstep_timer = 0.08
@@ -111,10 +124,19 @@ func _on_hit_stop_requested(duration: float) -> void:
 	var now := Time.get_ticks_msec()
 	var target := now + int(clampf(duration, 0.015, 0.14) * 1000.0)
 	_hit_stop_until_msec = maxi(_hit_stop_until_msec, target)
+	Engine.time_scale = hit_stop_time_scale
 	if _hit_stop_active:
 		return
 	_hit_stop_active = true
-	Engine.time_scale = hit_stop_time_scale
+	_wait_hit_stop_end()
+
+
+func _slow_motion(duration: float) -> void:
+	if not enable_hit_stop or _hit_stop_active:
+		return
+	_hit_stop_until_msec = Time.get_ticks_msec() + int(duration * 1000.0)
+	_hit_stop_active = true
+	Engine.time_scale = SLOW_MOTION_SCALE
 	_wait_hit_stop_end()
 
 
@@ -126,10 +148,7 @@ func _wait_hit_stop_end() -> void:
 
 
 func _on_charge_progress_changed(ratio: float) -> void:
-	if _charge_ring == null:
-		return
 	if ratio <= 0.01:
-		_charge_ring.visible = false
 		_charge_ready_played = false
 		if _charge_loop_player != null and _charge_loop_player.playing:
 			_charge_loop_player.stop()
@@ -141,13 +160,6 @@ func _on_charge_progress_changed(ratio: float) -> void:
 	if ratio >= 0.99 and not _charge_ready_played:
 		_charge_ready_played = true
 		_play_sfx(SFX_CHARGE_READY, -3.0, 1.0, &"SFX")
-	_charge_ring.visible = true
-	var r := lerpf(0.6, 1.85, ratio)
-	_charge_ring.scale = Vector3(r, 1.0, r)
-	var mat := _charge_ring.material_override as StandardMaterial3D
-	if mat != null:
-		var pulse_color := COLOR_FLASH_WHITE if ratio >= 0.99 else COLOR_SPIRIT_CYAN
-		mat.albedo_color = Color(pulse_color.r, pulse_color.g, pulse_color.b, lerpf(0.25, 0.85, ratio))
 
 
 func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
@@ -158,104 +170,260 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 
 	match event_name:
 		&"root_step_dash":
-			_fx_dash(origin, fwd, payload.get("color", COLOR_SAP_EMERALD))
+			_fx_dash(origin, fwd)
+		&"perfect_dodge":
+			_fx_perfect_dodge(origin)
+		&"combo_swing_start":
+			_fx_combo_start(String(payload.get("attack_name", "")))
 		&"combo_swing_active":
-			_fx_combo_active(origin, fwd, String(payload.get("attack_name", "")))
+			_fx_combo_active(origin, fwd, String(payload.get("attack_name", "")), bool(payload.get("countered", false)))
+		&"heavy_charge_start":
+			CentipedeFx.dust_ring(_host(), origin + Vector3.UP * 0.1, 0.5, TankFx.DUST, 6, 1.6, 0.5)
 		&"timber_breaker_release":
-			_charge_ring.visible = false
-			_apply_squash(Vector3(0.92, 1.12, 0.92), 0.14)
-			_shake(0.18, fwd, 0.18, 1.2)
+			_fx_heavy_release(fwd, bool(payload.get("perfect", false)))
 		&"timber_breaker_impact":
-			_fx_heavy_slam(origin + fwd * 1.45, fwd, float(payload.get("charge_ratio", 0.5)))
+			_fx_heavy_slam(origin + fwd * SLAM_REACH, fwd, float(payload.get("charge_ratio", 0.5)), bool(payload.get("perfect", false)))
 		&"seismic_root_slam_windup":
-			_apply_squash(Vector3(1.18, 0.78, 1.18), 0.18)
-			_spawn_ring(origin + Vector3(0, 0.06, 0), 0.4, 2.2, COLOR_SPIRIT_CYAN, 0.25, 0.08)
+			_fx_special_windup(origin)
 		&"seismic_root_slam_shockwave":
-			_fx_seismic_root_slam(payload.get("origin", origin))
+			_fx_seismic_root_slam(payload.get("origin", origin), fwd, payload.get("reflected", []))
 		&"maul_impact":
-			_fx_maul_impact(payload.get("position", origin + fwd * 1.2), int(payload.get("strength", 1)))
+			_fx_maul_impact(payload.get("position", origin + fwd * 1.2), fwd, int(payload.get("strength", 1)))
 		&"super_armor_absorb":
-			_spawn_ring(origin + Vector3(0, 0.9, 0), 0.4, 1.35, COLOR_SPIRIT_CYAN, 0.18, 0.12)
-			_play_sfx(SFX_ARMOR_DEFLECT, -3.5, randf_range(0.95, 1.05), &"Impacts")
+			_fx_armor_absorb(origin, fwd)
 		&"hit_light_flinch":
 			_shake(0.22, -fwd, 0.12, 0.0)
 			_play_sfx(SFX_HIT_LIGHT, -2.5, randf_range(0.92, 1.08), &"Impacts")
+			_apply_squash(Vector3(1.06, 0.94, 1.06), 0.16)
+			_fx_hurt(origin, 0.0)
+		&"hit_heavy_brace":
+			_shake(0.45, -fwd, 0.30, -1.0)
+			_play_sfx(SFX_HIT_LIGHT, 0.0, randf_range(0.78, 0.86), &"Impacts")
+			_fx_hurt(origin, 1.0)
+		&"player_death_collapse":
+			_fx_death(origin)
+		&"player_rebirth_rise":
+			_fx_rebirth(origin)
 
 
-func _fx_dash(origin: Vector3, fwd: Vector3, color: Color) -> void:
+func _host() -> Node:
+	return _get_vfx_parent()
+
+
+## Runs `callback` later, unless the player has left the move that asked for it.
+func _cue(delay: float, callback: Callable) -> void:
+	var state := _player.state_machine.current_state
+	var tw := create_tween()
+	tw.tween_interval(maxf(delay, 0.001))
+	tw.tween_callback(func() -> void:
+		if _player.state_machine.current_state == state:
+			callback.call()
+	)
+
+
+func _fx_dash(origin: Vector3, fwd: Vector3) -> void:
 	_play_sfx(SFX_DASH, -2.0, randf_range(0.94, 1.06), &"Foley")
-	_apply_squash(Vector3(0.84, 1.18, 1.22), 0.18)
+	_apply_squash(Vector3(0.90, 0.94, 1.18), 0.20)
 	_shake(0.18, fwd, 0.22, 2.4)
-	_spawn_ring(origin + Vector3(0, 0.08, 0), 0.35, 1.55, color, 0.22, 0.1)
-	_spawn_debris_burst(origin + Vector3(0, 0.25, 0), -fwd, 8, color, 4.8, 0.28, 0.11)
-	_spawn_dash_afterimages(fwd, color)
+	var host := _host()
+	CentipedeFx.dust_ring(host, origin + Vector3.UP * 0.12, 0.35, TankFx.DUST, 9, 2.4, 0.7, 0.45)
+	CentipedeFx.burst(host, origin + Vector3.UP * 0.5, CentipedeFx.SPARK, TankFx.EMERALD, 12, 8.0, 0.30, 0.40, 2.0, -fwd, 32.0)
+	TankFx.cracks(host, origin + fwd * 1.3, fwd, 1.9, 16.0, TankFx.EMERALD, 0.7)
+	_trail_puffs(4, 0.055)
 
 
-func _fx_combo_active(origin: Vector3, fwd: Vector3, attack_name: String) -> void:
+## Leaves and dust shed along the dash, spawned where the Tank actually is.
+func _trail_puffs(count: int, step: float) -> void:
+	for i in range(count):
+		_cue(step * float(i + 1), func() -> void:
+			var at := _player.global_position + Vector3.UP * 0.8
+			TankFx.leaves(_host(), at, 5, 2.4, -_player.movement.get_forward(), 60.0, 0.7)
+			CentipedeFx.burst(_host(), at, CentipedeFx.GLOW, TankFx.EMERALD, 2, 0.8, 0.28, 0.9, 0.0)
+		)
+
+
+func _fx_perfect_dodge(origin: Vector3) -> void:
+	_play_sfx(SFX_CHARGE_READY, 0.0, 1.3, &"SFX")
+	_slow_motion(0.12)
+	_shake(0.12, Vector3.ZERO, 0.0, 4.0)
+	_aura.flash(6.0)
+	var host := _host()
+	CentipedeFx.shockwave(host, origin + Vector3.UP * 0.06, 2.6, TankFx.CYAN, 0.35, 0.14)
+	CentipedeFx.burst(host, origin + Vector3.UP, CentipedeFx.STAR, Color.WHITE, 1, 0.0, 0.18, 2.8, 0.0)
+	TankFx.leaves(host, origin + Vector3.UP, 16, 6.5, Vector3.UP, 180.0, 0.9)
+	FloatingDamageNumber3D.spawn_text(host, origin + Vector3.UP * 2.7, "PERFECT", TankFx.CYAN, 1.1)
+
+
+## Overhead swings need their crescent before the hit frame, so they are cued from the start.
+func _fx_combo_start(attack_name: String) -> void:
+	if not _is_slam(attack_name):
+		return
+	var attack := _player.get_combo_attack(_player.combo_attacks.size() - 1)
+	_cue(attack.hitbox_start_time - SLAM_TRAIL_LEAD, func() -> void:
+		TankFx.overhead(_player, 1.0, 150.0, -170.0, TankFx.GOLD, 0.17, 2.3)
+	)
+
+
+func _is_slam(attack_name: String) -> bool:
 	var lower := attack_name.to_lower()
-	var is_earthshatter := lower.contains("earthshatter") or lower.contains("combo3")
-	var is_reverse := lower.contains("reverse") or lower.contains("combo2")
-	var is_uppercut := lower.contains("uppercut")
+	return lower.contains("earthshatter") or lower.contains("combo3")
 
-	if is_earthshatter:
+
+func _fx_combo_active(origin: Vector3, fwd: Vector3, attack_name: String, countered: bool) -> void:
+	var lower := attack_name.to_lower()
+	var color := TankFx.CYAN if countered else TankFx.GOLD
+	var host := _host()
+	if _is_slam(attack_name):
 		_play_sfx(SFX_COMBO3_SLAM, 0.0, randf_range(0.95, 1.04), &"Impacts")
-		var slam_pos := origin + fwd * 1.55
-		_apply_squash(Vector3(1.24, 0.72, 1.24), 0.22)
+		_apply_squash(Vector3(1.10, 0.88, 1.10), 0.22)
 		_shake(0.55, fwd, 0.35, -2.2)
-		_spawn_ring(slam_pos + Vector3(0, 0.06, 0), 0.4, 3.0, COLOR_SAP_EMERALD, 0.32, 0.18)
-		_spawn_ring(slam_pos + Vector3(0, 0.09, 0), 0.3, 2.1, COLOR_HEARTWOOD_GOLD, 0.22, 0.12)
-		_spawn_debris_burst(slam_pos + Vector3(0, 0.2, 0), Vector3.UP, 14, COLOR_BARK_DARK, 6.5, 0.42, 0.16)
-		_spawn_debris_burst(slam_pos + Vector3(0, 0.25, 0), Vector3.UP, 8, COLOR_SAP_EMERALD, 5.5, 0.32, 0.10)
-	elif is_uppercut:
+		_aura.flash(3.0)
+		var slam_pos := origin + fwd * SLAM_REACH
+		TankFx.ground_slam(host, slam_pos, fwd, 0.45, color, TankFx.EMERALD)
+		TankFx.ground_wave(host, slam_pos, fwd, 3.0, TankFx.EMERALD, 0.55)
+	elif lower.contains("uppercut"):
 		_play_sfx(SFX_UPPERCUT, -1.5, randf_range(0.95, 1.06), &"SFX")
-		_apply_squash(Vector3(0.86, 1.22, 0.86), 0.18)
+		_apply_squash(Vector3(0.93, 1.12, 0.93), 0.18)
 		_shake(0.28, fwd, 0.22, -1.0)
-		_spawn_swing_arc(origin + Vector3(0, 1.0, 0), fwd, COLOR_SPIRIT_CYAN, 2.3, 120.0, true, 0.18)
-		_spawn_debris_burst(origin + fwd * 1.1 + Vector3(0, 0.5, 0), fwd + Vector3.UP * 0.5, 7, COLOR_HEARTWOOD_GOLD, 5.0, 0.25, 0.09)
+		TankFx.overhead(_player, 1.0, -50.0, 165.0, color, 0.16, 2.3)
+		CentipedeFx.burst(host, origin + fwd * 1.3 + Vector3.UP * 0.2, CentipedeFx.SHARD, TankFx.BARK, 7, 8.0, 0.55, 0.20, 16.0, Vector3.UP + fwd * 0.4, 28.0)
+		CentipedeFx.burst(host, origin + fwd * 1.2 + Vector3.UP * 0.2, CentipedeFx.PUFF, TankFx.DUST, 5, 3.0, 0.45, 0.8, -0.5, Vector3.UP + fwd * 0.4, 35.0)
 	else:
+		var is_reverse := lower.contains("reverse") or lower.contains("combo2")
 		_play_sfx(SFX_COMBO2 if is_reverse else SFX_COMBO1, -2.0, randf_range(0.93, 1.07), &"SFX")
-		_apply_squash(Vector3(1.12, 0.90, 1.08), 0.14)
+		_apply_squash(Vector3(1.05, 0.96, 1.05), 0.14)
 		_shake(0.16, fwd, 0.15, -0.6)
-		_spawn_swing_arc(origin + Vector3(0, 1.05, 0), fwd, COLOR_HEARTWOOD_GOLD, 2.65, 165.0, is_reverse, 0.19)
-		_spawn_debris_burst(origin + fwd * 1.3 + Vector3(0, 0.85, 0), fwd, 6, COLOR_SPARK_AMBER, 4.5, 0.22, 0.08)
+		if is_reverse:
+			TankFx.swing(_player, 1.15, -95.0, 185.0, 14.0, color, 0.16)
+		else:
+			TankFx.swing(_player, 1.05, 105.0, -195.0, 6.0, color, 0.17)
+		CentipedeFx.burst(host, origin + fwd * 1.5 + Vector3.UP * 0.15, CentipedeFx.PUFF, TankFx.DUST, 4, 2.6, 0.4, 0.6, -0.4, fwd, 60.0)
+		TankFx.leaves(host, origin + fwd * 1.4 + Vector3.UP, 3, 4.0, fwd, 60.0, 0.6)
 
 
-func _fx_heavy_slam(slam_pos: Vector3, fwd: Vector3, charge_ratio: float) -> void:
+func _fx_heavy_release(fwd: Vector3, perfect: bool) -> void:
+	_apply_squash(Vector3(0.94, 1.10, 0.94), 0.14)
+	_shake(0.18, fwd, 0.18, 1.2)
+	if perfect:
+		_play_sfx(SFX_CHARGE_READY, 0.0, 1.18, &"SFX")
+		FloatingDamageNumber3D.spawn_text(_host(), _player.global_position + Vector3.UP * 2.8, "PERFECT", TankFx.CYAN, 1.2)
+	_cue(_player.heavy_attack.hitbox_start_time - SLAM_TRAIL_LEAD, func() -> void:
+		TankFx.overhead(_player, 1.0, 150.0, -170.0, TankFx.CYAN, 0.16, 2.5)
+		TankFx.overhead(_player, 1.0, 140.0, -160.0, TankFx.EMERALD, 0.18, 1.9, 0.12)
+	)
+
+
+func _fx_heavy_slam(slam_pos: Vector3, fwd: Vector3, charge_ratio: float, perfect: bool) -> void:
 	_play_sfx(SFX_HEAVY_SLAM, lerpf(-1.0, 1.0, charge_ratio), lerpf(1.04, 0.92, charge_ratio), &"Impacts")
-	var scale_mult := lerpf(1.0, 1.55, charge_ratio)
-	_apply_squash(Vector3(1.30, 0.66, 1.30), 0.26)
-	_shake(lerpf(0.55, 0.85, charge_ratio), fwd, 0.45, lerpf(-1.8, -3.4, charge_ratio))
-	_on_hit_stop_requested(lerpf(0.055, 0.085, charge_ratio))
+	var power := lerpf(0.5, 1.25, charge_ratio) + (0.35 if perfect else 0.0)
+	_apply_squash(Vector3(1.14, 0.84, 1.14), 0.26)
+	_shake(lerpf(0.55, 0.85, charge_ratio) + (0.12 if perfect else 0.0), fwd, 0.45, lerpf(-1.8, -3.4, charge_ratio))
+	_on_hit_stop_requested(lerpf(0.055, 0.085, charge_ratio) + (0.03 if perfect else 0.0))
+	_aura.flash(5.0)
 
-	_spawn_ring(slam_pos + Vector3(0, 0.07, 0), 0.45, 3.6 * scale_mult, COLOR_SPIRIT_CYAN, 0.36, 0.22)
-	_spawn_ring(slam_pos + Vector3(0, 0.11, 0), 0.35, 2.5 * scale_mult, COLOR_SAP_EMERALD, 0.28, 0.16)
-	_spawn_impact_pillar(slam_pos, COLOR_SPIRIT_CYAN, 0.45 * scale_mult, 4.2 * scale_mult, 0.20)
-	_spawn_debris_burst(slam_pos + Vector3(0, 0.25, 0), Vector3.UP, 18, COLOR_BARK_DARK, 7.2 * scale_mult, 0.48, 0.18)
-	_spawn_debris_burst(slam_pos + Vector3(0, 0.35, 0), Vector3.UP, 12, COLOR_SPIRIT_CYAN, 6.8 * scale_mult, 0.36, 0.11)
+	var host := _host()
+	TankFx.ground_slam(host, slam_pos, fwd, power, TankFx.CYAN, TankFx.CYAN if perfect else TankFx.EMERALD)
+	CentipedeFx.column(host, slam_pos, 0.45, 0.9 * power, 2.2 + power * 1.4, TankFx.CYAN, 0.0, 0.26)
+	if charge_ratio >= TankHeavyReleaseSlamState.SHOCKWAVE_MIN_CHARGE:
+		TankFx.ground_wave(host, slam_pos, fwd, 3.4 + (0.8 if perfect else 0.0), TankFx.CYAN if perfect else TankFx.EMERALD, 0.72 if perfect else 0.6)
+	if perfect:
+		CentipedeFx.shockwave(host, slam_pos + Vector3.UP * 0.09, 4.3, TankFx.CYAN, 0.30, 0.07)
 
 
-func _fx_seismic_root_slam(origin: Vector3) -> void:
+func _fx_special_windup(origin: Vector3) -> void:
+	_apply_squash(Vector3(1.10, 0.88, 1.10), 0.18)
+	_aura.flash(5.0)
+	var host := _host()
+	CentipedeFx.dust_ring(host, origin + Vector3.UP * 0.1, 0.6, TankFx.DUST, 8, 1.8, 0.6)
+	var gather := CentipedeFx.burst(host, origin + Vector3.UP * 0.4, CentipedeFx.GLOW, TankFx.EMERALD, 14, 0.4, 0.42, 0.34, -5.0)
+	gather.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	gather.emission_sphere_radius = 1.1
+	_cue(_player.special_attack.hitbox_start_time - 0.07, func() -> void:
+		TankFx.overhead(_player, 1.1, 120.0, -170.0, TankFx.CYAN, 0.14, 2.3)
+	)
+
+
+func _fx_seismic_root_slam(origin: Vector3, fwd: Vector3, reflected: Array) -> void:
 	_play_sfx(SFX_ROOT_SLAM, 1.0, randf_range(0.96, 1.03), &"Impacts")
-	_apply_squash(Vector3(1.34, 0.62, 1.34), 0.28)
+	_apply_squash(Vector3(1.16, 0.82, 1.16), 0.28)
 	_shake(0.90, Vector3.DOWN, 0.50, -3.8)
 	_on_hit_stop_requested(0.075)
+	_aura.flash(6.0)
 
-	_spawn_ring(origin + Vector3(0, 0.06, 0), 0.5, 4.2, COLOR_SAP_EMERALD, 0.42, 0.26)
-	_spawn_ring(origin + Vector3(0, 0.12, 0), 0.4, 3.4, COLOR_SPIRIT_CYAN, 0.34, 0.18)
-	_spawn_root_spikes(origin, 10, 2.9)
-	_spawn_debris_burst(origin + Vector3(0, 0.2, 0), Vector3.UP, 20, COLOR_BARK_DARK, 7.5, 0.52, 0.19)
-	_spawn_debris_burst(origin + Vector3(0, 0.3, 0), Vector3.UP, 14, COLOR_SAP_EMERALD, 6.2, 0.36, 0.12)
+	var host := _host()
+	var floor_at := origin + Vector3.UP * 0.05
+	CentipedeFx.dust_ring(host, floor_at + Vector3.UP * 0.1, 1.2, TankFx.DUST, 18, 5.0, 1.0)
+	CentipedeFx.shockwave(host, floor_at + Vector3.UP * 0.03, 2.6, TankFx.CYAN, 0.34, 0.18)
+	CentipedeFx.burst(host, floor_at + Vector3.UP * 0.2, CentipedeFx.SHARD, TankFx.STONE, 16, 9.0, 0.7, 0.26, 19.0, Vector3.UP, 55.0)
+	CentipedeFx.burst(host, floor_at + Vector3.UP * 0.3, CentipedeFx.SPARK, TankFx.CYAN, 14, 11.0, 0.34, 0.42, 12.0, Vector3.UP, 60.0)
+	TankFx.cracks(host, origin, fwd, 4.4, 180.0, TankFx.EMERALD, 1.3)
+	CentipedeFx.shockwave(host, floor_at, 4.4, TankFx.EMERALD, 0.44, 0.20)
+	TankFx.root_ring(host, origin, 1.55, 7, 0.62, 0.32, 14.0, 0.02)
+	TankFx.root_ring(host, origin, 2.9, 12, 0.88, 0.42, 20.0, 0.09)
+	TankFx.leaves(host, origin + Vector3.UP * 0.5, 16, 8.0)
+	for projectile: Node3D in reflected:
+		CentipedeFx.burst(host, projectile.global_position, CentipedeFx.STAR, TankFx.CYAN, 1, 0.0, 0.16, 1.6, 0.0)
+		CentipedeFx.burst(host, projectile.global_position, CentipedeFx.SPARK, TankFx.CYAN, 7, 6.0, 0.25, 0.3, 4.0, Vector3.UP, 180.0)
+	if not reflected.is_empty():
+		_play_sfx(SFX_ARMOR_DEFLECT, -1.0, 1.15, &"Impacts")
 
 
-func _fx_maul_impact(pos: Vector3, strength: int) -> void:
+func _fx_maul_impact(pos: Vector3, fwd: Vector3, strength: int) -> void:
 	var is_heavy := strength >= HitData.HitStrength.HEAVY
-	var impact_sfx := SFX_IMPACT_HEAVY if is_heavy else (SFX_IMPACT_MID if strength == HitData.HitStrength.MID else SFX_IMPACT_LIGHT)
+	var is_mid := strength == HitData.HitStrength.MID
+	var impact_sfx := SFX_IMPACT_HEAVY if is_heavy else (SFX_IMPACT_MID if is_mid else SFX_IMPACT_LIGHT)
 	_play_sfx(impact_sfx, 0.0 if is_heavy else -2.5, randf_range(0.93, 1.07), &"Impacts")
-	var trauma := 0.52 if is_heavy else (0.30 if strength == HitData.HitStrength.MID else 0.18)
-	_shake(trauma, Vector3.ZERO, 0.0, -1.2 if is_heavy else -0.4)
-	_spawn_ring(pos, 0.18, 1.65 if is_heavy else 1.05, COLOR_FLASH_WHITE, 0.14, 0.10)
-	_spawn_debris_burst(pos, Vector3.UP, 12 if is_heavy else 7, COLOR_SPARK_AMBER, 6.5 if is_heavy else 4.8, 0.24, 0.09)
-	_spawn_debris_burst(pos, Vector3.UP, 6 if is_heavy else 3, COLOR_FLASH_WHITE, 5.2, 0.16, 0.07)
+	_shake(0.52 if is_heavy else (0.30 if is_mid else 0.18), Vector3.ZERO, 0.0, -1.2 if is_heavy else -0.4)
+	var contact := pos + Vector3.UP * 0.35 - fwd * 0.25
+	TankFx.impact(_host(), contact, fwd, 1.0 if is_heavy else (0.55 if is_mid else 0.3), TankFx.AMBER)
+
+
+func _fx_armor_absorb(origin: Vector3, fwd: Vector3) -> void:
+	_play_sfx(SFX_ARMOR_DEFLECT, -3.5, randf_range(0.95, 1.05), &"Impacts")
+	_aura.flash(3.0)
+	var at := origin + Vector3.UP * 1.1 + fwd * 0.4
+	CentipedeFx.burst(_host(), at, CentipedeFx.STAR, TankFx.CYAN, 1, 0.0, 0.14, 1.7, 0.0)
+	CentipedeFx.burst(_host(), at, CentipedeFx.SHARD, TankFx.BARK, 7, 5.5, 0.5, 0.18, 15.0, Vector3.UP + fwd, 70.0)
+
+
+func _fx_hurt(origin: Vector3, power: float) -> void:
+	var at := origin + Vector3.UP * 1.1
+	CentipedeFx.burst(_host(), at, CentipedeFx.SHARD, TankFx.BARK, 5 + int(power * 7.0), 5.0 + power * 2.0, 0.5, 0.18, 15.0, Vector3.UP, 80.0)
+	TankFx.leaves(_host(), at, 4 + int(power * 6.0), 3.5 + power * 1.5)
+	if power > 0.5:
+		CentipedeFx.dust_ring(_host(), origin + Vector3.UP * 0.1, 0.5, TankFx.DUST, 7, 2.2, 0.6)
+
+
+func _fx_death(origin: Vector3) -> void:
+	_shake(0.5, Vector3.ZERO, 0.0, -3.0)
+	var host := _host()
+	_cue(0.36, func() -> void:
+		CentipedeFx.dust_ring(host, origin + Vector3.UP * 0.1, 0.6, TankFx.DUST, 10, 2.4, 0.8)
+		TankFx.root_ring(host, origin, 0.95, 7, 0.55, 1.6, -18.0)
+	)
+	for i in range(4):
+		_cue(0.25 + 0.22 * i, func() -> void:
+			TankFx.leaves(host, _player.global_position + Vector3.UP * (1.6 - 0.25 * i), 9, 2.4, Vector3.UP, 120.0, 1.5)
+			CentipedeFx.burst(host, _player.global_position + Vector3.UP, CentipedeFx.GLOW, TankFx.CYAN, 5, 1.2, 0.9, 0.3, -2.5)
+		)
+
+
+func _fx_rebirth(origin: Vector3) -> void:
+	var host := _host()
+	TankFx.cracks(host, origin, Vector3.FORWARD, 2.6, 180.0, TankFx.EMERALD, 1.5)
+	TankFx.root_ring(host, origin, 0.95, 8, 0.85, 0.65, -14.0)
+	TankFx.root_ring(host, origin, 1.6, 9, 0.55, 0.55, 12.0, 0.08)
+	for i in range(4):
+		_cue(0.12 + 0.14 * i, func() -> void:
+			CentipedeFx.dust_ring(host, origin + Vector3.UP * 0.1, 0.6, TankFx.DUST, 7, 1.8, 0.7)
+			CentipedeFx.burst(host, origin + Vector3.UP * 0.3, CentipedeFx.SHARD, TankFx.BARK, 5, 6.0, 0.6, 0.2, 16.0, Vector3.UP, 35.0)
+		)
+	_cue(_player.stats.rebirth_duration * 0.68, func() -> void:
+		_aura.flash(6.0)
+		_shake(0.35, Vector3.ZERO, 0.0, -1.5)
+		CentipedeFx.shockwave(host, origin + Vector3.UP * 0.06, 3.0, TankFx.CYAN, 0.4, 0.16)
+		TankFx.leaves(host, origin + Vector3.UP * 1.4, 18, 6.0, Vector3.UP, 140.0, 1.2)
+	)
 
 
 func _shake(trauma: float, dir: Vector3, punch_strength: float, fov_delta: float) -> void:
@@ -283,169 +451,6 @@ func _apply_squash(target_scale: Vector3, return_duration: float) -> void:
 		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
 
 
-func _create_charge_ring() -> void:
-	_charge_ring = MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.88
-	torus.outer_radius = 1.02
-	torus.rings = 24
-	torus.ring_segments = 12
-	_charge_ring.mesh = torus
-	_charge_ring.position = Vector3(0.0, 0.08, 0.0)
-	_charge_ring.material_override = _make_unshaded_mat(COLOR_SPIRIT_CYAN, 0.55)
-	_charge_ring.visible = false
-	_player.add_child.call_deferred(_charge_ring)
-
-
-func _spawn_ring(pos: Vector3, start_r: float, end_r: float, color: Color, duration: float, thickness: float) -> void:
-	var mi := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = maxf(1.0 - thickness, 0.1)
-	torus.outer_radius = 1.0
-	torus.rings = 28
-	torus.ring_segments = 10
-	mi.mesh = torus
-	var mat := _make_unshaded_mat(color, 0.92)
-	mi.material_override = mat
-	_get_vfx_parent().add_child(mi)
-	mi.global_position = pos
-	mi.scale = Vector3(start_r, 0.35, start_r)
-
-	var t := create_tween().set_parallel(true)
-	t.tween_property(mi, "scale", Vector3(end_r, 0.15, end_r), duration).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	t.tween_property(mat, "albedo_color:a", 0.0, duration).set_ease(Tween.EASE_IN)
-	t.chain().tween_callback(mi.queue_free)
-
-
-func _spawn_swing_arc(origin: Vector3, fwd: Vector3, color: Color, radius: float, sweep_deg: float, reverse: bool, duration: float) -> void:
-	var st := ImmediateMesh.new()
-	var segments := 14
-	var half_sweep := deg_to_rad(sweep_deg * 0.5)
-	var inner_r := radius * 0.58
-
-	st.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i in range(segments + 1):
-		var frac := float(i) / float(segments)
-		var angle := lerpf(-half_sweep, half_sweep, frac)
-		var edge_w := sin(frac * PI) # Tapered crescent ends!
-		var outer := lerpf(inner_r, radius, 0.3 + 0.7 * edge_w)
-		st.surface_add_vertex(Vector3(sin(angle) * inner_r, 0.0, -cos(angle) * inner_r))
-		st.surface_add_vertex(Vector3(sin(angle) * outer, 0.0, -cos(angle) * outer))
-	st.surface_end()
-
-	var mi := MeshInstance3D.new()
-	mi.mesh = st
-	var mat := _make_unshaded_mat(color, 0.90)
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mi.material_override = mat
-	_get_vfx_parent().add_child(mi)
-	mi.global_position = origin
-	var flat_fwd := Vector3(fwd.x, 0.0, fwd.z)
-	if flat_fwd.length_squared() > 0.0001:
-		mi.look_at(origin + flat_fwd.normalized(), Vector3.UP)
-	mi.rotate_object_local(Vector3.FORWARD, deg_to_rad(-18.0 if reverse else 18.0))
-
-	var t := create_tween().set_parallel(true)
-	t.tween_property(mi, "scale", Vector3(1.12, 1.0, 1.12), duration).set_ease(Tween.EASE_OUT)
-	t.tween_property(mat, "albedo_color:a", 0.0, duration).set_ease(Tween.EASE_IN)
-	t.chain().tween_callback(mi.queue_free)
-
-
-func _spawn_impact_pillar(pos: Vector3, color: Color, radius: float, height: float, duration: float) -> void:
-	var mi := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = radius * 0.65
-	cyl.bottom_radius = radius
-	cyl.height = height
-	cyl.radial_segments = 12
-	mi.mesh = cyl
-	var mat := _make_unshaded_mat(color, 0.78)
-	mi.material_override = mat
-	_get_vfx_parent().add_child(mi)
-	mi.global_position = pos + Vector3(0.0, height * 0.5, 0.0)
-
-	var t := create_tween().set_parallel(true)
-	t.tween_property(mi, "scale", Vector3(1.45, 0.75, 1.45), duration).set_ease(Tween.EASE_OUT)
-	t.tween_property(mat, "albedo_color:a", 0.0, duration).set_ease(Tween.EASE_IN)
-	t.chain().tween_callback(mi.queue_free)
-
-
-func _spawn_root_spikes(origin: Vector3, count: int, radius: float) -> void:
-	for i in range(count):
-		var angle := (TAU / float(count)) * float(i)
-		var spike_pos := origin + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
-		var mi := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.02
-		cone.bottom_radius = 0.24
-		cone.height = 1.65
-		cone.radial_segments = 6
-		mi.mesh = cone
-		var mat := _make_unshaded_mat(COLOR_BARK_DARK if i % 2 == 0 else COLOR_SAP_EMERALD, 0.95)
-		mi.material_override = mat
-		_get_vfx_parent().add_child(mi)
-		mi.global_position = spike_pos + Vector3(0.0, -0.5, 0.0)
-		mi.rotation = Vector3(sin(angle) * 0.25, -angle, -cos(angle) * 0.25)
-
-		var t := create_tween()
-		t.tween_property(mi, "global_position:y", 0.75, 0.08).set_ease(Tween.EASE_OUT)
-		t.tween_interval(0.22)
-		t.tween_property(mi, "global_position:y", -1.1, 0.28).set_ease(Tween.EASE_IN)
-		t.tween_callback(mi.queue_free)
-
-
-func _spawn_dash_afterimages(fwd: Vector3, color: Color) -> void:
-	var origin := _player.global_position
-	for i in range(3):
-		var ghost := MeshInstance3D.new()
-		var capsule := CapsuleMesh.new()
-		capsule.radius = 0.42
-		capsule.height = 1.75
-		ghost.mesh = capsule
-		var mat := _make_unshaded_mat(color, 0.42 - float(i) * 0.08)
-		ghost.material_override = mat
-		_get_vfx_parent().add_child(ghost)
-		ghost.global_position = origin + Vector3(0.0, 0.95, 0.0) + fwd * (float(i) * 0.55)
-
-		var dur := 0.16 + float(i) * 0.05
-		var t := create_tween().set_parallel(true)
-		t.tween_property(ghost, "scale", Vector3(0.65, 1.12, 0.65), dur)
-		t.tween_property(mat, "albedo_color:a", 0.0, dur)
-		t.chain().tween_callback(ghost.queue_free)
-
-
-func _spawn_debris_burst(pos: Vector3, base_dir: Vector3, count: int, color: Color, speed: float, duration: float, size: float) -> void:
-	var dir_n := base_dir.normalized() if base_dir.length_squared() > 0.0001 else Vector3.UP
-	for i in range(count):
-		var mi := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(size, size, size * 1.4)
-		mi.mesh = box
-		var mat := _make_unshaded_mat(color, 0.95)
-		mi.material_override = mat
-		_get_vfx_parent().add_child(mi)
-		mi.global_position = pos
-
-		var rand_dir := (dir_n + Vector3(randf_range(-1.0, 1.0), randf_range(0.15, 1.15), randf_range(-1.0, 1.0))).normalized()
-		var target_pos := pos + rand_dir * (speed * duration * randf_range(0.5, 1.1))
-		target_pos.y = maxf(target_pos.y - 0.5, 0.08)
-
-		var t := create_tween().set_parallel(true)
-		t.tween_property(mi, "global_position", target_pos, duration).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		t.tween_property(mi, "rotation", Vector3(randf() * TAU, randf() * TAU, randf() * TAU), duration)
-		t.tween_property(mi, "scale", Vector3.ONE * 0.15, duration).set_ease(Tween.EASE_IN)
-		t.tween_property(mat, "albedo_color:a", 0.0, duration)
-		t.chain().tween_callback(mi.queue_free)
-
-
-func _make_unshaded_mat(color: Color, alpha: float) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(color.r, color.g, color.b, alpha)
-	return mat
-
-
 func _create_sfx_pool() -> void:
 	for i in range(8):
 		var p := AudioStreamPlayer.new()
@@ -453,7 +458,7 @@ func _create_sfx_pool() -> void:
 		add_child(p)
 		_sfx_players.append(p)
 	_charge_loop_player = AudioStreamPlayer.new()
-	var loop_stream := SFX_CHARGE_LOOP
+	var loop_stream := _voice(SFX_CHARGE_LOOP)
 	if loop_stream is AudioStreamWAV:
 		(loop_stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
 	_charge_loop_player.stream = loop_stream
@@ -467,7 +472,7 @@ func _play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0, 
 		return
 	var p := _sfx_players[_sfx_index % _sfx_players.size()]
 	_sfx_index += 1
-	p.stream = stream
+	p.stream = _voice(stream)
 	p.volume_db = volume_db
 	p.pitch_scale = pitch
 	p.bus = bus_name if AudioServer.get_bus_index(bus_name) >= 0 else &"Master"

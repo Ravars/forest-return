@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/crusher_pit.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/kit/F1P_CrusherRollers.glb" id="2"]
+
+[sub_resource type="CylinderShape3D" id="S1"]
+height = 1.600
+radius = 2.300
+
+[node name="CrusherPit" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Rollers" parent="." instance=ExtResource("2")]
+
+[node name="Rim" type="StaticBody3D" parent="." groups=["cover"]]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Rim"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.800, 0.000)
+shape = SubResource("S1")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.400, 0.000)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 1.6
+omni_range = 4.5

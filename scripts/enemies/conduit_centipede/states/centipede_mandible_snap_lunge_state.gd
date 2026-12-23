@@ -1,50 +1,64 @@
 class_name CentipedeMandibleSnapLungeState
-extends EnemyState
+extends CentipedeState
+## Rears back over a lane on the floor, locks its aim late, then snaps forward.
+## Chains more snaps in later phases. Missing into a wall ends in Wall_Crash.
 
-var _elapsed: float = 0.0
-var _hitbox_on: bool = false
-var _lunge_fired: bool = false
+const CLIP := &"Mandible_SnapLunge"
+const CLIP_STRIKE := 0.25
+const AIM_LOCK := 0.72
+const CHAIN_DELAY := 0.55
+
 var _dir: Vector3 = Vector3.FORWARD
+var _snaps_left: int = 0
+var _struck: bool = false
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed = 0.0
-	_hitbox_on = false
-	_lunge_fired = false
-	boss.ai.start_mandible_cd()
-	boss.movement.halt_immediately()
-	if boss.sensor.has_valid_target():
-		_dir = boss.sensor.get_direction_to_target()
-		boss.movement.face_direction(_dir, 1.0, 100.0)
+## Context: "snaps_left" continues a chain, "finisher" marks the end of a Slither Rush.
+func _begin(context: Dictionary) -> void:
+	_struck = false
+	var windup: float = phase_value(data.mandible_windup)
+	if context.has("snaps_left"):
+		_snaps_left = context["snaps_left"]
+		windup *= data.mandible_chain_windup_scale
+	elif context.get("finisher", false):
+		_snaps_left = 0
 	else:
-		_dir = boss.movement.get_forward()
+		_snaps_left = int(phase_value(data.mandible_chain)) - 1
+		boss.ai.begin_attack(name, data.mandible_cooldown)
+	_dir = aim_direction()
 	boss.set_player_body_passthrough(true)
-	boss.anim_controller.play_scaled_to_duration(&"Mandible_SnapLunge", boss.boss_data.mandible_duration, 0.05, true)
+	boss.play_windup(CLIP, CLIP_STRIKE, windup)
 
 
 func exit() -> void:
-	var boss := enemy as ConduitCentipedeBoss
 	boss.mandible_hitbox.deactivate()
 	boss.set_player_body_passthrough(false)
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	var d := boss.boss_data
-	_elapsed += delta
-	# Wait for viper coil anticipation before snapping forward!
-	if not _lunge_fired and _elapsed >= d.mandible_hitbox_start * 0.85:
-		_lunge_fired = true
-		boss.movement.apply_impulse(_dir * 12.0, 0.0, 11.0)
-	if boss.global_position.y < 0.0:
-		boss.global_position.y = 0.0
-	if not _hitbox_on and _elapsed >= d.mandible_hitbox_start and _elapsed < d.mandible_hitbox_end:
-		_hitbox_on = true
-		boss.mandible_hitbox.activate(HitData.create(d.mandible_damage, HitData.HitStrength.HEAVY, 9.0, _dir, boss))
-	elif _hitbox_on and _elapsed >= d.mandible_hitbox_end:
-		_hitbox_on = false
-		boss.mandible_hitbox.deactivate()
-	if _elapsed >= d.mandible_duration:
-		boss.mandible_hitbox.deactivate()
-		state_machine.transition_to(&"Idle_CoilBreath")
+func _tick(delta: float) -> void:
+	var windup := boss.attack_windup
+	if elapsed < windup:
+		if elapsed < windup * AIM_LOCK:
+			_dir = aim_direction()
+		boss.movement.face_direction(_dir, delta, 2.6)
+		return
+
+	if not _struck:
+		_struck = true
+		_dir = boss.movement.get_forward()
+		boss.play_strike(CLIP)
+		boss.movement.apply_impulse(_dir * data.mandible_lunge_speed, 0.0, data.mandible_lunge_friction)
+		boss.mandible_hitbox.activate(HitData.create(data.mandible_damage, HitData.HitStrength.HEAVY, 9.0, _dir, boss))
+
+	var since := elapsed - windup
+	if since < data.mandible_active_time:
+		if boss.is_wall_ahead(_dir):
+			state_machine.transition_to(&"Wall_Crash")
+		return
+	boss.mandible_hitbox.deactivate()
+	if since < CHAIN_DELAY:
+		return
+	if _snaps_left > 0 and boss.sensor.has_valid_target():
+		state_machine.transition_to(name, {"snaps_left": _snaps_left - 1}, true)
+	else:
+		boss.finish_attack()

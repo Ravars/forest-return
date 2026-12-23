@@ -23,6 +23,8 @@ signal died(enemy: EnemyBase)
 @onready var body_collision: CollisionShape3D = $CollisionShape3D
 
 var model_root: Node3D = null
+## Set while the player has redirected this enemy's charge: it can now drive into a crusher pit.
+var is_out_of_control: bool = false
 var overhead_health_bar: EnemyHealthBar3D = null
 var audio_controller: EnemyAudioController = null
 var _attack_cooldown_remaining: float = 0.0
@@ -167,6 +169,32 @@ func disable_combat_collisions() -> void:
 	collision_mask = 1
 	for hitbox in _find_hitboxes(self):
 		hitbox.deactivate()
+
+
+## Rolls or charges over other enemies instead of grinding to a halt against them.
+func set_ally_body_passthrough(enabled: bool) -> void:
+	if health.is_dead:
+		return
+	if enabled:
+		collision_mask &= ~4
+	else:
+		collision_mask |= 4
+
+
+## Living enemies touching a circle of `radius` around this one. With `direction` set, only those ahead.
+func find_allies_within(radius: float, direction: Vector3 = Vector3.ZERO) -> Array[EnemyBase]:
+	var found: Array[EnemyBase] = []
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var other := node as EnemyBase
+		if other == null or other == self or other.health.is_dead:
+			continue
+		var offset := other.global_position - global_position
+		if absf(offset.y) > 1.5:
+			continue
+		offset.y = 0.0
+		if offset.length() <= radius and (direction == Vector3.ZERO or offset.dot(direction) >= 0.0):
+			found.append(other)
+	return found
 
 
 ## Virtual hook for enemy-specific initialization (e.g. wiring extra hitboxes).

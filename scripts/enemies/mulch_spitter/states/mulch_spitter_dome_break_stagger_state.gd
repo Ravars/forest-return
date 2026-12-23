@@ -19,6 +19,7 @@ func enter(context: Dictionary = {}) -> void:
 	var spitter := enemy as MulchSpitterEnemy
 	_elapsed = 0.0
 	spitter.hide_landing_reticle()
+	spitter.ai.release_claim()
 	spitter.movement.stop_horizontal()
 
 	var hit_data: HitData = context.get("hit_data", null)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/test/enemy_test_arena_controller.gd" id="1_ctrl"]
 [ext_resource type="Resource" path="res://resources/test/default_enemy_test_catalog.tres" id="2_catalog"]
@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
 [ext_resource type="PackedScene" path="res://scenes/test/enemy_test_arena_ui.tscn" id="6_test_ui"]
+[ext_resource type="Script" path="res://scripts/rooms/floor_room_pool.gd" id="7_pool_script"]
+[ext_resource type="Resource" path="res://resources/rooms/floor1_room_pool.tres" id="8_f1_pool"]
+[ext_resource type="Resource" path="res://resources/rooms/floor2_room_pool.tres" id="9_f2_pool"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_test"]
 sky_top_color = Color(0.16, 0.19, 0.21, 1)
@@ -69,6 +72,7 @@ size = Vector3(2.2, 3.0, 2.2)
 [node name="EnemyTestArena" type="Node3D"]
 script = ExtResource("1_ctrl")
 catalog = ExtResource("2_catalog")
+floor_pools = Array[ExtResource("7_pool_script")]([ExtResource("8_f1_pool"), ExtResource("9_f2_pool")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_test")
@@ -161,6 +165,34 @@ mesh = SubResource("Mesh_pillar")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 
 [node name="EnemyContainer" type="Node3D" parent="."]
+
+[node name="InteriorSlots" type="Node3D" parent="."]
+
+[node name="EnemySpawns" type="Node3D" parent="InteriorSlots"]
+
+[node name="Spawn01" type="Marker3D" parent="InteriorSlots/EnemySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -10)
+
+[node name="Spawn02" type="Marker3D" parent="InteriorSlots/EnemySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.1, -9)
+
+[node name="Spawn03" type="Marker3D" parent="InteriorSlots/EnemySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.1, -9)
+
+[node name="Spawn04" type="Marker3D" parent="InteriorSlots/EnemySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.1, 2)
+
+[node name="Spawn05" type="Marker3D" parent="InteriorSlots/EnemySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.1, 2)
+
+[node name="Spawn06" type="Marker3D" parent="InteriorSlots/EnemySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.1, 9)
+
+[node name="Spawn07" type="Marker3D" parent="InteriorSlots/EnemySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.1, 9)
+
+[node name="Spawn08" type="Marker3D" parent="InteriorSlots/EnemySpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 10)
 
 [node name="IsometricCamera" type="Camera3D" parent="."]
 fov = 44.0

@@ -15,6 +15,10 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to(&"Idle")
 		return
 
+	if isopod.ai.should_start_slam():
+		state_machine.transition_to(&"Slam_Windup")
+		return
+
 	if isopod.ai.should_start_curl():
 		state_machine.transition_to(&"Curl_Enter")
 		return

@@ -4,7 +4,7 @@ extends Node
 ## to PlayerTank, RoomRunManager, and HarvesterBossArenaController.
 ## Live-binds implemented systems (HP, boss HP, cooldowns, dash pips, room code,
 ## door/elevator prompts, and death summary) while keeping unimplemented UI elements
-## (boons, scrap/seeds, revives) visible as dummy placeholders.
+## (scrap/seeds, mask, revives) visible as dummy placeholders.
 
 signal play_again_requested(target_scene_path: String)
 signal return_to_tree_requested(target_scene_path: String)
@@ -29,7 +29,13 @@ const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 @onready var mobile_controls: MobileControlsOverlay = $MobileControlsOverlay
 @onready var temp_config_menu: TempConfigMenu = $TempConfigMenu
 
+var rewards: RunRewardFlow = null
+var power_panel: PowerTestPanel = null
+## Opens the F2 power panel with the scene (the Power Test Arena does).
+@export var open_power_panel: bool = false
+
 var _player: PlayerTank = null
+var _player2: PlayerTank = null
 var _room_manager: RoomRunManager = null
 var _boss_arena: HarvesterBossArenaController = null
 var _centipede_arena: ConduitCentipedeArenaController = null
@@ -43,6 +49,15 @@ func _ready() -> void:
 	hud.set_context_prompt("", "", false)
 	hud.set_room_code(default_room_code)
 	death_screen.visible = false
+	rewards = RunRewardFlow.new()
+	rewards.name = "RunRewardFlow"
+	add_child(rewards)
+	power_panel = PowerTestPanel.new()
+	power_panel.name = "PowerTestPanel"
+	power_panel.rewards = rewards
+	power_panel.open_on_start = open_power_panel
+	add_child(power_panel)
+	dev_tools.power_panel_requested.connect(power_panel.toggle)
 
 	if not death_screen.play_again_pressed.is_connected(_on_play_again_pressed):
 		death_screen.play_again_pressed.connect(_on_play_again_pressed)
@@ -65,6 +80,7 @@ func _ready() -> void:
 func _bind_scene_systems() -> void:
 	_player = _resolve_node(player_path, &"player") as PlayerTank
 	if _player != null:
+		var all_players := CoopPlayerSpawner.ensure_coop_players(self, _player)
 		hud.bind_player(_player)
 		if mobile_controls != null:
 			mobile_controls.bind_player(_player)
@@ -72,6 +88,13 @@ func _bind_scene_systems() -> void:
 			_player.health.damaged.connect(_on_player_damaged)
 		if not _player.player_died.is_connected(_on_player_died):
 			_player.player_died.connect(_on_player_died)
+		if all_players.size() >= 2:
+			_player2 = all_players[1]
+			hud.bind_second_player(_player2)
+			if not _player2.health.damaged.is_connected(_on_player_damaged):
+				_player2.health.damaged.connect(_on_player_damaged)
+			if not _player2.player_died.is_connected(_on_player_died):
+				_player2.player_died.connect(_on_player_died)
 
 	if not room_run_manager_path.is_empty():
 		_room_manager = get_node_or_null(room_run_manager_path) as RoomRunManager
@@ -87,6 +110,7 @@ func _bind_scene_systems() -> void:
 			_room_manager.room_cleared.connect(_on_room_cleared)
 		if not _room_manager.hideout_entered.is_connected(_on_hideout_entered):
 			_room_manager.hideout_entered.connect(_on_hideout_entered)
+		rewards.room_manager = _room_manager
 		if _room_manager.current_room_index > 0:
 			_on_room_loaded(_room_manager.current_room_index, _room_manager.current_room_scene, _room_manager.current_room_instance)
 
@@ -98,6 +122,9 @@ func _bind_scene_systems() -> void:
 		_boss_arena = get_parent() as HarvesterBossArenaController
 	elif get_parent() is ConduitCentipedeArenaController:
 		_centipede_arena = get_parent() as ConduitCentipedeArenaController
+
+	if _room_manager == null:
+		rewards.respawn_unclaimed()
 
 	if _boss_arena != null:
 		hud.set_room_code("FL-01 · BOSS")
@@ -117,6 +144,22 @@ func _bind_scene_systems() -> void:
 			_on_centipede_boss_started(_centipede_arena.boss)
 
 
+## Called when a player changes form mid-scene: drops the old body and binds the new one.
+func rebind_player(old_player: PlayerTank, new_player: PlayerTank) -> void:
+	if old_player == null or (old_player != _player and old_player != _player2):
+		return
+	new_player.health.damaged.connect(_on_player_damaged)
+	new_player.player_died.connect(_on_player_died)
+	if old_player == _player2:
+		_player2 = new_player
+		hud.bind_second_player(new_player)
+		return
+	_player = new_player
+	hud.bind_player(new_player)
+	if mobile_controls != null:
+		mobile_controls.bind_player(new_player)
+
+
 func _resolve_node(path: NodePath, fallback_group: StringName) -> Node:
 	if not path.is_empty():
 		var found := get_node_or_null(path)
@@ -130,6 +173,7 @@ func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: 
 	hud.set_room_code("%s · RM %02d" % [floor_code, room_index])
 	hud.hide_boss()
 	hud.set_context_prompt("", "", false)
+	rewards.respawn_unclaimed()
 
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
@@ -139,6 +183,8 @@ func _on_wave_started(wave_index: int, total_waves: int) -> void:
 
 
 func _on_room_cleared(_room_index: int) -> void:
+	if _room_manager != null and _room_manager.room_reward != &"":
+		rewards.add_reward(_room_manager.room_reward)
 	if _room_manager != null and _room_manager.is_final_room_before_boss():
 		hud.set_context_prompt("MOVE", "ENTER BOSS ARENA", true)
 	elif _room_manager != null and _room_manager.has_hideout_door_offered():
@@ -151,6 +197,7 @@ func _on_hideout_entered(_room_instance: Node3D, _healed_amount: float) -> void:
 	var floor_code := _room_manager.get_floor_code() if _room_manager != null else "FL-01"
 	hud.set_room_code("%s · RAT HIDEOUT" % floor_code)
 	hud.hide_boss()
+	rewards.respawn_unclaimed()
 	hud.set_context_prompt("MOVE", "FULL HP RESTORED · EXIT TO CONTINUE", true)
 
 
@@ -158,19 +205,21 @@ func _on_boss_fight_started(boss: HarvesterBoss) -> void:
 	if boss == null:
 		return
 	hud.set_room_code("FL-01 · BOSS")
-	hud.bind_boss("THE HARVESTER · FURNACE-MECH", boss.health, [0.5], ["VACUUM"])
+	hud.bind_boss("THE HARVESTER · FURNACE-MECH", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.frenzy_hp_ratio], ["FURNACE OPEN", "MELTDOWN"])
 	hud.set_context_prompt("", "", false)
 
 
 func _on_boss_fight_completed(_boss: HarvesterBoss) -> void:
 	hud.set_context_prompt("MOVE", "BOARD FLOOR 2 ELEVATOR", true)
+	# The freed plant never gives a level 1 power.
+	rewards.add_reward(RunRewards.random_family(), 2)
 
 
 func _on_centipede_boss_started(boss: ConduitCentipedeBoss) -> void:
 	if boss == null:
 		return
 	hud.set_room_code("FL-02 · BOSS")
-	hud.bind_boss("THE CONDUIT-CENTIPEDE · HYDROPONICS SPINE", boss.health, [0.5], ["PIPE AMBUSH"])
+	hud.bind_centipede(boss)
 	hud.set_context_prompt("", "", false)
 
 
@@ -190,11 +239,24 @@ func _on_player_damaged(amount: float, hit_data: HitData) -> void:
 
 
 func _on_player_died() -> void:
+	if not _are_all_players_dead():
+		hud.set_context_prompt("CO-OP", "TEAMMATE DOWNED · CLEAR ROOM TO REVIVE", true)
+		return
 	if mobile_controls != null:
 		mobile_controls.set_suppressed(true)
 	var nemesis_dmg := int(round(float(_damage_by_source.get(_last_attacker_name, 0.0))))
 	death_screen.set_nemesis(_last_attacker_name, nemesis_dmg)
 	death_screen.visible = true
+
+
+func _are_all_players_dead() -> bool:
+	var players := CoopPlayerSpawner.get_all_players(self)
+	if players.is_empty():
+		return true
+	for pt in players:
+		if pt.health != null and not pt.health.is_dead:
+			return false
+	return true
 
 
 func _transition_to_scene(scene_path: String) -> void:
@@ -211,18 +273,21 @@ func _transition_to_scene(scene_path: String) -> void:
 
 
 func _on_play_again_pressed() -> void:
+	RunPowers.start_new_run()
 	play_again_requested.emit(play_again_scene_path)
 	if reload_on_return_to_tree:
 		_transition_to_scene(play_again_scene_path)
 
 
 func _on_return_to_tree_pressed() -> void:
+	RunPowers.start_new_run()
 	return_to_tree_requested.emit(return_to_tree_scene_path)
 	if reload_on_return_to_tree:
 		_transition_to_scene(return_to_tree_scene_path)
 
 
 func _on_main_menu_pressed() -> void:
+	RunPowers.start_new_run()
 	main_menu_requested.emit(main_menu_scene_path)
 	if reload_on_return_to_tree:
 		_transition_to_scene(main_menu_scene_path)

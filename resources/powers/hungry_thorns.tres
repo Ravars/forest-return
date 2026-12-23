@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_thorn.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"hungry_thorns"
+title = "HUNGRY THORNS"
+family = "thorn"
+second_family = "sap"
+description = "Your thorns feed you: {v} health when they hurt an enemy, twice a second at most."
+values = Array[float]([1.0])
+needs_any = Array[StringName]([&"bramble_blow", &"thorn_step", &"thornskin"])
+forms_without_needs = Array[StringName]([])
+icon = ExtResource("2_icon")
+keyword_title = "COMBINED"
+keyword_text = "Unlocked by owning a Thorn and a Sap power."

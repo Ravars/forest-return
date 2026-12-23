@@ -2,7 +2,7 @@ class_name WeedWackerChargeWindupState
 extends EnemyState
 ## 0.75s Charge Telegraph.
 ## Tracks player for the first 0.50s, then hard-locks heading for the final 0.25s.
-## Displays red-orange charge rail decal and is uninterruptible (poise).
+## Draws the lane as far as the charge will really go and is uninterruptible (poise).
 
 var _elapsed: float = 0.0
 var _locked_direction: Vector3 = Vector3.FORWARD
@@ -27,8 +27,11 @@ func enter(_context: Dictionary = {}) -> void:
 	if _locked_direction.length_squared() < 0.0001:
 		_locked_direction = ww.movement.get_forward()
 
+	ww.just_spun = false
+	ww.ai.note_charge_started()
 	ww.movement.halt_immediately()
 	ww.set_charge_rail_visible(true)
+	ww.vfx.set_lane(_locked_direction, 0.0)
 	ww.anim_controller.play_scaled_to_duration(
 		&"Charge_Windup",
 		ww.charge_attack.telegraph_duration,
@@ -57,5 +60,6 @@ func physics_update(delta: float) -> void:
 		_heading_locked = true
 		ww.emit_vfx_event(&"charge_heading_locked", {"direction": _locked_direction})
 
+	ww.vfx.set_lane(_locked_direction, _elapsed / attack.telegraph_duration)
 	if _elapsed >= attack.telegraph_duration:
 		state_machine.transition_to(&"Charge_Run", {"charge_direction": _locked_direction})

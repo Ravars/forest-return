@@ -25,7 +25,7 @@ func enter(context: Dictionary = {}) -> void:
 		0.03,
 		true
 	)
-	compactor.emit_vfx_event(&"hit_spark", {"heavy": false})
+	compactor.emit_vfx_event(&"hit_spark", {"heavy": false, "hit_data": hit_data})
 
 
 func physics_update(delta: float) -> void:

@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/test/enemy_test_arena.tscn" id="1_arena"]
+
+[node name="PowerTestArena" instance=ExtResource("1_arena")]
+auto_spawn_first_enemy = false
+
+[node name="GameUI" parent="." index="7"]
+default_room_code = "TEST · POWERS"
+open_power_panel = true
+
+[node name="EnemyTestArenaUI" parent="." index="8"]
+start_folded = true

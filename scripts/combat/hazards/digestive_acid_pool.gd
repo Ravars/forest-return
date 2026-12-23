@@ -16,7 +16,7 @@ var source_entity: Node = null
 
 var _elapsed: float = 0.0
 var _tick_timer: float = 0.2
-var _melted_players: Dictionary = {} # instance_id -> { "health": HealthComponent, "orig_mult": float }
+var _melted_players: Dictionary = {} # instance_id -> HealthComponent
 var _disc_mat: StandardMaterial3D
 var _rim_mat: StandardMaterial3D
 var _rim_mesh: MeshInstance3D
@@ -126,25 +126,21 @@ func _update_armor_melt_presence() -> void:
 			if not _melted_players.has(pid):
 				var hc := p.get_node_or_null("HealthComponent") as HealthComponent
 				if hc != null and not hc.is_dead:
-					_melted_players[pid] = {"health": hc, "orig_mult": hc.damage_multiplier}
-					hc.damage_multiplier = maxf(hc.damage_multiplier, armor_melt_multiplier)
+					_melted_players[pid] = hc
+					hc.set_damage_modifier(self, &"armor_melt", armor_melt_multiplier)
 
 	# Restore any player who stepped out of the acid pool
 	for pid in _melted_players.keys():
 		if not still_inside.has(pid):
-			var info: Dictionary = _melted_players[pid]
-			var hc := info.get("health") as HealthComponent
-			if is_instance_valid(hc):
-				hc.damage_multiplier = float(info.get("orig_mult", 1.0))
+			if is_instance_valid(_melted_players[pid]):
+				(_melted_players[pid] as HealthComponent).clear_damage_modifier(self)
 			_melted_players.erase(pid)
 
 
 func _restore_all_melted_players() -> void:
 	for pid in _melted_players.keys():
-		var info: Dictionary = _melted_players[pid]
-		var hc := info.get("health") as HealthComponent
-		if is_instance_valid(hc):
-			hc.damage_multiplier = float(info.get("orig_mult", 1.0))
+		if is_instance_valid(_melted_players[pid]):
+			(_melted_players[pid] as HealthComponent).clear_damage_modifier(self)
 	_melted_players.clear()
 
 

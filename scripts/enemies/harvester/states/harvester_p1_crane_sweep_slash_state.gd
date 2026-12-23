@@ -1,46 +1,32 @@
 class_name HarvesterP1CraneSweepSlashState
-extends EnemyState
-## 0.55s Active 140-degree Crane Claw Sweep.
+extends HarvesterState
+## Wide crane slash. From Phase 2 on an intact crane follows up with a backhand.
 
-var _elapsed: float = 0.0
-var _hitbox_triggered: bool = false
+const CLIP := &"P1_CraneSweep_Slash"
+const CLIP_LENGTH := 0.90
+## Moment of the clip whose pose the backhand starts from.
+const CHAIN_TIME := 0.54
+
+var _struck: bool = false
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as HarvesterBoss
-	_elapsed = 0.0
-	_hitbox_triggered = false
-	boss.movement.halt_immediately()
-	boss.ai.start_crane_cooldown()
-	boss.anim_controller.play_scaled_to_duration(
-		&"P1_CraneSweep_Slash",
-		boss.boss_data.crane_sweep_slash,
-		0.03,
-		true
-	)
-	boss.emit_vfx_event(&"crane_sweep_slash", {"color": Color.html("#FF5E00")})
+func _begin(_context: Dictionary) -> void:
+	_struck = false
+	boss.anim_controller.play(CLIP, 0.0, 1.0, true)
 
 
 func exit() -> void:
-	var boss := enemy as HarvesterBoss
 	boss.crane_sweep_hitbox.deactivate()
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as HarvesterBoss
-	var data := boss.boss_data
-	_elapsed += delta
-
-	if not _hitbox_triggered and _elapsed >= data.crane_sweep_hitbox_start and _elapsed < data.crane_sweep_hitbox_end:
-		_hitbox_triggered = true
-		var hit_data := HitData.create(data.crane_sweep_damage, HitData.HitStrength.HEAVY, data.crane_sweep_knockback, boss.movement.get_forward(), boss)
-		boss.crane_sweep_hitbox.activate(hit_data)
-
-	if boss.crane_sweep_hitbox.is_active() and _elapsed >= data.crane_sweep_hitbox_end:
+func _tick(_delta: float) -> void:
+	if not _struck and elapsed >= data.crane_sweep_hitbox_start:
+		_struck = true
+		boss.crane_sweep_hitbox.activate(make_hit(data.crane_sweep_damage, data.crane_sweep_knockback))
+	if boss.crane_sweep_hitbox.is_active() and elapsed >= data.crane_sweep_hitbox_end:
 		boss.crane_sweep_hitbox.deactivate()
 
-	if _elapsed >= data.crane_sweep_slash:
-		if boss.pending_phase2_transition and boss.current_phase < 2:
-			state_machine.transition_to(&"P2_Transition_OpenFurnace")
-		else:
-			state_machine.transition_to(&"Idle")
+	if elapsed >= CHAIN_TIME and boss.current_phase >= 2 and boss.is_part_intact(HarvesterBoss.PART_CRANE):
+		state_machine.transition_to(&"P1_CraneSweep_Reverse")
+	elif elapsed >= CLIP_LENGTH:
+		boss.finish_attack()

@@ -45,6 +45,7 @@ func _run_tests() -> void:
 	arena.add_child(player)
 
 	var player_hurtbox := Hurtbox3D.new()
+	player_hurtbox.name = "Hurtbox3D"
 	player_hurtbox.owner_entity = player
 	player_hurtbox.collision_layer = 16
 	player_hurtbox.collision_mask = 0
@@ -173,6 +174,8 @@ func _run_tests() -> void:
 	_assert(not ww.saw_hitbox.is_active(), "SawHitbox3D disabled on Death")
 	_assert(ww.hurtbox.invulnerable, "Hurtbox3D invulnerable on Death")
 
+	ww.queue_free()
+	await _test_rework(arena, player, player_hits, packed)
 	arena.queue_free()
 
 	if _failures.is_empty():
@@ -183,6 +186,153 @@ func _run_tests() -> void:
 		for f in _failures:
 			print("  FAIL: ", f)
 		quit(1)
+
+
+func _spawn(arena: Node3D, packed: PackedScene, at: Vector3) -> EnemyBase:
+	var e := packed.instantiate() as EnemyBase
+	arena.add_child(e)
+	e.global_position = at
+	return e
+
+
+func _test_rework(arena: Node3D, player: Node3D, player_hits: Array[HitData], packed: PackedScene) -> void:
+	print("-- rework: mowing, steering, wedged saw, spin")
+	var compactor_scene: PackedScene = load("res://scenes/enemies/compactor/compactor.tscn")
+	player.position = Vector3(0, 0, 40)
+	await _step_physics(3)
+
+	# Plain charge throws a Compactor but does not win the fight for the player.
+	var ww := _spawn(arena, packed, Vector3(-20, 0, 0)) as WeedWackerEnemy
+	var victim := _spawn(arena, compactor_scene, Vector3(-16, 0, 0))
+	CompactorScrapPile.drop(arena, Vector3(-11, 0, 0))
+	var near_scrap := _spawn(arena, compactor_scene, Vector3(-11, 0, 1.9))
+	await _step_physics(3)
+	var after_mow: Array[float] = []
+	ww.ally_mowed.connect(func(e: EnemyBase) -> void: after_mow.append(e.health.current_health))
+	ww.state_machine.transition_to(&"Charge_Run", {"charge_direction": Vector3.RIGHT}, true)
+	await _step_physics(45)
+	_assert(not after_mow.is_empty() and is_equal_approx(after_mow[0], 25.0), "The charge mows a Compactor for 10 %s" % str(after_mow))
+	_assert(absf(victim.global_position.z) + absf(victim.global_position.x + 16.0) > 1.0, "It is thrown aside")
+	_assert(ww.global_position.x > -12.5, "Allies do not stop the charge (x=%.1f)" % ww.global_position.x)
+	_assert(get_nodes_in_group(CompactorScrapPile.GROUP).is_empty(), "Scrap in the way is shredded")
+	_assert(near_scrap.health.current_health < 35.0, "Shrapnel hurts enemies beside it")
+	ww.queue_free(); victim.queue_free(); near_scrap.queue_free()
+	await _step_physics(2)
+
+	# A heavy hit from the side takes the charge over.
+	ww = _spawn(arena, packed, Vector3(-20, 0, 10)) as WeedWackerEnemy
+	await _step_physics(3)
+	var taken: Array[Vector3] = []
+	ww.charge_taken_over.connect(func(d: Vector3) -> void: taken.append(d))
+	ww.state_machine.transition_to(&"Charge_Run", {"charge_direction": Vector3.RIGHT}, true)
+	await _step_physics(5)
+	ww.hurtbox.receive_hit(HitData.create(5.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, player))
+	_assert(taken.size() == 1 and absf(rad_to_deg(Vector3.RIGHT.angle_to(taken[0])) - 38.0) < 0.5, "A heavy hit bends the charge 38 degrees and takes it over")
+	_assert(ww.is_out_of_control, "It can now fall into a crusher pit")
+	victim = _spawn(arena, compactor_scene, ww.global_position + taken[0] * 4.0)
+	var hits_before := player_hits.size()
+	player.position = ww.global_position + taken[0] * 2.5
+	await _step_physics(30)
+	_assert_eq(player_hits.size(), hits_before, "A steered saw does not hurt the player")
+	_assert(is_equal_approx(victim.health.current_health, 9.0), "A steered saw hits enemies for 26 (%.1f left)" % victim.health.current_health)
+	await _step_physics(80)
+	_assert(not ww.is_out_of_control and (ww.collision_mask & 4) != 0, "Control and collisions return after the charge")
+	ww.queue_free(); victim.queue_free()
+	player.position = Vector3(0, 0, 40)
+	await _step_physics(2)
+
+	# Light hits add up; enemies cannot steer.
+	ww = _spawn(arena, packed, Vector3(-20, 0, 10)) as WeedWackerEnemy
+	await _step_physics(3)
+	ww.state_machine.transition_to(&"Charge_Run", {"charge_direction": Vector3.RIGHT}, true)
+	ww.hurtbox.receive_hit(HitData.create(1.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, arena))
+	_assert(not ww.is_out_of_control, "Only the player can steer")
+	ww.hurtbox.receive_hit(HitData.create(1.0, HitData.HitStrength.LIGHT, 8.0, Vector3.BACK, player))
+	_assert(not ww.is_out_of_control, "One light hit only nudges")
+	ww.hurtbox.receive_hit(HitData.create(1.0, HitData.HitStrength.LIGHT, 8.0, Vector3.BACK, player))
+	_assert(ww.is_out_of_control, "Two light hits take it over")
+	ww.queue_free()
+	await _step_physics(2)
+
+	# Steered into a crusher pit.
+	var pit := (load("res://scenes/environment/floor1/crusher_pit.tscn") as PackedScene).instantiate() as Node3D
+	arena.add_child(pit)
+	pit.global_position = Vector3(-14, 0, 14)
+	ww = _spawn(arena, packed, Vector3(-20, 0, 14)) as WeedWackerEnemy
+	await _step_physics(3)
+	ww.state_machine.transition_to(&"Charge_Run", {"charge_direction": Vector3.RIGHT}, true)
+	await _step_physics(45)
+	_assert(not ww.health.is_dead, "Its own charge crosses the pit")
+	ww.global_position = Vector3(-20, 0, 14)
+	ww.state_machine.transition_to(&"Charge_Run", {"charge_direction": Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(38.0))}, true)
+	ww.hurtbox.receive_hit(HitData.create(1.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, player))
+	await _step_physics(45)
+	_assert(ww.health.is_dead, "A steered charge is crushed by the pit")
+	ww.queue_free(); pit.queue_free()
+	await _step_physics(2)
+
+	# A Care-Pod's thorn bush is ploughed through and does not shorten the lane.
+	ww = _spawn(arena, packed, Vector3(-20, 0, -14)) as WeedWackerEnemy
+	var bush := ThornBush.grow(arena, Vector3(-15, 0, -14))
+	await _step_physics(3)
+	_assert(ww.measure_charge(Vector3.RIGHT) > 10.9, "A thorn bush does not shorten the lane")
+	ww.state_machine.transition_to(&"Charge_Run", {"charge_direction": Vector3.RIGHT}, true)
+	await _step_physics(40)
+	_assert(not is_instance_valid(bush), "The charge tramples the bush")
+	_assert_eq(ww.state_machine.get_current_state_name(), &"Charge_Run", "The bush does not stop it")
+	_assert(ww.global_position.x > -14.0, "It runs on past the bush (x=%.1f)" % ww.global_position.x)
+	ww.queue_free()
+	await _step_physics(2)
+
+	# Lane length, wedged saw and spin on a trash cube.
+	var cube := StaticBody3D.new()
+	cube.add_to_group(&"cover")
+	var cube_shape := CollisionShape3D.new()
+	cube_shape.shape = BoxShape3D.new()
+	(cube_shape.shape as BoxShape3D).size = Vector3(1.8, 2.4, 1.8)
+	cube.add_child(cube_shape)
+	arena.add_child(cube)
+	cube.global_position = Vector3(-14, 1.2, 18)
+	ww = _spawn(arena, packed, Vector3(-20, 0, 18)) as WeedWackerEnemy
+	await _step_physics(3)
+	_assert(absf(ww.measure_charge(Vector3.RIGHT) - 4.6) < 0.1, "The lane ends at the cube (%.2f m)" % ww.measure_charge(Vector3.RIGHT))
+	_assert(is_equal_approx(ww.measure_charge(Vector3.LEFT), 11.0) or ww.measure_charge(Vector3.LEFT) > 10.0, "An open lane is full length")
+	ww.state_machine.transition_to(&"Charge_Run", {"charge_direction": Vector3.RIGHT}, true)
+	await _step_physics(60)
+	_assert_eq(ww.state_machine.get_current_state_name(), &"Saw_Wedged", "A trash cube wedges the saw")
+	_assert(ww.health.damage_multiplier > 1.3, "Wedged: bonus damage")
+	player.position = ww.global_position + Vector3(-2.0, 0, 0)
+	hits_before = player_hits.size()
+	await _step_physics(90)
+	_assert_eq(ww.state_machine.get_current_state_name(), &"Spin_Windup", "It rips free with a spin")
+	_assert_eq(player_hits.size(), hits_before, "The disc warns first")
+	await _step_physics(40)
+	_assert_eq(player_hits.size(), hits_before + 1, "The spin hits once")
+	await _step_physics(30)
+	_assert(absf(ww.model_root.rotation.y) < 0.01 and is_equal_approx(ww.health.damage_multiplier, 1.0), "The spin leaves the model straight and the bonus cleared")
+	ww.state_machine.transition_to(&"Spin_Windup", {}, true)
+	ww.hurtbox.receive_hit(HitData.create(1.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, player))
+	_assert_eq(ww.state_machine.get_current_state_name(), &"WallCrash_StunLoop", "A heavy hit breaks the spin")
+	ww.queue_free()
+
+	# Named damage modifiers (Sap-Siphon shield, acid pools).
+	var health := HealthComponent.new()
+	health.initialize(100.0)
+	var a := Node.new(); var b := Node.new()
+	health.damage_multiplier = 1.5
+	health.set_damage_modifier(a, &"shield", 0.5)
+	_assert(is_equal_approx(health.damage_multiplier, 0.75), "A shield multiplies the state bonus")
+	health.damage_multiplier = 1.0
+	_assert(is_equal_approx(health.damage_multiplier, 0.5), "The shield survives the end of a stun")
+	health.clear_damage_modifier(a)
+	_assert(is_equal_approx(health.damage_multiplier, 1.0), "Nothing is left when the shield ends")
+	health.set_damage_modifier(a, &"armor_melt", 1.35); health.set_damage_modifier(b, &"armor_melt", 1.35)
+	_assert(is_equal_approx(health.damage_multiplier, 1.35), "Two pools do not stack")
+	health.clear_damage_modifier(a)
+	_assert(is_equal_approx(health.damage_multiplier, 1.35), "Still melted in the second pool")
+	health.clear_damage_modifier(b)
+	_assert(is_equal_approx(health.damage_multiplier, 1.0), "Clean after leaving both")
+	health.free(); a.free(); b.free()
 
 
 func _step_physics(frames: int) -> void:

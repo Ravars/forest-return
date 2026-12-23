@@ -30,6 +30,11 @@ extends Resource
 @export var has_super_armor: bool = false
 @export var use_radial_hitbox: bool = false
 
+@export_group("Multi-Hit")
+## Swings above 1 re-strike the same targets, spaced `multi_hit_interval` apart.
+@export_range(1, 8, 1) var hit_count: int = 1
+@export_range(0.03, 0.6, 0.01) var multi_hit_interval: float = 0.1
+
 
 func build_hit_data(direction: Vector3, source: Node, damage_scale: float = 1.0) -> HitData:
 	var data := HitData.create(

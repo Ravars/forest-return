@@ -1,27 +1,26 @@
 class_name HarvesterMoveTreadRollState
-extends EnemyState
-## Heavy deliberate tank tread advance. Selects directional Phase 1/2 attacks as range opens.
+extends HarvesterState
+## Tank tread advance: it turns on the spot first and only gains speed once it faces the player.
+
+const STOP_DISTANCE := 3.0
 
 
-func enter(_context: Dictionary = {}) -> void:
-	enemy.anim_controller.play(&"Move_TreadRoll", 0.1)
+func _begin(_context: Dictionary) -> void:
+	boss.anim_controller.play(&"Move_TreadRoll", 0.16)
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as HarvesterBoss
-	if boss.pending_phase2_transition and boss.current_phase < 2:
-		state_machine.transition_to(&"P2_Transition_OpenFurnace")
-		return
-
+func _tick(delta: float) -> void:
 	if not boss.sensor.has_valid_target():
 		state_machine.transition_to(&"Idle")
 		return
-
 	var next_attack := boss.ai.choose_next_attack()
 	if not next_attack.is_empty():
 		state_machine.transition_to(next_attack)
 		return
-
-	var dir := boss.sensor.get_direction_to_target()
-	boss.movement.set_move_direction(dir)
+	if boss.sensor.get_distance_to_target() < STOP_DISTANCE:
+		state_machine.transition_to(&"Idle")
+		return
+	var dir := aim_direction()
+	var forward := boss.movement.get_forward()
 	boss.movement.face_direction(dir, delta)
+	boss.movement.set_move_direction(forward, clampf(forward.dot(dir) * 1.4 - 0.2, 0.0, 1.0))

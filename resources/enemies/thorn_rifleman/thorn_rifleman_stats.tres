@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"n10_thorn_rifleman"
+display_name = "The Thorn-Rifleman"
+max_health = 62.0
+move_speed = 2.5
+acceleration = 16.0
+friction = 22.0
+turn_speed = 7.0
+detection_range = 20.0
+leash_range = 30.0
+pack_aggro_radius = 8.0
+separation_radius = 1.7
+separation_weight = 1.4
+poise_threshold = 16.0
+knockback_resistance = 0.25
+light_hit_knockback_scale = 0.5
+heavy_stagger_knockback_scale = 0.9
+hit_react_duration = 0.28
+stagger_duration = 1.1
+death_duration = 1.0
+state_transition_delay = 0.55

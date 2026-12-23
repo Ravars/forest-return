@@ -12,7 +12,15 @@ signal died(killing_hit: HitData)
 @export var threshold_ratios: Array[float] = []
 
 var current_health: float = 40.0
-var damage_multiplier: float = 1.0
+## Damage taken. Setting it changes this enemy's own state bonus (stunned, exposed...);
+## reading it gives that bonus times every modifier other things put on it.
+var damage_multiplier: float:
+	get:
+		return _own_multiplier * _modifier_product()
+	set(value):
+		_own_multiplier = value
+var _own_multiplier: float = 1.0
+var _damage_modifiers: Dictionary = {} # source instance id -> {"kind", "value"}
 var is_dead: bool = false
 var _crossed_thresholds: Dictionary = {}
 
@@ -21,9 +29,31 @@ func initialize(p_max_health: float) -> void:
 	max_health = maxf(p_max_health, 1.0)
 	current_health = max_health
 	damage_multiplier = 1.0
+	_damage_modifiers.clear()
 	is_dead = false
 	_crossed_thresholds.clear()
 	health_changed.emit(current_health, max_health)
+
+
+## A shield, acid or curse from outside. Each `source` holds one; of the same `kind` only the strongest counts.
+func set_damage_modifier(source: Object, kind: StringName, value: float) -> void:
+	_damage_modifiers[source.get_instance_id()] = {"kind": kind, "value": value}
+
+
+func clear_damage_modifier(source: Object) -> void:
+	_damage_modifiers.erase(source.get_instance_id())
+
+
+func _modifier_product() -> float:
+	var strongest: Dictionary = {}
+	for entry: Dictionary in _damage_modifiers.values():
+		var held: float = strongest.get(entry["kind"], 1.0)
+		if absf(entry["value"] - 1.0) >= absf(held - 1.0):
+			strongest[entry["kind"]] = entry["value"]
+	var product := 1.0
+	for value: float in strongest.values():
+		product *= value
+	return product
 
 
 func apply_damage(hit_data: HitData) -> float:

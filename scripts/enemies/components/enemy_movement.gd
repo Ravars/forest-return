@@ -4,6 +4,10 @@ extends Node
 ## Separates steering, pack separation, facing rotation, gravity, impulses,
 ## and CharacterBody3D physics from AI decision-making.
 
+const COVER_LOOK_AHEAD := 2.0
+## World plus the invisible pit rims (layer 9): seen by the probe, never collided with.
+const COVER_PROBE_MASK := 1 | 256
+
 var body: CharacterBody3D
 var stats: EnemyStats
 
@@ -12,11 +16,30 @@ var _desired_accel_multiplier: float = 1.0
 var _impulse_velocity: Vector3 = Vector3.ZERO
 var _impulse_friction: float = 18.0
 var _use_gravity: bool = true
+var _avoid_side: float = 0.0
+var _impulse_from_hit: bool = false
+var _slow_sources: Dictionary = {} # source instance id -> multiplier
 
 
 func setup(p_body: CharacterBody3D, p_stats: EnemyStats) -> void:
 	body = p_body
 	stats = p_stats
+
+
+## Slows walking, not lunges or knockback. Of several sources only the strongest counts.
+func apply_slow(slow_multiplier: float, source: Object) -> void:
+	_slow_sources[source.get_instance_id()] = clampf(slow_multiplier, 0.1, 1.0)
+
+
+func remove_slow(source: Object) -> void:
+	_slow_sources.erase(source.get_instance_id())
+
+
+func get_slow_multiplier() -> float:
+	var lowest := 1.0
+	for value: float in _slow_sources.values():
+		lowest = minf(lowest, value)
+	return lowest
 
 
 func set_use_gravity(enabled: bool) -> void:
@@ -48,8 +71,14 @@ func halt_immediately() -> void:
 func apply_impulse(horizontal_velocity: Vector3, vertical_velocity: float = 0.0, friction: float = 12.0) -> void:
 	_impulse_velocity = Vector3(horizontal_velocity.x, 0.0, horizontal_velocity.z)
 	_impulse_friction = maxf(friction, 0.1)
+	_impulse_from_hit = false
 	if body and not is_zero_approx(vertical_velocity):
 		body.velocity.y = vertical_velocity
+
+
+## True while a hit is still throwing the enemy (its own lunges do not count).
+func is_being_knocked_back() -> bool:
+	return _impulse_from_hit and _impulse_velocity.length_squared() > 1.0
 
 
 func apply_knockback(direction: Vector3, force: float, friction: float = 16.0) -> void:
@@ -59,6 +88,7 @@ func apply_knockback(direction: Vector3, force: float, friction: float = 16.0) -
 	if flat.length_squared() < 0.0001:
 		return
 	apply_impulse(flat.normalized() * scaled_force, 0.0, friction)
+	_impulse_from_hit = true
 
 
 func face_direction(direction: Vector3, delta: float, turn_multiplier: float = 1.0) -> void:
@@ -107,7 +137,29 @@ func compute_pack_separation(enemy_group: StringName = &"enemies") -> Vector3:
 			var strength := (stats.separation_radius - dist) / stats.separation_radius
 			push += (diff / dist) * strength
 
-	return push * stats.separation_weight
+	return push * stats.separation_weight + compute_cover_avoidance()
+
+
+## Sideways push that walks the enemy around pillars and crates standing in its path.
+func compute_cover_avoidance() -> Vector3:
+	var heading := _desired_horizontal_velocity
+	if body == null or not body.is_inside_tree() or heading.length_squared() < 0.01:
+		_avoid_side = 0.0
+		return Vector3.ZERO
+	heading = heading.normalized()
+	var origin := body.global_position + Vector3(0.0, 0.55, 0.0)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + heading * COVER_LOOK_AHEAD, COVER_PROBE_MASK)
+	query.exclude = [body.get_rid()]
+	var hit := body.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty() or not (hit["collider"] as Node).is_in_group(&"cover"):
+		_avoid_side = 0.0
+		return Vector3.ZERO
+	var side := heading.cross(Vector3.UP)
+	if is_zero_approx(_avoid_side):
+		# Keep one side until the way is clear, so it never dithers in front of the obstacle.
+		_avoid_side = 1.0 if side.dot(hit["normal"]) >= 0.0 else -1.0
+	var closeness := 1.0 - origin.distance_to(hit["position"]) / COVER_LOOK_AHEAD
+	return side * _avoid_side * (0.8 + 1.8 * closeness)
 
 
 func step_physics(delta: float) -> void:
@@ -124,7 +176,7 @@ func step_physics(delta: float) -> void:
 		_impulse_velocity = _impulse_velocity.move_toward(Vector3.ZERO, _impulse_friction * delta)
 	else:
 		var rate := (accel * _desired_accel_multiplier) if _desired_horizontal_velocity.length_squared() > 0.001 else fric
-		current_horiz = current_horiz.move_toward(_desired_horizontal_velocity, rate * delta)
+		current_horiz = current_horiz.move_toward(_desired_horizontal_velocity * get_slow_multiplier(), rate * delta)
 
 	body.velocity.x = current_horiz.x
 	body.velocity.z = current_horiz.z

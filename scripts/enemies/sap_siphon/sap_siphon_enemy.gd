@@ -24,7 +24,6 @@ var is_glass_cracked: bool = false
 var tethered_ally: EnemyBase = null
 
 var _tether_cooldown_remaining: float = 0.0
-var _ally_original_damage_mult: float = 1.0
 var _tether_beam_mesh: MeshInstance3D = null
 var _ally_shield_ring: MeshInstance3D = null
 var _mist_spawned: bool = false
@@ -84,8 +83,7 @@ func attach_ally_tether(ally: EnemyBase) -> bool:
 	release_ally_tether(false)
 
 	tethered_ally = ally
-	_ally_original_damage_mult = ally.health.damage_multiplier
-	ally.health.damage_multiplier = _ally_original_damage_mult * get_active_shield_multiplier()
+	ally.health.set_damage_modifier(self, &"sap_shield", get_active_shield_multiplier())
 	_spawn_ally_shield_ring(ally)
 	if _tether_beam_mesh != null:
 		_tether_beam_mesh.visible = true
@@ -106,7 +104,7 @@ func release_ally_tether(broken_violently: bool) -> void:
 		_tether_beam_mesh.visible = false
 
 	if is_instance_valid(prev) and prev.health != null:
-		prev.health.damage_multiplier = _ally_original_damage_mult
+		prev.health.clear_damage_modifier(self)
 
 	if prev != null:
 		ally_tether_ended.emit(prev, broken_violently)

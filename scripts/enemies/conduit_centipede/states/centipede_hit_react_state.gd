@@ -1,17 +1,11 @@
 class_name CentipedeHitReactState
-extends EnemyState
-
-var _elapsed: float = 0.0
+extends CentipedeState
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed = 0.0
+func _begin(_context: Dictionary) -> void:
 	boss.anim_controller.play_scaled_to_duration(&"Hit_React", boss.stats.hit_react_duration, 0.03, true)
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed += delta
-	if _elapsed >= boss.stats.hit_react_duration:
+func _tick(_delta: float) -> void:
+	if elapsed >= boss.stats.hit_react_duration:
 		state_machine.transition_to(&"Idle_CoilBreath")

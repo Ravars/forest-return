@@ -31,7 +31,7 @@ layout_mode = 0
 offset_left = 24.0
 offset_top = 202.0
 offset_right = 408.0
-offset_bottom = 738.0
+offset_bottom = 820.0
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel"]
 layout_mode = 2
@@ -91,6 +91,49 @@ custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Clear"
+
+[node name="EncounterHeader" type="Label" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
+theme_override_font_sizes/font_size = 13
+text = "GAME ENCOUNTERS"
+horizontal_alignment = 1
+
+[node name="EncounterSelectorRow" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnPrevEncounter" type="Button" parent="Root/Panel/Margin/VBox/EncounterSelectorRow"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "◀"
+
+[node name="EncounterOption" type="OptionButton" parent="Root/Panel/Margin/VBox/EncounterSelectorRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="BtnNextEncounter" type="Button" parent="Root/Panel/Margin/VBox/EncounterSelectorRow"]
+custom_minimum_size = Vector2(44, 36)
+layout_mode = 2
+text = "▶"
+
+[node name="EncounterActionRow" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnSpawnEncounter" type="Button" parent="Root/Panel/Margin/VBox/EncounterActionRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Spawn Encounter"
+
+[node name="BtnClearWave" type="Button" parent="Root/Panel/Margin/VBox/EncounterActionRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Clear Wave"
 
 [node name="VitalsRow" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
 layout_mode = 2

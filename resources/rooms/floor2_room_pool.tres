@@ -17,6 +17,10 @@
 [ext_resource type="Resource" uid="uid://7ba5eyugmmfg" path="res://resources/rooms/encounters/f2_encounter_pruner_siphon_ambush.tres" id="14_enc1"]
 [ext_resource type="Resource" uid="uid://cyjx6l0rncqub" path="res://resources/rooms/encounters/f2_encounter_lab_security.tres" id="15_enc2"]
 [ext_resource type="Resource" uid="uid://5yuha6rm1an4" path="res://resources/rooms/encounters/f2_encounter_hydro_gauntlet.tres" id="16_enc3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/thorn_rifleman/thorn_rifleman.tscn" id="17_n10"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/aegis_canister/aegis_canister.tscn" id="18_n11"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_glass_line.tres" id="19_enc4"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_phalanx_battery.tres" id="20_enc5"]
 
 [resource]
 script = ExtResource("1_pool")
@@ -24,6 +28,6 @@ floor_code = "FL-02"
 floor_name = "HYDROPONICS LABS"
 boss_scene_path = "res://scenes/rooms/floor2_boss_fight.tscn"
 room_scenes = Array[PackedScene]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5")])
-encounter_pool = Array[ExtResource("1_4ru12")]([ExtResource("14_enc1"), ExtResource("15_enc2"), ExtResource("16_enc3")])
-enemy_pool = Array[PackedScene]([ExtResource("7_pruner"), ExtResource("8_siphon"), ExtResource("9_golem"), ExtResource("10_hauler"), ExtResource("11_mortar"), ExtResource("12_hopper"), ExtResource("13_skimmer")])
+encounter_pool = Array[ExtResource("1_4ru12")]([ExtResource("14_enc1"), ExtResource("15_enc2"), ExtResource("16_enc3"), ExtResource("19_enc4"), ExtResource("20_enc5")])
+enemy_pool = Array[PackedScene]([ExtResource("7_pruner"), ExtResource("8_siphon"), ExtResource("9_golem"), ExtResource("10_hauler"), ExtResource("11_mortar"), ExtResource("12_hopper"), ExtResource("13_skimmer"), ExtResource("17_n10"), ExtResource("18_n11")])
 max_enemies_per_room = 6

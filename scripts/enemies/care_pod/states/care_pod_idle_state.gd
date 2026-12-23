@@ -16,6 +16,7 @@ func physics_update(delta: float) -> void:
 		return
 
 	pod.ai.tick_reposition_timer(delta)
+	pod.ai.tick_calm(delta)
 	pod.movement.face_direction(pod.sensor.get_direction_to_target(), delta, 0.7)
 
 	if pod.ai.should_evade_hop():

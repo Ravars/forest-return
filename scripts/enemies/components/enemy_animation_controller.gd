@@ -8,6 +8,8 @@ signal animation_finished(logical_name: StringName)
 @export var animation_player_path: NodePath
 @export var clip_prefix: String = ""
 @export var looping_clips: Array[StringName] = []
+## When true, forced restarts still cross-fade if a different clip was playing.
+@export var blend_forced_restarts: bool = false
 
 var _player: AnimationPlayer = null
 var _current_logical_name: StringName = &""
@@ -43,7 +45,7 @@ func play(logical_name: StringName, custom_blend: float = 0.08, speed_scale: flo
 
 	_current_logical_name = logical_name
 	_player.speed_scale = speed_scale
-	if force_restart:
+	if force_restart and not (blend_forced_restarts and _player.current_animation != resolved):
 		_player.stop()
 	_player.play(resolved, custom_blend)
 	return true

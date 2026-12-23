@@ -25,6 +25,7 @@ func enter(context: Dictionary = {}) -> void:
 	compactor.disable_combat_collisions()
 	compactor.set_telegraph_visible(false)
 	compactor.movement.stop_horizontal()
+	compactor.model_root.rotation = Vector3.ZERO
 
 	var hit_data: HitData = context.get("hit_data", null)
 	if hit_data != null:
@@ -34,6 +35,7 @@ func enter(context: Dictionary = {}) -> void:
 			14.0
 		)
 
+	compactor.leave_remains(hit_data)
 	compactor.anim_controller.play_scaled_to_duration(
 		&"Death",
 		compactor.stats.death_duration,

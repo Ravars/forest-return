@@ -74,7 +74,7 @@ theme_override_constants/margin_bottom = 12
 
 [node name="VBox" type="VBoxContainer" parent="Margin/VBox/ContentRow/ActionsPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 11
 alignment = 1
 
 [node name="MenuLabel" type="Label" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
@@ -83,6 +83,20 @@ theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
 theme_override_font_sizes/font_size = 24
 text = "START PLAYTEST"
 horizontal_alignment = 1
+
+[node name="CoopModeLabel" type="Label" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+text = "MODE: 1P SOLO"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnCoopSetup" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "LOCAL CO-OP SETUP  (1P / 2P)"
 
 [node name="BtnPlayBase" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 64)
@@ -120,6 +134,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "ENEMY TEST ARENA  (ALL 17)"
 
+[node name="BtnAudioLab" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "AUDIO TEST LAB  (ALL 195)"
+
 [node name="Spacer" type="Control" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
@@ -134,7 +154,7 @@ text = "QUIT"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.63, 0.58, 1)
 theme_override_font_sizes/font_size = 14
-text = "Note: Some HUD elements (Boons, Scrap, Seeds, Revives) are dummy placeholders for this build."
+text = "Note: Some HUD elements (Scrap, Seeds, Mask, Revives) are dummy placeholders for this build."
 horizontal_alignment = 1
 autowrap_mode = 2
 

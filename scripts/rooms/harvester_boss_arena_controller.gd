@@ -37,14 +37,15 @@ func _initialize_boss_fight() -> void:
 		push_error("HarvesterBossArenaController: Boss room node not found.")
 		return
 
-	# Place player at BossMarkers/EntryPoint facing the boss.
+	# Place player(s) at BossMarkers/EntryPoint facing the boss.
+	if player is PlayerTank:
+		CoopPlayerSpawner.ensure_coop_players(self, player as PlayerTank)
 	var entry := boss_room.get_node_or_null(^"BossMarkers/EntryPoint") as Marker3D
 	if player != null and entry != null:
-		player.global_position = entry.global_position
 		if player is PlayerTank:
-			var tank := player as PlayerTank
-			tank.movement.halt_immediately()
-			tank.movement.snap_face_direction(Vector3.FORWARD)
+			CoopPlayerSpawner.place_players_at(self, entry.global_position, Vector3.FORWARD)
+		else:
+			player.global_position = entry.global_position
 
 	# Spawn B1: The Harvester at BossMarkers/BossSpawn.
 	if boss_scene != null:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/compactor/compactor_enemy.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://resources/enemies/compactor/compactor_stats.tres" id="2_stats"]
@@ -21,6 +21,9 @@
 [ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_hit_react_state.gd" id="19_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_stagger_knockback_state.gd" id="20_stagger"]
 [ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_death_state.gd" id="21_death"]
+[ext_resource type="Resource" path="res://resources/enemies/compactor/compactor_pack.tres" id="22_pack"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_scrap_feast_state.gd" id="23_feast"]
+[ext_resource type="Script" path="res://scripts/enemies/compactor/states/compactor_scrap_spit_state.gd" id="24_spit"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.36
@@ -47,6 +50,7 @@ collision_mask = 7
 script = ExtResource("1_enemy")
 stats = ExtResource("2_stats")
 leap_bite_attack = ExtResource("3_attack")
+pack_data = ExtResource("22_pack")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
@@ -123,6 +127,12 @@ script = ExtResource("17_leap")
 
 [node name="Attack_Recovery" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("18_recovery")
+
+[node name="Scrap_Feast" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("23_feast")
+
+[node name="Scrap_Spit" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("24_spit")
 
 [node name="Hit_React" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("19_hit")

@@ -1,24 +1,24 @@
 class_name CentipedeAcidVentBarrageState
-extends EnemyState
+extends CentipedeState
+## Vents one acid cloud per intact nozzle plate, plus clouds aimed at the players in later phases.
 
-var _elapsed: float = 0.0
+const CLIP := &"AcidVent_Barrage"
+const CLIP_STRIKE := 0.45
+
 var _vented: bool = false
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed = 0.0
+func _begin(_context: Dictionary) -> void:
 	_vented = false
-	boss.ai.start_acid_cd()
-	boss.movement.halt_immediately()
-	boss.anim_controller.play_scaled_to_duration(&"AcidVent_Barrage", boss.boss_data.acid_vent_duration, 0.06, true)
+	boss.ai.begin_attack(name, data.acid_vent_cooldown)
+	boss.plan_acid_vent()
+	boss.play_windup(CLIP, CLIP_STRIKE, data.acid_vent_windup, 0.06)
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed += delta
-	if not _vented and _elapsed >= 0.45:
+func _tick(_delta: float) -> void:
+	if not _vented and elapsed >= boss.attack_windup:
 		_vented = true
+		boss.play_strike(CLIP)
 		boss.spawn_acid_vent_clouds()
-	if _elapsed >= boss.boss_data.acid_vent_duration:
-		state_machine.transition_to(&"Idle_CoilBreath")
+	if elapsed >= data.acid_vent_duration:
+		boss.finish_attack()

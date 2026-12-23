@@ -46,5 +46,5 @@ func physics_update(delta: float) -> void:
 		pod.movement.face_direction(pod.sensor.get_direction_to_target(), delta, 0.8)
 
 	if t >= 1.0:
-		pod.global_position = _target_pos
+		pod.global_position = pod.snap_to_floor(_target_pos)
 		state_machine.transition_to(&"Hop_Land")

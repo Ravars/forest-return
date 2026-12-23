@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"dash_attack_fleche"
+animation_name = &"DashAttack_Fleche"
+damage = 15.0
+poise_damage = 14.0
+knockback_force = 3.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.03
+total_duration = 0.46
+hitbox_start_time = 0.07
+hitbox_end_time = 0.24
+combo_chain_window_start = 0.26
+dash_cancel_window_start = 0.26
+forward_lunge_speed = 13.0
+lunge_friction = 34.0

@@ -8,6 +8,8 @@ extends Node
 var pod: CarePodEnemy
 var reposition_timer: float = 5.5
 var queued_evade_hop: bool = false
+var evade_hops: int = 0
+var _calm_time: float = 0.0
 
 
 func setup(p_pod: CarePodEnemy) -> void:
@@ -25,6 +27,38 @@ func tick_reposition_timer(delta: float) -> void:
 		reposition_timer = maxf(reposition_timer - delta, 0.0)
 
 
+## Counts hops made to get away from the player; standing in peace for a while clears the count.
+func note_hop() -> void:
+	_calm_time = 0.0
+	if queued_evade_hop or is_player_too_close():
+		evade_hops += 1
+
+
+func tick_calm(delta: float) -> void:
+	_calm_time += delta
+	if _calm_time >= pod.nova_attack.hop_chain_reset:
+		evade_hops = 0
+
+
+func reset_hop_chain() -> void:
+	evade_hops = 0
+	_calm_time = 0.0
+	queued_evade_hop = false
+
+
+func is_out_of_steam() -> bool:
+	return evade_hops >= pod.nova_attack.evade_hops_before_steam_out
+
+
+## Two pods never hiss at the same time, so their seed lines stay readable.
+func has_nova_turn() -> bool:
+	for node in pod.get_tree().get_nodes_in_group(&"enemies"):
+		var other := node as CarePodEnemy
+		if other != null and other != pod and other.state_machine.get_current_state_name() in [&"Nova_PlantWindup", &"Nova_Burst"]:
+			return false
+	return true
+
+
 func is_player_too_close() -> bool:
 	if pod == null or not pod.sensor.has_valid_target():
 		return false
@@ -40,7 +74,7 @@ func should_evade_hop() -> bool:
 func should_start_nova() -> bool:
 	if pod == null or not pod.sensor.is_aggroed or not pod.sensor.has_valid_target():
 		return false
-	if not pod.is_attack_ready():
+	if not pod.is_attack_ready() or not has_nova_turn():
 		return false
 	return pod.sensor.get_distance_to_target() <= pod.nova_attack.trigger_range
 

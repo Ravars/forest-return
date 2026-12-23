@@ -1,46 +1,28 @@
 class_name HarvesterP1MissileBarrageState
-extends EnemyState
-## 1.10s Long-Range Pressure: fires 4 staggered homing scrap-missiles from left shoulder pod.
-## Interruptible by Stagger_Overheat (poise break) or Death.
+extends HarvesterState
+## Homing scrap missiles from the shoulder pod. The Tank's Root-Slam can send them back.
 
-var _elapsed: float = 0.0
-var _missiles_fired: int = 0
+const CLIP_LENGTH := 1.40
+const FIRST_SHOT := 0.33
+const SHOT_INTERVAL := 0.20
+const RECOILS := 4
 
-
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as HarvesterBoss
-	_elapsed = 0.0
-	_missiles_fired = 0
-	boss.movement.halt_immediately()
-	boss.ai.start_missile_cooldown()
-	boss.anim_controller.play_scaled_to_duration(
-		&"P1_MissileBarrage",
-		boss.boss_data.missile_barrage_duration,
-		0.05,
-		true
-	)
-	boss.emit_vfx_event(&"missile_barrage_start", {})
+var _fired: int = 0
+var _total: int = 0
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as HarvesterBoss
-	var data := boss.boss_data
-	_elapsed += delta
+func _begin(_context: Dictionary) -> void:
+	_fired = 0
+	_total = boss.get_missile_count()
+	boss.ai.begin_attack(&"P1_MissileBarrage", data.missile_cooldown)
+	boss.anim_controller.play(&"P1_MissileBarrage", 0.08, 1.0, true)
 
-	if boss.sensor.has_valid_target():
-		boss.movement.face_direction(boss.sensor.get_direction_to_target(), delta, 0.5)
 
-	# Fire 4 staggered missiles evenly across 0.18s .. 0.85s of the 1.10s clip.
-	var total := maxi(data.missile_count, 1)
-	if _missiles_fired < total:
-		var fire_window := maxf(data.missile_barrage_duration - 0.35, 0.2)
-		var next_time := 0.18 + (float(_missiles_fired) / float(maxi(total - 1, 1))) * fire_window
-		if _elapsed >= next_time:
-			boss.spawn_homing_missile(_missiles_fired)
-			_missiles_fired += 1
-
-	if _elapsed >= data.missile_barrage_duration:
-		if boss.pending_phase2_transition and boss.current_phase < 2:
-			state_machine.transition_to(&"P2_Transition_OpenFurnace")
-		else:
-			state_machine.transition_to(&"Idle")
+func _tick(delta: float) -> void:
+	boss.movement.face_direction(aim_direction(), delta, 0.6)
+	# Spread over the clip's four recoils; larger salvos leave in pairs.
+	while _fired < _total and elapsed >= FIRST_SHOT + SHOT_INTERVAL * float(_fired * RECOILS / maxi(_total, RECOILS)):
+		boss.spawn_homing_missile(_fired)
+		_fired += 1
+	if elapsed >= CLIP_LENGTH:
+		boss.finish_attack()

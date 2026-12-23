@@ -1,0 +1,160 @@
+class_name BreakableProp
+extends StaticBody3D
+## Smashable Floor 1 clutter. Breaks when a player hits it or dashes into it, or when a charging
+## or rolling enemy ploughs through it.
+
+signal broken(by: Node3D)
+
+enum Kind { CRATE, BARREL, TERRARIUM, PILE }
+
+const FAST_STATES: Array[StringName] = [&"Dash_RootStep", &"Heavy_ReleaseSlam", &"Charge_Run", &"Roll_AttackLoop", &"Spin_Attack"]
+## Centre to centre; a little more than a Weed-Wacker and a crate touching.
+const RAM_DISTANCE := 2.1
+const SFX_WOOD := preload("res://assets/audio/shared/shared_maul_impact_light.wav")
+const SFX_METAL := preload("res://assets/audio/shared/shared_maul_impact_mid.wav")
+const SFX_GLASS := preload("res://assets/audio/shared/shared_glass_shatter.wav")
+const COLOR_DUST := Color(0.55, 0.48, 0.40, 0.8)
+const COLOR_SMOKE := Color(0.10, 0.09, 0.08, 0.9)
+
+@export var kind: Kind = Kind.CRATE
+@export_group("Oil Barrel")
+@export var blast_radius: float = 2.8
+@export var blast_damage: float = 18.0
+@export_group("Terrarium")
+@export var heal_amount: float = 8.0
+
+@onready var _hurtbox: Hurtbox3D = $Hurtbox3D
+@onready var _touch: Area3D = $Touch
+@onready var _model: Node3D = $Model
+
+var is_broken: bool = false
+## An enemy its own oil barrel does not hurt, such as the drone that dropped it.
+var blast_spares: EnemyBase = null
+
+
+func _ready() -> void:
+	_hurtbox.owner_entity = self
+	_hurtbox.hit_received.connect(func(hit: HitData) -> void: shatter(hit.source as Node3D if is_instance_valid(hit.source) else null))
+	for chunk in _model.find_children("Chunk_*", "MeshInstance3D", true, false):
+		(chunk as MeshInstance3D).visible = false
+	if kind == Kind.TERRARIUM:
+		var sway := create_tween().set_loops()
+		var body := _model.find_child("Body", true, false) as Node3D
+		sway.tween_property(body, ^"scale", Vector3(1.02, 1.05, 1.02), 1.1).set_trans(Tween.TRANS_SINE)
+		sway.tween_property(body, ^"scale", Vector3.ONE, 1.1).set_trans(Tween.TRANS_SINE)
+
+
+func _physics_process(_delta: float) -> void:
+	if is_broken:
+		return
+	for body in _touch.get_overlapping_bodies():
+		if body is PlayerTank and (body as PlayerTank).state_machine.get_current_state_name() in FAST_STATES:
+			shatter(body)
+			return
+	# Charging enemies leave their collision layer, so the area cannot see them: measure instead.
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as EnemyBase
+		if enemy == null or enemy.global_position.distance_squared_to(global_position) > RAM_DISTANCE * RAM_DISTANCE:
+			continue
+		if enemy.state_machine != null and enemy.state_machine.get_current_state_name() in FAST_STATES:
+			shatter(enemy)
+			return
+
+
+func shatter(by: Node3D = null) -> void:
+	if is_broken:
+		return
+	is_broken = true
+	_hurtbox.set_active(false)
+	set_deferred(&"collision_layer", 0)
+	for node in _model.find_children("*", "MeshInstance3D", true, false):
+		if not String(node.name).begins_with("Chunk_"):
+			(node as MeshInstance3D).visible = false
+	_throw_chunks(by)
+	_effects()
+	match kind:
+		Kind.BARREL:
+			_blast(by)
+		Kind.TERRARIUM:
+			_heal_nearest(by)
+	broken.emit(by)
+	CentipedeFx.free_after(self, 1.6)
+
+
+func _throw_chunks(by: Node3D) -> void:
+	var away := Vector3.ZERO
+	if by != null:
+		away = global_position - by.global_position
+		away.y = 0.0
+		away = away.normalized()
+	for node in _model.find_children("Chunk_*", "MeshInstance3D", true, false):
+		var chunk := node as MeshInstance3D
+		chunk.visible = true
+		var start := Vector3(randf_range(-0.25, 0.25), randf_range(0.3, 0.8), randf_range(-0.25, 0.25))
+		var a := randf() * TAU
+		var velocity := away * randf_range(1.5, 4.0) + Vector3(cos(a), 0.0, sin(a)) * randf_range(0.8, 2.4)
+		var lift := randf_range(2.5, 5.0)
+		var spin := Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9))
+		var land := (lift + sqrt(lift * lift + 2.0 * 15.0 * start.y)) / 15.0
+		var tw := chunk.create_tween()
+		tw.tween_method(func(t: float) -> void:
+			var air := minf(t, land)
+			chunk.global_position = global_position + start + velocity * air + Vector3.UP * (lift * air - 7.5 * air * air + 0.06)
+			chunk.rotation = spin * air, 0.0, 1.1, 1.1)
+		tw.tween_property(chunk, ^"scale", Vector3.ZERO, 0.3)
+
+
+func _effects() -> void:
+	var host := get_parent()
+	var at := global_position + Vector3.UP * 0.5
+	match kind:
+		Kind.CRATE:
+			_play(SFX_WOOD, -4.0, 1.25)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#9A7B52"), 12, 5.0, 0.5, 0.22, 14.0)
+			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.4, COLOR_DUST, 7, 2.0)
+		Kind.PILE:
+			_play(SFX_METAL, -5.0, 1.1)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#8A6A50"), 14, 6.0, 0.6, 0.26, 14.0)
+			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.7, COLOR_DUST, 9, 2.6)
+		Kind.BARREL:
+			_play(SFX_METAL, 0.0, 0.8)
+			CentipedeFx.burst(host, at, CentipedeFx.PUFF, COLOR_SMOKE, 12, 3.6, 0.9, 1.1, -1.0)
+			CentipedeFx.burst(host, at, CentipedeFx.SPARK, Color("#FFD9A0"), 12, 9.0, 0.35, 0.3, 9.0)
+			CentipedeFx.shockwave(host, global_position + Vector3.UP * 0.07, blast_radius, Color("#EFE6D2"), 0.28, 0.14)
+		Kind.TERRARIUM:
+			_play(SFX_GLASS, -2.0, 1.0)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#D8FFF0"), 16, 5.5, 0.6, 0.2, 13.0)
+			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 12, 1.4, 1.3, 0.24, -1.6)
+
+
+func _blast(by: Node3D) -> void:
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as EnemyBase
+		if enemy == null or enemy == blast_spares or enemy.health.is_dead:
+			continue
+		var away := enemy.global_position - global_position
+		away.y = 0.0
+		if away.length() > blast_radius:
+			continue
+		var hit := HitData.create(blast_damage, HitData.HitStrength.MID, 7.0, away.normalized(), by if by is PlayerTank else null, 30.0, false)
+		hit.hit_position = enemy.global_position
+		enemy.hurtbox.receive_hit(hit)
+
+
+func _heal_nearest(by: Node3D) -> void:
+	var player := by as PlayerTank
+	if player == null:
+		return
+	var gained := player.health.heal(heal_amount)
+	if gained > 0.0:
+		FloatingDamageNumber3D.spawn_text(get_parent(), player.global_position + Vector3.UP * 2.2, "+%d" % roundi(gained), Color("#A8F070"), 1.0)
+
+
+func _play(stream: AudioStream, volume_db: float, pitch: float) -> void:
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.volume_db = volume_db
+	player.pitch_scale = pitch * randf_range(0.95, 1.05)
+	player.bus = &"Impacts"
+	add_child(player)
+	player.play()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/care_pod/care_pod_enemy.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://resources/enemies/care_pod/care_pod_stats.tres" id="2_stats"]
@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_nova_recovery_state.gd" id="19_recovery"]
 [ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_hit_react_state.gd" id="20_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_death_state.gd" id="21_death"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_kicked_state.gd" id="22_kicked"]
+[ext_resource type="Script" path="res://scripts/enemies/care_pod/states/care_pod_steam_out_state.gd" id="23_steam"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.42
@@ -118,6 +120,12 @@ script = ExtResource("18_burst")
 
 [node name="Nova_Recovery" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("19_recovery")
+
+[node name="Kicked" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("22_kicked")
+
+[node name="Steam_Out" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("23_steam")
 
 [node name="Hit_React" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("20_hit")

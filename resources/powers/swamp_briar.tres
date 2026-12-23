@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_thorn.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"swamp_briar"
+title = "SWAMP BRIAR"
+family = "thorn"
+second_family = "sludge"
+description = "Thorns grow out of the puddles from Slick Step: {v} damage every 0.6 s."
+values = Array[float]([7.0])
+needs_any = Array[StringName]([&"slick_step"])
+forms_without_needs = Array[StringName]([])
+icon = ExtResource("2_icon")
+keyword_title = "COMBINED"
+keyword_text = "Unlocked by owning a Thorn and a Sludge power."

@@ -23,6 +23,8 @@ func enter(_context: Dictionary = {}) -> void:
 	_reticle_locked = false
 	spitter.movement.stop_horizontal()
 
+	if spitter.sensor.has_valid_target():
+		spitter.ai.choose_aim()
 	_locked_target_pos = spitter.ai.predict_target_landing_position()
 	spitter.show_landing_reticle(_locked_target_pos)
 	spitter.anim_controller.play_scaled_to_duration(

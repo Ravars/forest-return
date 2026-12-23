@@ -6,11 +6,14 @@ extends Node3D
 
 signal selection_changed(index: int, entry: EnemyTestEntry)
 signal enemies_changed(active_count: int)
+signal encounter_selection_changed(index: int, label: String)
+signal encounter_state_changed(summary: String)
 
 const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 const PLAYER_SPAWN_POS := Vector3(0.0, 0.25, 0.0)
 
 @export var catalog: EnemyTestCatalog
+@export var floor_pools: Array[FloorRoomPool] = []
 @export var auto_spawn_first_enemy: bool = true
 
 @onready var player: PlayerTank = $PlayerTank
@@ -19,21 +22,56 @@ const PLAYER_SPAWN_POS := Vector3(0.0, 0.25, 0.0)
 @onready var arena_ui: EnemyTestArenaUI = $EnemyTestArenaUI
 
 var selected_index: int = 0
+var selected_encounter_index: int = 0
 var spawned_enemies: Array[EnemyBase] = []
 var player_god_mode: bool = false
+var wave_director: RoomWaveDirector = null
 
 var _ring_slot_index: int = 0
+var _encounter_entries: Array[Dictionary] = []
+var _active_encounter_config: RoomEncounterConfig = null
 
 
 func _ready() -> void:
 	if player != null:
 		player.global_position = PLAYER_SPAWN_POS
+		CoopPlayerSpawner.ensure_coop_players(self, player)
+		CoopPlayerSpawner.place_players_at(self, PLAYER_SPAWN_POS, Vector3.FORWARD)
+
+	_build_encounter_entries()
+	_setup_wave_director()
 
 	if arena_ui != null:
 		arena_ui.bind_controller(self)
 
 	if auto_spawn_first_enemy and catalog != null and not catalog.entries.is_empty():
 		call_deferred(&"spawn_selected_replace")
+
+
+func _build_encounter_entries() -> void:
+	_encounter_entries.clear()
+	for pool in floor_pools:
+		if pool == null:
+			continue
+		for enc in pool.encounter_pool:
+			if enc == null:
+				continue
+			var label := "[%s] %s (%dW)" % [pool.floor_code, enc.encounter_name, enc.waves.size()]
+			_encounter_entries.append({
+				"floor_code": pool.floor_code,
+				"config": enc,
+				"label": label,
+			})
+
+
+func _setup_wave_director() -> void:
+	wave_director = RoomWaveDirector.new()
+	wave_director.name = "RoomWaveDirector"
+	add_child(wave_director)
+	wave_director.enemy_spawned.connect(_on_encounter_enemy_spawned)
+	wave_director.wave_started.connect(_on_encounter_wave_started)
+	wave_director.wave_cleared.connect(_on_encounter_wave_cleared)
+	wave_director.all_waves_cleared.connect(_on_encounter_all_waves_cleared)
 
 
 func get_entry_count() -> int:
@@ -97,7 +135,96 @@ func spawn_more_same() -> EnemyBase:
 	return inst
 
 
+func get_encounter_count() -> int:
+	return _encounter_entries.size()
+
+
+func get_encounter_labels() -> Array[String]:
+	var labels: Array[String] = []
+	for item in _encounter_entries:
+		labels.append(String(item.get("label", "")))
+	return labels
+
+
+func get_selected_encounter() -> RoomEncounterConfig:
+	if _encounter_entries.is_empty():
+		return null
+	var idx := clampi(selected_encounter_index, 0, _encounter_entries.size() - 1)
+	return _encounter_entries[idx].get("config") as RoomEncounterConfig
+
+
+func select_encounter(index: int, auto_spawn: bool = false) -> void:
+	var count := get_encounter_count()
+	if count <= 0:
+		return
+	selected_encounter_index = posmod(index, count)
+	var label := String(_encounter_entries[selected_encounter_index].get("label", ""))
+	encounter_selection_changed.emit(selected_encounter_index, label)
+	if auto_spawn:
+		spawn_selected_encounter()
+
+
+func select_next_encounter(auto_spawn: bool = false) -> void:
+	select_encounter(selected_encounter_index + 1, auto_spawn)
+
+
+func select_prev_encounter(auto_spawn: bool = false) -> void:
+	select_encounter(selected_encounter_index - 1, auto_spawn)
+
+
+func is_encounter_active() -> bool:
+	return _active_encounter_config != null and wave_director != null and wave_director.state != RoomWaveDirector.DirectorState.IDLE
+
+
+func spawn_selected_encounter() -> bool:
+	var cfg := get_selected_encounter()
+	if cfg == null or wave_director == null or enemy_container == null:
+		return false
+
+	clear_all_enemies()
+	_active_encounter_config = cfg
+	wave_director.configure_room(self, player, cfg, null, enemy_container)
+	wave_director.trigger_encounter_now()
+	encounter_state_changed.emit(get_encounter_status_text())
+	return true
+
+
+func clear_current_wave() -> int:
+	if wave_director == null or wave_director.state != RoomWaveDirector.DirectorState.WAVE_ACTIVE:
+		return 0
+	var defeated := 0
+	for e in spawned_enemies.duplicate():
+		if not is_instance_valid(e) or e.health == null or e.health.is_dead:
+			continue
+		if e.hurtbox != null:
+			e.hurtbox.invulnerable = false
+			e.hurtbox.deflects_light_frontal = false
+			e.hurtbox.receive_hit(HitData.create(99999.0, HitData.HitStrength.HEAVY, 4.0, Vector3.FORWARD, player))
+			defeated += 1
+	return defeated
+
+
+func get_encounter_status_text() -> String:
+	if _active_encounter_config == null or wave_director == null:
+		return ""
+	match wave_director.state:
+		RoomWaveDirector.DirectorState.WAVE_ACTIVE:
+			var dropping := wave_director.spawner.get_active_drop_count() if wave_director.spawner != null else 0
+			if dropping > 0:
+				return "Wave %d/%d (Dropping: %d)" % [wave_director.current_wave_index, wave_director.total_waves, dropping]
+			return "Wave %d/%d" % [wave_director.current_wave_index, wave_director.total_waves]
+		RoomWaveDirector.DirectorState.BETWEEN_WAVES:
+			return "Next Wave (%d/%d)..." % [wave_director.current_wave_index + 1, wave_director.total_waves]
+		RoomWaveDirector.DirectorState.ENCOUNTER_CLEARED:
+			return "Encounter Cleared!"
+		_:
+			return ""
+
+
 func clear_all_enemies() -> void:
+	if wave_director != null:
+		wave_director.reset()
+	_active_encounter_config = null
 	spawned_enemies.clear()
 	_ring_slot_index = 0
 	if enemy_container != null:
@@ -106,6 +233,7 @@ func clear_all_enemies() -> void:
 	if game_ui != null and game_ui.hud != null:
 		game_ui.hud.hide_boss()
 	enemies_changed.emit(0)
+	encounter_state_changed.emit("")
 
 
 func get_living_enemy_count() -> int:
@@ -170,38 +298,41 @@ func heal_all_enemies() -> int:
 
 
 func heal_player() -> void:
-	if player == null or not is_instance_valid(player) or player.health == null:
-		return
-	if player.health.is_dead:
-		player.health.is_dead = false
-		player.collision_layer = 2
-		player.collision_mask = 5
-		if player.hurtbox != null:
-			player.hurtbox.set_active(true)
-			player.hurtbox.invulnerable = player_god_mode
-		if player.state_machine != null and player.state_machine.has_state(&"Idle_Combat"):
-			player.state_machine.transition_to(&"Idle_Combat", {}, true)
-		if game_ui != null:
-			if game_ui.death_screen != null:
-				game_ui.death_screen.visible = false
-			if game_ui.mobile_controls != null:
-				game_ui.mobile_controls.set_suppressed(false)
-	player.health.current_health = player.health.max_health
-	player.health.health_changed.emit(player.health.current_health, player.health.max_health)
+	var players := CoopPlayerSpawner.get_all_players(self)
+	if players.is_empty() and player != null and is_instance_valid(player):
+		players.append(player)
+	for pt in players:
+		if pt == null or not is_instance_valid(pt) or pt.health == null:
+			continue
+		if pt.health.is_dead:
+			pt.revive_at(pt.global_position, 1.0)
+			if pt.hurtbox != null:
+				pt.hurtbox.invulnerable = player_god_mode
+		else:
+			pt.health.current_health = pt.health.max_health
+			pt.health.health_changed.emit(pt.health.current_health, pt.health.max_health)
+	if game_ui != null:
+		if game_ui.death_screen != null:
+			game_ui.death_screen.visible = false
+		if game_ui.mobile_controls != null:
+			game_ui.mobile_controls.set_suppressed(false)
 
 
 func set_player_invulnerable(enabled: bool) -> void:
 	player_god_mode = enabled
-	if player != null and is_instance_valid(player) and player.hurtbox != null:
-		player.hurtbox.invulnerable = enabled
+	for pt in CoopPlayerSpawner.get_all_players(self):
+		if pt != null and is_instance_valid(pt) and pt.hurtbox != null:
+			pt.hurtbox.invulnerable = enabled
 
 
 func reset_everything() -> void:
+	var was_encounter := _active_encounter_config != null
 	heal_player()
-	if player != null and is_instance_valid(player):
-		player.global_position = PLAYER_SPAWN_POS
-		player.velocity = Vector3.ZERO
-	spawn_selected_replace()
+	CoopPlayerSpawner.place_players_at(self, PLAYER_SPAWN_POS, Vector3.FORWARD)
+	if was_encounter:
+		spawn_selected_encounter()
+	else:
+		spawn_selected_replace()
 
 
 func return_to_main_menu() -> void:
@@ -212,6 +343,34 @@ func return_to_main_menu() -> void:
 		perf.call(&"change_scene", MAIN_MENU_SCENE)
 	else:
 		get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+
+func _on_encounter_enemy_spawned(enemy: EnemyBase) -> void:
+	if enemy == null or not is_instance_valid(enemy):
+		return
+	if not spawned_enemies.has(enemy):
+		spawned_enemies.append(enemy)
+	if not enemy.died.is_connected(_on_spawned_enemy_died):
+		enemy.died.connect(_on_spawned_enemy_died)
+	enemies_changed.emit(get_living_enemy_count())
+	encounter_state_changed.emit(get_encounter_status_text())
+
+
+func _on_spawned_enemy_died(_enemy: EnemyBase) -> void:
+	enemies_changed.emit(get_living_enemy_count())
+	encounter_state_changed.emit(get_encounter_status_text())
+
+
+func _on_encounter_wave_started(_wave_index: int, _total_waves: int) -> void:
+	encounter_state_changed.emit(get_encounter_status_text())
+
+
+func _on_encounter_wave_cleared(_wave_index: int, _total_waves: int) -> void:
+	encounter_state_changed.emit(get_encounter_status_text())
+
+
+func _on_encounter_all_waves_cleared() -> void:
+	encounter_state_changed.emit(get_encounter_status_text())
 
 
 func _compute_ring_spawn_position(radius: float) -> Vector3:
@@ -229,7 +388,7 @@ func _sync_boss_hud(entry: EnemyTestEntry, inst: EnemyBase) -> void:
 		if inst is HarvesterBoss:
 			game_ui.hud.bind_boss("THE HARVESTER · FURNACE-MECH", inst.health, [0.5], ["VACUUM"])
 		elif inst is ConduitCentipedeBoss:
-			game_ui.hud.bind_boss("THE CONDUIT-CENTIPEDE · HYDROPONICS SPINE", inst.health, [0.5], ["PIPE AMBUSH"])
+			game_ui.hud.bind_centipede(inst as ConduitCentipedeBoss)
 		else:
 			game_ui.hud.bind_boss(entry.display_name.to_upper(), inst.health, [0.5], ["P2"])
 	else:

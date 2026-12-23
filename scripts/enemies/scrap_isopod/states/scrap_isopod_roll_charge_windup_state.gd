@@ -28,5 +28,6 @@ func enter(_context: Dictionary = {}) -> void:
 func physics_update(delta: float) -> void:
 	var isopod := enemy as ScrapIsopodEnemy
 	_elapsed += delta
+	isopod.vfx.show_route(isopod.global_position, isopod.active_roll_direction, 0.5 + 0.5 * _elapsed / isopod.roll_attack.charge_windup_duration)
 	if _elapsed >= isopod.roll_attack.charge_windup_duration:
 		state_machine.transition_to(&"Roll_AttackLoop")

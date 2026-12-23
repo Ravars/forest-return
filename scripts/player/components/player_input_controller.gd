@@ -7,6 +7,7 @@ extends Node
 @export var buffer_duration: float = 0.22
 
 var body: Node3D
+var player_index: int = 0
 var use_simulated_input: bool = false
 var touch_controls_active: bool = false
 
@@ -36,7 +37,7 @@ func update_inputs(delta: float) -> void:
 		return
 
 	for action in _buffers.keys():
-		if Input.is_action_just_pressed(action):
+		if Input.is_action_just_pressed(_resolve_action(action)):
 			_buffers[action] = buffer_duration
 
 
@@ -44,30 +45,39 @@ func get_move_direction() -> Vector3:
 	if use_simulated_input:
 		return _simulated_move.normalized() if _simulated_move.length_squared() > 0.0001 else Vector3.ZERO
 
-	var raw := _virtual_move if _virtual_move.length_squared() > 0.0001 else Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var raw := _virtual_move if _virtual_move.length_squared() > 0.0001 else Input.get_vector(
+		_resolve_action(&"move_left"),
+		_resolve_action(&"move_right"),
+		_resolve_action(&"move_up"),
+		_resolve_action(&"move_down")
+	)
 	if raw.length_squared() < 0.0001:
 		return Vector3.ZERO
 
-	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
-	if cam != null:
-		var cam_forward := -cam.global_transform.basis.z
-		cam_forward.y = 0.0
-		cam_forward = cam_forward.normalized() if cam_forward.length_squared() > 0.0001 else Vector3.FORWARD
-		var cam_right := cam.global_transform.basis.x
-		cam_right.y = 0.0
-		cam_right = cam_right.normalized() if cam_right.length_squared() > 0.0001 else Vector3.RIGHT
-		var world_dir := cam_right * raw.x - cam_forward * raw.y
-		return world_dir.normalized() if world_dir.length_squared() > 0.0001 else Vector3.ZERO
-
-	return Vector3(raw.x, 0.0, raw.y).normalized()
+	return _project_to_camera_plane(raw)
 
 
-func get_aim_direction(fallback_forward: Vector3) -> Vector3:
+## `prefer_pointer` keeps mouse aim while walking (charging with the right button held).
+func get_aim_direction(fallback_forward: Vector3, prefer_pointer: bool = false) -> Vector3:
+	# If this player uses a joypad and tilts the right stick, prioritize twin-stick aim.
+	var joy_id := _get_assigned_joypad_id()
+	if not use_simulated_input and not touch_controls_active and joy_id >= 0:
+		var rx := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_X)
+		var ry := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_Y)
+		var rvec := Vector2(rx, ry)
+		if rvec.length() > 0.25:
+			var projected := _project_to_camera_plane(rvec)
+			if projected.length_squared() > 0.0001:
+				return projected
+
 	var move_dir := get_move_direction()
-	if move_dir.length_squared() > 0.0001:
+	var pointer_first := prefer_pointer and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) \
+		and not use_simulated_input and not touch_controls_active and _is_using_keyboard()
+	if move_dir.length_squared() > 0.0001 and not pointer_first:
 		return move_dir
 
-	if not use_simulated_input and not touch_controls_active and body != null and get_viewport() != null:
+	# Only allow mouse-raycast aiming for the player assigned to Keyboard + Mouse!
+	if not use_simulated_input and not touch_controls_active and _is_using_keyboard() and body != null and get_viewport() != null:
 		var cam := get_viewport().get_camera_3d()
 		if cam != null:
 			var mouse_pos := get_viewport().get_mouse_position()
@@ -82,6 +92,47 @@ func get_aim_direction(fallback_forward: Vector3) -> Vector3:
 					return delta_pos.normalized()
 
 	return fallback_forward
+
+
+func _project_to_camera_plane(raw: Vector2) -> Vector3:
+	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+	if cam != null:
+		var cam_forward := -cam.global_transform.basis.z
+		cam_forward.y = 0.0
+		cam_forward = cam_forward.normalized() if cam_forward.length_squared() > 0.0001 else Vector3.FORWARD
+		var cam_right := cam.global_transform.basis.x
+		cam_right.y = 0.0
+		cam_right = cam_right.normalized() if cam_right.length_squared() > 0.0001 else Vector3.RIGHT
+		var world_dir := cam_right * raw.x - cam_forward * raw.y
+		return world_dir.normalized() if world_dir.length_squared() > 0.0001 else Vector3.ZERO
+	return Vector3(raw.x, 0.0, raw.y).normalized()
+
+
+func _resolve_action(base_action: StringName) -> StringName:
+	var csm := _get_csm()
+	if csm != null and csm.has_method(&"get_action_name"):
+		return csm.call(&"get_action_name", player_index, base_action) as StringName
+	return base_action
+
+
+func _is_using_keyboard() -> bool:
+	var csm := _get_csm()
+	if csm != null and csm.has_method(&"is_slot_using_keyboard"):
+		return bool(csm.call(&"is_slot_using_keyboard", player_index))
+	return player_index == 0
+
+
+func _get_assigned_joypad_id() -> int:
+	var csm := _get_csm()
+	if csm != null and csm.has_method(&"get_slot_joypad_id"):
+		return int(csm.call(&"get_slot_joypad_id", player_index))
+	return -1
+
+
+func _get_csm() -> Node:
+	if get_tree() == null:
+		return null
+	return get_tree().root.get_node_or_null("CoopSessionManager")
 
 
 func is_buffered(action: StringName) -> bool:
@@ -100,7 +151,7 @@ func is_action_held(action: StringName) -> bool:
 		return bool(_simulated_held.get(action, false))
 	if touch_controls_active:
 		return bool(_virtual_held.get(action, false))
-	return Input.is_action_pressed(action)
+	return Input.is_action_pressed(_resolve_action(action))
 
 
 ## Mobile virtual touch control methods

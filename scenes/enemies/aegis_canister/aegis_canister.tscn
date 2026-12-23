@@ -1,0 +1,99 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/aegis_canister/aegis_canister_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/aegis_canister/aegis_canister_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/aegis_canister/aegis_canister_guard.tres" id="3_data"]
+[ext_resource type="PackedScene" path="res://assets/enemies/aegis_canister/N11_TheAegisCanister.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_enemy_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_enemy_animation_controller"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_enemy_target_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_hit_flash_controller"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/aegis_canister/aegis_canister_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/aegis_canister/states/aegis_canister_idle_state.gd" id="13_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/aegis_canister/states/aegis_canister_move_guard_roll_state.gd" id="14_move_guard_roll"]
+[ext_resource type="Script" path="res://scripts/enemies/aegis_canister/states/aegis_canister_shield_block_flare_state.gd" id="15_shield_block_flare"]
+[ext_resource type="Script" path="res://scripts/enemies/aegis_canister/states/aegis_canister_shield_pulse_state.gd" id="16_shield_pulse"]
+[ext_resource type="Script" path="res://scripts/enemies/aegis_canister/states/aegis_canister_shield_break_stagger_state.gd" id="17_shield_break_stagger"]
+[ext_resource type="Script" path="res://scripts/enemies/aegis_canister/states/aegis_canister_hit_react_state.gd" id="18_hit_react"]
+[ext_resource type="Script" path="res://scripts/enemies/aegis_canister/states/aegis_canister_death_state.gd" id="19_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.72
+height = 1.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.55, 1.6, 1.5)
+
+[node name="AegisCanister" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+guard_data = ExtResource("3_data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_enemy_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_enemy_animation_controller")
+clip_prefix = "AegisCanister_"
+looping_clips = Array[StringName]([&"Idle", &"Move_GuardRoll"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_enemy_target_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_hit_flash_controller")
+
+[node name="AegisCanisterAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("13_idle")
+
+[node name="Move_GuardRoll" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_move_guard_roll")
+
+[node name="Shield_BlockFlare" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_shield_block_flare")
+
+[node name="Shield_Pulse" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_shield_pulse")
+
+[node name="Shield_BreakStagger" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_shield_break_stagger")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_hit_react")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_death")

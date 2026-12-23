@@ -1,25 +1,35 @@
 class_name CentipedeCoilShieldGuardState
-extends EnemyState
+extends CentipedeState
+## Pressure-cooker stance: the shield soaks light hits while a nova charges underneath.
+## Break it with a heavy hit (see the AI controller) or get out of the crimson disc.
 
-var _elapsed: float = 0.0
+const NOVA_ACTIVE_TIME := 0.16
+const RECOVERY := 0.45
+
+var _burst: bool = false
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed = 0.0
-	boss.ai.start_coil_cd()
-	boss.movement.halt_immediately()
-	boss.health.damage_multiplier = boss.boss_data.coil_shield_damage_multiplier
+func _begin(_context: Dictionary) -> void:
+	_burst = false
+	boss.ai.begin_attack(name, data.coil_shield_cooldown)
+	boss.attack_windup = data.coil_shield_duration
+	boss.set_damage_override(data.coil_shield_damage_multiplier)
 	boss.anim_controller.play(&"CoilShield_Guard", 0.08, true)
 
 
 func exit() -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	boss.health.damage_multiplier = boss.get_base_damage_multiplier()
+	boss.set_damage_override(0.0)
+	boss.erupt_hitbox.deactivate()
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed += delta
-	if _elapsed >= boss.boss_data.coil_shield_duration:
-		state_machine.transition_to(&"Idle_CoilBreath")
+func _tick(_delta: float) -> void:
+	if elapsed < boss.attack_windup:
+		return
+	if not _burst:
+		_burst = true
+		boss.erupt_hitbox.activate(HitData.create(data.coil_nova_damage, HitData.HitStrength.HEAVY, 11.0, Vector3.ZERO, boss))
+		boss.vfx.play_coil_nova()
+	if elapsed >= boss.attack_windup + NOVA_ACTIVE_TIME:
+		boss.erupt_hitbox.deactivate()
+	if elapsed >= boss.attack_windup + RECOVERY:
+		boss.finish_attack()

@@ -1,0 +1,103 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/thorn_rifleman_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/thorn_rifleman/thorn_rifleman_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/thorn_rifleman/thorn_rifleman_rail.tres" id="3_data"]
+[ext_resource type="PackedScene" path="res://assets/enemies/thorn_rifleman/N10_TheThornRifleman.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_enemy_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_enemy_animation_controller"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_enemy_target_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_hit_flash_controller"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/thorn_rifleman_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/states/thorn_rifleman_idle_state.gd" id="13_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/states/thorn_rifleman_move_reposition_state.gd" id="14_move_reposition"]
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/states/thorn_rifleman_aim_laser_track_state.gd" id="15_aim_laser_track"]
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/states/thorn_rifleman_rail_lock_flash_state.gd" id="16_rail_lock_flash"]
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/states/thorn_rifleman_rail_fire_recoil_state.gd" id="17_rail_fire_recoil"]
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/states/thorn_rifleman_aim_break_stagger_state.gd" id="18_aim_break_stagger"]
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/states/thorn_rifleman_hit_react_state.gd" id="19_hit_react"]
+[ext_resource type="Script" path="res://scripts/enemies/thorn_rifleman/states/thorn_rifleman_death_state.gd" id="20_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.5
+height = 2.35
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(1.2, 2.1, 1.2)
+
+[node name="ThornRifleman" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+rail_data = ExtResource("3_data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1.12, 0, 0, 0, 1.12, 0, 0, 0, -1.12, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_enemy_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_enemy_animation_controller")
+clip_prefix = "ThornRifleman_"
+looping_clips = Array[StringName]([&"Idle", &"Move_Reposition"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_enemy_target_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_hit_flash_controller")
+
+[node name="ThornRiflemanAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("13_idle")
+
+[node name="Move_Reposition" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("14_move_reposition")
+
+[node name="Aim_LaserTrack" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("15_aim_laser_track")
+
+[node name="Rail_LockFlash" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("16_rail_lock_flash")
+
+[node name="Rail_FireRecoil" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("17_rail_fire_recoil")
+
+[node name="Aim_BreakStagger" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("18_aim_break_stagger")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("19_hit_react")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("20_death")

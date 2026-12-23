@@ -17,6 +17,7 @@ func can_be_interrupted_by_heavy_hit() -> bool:
 func enter(_context: Dictionary = {}) -> void:
 	var pod := enemy as CarePodEnemy
 	_elapsed = 0.0
+	pod.ai.note_hop()
 	pod.ai.queued_evade_hop = false
 	pod.ai.reset_reposition_timer()
 	pod.movement.halt_immediately()

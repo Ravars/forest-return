@@ -1,21 +1,18 @@
 class_name CentipedeIdleCoilBreathState
-extends EnemyState
+extends CentipedeState
 
 
-func enter(_context: Dictionary = {}) -> void:
-	enemy.movement.stop_horizontal()
-	enemy.anim_controller.play(&"Idle_CoilBreath", 0.14)
+func _begin(_context: Dictionary) -> void:
+	boss.anim_controller.play(&"Idle_CoilBreath", 0.14)
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as ConduitCentipedeBoss
+func _tick(delta: float) -> void:
 	if not boss.sensor.has_valid_target():
 		return
-	var next_atk := boss.ai.choose_next_attack()
-	if not next_atk.is_empty():
-		state_machine.transition_to(next_atk)
-		return
-	if boss.sensor.is_aggroed:
+	var next_attack := boss.ai.choose_next_attack()
+	if not next_attack.is_empty():
+		state_machine.transition_to(next_attack)
+	elif boss.sensor.is_aggroed and elapsed > 0.12:
 		state_machine.transition_to(&"Move_SlitherWave")
-		return
-	boss.movement.face_direction(boss.sensor.get_direction_to_target(), delta)
+	else:
+		boss.movement.face_direction(boss.sensor.get_direction_to_target(), delta)

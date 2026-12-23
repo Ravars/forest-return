@@ -14,11 +14,16 @@ func can_be_interrupted_by_heavy_hit() -> bool:
 	return false
 
 
-func enter(_context: Dictionary = {}) -> void:
+func enter(context: Dictionary = {}) -> void:
 	var isopod := enemy as ScrapIsopodEnemy
 	_elapsed = 0.0
 	isopod.set_armored_curl(false)
 	isopod.movement.halt_immediately()
+	isopod.is_batted = false
+	var hit_data: HitData = context.get("hit_data", null)
+	if hit_data != null:
+		# Cracked open: the shell skids away from the blow.
+		isopod.movement.apply_impulse(Vector3(hit_data.knockback_direction.x, 0.0, hit_data.knockback_direction.z).normalized() * 6.0, 0.0, 14.0)
 	isopod.health.damage_multiplier = isopod.roll_attack.dizzy_damage_multiplier
 	isopod.anim_controller.play(&"Uncurl_DizzyLoop", 0.06, 1.0, true)
 	isopod.emit_vfx_event(&"uncurl_dizzy_sparks", {"color": Color.html("#FFE14D")})

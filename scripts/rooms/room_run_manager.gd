@@ -32,15 +32,23 @@ var active_doors: Array[RoomExitDoor] = []
 var is_in_hideout: bool = false
 var hideout_visits_this_floor: int = 0
 
+## What the current room gives when cleared: a RunRewards id, chosen by the door that led here.
+var room_reward: StringName = &""
+var _next_reward: StringName = &""
+
 var _is_room_cleared: bool = false
 var _transitioning: bool = false
 
 
 func _ready() -> void:
+	if get_floor_code() == "FL-01":
+		RunPowers.start_new_run()
 	if not player_path.is_empty():
 		player = get_node_or_null(player_path) as Node3D
 	if player == null:
 		player = get_tree().get_first_node_in_group(&"player") as Node3D
+	if player is PlayerTank:
+		CoopPlayerSpawner.ensure_coop_players(self, player as PlayerTank)
 
 	wave_director = RoomWaveDirector.new()
 	wave_director.name = "RoomWaveDirector"
@@ -105,6 +113,11 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	_transitioning = true
 	is_in_hideout = false
 	_clear_current_room()
+	if _next_reward != &"":
+		room_reward = _next_reward
+	elif increment_index or room_reward == &"":
+		room_reward = RunRewards.random_family()
+	_next_reward = &""
 
 	if increment_index or current_room_index <= 0:
 		current_room_index += 1
@@ -148,6 +161,7 @@ func load_hideout_room(override_scene: PackedScene = null) -> void:
 		if is_instance_valid(door):
 			door.set_destination(RoomExitDoor.DoorDestination.COMBAT_ROOM)
 			door.set_unlocked(true)
+	_roll_door_rewards()
 
 	_transitioning = false
 	hideout_entered.emit(current_room_instance, healed)
@@ -181,21 +195,24 @@ func force_offer_hideout_door() -> RoomExitDoor:
 
 
 func _heal_player_full_in_hideout() -> float:
-	if player == null:
+	CoopPlayerSpawner.revive_downed_players(self, 1.0)
+	var players := CoopPlayerSpawner.get_all_players(self)
+	if players.is_empty():
 		return 0.0
-	var hc := player.get_node_or_null("HealthComponent") as HealthComponent
-	if hc == null or hc.is_dead:
-		return 0.0
-	var gained := hc.heal(hc.max_health)
-	if current_room_instance != null:
-		FloatingDamageNumber3D.spawn_text(
-			current_room_instance,
-			player.global_position + Vector3(0.0, 2.3, 0.0),
-			"FULL HEAL!",
-			Color(1.0, 0.85, 0.28, 1.0),
-			1.25
-		)
-	return gained
+	var total_gained := 0.0
+	for pt in players:
+		if pt.health == null or pt.health.is_dead:
+			continue
+		total_gained += pt.health.heal(pt.health.max_health)
+		if current_room_instance != null:
+			FloatingDamageNumber3D.spawn_text(
+				current_room_instance,
+				pt.global_position + Vector3(0.0, 2.3, 0.0),
+				"FULL HEAL!",
+				Color(1.0, 0.85, 0.28, 1.0),
+				1.25
+			)
+	return total_gained
 
 
 func get_floor_code() -> String:
@@ -250,12 +267,11 @@ func _place_player_at_entry() -> void:
 
 	var entry := current_room_instance.get_node_or_null(^"InteriorSlots/EntryPoint") as Marker3D
 	var spawn_pos := entry.global_position if entry != null else Vector3.ZERO
-	player.global_position = spawn_pos
-
+	CoopPlayerSpawner.revive_downed_players(self, 0.5)
 	if player is PlayerTank:
-		var tank := player as PlayerTank
-		tank.movement.halt_immediately()
-		tank.movement.snap_face_direction(Vector3.FORWARD)
+		CoopPlayerSpawner.place_players_at(self, spawn_pos, Vector3.FORWARD)
+	else:
+		player.global_position = spawn_pos
 
 
 func _setup_exit_doors() -> void:
@@ -280,6 +296,8 @@ func _setup_exit_doors() -> void:
 
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
+	if current_room_instance is Floor1Room:
+		(current_room_instance as Floor1Room).rattle_chutes()
 	wave_started.emit(wave_index, total_waves)
 
 
@@ -301,6 +319,7 @@ func _unlock_room_doors() -> void:
 	if _is_room_cleared:
 		return
 	_is_room_cleared = true
+	CoopPlayerSpawner.revive_downed_players(self, 0.5)
 
 	var offer_hideout := can_offer_hideout_door() and randf() < room_pool.hideout_door_chance
 	var hideout_door_idx := (active_doors.size() - 1) if offer_hideout else -1
@@ -316,14 +335,25 @@ func _unlock_room_doors() -> void:
 		else:
 			door.set_destination(RoomExitDoor.DoorDestination.COMBAT_ROOM)
 		door.set_unlocked(true)
+	_roll_door_rewards()
 
 	room_cleared.emit(current_room_index)
+
+
+## Doors to another fight show what that room will give. Hideouts and the boss have their own look.
+func _roll_door_rewards() -> void:
+	var rewards := RunRewards.roll_for_doors(active_doors.size())
+	for i in range(active_doors.size()):
+		var door := active_doors[i]
+		if is_instance_valid(door):
+			door.set_reward(rewards[i] if door.destination == RoomExitDoor.DoorDestination.COMBAT_ROOM else &"")
 
 
 func _on_door_chosen(door: RoomExitDoor) -> void:
 	if _transitioning or not _is_room_cleared:
 		return
 	_transitioning = true
+	_next_reward = door.reward_id if door != null else &""
 
 	if is_in_hideout:
 		is_in_hideout = false

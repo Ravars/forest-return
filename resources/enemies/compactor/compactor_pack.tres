@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CompactorPackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/compactor/compactor_pack_data.gd" id="1_pack"]
+
+[resource]
+script = ExtResource("1_pack")
+max_attackers = 2
+attack_stagger = 0.3
+circle_radius = 4.4
+stuck_duration = 0.95
+stuck_damage_multiplier = 1.3
+bowl_min_speed = 3.5
+bowl_radius = 0.95
+bowl_damage = 10.0
+wall_damage = 10.0
+wall_stun = 0.8
+scrap_seek_range = 7.0
+feast_duration = 1.35
+crammed_scale = 1.3
+crammed_health_factor = 1.6
+spit_range = 8.5
+spit_keep_distance = 5.0
+spit_windup = 0.55
+spit_flight = 0.75
+spit_recovery = 0.7
+spit_damage = 11.0
+spit_radius = 1.1
+spit_spacing = 2.1
+burst_damage = 24.0
+burst_radius = 2.6

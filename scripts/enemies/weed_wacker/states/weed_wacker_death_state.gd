@@ -25,6 +25,7 @@ func enter(_context: Dictionary = {}) -> void:
 	ww.cancel_flinch()
 	ww.disable_combat_collisions()
 	ww.set_charge_rail_visible(false)
+	ww.model_root.rotation.y = 0.0
 	ww.health.damage_multiplier = 1.0
 	ww.movement.halt_immediately()
 

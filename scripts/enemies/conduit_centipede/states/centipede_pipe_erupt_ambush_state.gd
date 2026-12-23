@@ -1,35 +1,42 @@
 class_name CentipedePipeEruptAmbushState
-extends EnemyState
+extends CentipedeState
+## Bursts out on the marker. Later phases also throw expanding shock rings to dash through.
 
-var _elapsed: float = 0.0
+const RING_INTERVAL := 0.45
+
 var _hitbox_on: bool = false
+var _rings_left: int = 0
+var _next_ring: float = 0.0
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed = 0.0
+func _begin(_context: Dictionary) -> void:
 	_hitbox_on = false
-	boss.global_position = boss.ambush_target_pos
+	_rings_left = phase_value(data.erupt_shock_rings)
+	_next_ring = data.pipe_erupt_hitbox_end
+	# Surface exactly on the telegraph: without this the player capsule standing on it shoves the boss aside.
+	boss.set_player_body_passthrough(true)
+	if boss.ambush_target_pos != Vector3.ZERO:
+		boss.global_position = boss.ambush_target_pos
 	boss.clear_ambush_marker()
-	boss.movement.halt_immediately()
-	boss.anim_controller.play_scaled_to_duration(&"PipeErupt_Ambush", boss.boss_data.pipe_erupt_duration, 0.04, true)
+	boss.anim_controller.play_scaled_to_duration(&"PipeErupt_Ambush", data.pipe_erupt_duration, 0.0, true)
 
 
 func exit() -> void:
-	(enemy as ConduitCentipedeBoss).erupt_hitbox.deactivate()
+	boss.erupt_hitbox.deactivate()
+	boss.set_player_body_passthrough(false)
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	var d := boss.boss_data
-	_elapsed += delta
-	if not _hitbox_on and _elapsed >= d.pipe_erupt_hitbox_start and _elapsed < d.pipe_erupt_hitbox_end:
+func _tick(_delta: float) -> void:
+	if not _hitbox_on and elapsed >= data.pipe_erupt_hitbox_start and elapsed < data.pipe_erupt_hitbox_end:
 		_hitbox_on = true
-		boss.erupt_hitbox.activate(HitData.create(d.pipe_erupt_damage, HitData.HitStrength.HEAVY, 11.0, Vector3.ZERO, boss))
-		boss.spawn_erupt_shockwave_vfx()
-	elif _hitbox_on and _elapsed >= d.pipe_erupt_hitbox_end:
+		boss.erupt_hitbox.activate(HitData.create(data.pipe_erupt_damage, HitData.HitStrength.HEAVY, 11.0, Vector3.ZERO, boss))
+		boss.vfx.play_erupt_shockwave()
+	elif _hitbox_on and elapsed >= data.pipe_erupt_hitbox_end:
 		_hitbox_on = false
 		boss.erupt_hitbox.deactivate()
-	if _elapsed >= d.pipe_erupt_duration:
-		boss.erupt_hitbox.deactivate()
-		state_machine.transition_to(&"Idle_CoilBreath")
+	if _rings_left > 0 and elapsed >= _next_ring:
+		_rings_left -= 1
+		_next_ring += RING_INTERVAL
+		boss.release_shock_ring()
+	if elapsed >= data.pipe_erupt_duration:
+		boss.finish_attack()

@@ -4,8 +4,10 @@ extends Node3D
 ## Periodically damages players inside the cloud; when triggered by a Rack Explode chain-reaction
 ## (`damages_enemies = true`), also damages nearby enemies!
 
-const COLOR_MIST_FILL := Color(0.682353, 0.909804, 0.117647, 0.34) # #AEE81E
-const COLOR_MIST_RING := Color(0.75, 1.0, 0.2, 0.78)
+const COLOR_ACID := Color("#AEE81E")
+const COLOR_OIL := Color("#3B4D12")
+const COLOR_VAPOR := Color(0.74, 0.92, 0.30, 0.34)
+const COLOR_BUBBLE := Color(0.85, 1.0, 0.35, 0.95)
 
 var radius: float = 1.9
 var lifetime: float = 4.5
@@ -18,9 +20,9 @@ var excluded_enemy: Node = null
 
 var _elapsed: float = 0.0
 var _tick_timer: float = 0.15
-var _disc_mat: StandardMaterial3D
-var _ring_mat: StandardMaterial3D
-var _ring_mesh: MeshInstance3D
+var _puddle: MeshInstance3D
+var _vapor: CPUParticles3D
+var _bubbles: CPUParticles3D
 
 
 static func spawn_at(
@@ -52,46 +54,32 @@ func _ready() -> void:
 
 
 func _build_visuals() -> void:
-	_disc_mat = StandardMaterial3D.new()
-	_disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_disc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_disc_mat.albedo_color = COLOR_MIST_FILL
+	# Glossy inked puddle; its border sits on the real damage radius.
+	_puddle = CentipedeFx.puddle(self, global_position, radius, 0.0, COLOR_ACID, COLOR_OIL)
 
-	var disc := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = radius
-	cyl.bottom_radius = radius
-	cyl.height = 0.05
-	cyl.radial_segments = 22
-	cyl.material = _disc_mat
-	disc.mesh = cyl
-	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(disc)
+	_vapor = CentipedeFx.make_particles(CentipedeFx.PUFF, COLOR_VAPOR, 9, 0.5, 1.5, radius * 0.62, -0.7)
+	_vapor.explosiveness = 0.0
+	_vapor.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_vapor.emission_sphere_radius = radius * 0.6
+	_vapor.position.y = 0.35
+	add_child(_vapor)
+	_vapor.emitting = true
 
-	_ring_mat = StandardMaterial3D.new()
-	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_ring_mat.albedo_color = COLOR_MIST_RING
-
-	_ring_mesh = MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = maxf(radius - 0.14, 0.2)
-	torus.outer_radius = radius
-	torus.rings = 22
-	torus.ring_segments = 8
-	torus.material = _ring_mat
-	_ring_mesh.mesh = torus
-	_ring_mesh.position.y = 0.04
-	_ring_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_ring_mesh)
+	_bubbles = CentipedeFx.make_particles(CentipedeFx.BUBBLE, COLOR_BUBBLE, 8, 0.9, 0.9, 0.24, -0.8)
+	_bubbles.explosiveness = 0.0
+	_bubbles.spread = 20.0
+	_bubbles.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	_bubbles.emission_ring_axis = Vector3.UP
+	_bubbles.emission_ring_height = 0.05
+	_bubbles.emission_ring_radius = radius * 0.8
+	_bubbles.emission_ring_inner_radius = 0.0
+	_bubbles.position.y = 0.1
+	add_child(_bubbles)
+	_bubbles.emitting = true
 
 
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
-	if _ring_mesh != null:
-		var pulse := 1.0 + sin(_elapsed * 6.5) * 0.04
-		_ring_mesh.scale = Vector3(pulse, 1.0, pulse)
-
 	_tick_timer -= delta
 	if _tick_timer <= 0.0:
 		_tick_timer = tick_interval
@@ -101,10 +89,9 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 	elif _elapsed >= lifetime - 0.7:
 		var fade := clampf((lifetime - _elapsed) / 0.7, 0.0, 1.0)
-		if _disc_mat != null:
-			_disc_mat.albedo_color.a = COLOR_MIST_FILL.a * fade
-		if _ring_mat != null:
-			_ring_mat.albedo_color.a = COLOR_MIST_RING.a * fade
+		(_puddle.material_override as ShaderMaterial).set_shader_parameter(&"alpha", fade)
+		_vapor.emitting = false
+		_bubbles.emitting = false
 
 
 func _apply_mist_tick() -> void:

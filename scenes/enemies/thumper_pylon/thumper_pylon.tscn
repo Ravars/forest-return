@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/thumper_pylon_enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/thumper_pylon/thumper_pylon_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://resources/enemies/thumper_pylon/thumper_pylon_beat.tres" id="3_turret"]
+[ext_resource type="PackedScene" path="res://assets/enemies/thumper_pylon/N8_TheThumperPylon.glb" id="4_model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="5_health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="6_movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="7_anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="8_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="9_flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/thumper_pylon_ai_controller.gd" id="11_ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="12_sm"]
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/states/thumper_pylon_idle_state.gd" id="s_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/states/thumper_pylon_move_stomp_state.gd" id="s_move_stomp"]
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/states/thumper_pylon_slam_hoist_windup_state.gd" id="s_slam_hoist_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/states/thumper_pylon_slam_impact_ring_state.gd" id="s_slam_impact_ring"]
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/states/thumper_pylon_slam_retract_state.gd" id="s_slam_retract"]
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/states/thumper_pylon_jammed_state.gd" id="s_jammed"]
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/states/thumper_pylon_hit_react_state.gd" id="s_hit_react"]
+[ext_resource type="Script" path="res://scripts/enemies/thumper_pylon/states/thumper_pylon_death_state.gd" id="s_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.85
+height = 2.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(2.1, 2.5, 2.1)
+
+[node name="ThumperPylon" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_enemy")
+stats = ExtResource("2_stats")
+beat_data = ExtResource("3_turret")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("4_model")]
+transform = Transform3D(-1.2, 0, 0, 0, 1.2, 0, 0, 0, -1.2, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("BoxShape3D_hurtbox")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("6_movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("7_anim")
+clip_prefix = "ThumperPylon_"
+looping_clips = Array[StringName]([&"Idle", &"Move_Stomp", &"Jam_Loop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("8_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("9_flash")
+
+[node name="ThumperPylonAIController" type="Node" parent="."]
+script = ExtResource("11_ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("12_sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_idle")
+
+[node name="Move_Stomp" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_move_stomp")
+
+[node name="Slam_HoistWindup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_slam_hoist_windup")
+
+[node name="Slam_ImpactRing" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_slam_impact_ring")
+
+[node name="Slam_Retract" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_slam_retract")
+
+[node name="Jammed" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_jammed")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_hit_react")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_death")

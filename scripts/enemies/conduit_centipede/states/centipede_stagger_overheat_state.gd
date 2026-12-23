@@ -1,25 +1,19 @@
 class_name CentipedeStaggerOverheatState
-extends EnemyState
-
-var _elapsed: float = 0.0
+extends CentipedeState
 
 
-func enter(_context: Dictionary = {}) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed = 0.0
+func _begin(_context: Dictionary) -> void:
 	boss.deactivate_all_attack_hitboxes()
-	boss.movement.halt_immediately()
-	boss.health.damage_multiplier = boss.boss_data.stagger_damage_multiplier
-	boss.anim_controller.play_scaled_to_duration(&"Stagger_Overheat", boss.boss_data.stagger_overheat_duration, 0.05, true)
+	boss.set_damage_override(maxf(data.stagger_damage_multiplier, boss.get_base_damage_multiplier() + 0.1))
+	boss.anim_controller.play_scaled_to_duration(&"Stagger_Overheat", data.stagger_overheat_duration, 0.05, true)
 
 
 func exit() -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	boss.health.damage_multiplier = boss.get_base_damage_multiplier()
+	boss.set_damage_override(0.0)
 
 
-func physics_update(delta: float) -> void:
-	var boss := enemy as ConduitCentipedeBoss
-	_elapsed += delta
-	if _elapsed >= boss.boss_data.stagger_overheat_duration:
+func _tick(_delta: float) -> void:
+	if elapsed >= data.stagger_overheat_duration:
+		boss.ai.reset_string()
+		boss.start_state_delay(0.3)
 		state_machine.transition_to(&"Idle_CoilBreath")

@@ -13,6 +13,9 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to(&"Idle")
 		return
 
+	if ww.ai.should_start_spin():
+		state_machine.transition_to(&"Spin_Windup")
+		return
 	if ww.ai.should_start_charge():
 		state_machine.transition_to(&"Charge_Windup")
 		return

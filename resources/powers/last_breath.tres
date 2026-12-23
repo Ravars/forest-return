@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_spore.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"last_breath"
+title = "LAST BREATH"
+family = "spore"
+second_family = ""
+description = "Enemies burst when they die, hitting others nearby for {v} damage. Bursts can chain."
+values = Array[float]([12.0, 18.0, 24.0])
+needs_any = Array[StringName]([])
+forms_without_needs = Array[StringName]([])
+icon = ExtResource("2_icon")
+keyword_title = ""
+keyword_text = ""

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PowerCatalog" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="2_data"]
+[ext_resource type="Resource" path="res://resources/powers/bramble_blow.tres" id="p_bramble_blow"]
+[ext_resource type="Resource" path="res://resources/powers/thorn_step.tres" id="p_thorn_step"]
+[ext_resource type="Resource" path="res://resources/powers/thornskin.tres" id="p_thornskin"]
+[ext_resource type="Resource" path="res://resources/powers/slick_step.tres" id="p_slick_step"]
+[ext_resource type="Resource" path="res://resources/powers/caustic.tres" id="p_caustic"]
+[ext_resource type="Resource" path="res://resources/powers/sweet_escape.tres" id="p_sweet_escape"]
+[ext_resource type="Resource" path="res://resources/powers/sap_harvest.tres" id="p_sap_harvest"]
+[ext_resource type="Resource" path="res://resources/powers/wall_bloom.tres" id="p_wall_bloom"]
+[ext_resource type="Resource" path="res://resources/powers/last_breath.tres" id="p_last_breath"]
+[ext_resource type="Resource" path="res://resources/powers/deep_roots.tres" id="p_deep_roots"]
+[ext_resource type="Resource" path="res://resources/powers/root_grip.tres" id="p_root_grip"]
+[ext_resource type="Resource" path="res://resources/powers/quick_growth.tres" id="p_quick_growth"]
+[ext_resource type="Resource" path="res://resources/powers/swamp_briar.tres" id="p_swamp_briar"]
+[ext_resource type="Resource" path="res://resources/powers/hungry_thorns.tres" id="p_hungry_thorns"]
+[ext_resource type="Resource" path="res://resources/powers/rooting_spores.tres" id="p_rooting_spores"]
+
+[resource]
+script = ExtResource("1_cat")
+powers = Array[ExtResource("2_data")]([ExtResource("p_bramble_blow"), ExtResource("p_thorn_step"), ExtResource("p_thornskin"), ExtResource("p_slick_step"), ExtResource("p_caustic"), ExtResource("p_sweet_escape"), ExtResource("p_sap_harvest"), ExtResource("p_wall_bloom"), ExtResource("p_last_breath"), ExtResource("p_deep_roots"), ExtResource("p_root_grip"), ExtResource("p_quick_growth"), ExtResource("p_swamp_briar"), ExtResource("p_hungry_thorns"), ExtResource("p_rooting_spores")])

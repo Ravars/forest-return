@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/mulch_spitter_enemy.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://resources/enemies/mulch_spitter/mulch_spitter_stats.tres" id="2_stats"]
@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_dome_break_stagger_state.gd" id="20_break"]
 [ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_hit_react_state.gd" id="21_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_death_state.gd" id="22_death"]
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/states/mulch_spitter_panic_splash_state.gd" id="23_panic"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.48
@@ -118,6 +119,9 @@ script = ExtResource("18_lob")
 
 [node name="Attack_Reload" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("19_reload")
+
+[node name="Panic_Splash" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("23_panic")
 
 [node name="DomeBreak_Stagger" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("20_break")

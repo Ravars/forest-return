@@ -12,7 +12,7 @@ const MIN_CONTROLS_SCALE := 0.70
 const MAX_CONTROLS_SCALE := 1.50
 const DEFAULT_CONTROLS_SCALE := 1.00
 
-@export var force_show_in_editor: bool = true
+@export var force_show_in_editor: bool = false
 
 @onready var root_control: Control = $Root
 @onready var left_zone: Control = $Root/LeftZone
