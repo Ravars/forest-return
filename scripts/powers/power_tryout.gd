@@ -28,8 +28,13 @@ func _physics_process(delta: float) -> void:
 func try_power(player: PlayerTank, id: StringName) -> void:
 	if player == null or player.health.is_dead:
 		return
-	equip(player, id)
+	# The last dummies must be gone before the power is given, or they could still set it off.
 	clear_dummies()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not is_instance_valid(player) or not player.is_inside_tree() or player.health.is_dead:
+		return
+	equip(player, id)
 	_hold_until = _clock + 4.0
 	player.state_machine.transition_to(&"Idle_Combat", {}, true)
 	player._special_cooldown_remaining = 0.0

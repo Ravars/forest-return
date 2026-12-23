@@ -28,6 +28,20 @@ func _step(frames: int) -> void:
 		await physics_frame
 
 
+## Waits in game time, not frames: hit-stop slows the clock, and how many frames it lasts depends on
+## the machine and on --fixed-fps. Stops early once `done` is true, and says whether it was.
+func _wait_game_time(seconds: float, done: Callable = Callable()) -> bool:
+	var passed := 0.0
+	var frames := 0
+	while passed < seconds and frames < 6000:
+		await physics_frame
+		frames += 1
+		passed += root.get_physics_process_delta_time()
+		if done.is_valid() and done.call():
+			return true
+	return false
+
+
 func _run_tests() -> void:
 	seed(7)
 	# `-- tank`, `-- rose` or `-- loop` runs one part, so they can run side by side.
@@ -63,17 +77,15 @@ func _test_every_power(form: StringName) -> void:
 		player.global_position = Vector3(0.0, 0.1, 0.0)
 		player.health.heal(999.0)
 		panel.try_power(power.id)
-		for _i in range(170):
-			await physics_frame
-			if panel.get_count(power.id) > 0:
-				break
-		_assert(panel.get_count(power.id) > 0, "%s goes off" % power.title)
+		var went_off: bool = await _wait_game_time(2.8, func() -> bool: return panel.get_count(power.id) > 0)
+		_assert(went_off, "%s goes off" % power.title)
 		if power.id == &"caustic" or power.id == &"root_grip":
-			await _step(8)
-			_assert(get_nodes_in_group(&"enemies").any(func(e: EnemyBase) -> bool: return e.health.damage_multiplier > 1.15), "%s raises the damage taken" % power.title)
+			var weakened: bool = await _wait_game_time(0.3, func() -> bool:
+				return get_nodes_in_group(&"enemies").any(func(e: EnemyBase) -> bool: return e.health.damage_multiplier > 1.15))
+			_assert(weakened, "%s raises the damage taken" % power.title)
 		if power.id == &"sweet_escape":
 			_assert(player.health.current_health > player.health.max_health - 30.0, "Sweet Escape really heals")
-		await _step(30)
+		await _wait_game_time(0.5)
 	RunPowers.clear_all()
 	panel.tryout.clear_dummies()
 	arena.queue_free()
