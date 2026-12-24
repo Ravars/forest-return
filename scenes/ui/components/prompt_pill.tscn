@@ -1,24 +1,21 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/components/prompt_pill.gd" id="1_pill"]
+[ext_resource type="Script" path="res://scripts/ui/components/prompt_pill.gd" id="r1"]
 
 [node name="PromptPill" type="PanelContainer"]
-layout_mode = 2
-script = ExtResource("1_pill")
+theme_type_variation = &"HudPlate"
+mouse_filter = 2
+script = ExtResource("r1")
 
-[node name="HBox" type="HBoxContainer" parent="."]
-layout_mode = 2
+[node name="Row" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 14
+mouse_filter = 2
+
+[node name="Keys" type="HBoxContainer" parent="Row"]
 theme_override_constants/separation = 8
-alignment = 1
+mouse_filter = 2
 
-[node name="KeyBadge" type="Label" parent="HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
-theme_override_font_sizes/font_size = 15
-text = "[E]"
-
-[node name="ActionLabel" type="Label" parent="HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.941176, 0.917647, 0.839216, 1)
-theme_override_font_sizes/font_size = 15
-text = "FREE PLANT"
+[node name="Action" type="Label" parent="Row"]
+text = ""
+theme_type_variation = &"BoldLabel"
+theme_override_font_sizes/font_size = 24

@@ -1,243 +1,431 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/screens/hud_screen.gd" id="1_hud"]
-[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/glass_gauge.tscn" id="3_gauge"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/boon_socket.tscn" id="4_socket"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/ability_slot.tscn" id="5_ability"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/currency_counter.tscn" id="6_currency"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/prompt_pill.tscn" id="7_pill"]
+[ext_resource type="Script" path="res://scripts/ui/screens/hud_screen.gd" id="r1"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="r2"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/tank.png" id="r3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/glass_gauge.tscn" id="r4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/ability_slot.tscn" id="r5"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_dash.svg" id="r6"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_hammer.svg" id="r7"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_move_slam.svg" id="r8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/currency_counter.tscn" id="r9"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_scrap.svg" id="r10"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_seed.svg" id="r11"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/harvester.png" id="r12"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/prompt_pill.tscn" id="r13"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/ceremony_banner.tscn" id="r14"]
+
+[sub_resource type="Gradient" id="s1"]
+offsets = PackedFloat32Array(0.72, 1)
+colors = PackedColorArray(0.75, 0.05, 0.1, 0, 0.6, 0.02, 0.08, 0.6)
+
+[sub_resource type="GradientTexture2D" id="s2"]
+gradient = SubResource("s1")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1.16, 0.5)
+
+[sub_resource type="Gradient" id="s3"]
+offsets = PackedFloat32Array(0.3, 1)
+colors = PackedColorArray(0.02, 0.025, 0.015, 0.7, 0.02, 0.025, 0.015, 0)
+
+[sub_resource type="GradientTexture2D" id="s4"]
+gradient = SubResource("s3")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="HudScreen" type="CanvasLayer"]
-script = ExtResource("1_hud")
+script = ExtResource("r1")
 
 [node name="PreviewBackdrop" type="ColorRect" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-color = Color(0.141176, 0.129412, 0.109804, 1)
+color = Color(0.290, 0.290, 0.235, 1)
 
 [node name="Root" type="Control" parent="."]
-layout_mode = 3
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-theme = ExtResource("2_theme")
+theme = ExtResource("r2")
 
-[node name="TopRight" type="MarginContainer" parent="Root"]
+[node name="DangerEdge" type="TextureRect" parent="Root"]
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
+anchors_preset = 15
 anchor_right = 1.0
-offset_left = -480.0
-offset_bottom = 84.0
-grow_horizontal = 0
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 36
-
-[node name="TopRightRow" type="HBoxContainer" parent="Root/TopRight"]
-layout_mode = 2
-theme_override_constants/separation = 14
-alignment = 2
-
-[node name="RoomLabel" type="Label" parent="Root/TopRight/TopRightRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
-theme_override_font_sizes/font_size = 15
-text = "FL-01 · RM 04"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="BtnConfig" type="Button" parent="Root/TopRight/TopRightRow"]
-custom_minimum_size = Vector2(96, 40)
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "CONFIG"
-
-[node name="BossContainer" type="VBoxContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -380.0
-offset_top = 28.0
-offset_right = 380.0
-offset_bottom = 104.0
-grow_horizontal = 2
-theme_override_constants/separation = 6
-
-[node name="BossNameLabel" type="Label" parent="Root/BossContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.941176, 0.917647, 0.839216, 1)
-theme_override_font_sizes/font_size = 20
-text = "THE HARVESTER · FURNACE-MECH"
-horizontal_alignment = 1
-
-[node name="BossGauge" parent="Root/BossContainer" instance=ExtResource("3_gauge")]
-custom_minimum_size = Vector2(760, 26)
-layout_mode = 2
-
-[node name="LeftBoonColumn" type="VBoxContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 36.0
-offset_top = -196.0
-offset_right = 148.0
-offset_bottom = 196.0
-grow_vertical = 2
-theme_override_constants/separation = 8
-
-[node name="Socket0" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
-layout_mode = 2
-
-[node name="Socket1" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
-layout_mode = 2
-
-[node name="Socket2" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
-layout_mode = 2
-
-[node name="Socket3" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
-layout_mode = 2
-
-[node name="Socket4" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
-layout_mode = 2
-
-[node name="MaskSocket" parent="Root/LeftBoonColumn" instance=ExtResource("4_socket")]
-layout_mode = 2
-
-[node name="DashArc" type="VBoxContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -64.0
-offset_top = 64.0
-offset_right = 64.0
-offset_bottom = 110.0
-grow_horizontal = 2
-grow_vertical = 2
+anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/separation = 4
-alignment = 1
+expand_mode = 1
+texture = SubResource("s2")
 
-[node name="DashPips" type="HBoxContainer" parent="Root/DashArc"]
-layout_mode = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="Pip0" type="Panel" parent="Root/DashArc/DashPips"]
-custom_minimum_size = Vector2(20, 8)
-layout_mode = 2
-
-[node name="Pip1" type="Panel" parent="Root/DashArc/DashPips"]
-custom_minimum_size = Vector2(20, 8)
-layout_mode = 2
-
-[node name="Pip2" type="Panel" parent="Root/DashArc/DashPips"]
-custom_minimum_size = Vector2(20, 8)
-layout_mode = 2
-
-[node name="DashHint" type="Label" parent="Root/DashArc"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 0.6)
-theme_override_font_sizes/font_size = 11
-text = "ROOT-STEP [SPACE]"
-horizontal_alignment = 1
-
-[node name="BottomLeft" type="VBoxContainer" parent="Root"]
+[node name="DashPips" type="Control" parent="Root"]
 layout_mode = 1
-anchors_preset = 2
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.0
+offset_top = 74.0
+offset_right = 60.0
+offset_bottom = 98.0
+mouse_filter = 2
+
+[node name="Powers" type="GridContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 32.0
+offset_top = -340.0
+offset_right = 92.0
+offset_bottom = 140.0
+mouse_filter = 2
+columns = 1
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+
+[node name="BottomLeft" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -148.0
-offset_right = 560.0
-offset_bottom = -32.0
-grow_vertical = 0
-theme_override_constants/separation = 8
-alignment = 2
+offset_left = 32.0
+offset_top = -212.0
+offset_right = 522.0
+offset_bottom = -28.0
+mouse_filter = 2
 
-[node name="ReviveRow" type="HBoxContainer" parent="Root/BottomLeft"]
-layout_mode = 2
-theme_override_constants/separation = 8
+[node name="Portrait" type="Panel" parent="Root/BottomLeft"]
+theme_type_variation = &"PortraitFrame"
+mouse_filter = 2
+custom_minimum_size = Vector2(132, 132)
+layout_mode = 1
+anchors_preset = -1
+offset_top = 44.0
+offset_right = 132.0
+offset_bottom = 176.0
 
-[node name="Revive0" type="TextureRect" parent="Root/BottomLeft/ReviveRow"]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
+[node name="Image" type="TextureRect" parent="Root/BottomLeft/Portrait"]
+texture = ExtResource("r3")
 expand_mode = 1
 stretch_mode = 5
+mouse_filter = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
 
-[node name="Revive1" type="TextureRect" parent="Root/BottomLeft/ReviveRow"]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
+[node name="Column" type="Control" parent="Root/BottomLeft"]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 146.0
+offset_right = 490.0
+offset_bottom = 184.0
+mouse_filter = 2
 
-[node name="VitalsRow" type="HBoxContainer" parent="Root/BottomLeft"]
-layout_mode = 2
-theme_override_constants/separation = 16
+[node name="Charms" type="HBoxContainer" parent="Root/BottomLeft/Column"]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 4.0
+offset_right = 344.0
+offset_bottom = 40.0
+theme_override_constants/separation = 6
+mouse_filter = 2
 alignment = 0
 
-[node name="HPGauge" parent="Root/BottomLeft/VitalsRow" instance=ExtResource("3_gauge")]
-custom_minimum_size = Vector2(340, 36)
-layout_mode = 2
+[node name="HPGauge" parent="Root/BottomLeft/Column" instance=ExtResource("r4")]
+layout_mode = 1
+anchors_preset = -1
+offset_top = 44.0
+offset_right = 344.0
+offset_bottom = 82.0
+
+[node name="Moves" type="HBoxContainer" parent="Root/BottomLeft/Column"]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 2.0
+offset_top = 84.0
+offset_right = 300.0
+offset_bottom = 184.0
+theme_override_constants/separation = 14
+mouse_filter = 2
+
+[node name="Dash" parent="Root/BottomLeft/Column/Moves" instance=ExtResource("r5")]
+icon_texture = ExtResource("r6")
+key_glyph = "SPACE"
+accent_color = Color(0.400, 1.000, 0.941, 1)
+
+[node name="Heavy" parent="Root/BottomLeft/Column/Moves" instance=ExtResource("r5")]
+icon_texture = ExtResource("r7")
+key_glyph = "RMB"
+accent_color = Color(1.000, 0.769, 0.369, 1)
+
+[node name="Special" parent="Root/BottomLeft/Column/Moves" instance=ExtResource("r5")]
+icon_texture = ExtResource("r8")
+key_glyph = "Q"
+accent_color = Color(0.549, 0.859, 0.353, 1)
+
+[node name="BottomRight" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -196.0
+offset_top = -136.0
+offset_right = -32.0
+offset_bottom = -28.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"HudPlate"
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Root/BottomRight"]
+theme_override_constants/separation = 2
+mouse_filter = 2
+
+[node name="Scrap" parent="Root/BottomRight/Column" instance=ExtResource("r9")]
+icon_texture = ExtResource("r10")
+
+[node name="Seeds" parent="Root/BottomRight/Column" instance=ExtResource("r9")]
+icon_texture = ExtResource("r11")
+accent_color = Color(1.000, 0.824, 0.490, 1)
+
+[node name="TopRight" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -532.0
+offset_top = 24.0
+offset_right = -32.0
+offset_bottom = 134.0
+mouse_filter = 2
+
+[node name="Place" type="VBoxContainer" parent="Root/TopRight"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+offset_right = -84.0
+offset_bottom = 110.0
+theme_override_constants/separation = 0
+mouse_filter = 2
+
+[node name="Floor" type="Label" parent="Root/TopRight/Place"]
+text = "The Trashbin"
+theme_type_variation = &"NameLabel"
+horizontal_alignment = 2
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)
+
+[node name="Code" type="Label" parent="Root/TopRight/Place"]
+text = "FL-01 · RM 01"
+theme_type_variation = &"MicroLabel"
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 20
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)
+theme_override_colors/font_color = Color(0.957, 0.933, 0.863, 1)
+
+[node name="Buds" type="Control" parent="Root/TopRight/Place"]
+custom_minimum_size = Vector2(0, 26)
+mouse_filter = 2
+visible = false
+
+[node name="Pause" type="Button" parent="Root/TopRight"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_bottom = 68.0
+focus_mode = 0
+tooltip_text = "Pause (Esc)"
+
+[node name="Bars" type="Label" parent="Root/TopRight/Pause"]
+text = "II"
+theme_type_variation = &"NumberLabel"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="BossContainer" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -390.0
+offset_top = 22.0
+offset_right = 390.0
+offset_bottom = 118.0
+mouse_filter = 2
+visible = false
+
+[node name="Scrim" type="TextureRect" parent="Root/BossContainer"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -60.0
+offset_right = 120.0
+offset_bottom = 40.0
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("s4")
+
+[node name="Portrait" type="Panel" parent="Root/BossContainer"]
+theme_type_variation = &"PortraitFrame"
+mouse_filter = 2
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 1
+anchors_preset = -1
+offset_right = 96.0
+offset_bottom = 96.0
+
+[node name="Image" type="TextureRect" parent="Root/BossContainer/Portrait"]
+texture = ExtResource("r12")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+
+[node name="Column" type="VBoxContainer" parent="Root/BossContainer"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 110.0
+offset_top = -4.0
+theme_override_constants/separation = 0
+mouse_filter = 2
+
+[node name="Names" type="HBoxContainer" parent="Root/BossContainer/Column"]
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Root/BossContainer/Column/Names"]
+text = "The Harvester"
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 38
+theme_override_constants/outline_size = 10
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)
+size_flags_horizontal = 3
+
+[node name="Note" type="Label" parent="Root/BossContainer/Column/Names"]
+text = ""
+theme_type_variation = &"MicroLabel"
+theme_override_font_sizes/font_size = 20
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)
+theme_override_colors/font_color = Color(0.957, 0.933, 0.863, 1)
 size_flags_vertical = 8
 
-[node name="Cooldowns" type="HBoxContainer" parent="Root/BottomLeft/VitalsRow"]
-layout_mode = 2
-theme_override_constants/separation = 10
+[node name="Gauge" parent="Root/BossContainer/Column" instance=ExtResource("r4")]
+custom_minimum_size = Vector2(0, 36)
+fill_color = Color(0.941, 0.533, 0.227, 1)
+enable_low_danger_shift = false
 
-[node name="SpecialSlot" parent="Root/BottomLeft/VitalsRow/Cooldowns" instance=ExtResource("5_ability")]
-layout_mode = 2
+[node name="Phase" type="Label" parent="Root/BossContainer"]
+text = ""
+theme_type_variation = &"HeadingLabel"
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 6.0
+offset_bottom = 66.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1.000, 0.620, 0.369, 1)
+theme_override_constants/outline_size = 10
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)
+modulate = Color(1, 1, 1, 0)
 
-[node name="HeavySlot" parent="Root/BottomLeft/VitalsRow/Cooldowns" instance=ExtResource("5_ability")]
-layout_mode = 2
+[node name="Player2" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 32.0
+offset_top = 28.0
+offset_right = 400.0
+offset_bottom = 112.0
+theme_type_variation = &"HudPlate"
+mouse_filter = 2
+visible = false
+
+[node name="Row" type="HBoxContainer" parent="Root/Player2"]
+theme_override_constants/separation = 12
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Root/Player2/Row"]
+texture = ExtResource("r3")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+custom_minimum_size = Vector2(64, 64)
+
+[node name="Column" type="VBoxContainer" parent="Root/Player2/Row"]
+alignment = 1
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Root/Player2/Row/Column"]
+text = "PLAYER 2"
+theme_type_variation = &"MicroLabel"
+theme_override_colors/font_color = Color(0.290, 0.784, 0.851, 1)
+
+[node name="Gauge" parent="Root/Player2/Row/Column" instance=ExtResource("r4")]
+custom_minimum_size = Vector2(260, 28)
+fill_color = Color(0.290, 0.784, 0.851, 1)
 
 [node name="BottomCenter" type="CenterContainer" parent="Root"]
 layout_mode = 1
-anchors_preset = 7
+anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -160.0
-offset_top = -74.0
-offset_right = 160.0
-offset_bottom = -32.0
-grow_horizontal = 2
-grow_vertical = 0
+offset_left = -420.0
+offset_top = -150.0
+offset_right = 420.0
+offset_bottom = -90.0
+mouse_filter = 2
 
-[node name="ContextPill" parent="Root/BottomCenter" instance=ExtResource("7_pill")]
-layout_mode = 2
+[node name="ContextPill" parent="Root/BottomCenter" instance=ExtResource("r13")]
 
-[node name="BottomRight" type="VBoxContainer" parent="Root"]
+[node name="Banner" parent="Root" instance=ExtResource("r14")]
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -260.0
-offset_top = -124.0
-offset_right = -40.0
-offset_bottom = -32.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_constants/separation = 6
-alignment = 2
-
-[node name="ScrapCounter" parent="Root/BottomRight" instance=ExtResource("6_currency")]
-layout_mode = 2
-
-[node name="SeedCounter" parent="Root/BottomRight" instance=ExtResource("6_currency")]
-layout_mode = 2
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -640.0
+offset_top = 190.0
+offset_right = 640.0
+offset_bottom = 400.0
+visible = false

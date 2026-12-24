@@ -1,79 +1,88 @@
 class_name BoonChoiceCard
 extends Button
-## Hades-style horizontal upgrade choice card for Plant Liberation / Mask Boon modals.
+## One power to choose: a tall leaf with its picture, what it does, and what its keyword means.
 
 signal boon_selected(card: BoonChoiceCard)
 signal boon_hovered(card: BoonChoiceCard)
 
-@export var boon_title: String = "SAP-SURGE SLAM"
-@export var rarity: int = UITokens.Rarity.CANOPY
-@export var description_text: String = "Root-Slam leaves glowing moss."
-@export var stat_line: String = "▸ +35% Armor / Glass Break"
+@export var boon_title: String = ""
+@export var rarity: int = UITokens.Rarity.SPROUT
+@export var description_text: String = ""
+@export var stat_line: String = ""
 @export var icon_texture: Texture2D
+@export var level: int = 1
+@export var accent: Color = UITokens.ACCENT_SEED
 @export var keywords: Array[Dictionary] = []
 @export var is_highlighted: bool = false:
 	set(v):
+		if is_highlighted == v:
+			return
 		is_highlighted = v
-		_refresh_style()
+		_animate()
 
-@onready var _icon_frame: Panel = $Row/IconFrame
-@onready var _icon: TextureRect = $Row/IconFrame/Icon
-@onready var _title_label: Label = $Row/TextCol/TopRow/TitleLabel
-@onready var _rarity_label: Label = $Row/TextCol/TopRow/RarityLabel
-@onready var _desc_label: Label = $Row/TextCol/DescLabel
-@onready var _stat_label: Label = $Row/TextCol/StatLabel
+@onready var _art: Panel = $Column/Art
+@onready var _icon: TextureRect = $Column/Art/Icon
+@onready var _glow: TextureRect = $Column/Art/Glow
+@onready var _title_label: Label = $Column/Title
+@onready var _rarity_label: Label = $Column/Rarity
+@onready var _desc_label: Label = $Column/Description
+@onready var _stat_label: Label = $Column/Stat
+@onready var _keyword: PanelContainer = $Column/Keyword
+@onready var _keyword_label: RichTextLabel = $Column/Keyword/Text
+
+var _tween: Tween = null
 
 
 func _ready() -> void:
-	text = ""
-	mouse_entered.connect(_on_hover)
-	focus_entered.connect(_on_hover)
-	pressed.connect(_on_pressed)
+	mouse_entered.connect(func() -> void: boon_hovered.emit(self))
+	focus_entered.connect(func() -> void: boon_hovered.emit(self))
+	pressed.connect(func() -> void: boon_selected.emit(self))
 	_refresh()
 
 
 func configure(data: Dictionary) -> void:
-	boon_title = String(data.get("title", boon_title))
-	rarity = int(data.get("rarity", rarity))
-	description_text = String(data.get("description", description_text))
-	stat_line = String(data.get("stat", stat_line))
-	if data.has("icon") and data["icon"] is Texture2D:
-		icon_texture = data["icon"]
-	if data.has("keywords") and data["keywords"] is Array:
-		keywords.assign(data["keywords"])
+	boon_title = data["title"]
+	rarity = data["rarity"]
+	description_text = data["description"]
+	stat_line = data["stat"]
+	icon_texture = data["icon"]
+	level = data["level"]
+	accent = data["accent"]
+	keywords.assign(data["keywords"])
 	_refresh()
 
 
 func _refresh() -> void:
 	if not is_node_ready():
 		return
-	var r_color := UITokens.get_rarity_color(rarity)
-	_title_label.text = boon_title
-	_title_label.add_theme_color_override("font_color", r_color)
-	_rarity_label.text = UITokens.get_rarity_label(rarity)
-	_rarity_label.add_theme_color_override("font_color", r_color)
+	var strength := UITokens.get_rarity_color(rarity)
+	_title_label.text = UITokens.as_name(boon_title)
+	_rarity_label.text = "%s · LEVEL %d" % [UITokens.get_rarity_label(rarity), level]
+	_rarity_label.add_theme_color_override(&"font_color", strength)
 	_desc_label.text = description_text
 	_stat_label.text = stat_line
+	_stat_label.visible = stat_line != ""
+	_stat_label.add_theme_color_override(&"font_color", accent)
 	_icon.texture = icon_texture
-	_icon_frame.add_theme_stylebox_override("panel", UITokens.make_panel_style(UITokens.SURFACE_OBSIDIAN, r_color, 3, 4, 8, 8))
-	_refresh_style()
+	_glow.modulate = Color(accent, 0.55)
+	var plate := UITokens.make_panel_style(accent.darkened(0.72), Color(accent, 0.45), 2, 8, 0, 0)
+	plate.fill_bottom = accent.darkened(0.88)
+	plate.shadow = 0.0
+	plate.veins = 0.06
+	_art.add_theme_stylebox_override(&"panel", plate)
+	_keyword.visible = not keywords.is_empty()
+	if not keywords.is_empty():
+		_keyword_label.text = "[color=#%s][b]%s[/b][/color]  %s" % [accent.to_html(false), UITokens.as_name(keywords[0]["title"]), keywords[0]["body"]]
 
 
-func _refresh_style() -> void:
-	if not is_node_ready():
+## The chosen one steps forward; the others wait in the shade.
+func _animate() -> void:
+	if not is_inside_tree():
 		return
-	var border := UITokens.ACCENT_LANTERN if is_highlighted else UITokens.INK_OUTLINE
-	var bg := UITokens.SURFACE_ENAMEL if is_highlighted else UITokens.SURFACE_IRON
-	var sb := UITokens.make_panel_style(bg, border, 3 if is_highlighted else 2, 4, 16, 12)
-	add_theme_stylebox_override("normal", sb)
-	add_theme_stylebox_override("hover", UITokens.make_panel_style(UITokens.SURFACE_ENAMEL, UITokens.ACCENT_LANTERN_GLOW, 3, 4, 16, 12))
-	add_theme_stylebox_override("focus", UITokens.make_panel_style(UITokens.SURFACE_ENAMEL, UITokens.ACCENT_LANTERN, 3, 4, 16, 12))
-	add_theme_stylebox_override("pressed", UITokens.make_panel_style(UITokens.SURFACE_OBSIDIAN, UITokens.ACCENT_LANTERN_GLOW, 3, 4, 16, 12))
-
-
-func _on_hover() -> void:
-	boon_hovered.emit(self)
-
-
-func _on_pressed() -> void:
-	boon_selected.emit(self)
+	pivot_offset = size * 0.5
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween().set_parallel()
+	_tween.tween_property(self, ^"scale", Vector2.ONE * (1.04 if is_highlighted else 0.97), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, ^"modulate", Color.WHITE if is_highlighted else Color(0.78, 0.78, 0.76), 0.16)
+	z_index = 1 if is_highlighted else 0

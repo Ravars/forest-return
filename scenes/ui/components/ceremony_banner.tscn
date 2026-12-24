@@ -1,27 +1,55 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/components/ceremony_banner.gd" id="1_banner"]
+[ext_resource type="Script" path="res://scripts/ui/components/ceremony_banner.gd" id="r1"]
 
-[node name="CeremonyBanner" type="PanelContainer"]
-custom_minimum_size = Vector2(680, 92)
-layout_mode = 2
-script = ExtResource("1_banner")
+[sub_resource type="Gradient" id="s1"]
+offsets = PackedFloat32Array(0.25, 1)
+colors = PackedColorArray(0.03, 0.035, 0.02, 0.86, 0.03, 0.035, 0.02, 0)
 
-[node name="VBox" type="VBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 4
+[sub_resource type="GradientTexture2D" id="s2"]
+gradient = SubResource("s1")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="CeremonyBanner" type="Control"]
+custom_minimum_size = Vector2(600, 200)
+mouse_filter = 2
+script = ExtResource("r1")
+
+[node name="Stroke" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("s2")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 alignment = 1
+theme_override_constants/separation = -4
+mouse_filter = 2
 
-[node name="TitleLabel" type="Label" parent="VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 42
-text = "R E A B S O R B E D"
+[node name="Title" type="Label" parent="Column"]
+text = "Reabsorbed"
+theme_type_variation = &"TitleLabel"
 horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 14
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)
 
-[node name="SubtitleLabel" type="Label" parent="VBox"]
-visible = false
-layout_mode = 2
-theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
-theme_override_font_sizes/font_size = 14
-text = "THE LAST TREE RECLAIMS YOUR VESSEL"
+[node name="Subtitle" type="Label" parent="Column"]
+text = ""
+theme_type_variation = &"BodyLabel"
 horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)

@@ -1,6 +1,6 @@
 class_name CurrencyCounter
 extends HBoxContainer
-## Right-aligned tabular currency readout (Scrap / Seeds) with live cost delta preview.
+## Scrap or seeds: how much there is, and what would be left after the trade being looked at.
 
 @export var icon_texture: Texture2D:
 	set(v):
@@ -8,20 +8,21 @@ extends HBoxContainer
 		_refresh()
 @export var amount: int = 0:
 	set(v):
-		amount = max(v, 0)
+		if v > amount:
+			_pop()
+		amount = maxi(v, 0)
 		_refresh()
 @export var accent_color: Color = UITokens.ACCENT_SCRAP:
 	set(v):
 		accent_color = v
 		_refresh()
-@export var currency_name: String = "SCRAP"
 
 @onready var _delta_label: Label = $DeltaLabel
 @onready var _amount_label: Label = $AmountLabel
 @onready var _icon: TextureRect = $Icon
 
 var _preview_cost: int = 0
-var _has_preview: bool = false
+var _pop_tween: Tween = null
 
 
 func _ready() -> void:
@@ -29,30 +30,29 @@ func _ready() -> void:
 
 
 func set_preview_cost(cost: int) -> void:
-	_has_preview = cost > 0
 	_preview_cost = cost
 	_refresh()
 
 
 func clear_preview() -> void:
-	_has_preview = false
-	_preview_cost = 0
-	_refresh()
+	set_preview_cost(0)
+
+
+func _pop() -> void:
+	if not is_node_ready() or not is_inside_tree() or (_pop_tween != null and _pop_tween.is_running()):
+		return
+	_icon.pivot_offset = _icon.size * 0.5
+	_pop_tween = create_tween()
+	_pop_tween.tween_property(_icon, ^"scale", Vector2.ONE * 1.3, 0.07)
+	_pop_tween.tween_property(_icon, ^"scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _refresh() -> void:
 	if not is_node_ready():
 		return
-
 	_icon.texture = icon_texture
 	_amount_label.text = str(amount)
-	_amount_label.add_theme_color_override("font_color", UITokens.TEXT_PRIMARY)
-
-	if _has_preview:
-		var remaining := amount - _preview_cost
-		var affordable := remaining >= 0
-		_delta_label.visible = true
-		_delta_label.text = "→ %d" % remaining if affordable else "(-%d)" % abs(remaining)
-		_delta_label.add_theme_color_override("font_color", accent_color if affordable else UITokens.ACCENT_DANGER_HP)
-	else:
-		_delta_label.visible = false
+	var left := amount - _preview_cost
+	_delta_label.visible = _preview_cost > 0
+	_delta_label.text = "%d →" % left if left >= 0 else "%d short" % -left
+	_delta_label.add_theme_color_override(&"font_color", accent_color if left >= 0 else UITokens.ACCENT_DANGER_GLOW)

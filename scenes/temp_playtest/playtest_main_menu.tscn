@@ -1,229 +1,315 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/temp_playtest/playtest_main_menu.gd" id="1_menu"]
-[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="r1"]
+[ext_resource type="Script" path="res://scripts/temp_playtest/playtest_main_menu.gd" id="r2"]
+[ext_resource type="Texture2D" path="res://assets/ui/title_back.png" id="r3"]
+[ext_resource type="Texture2D" path="res://assets/ui/title_heroes.png" id="r4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/form_select_button.tscn" id="r5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/settings_panel.tscn" id="r6"]
+
+[sub_resource type="Gradient" id="s1"]
+offsets = PackedFloat32Array(0.12, 0.62)
+colors = PackedColorArray(0.03, 0.035, 0.02, 0.88, 0.03, 0.035, 0.02, 0)
+
+[sub_resource type="GradientTexture2D" id="s2"]
+gradient = SubResource("s1")
 
 [node name="PlaytestMainMenu" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme = ExtResource("2_theme")
-script = ExtResource("1_menu")
-
-[node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.11, 0.105, 0.09, 1)
+theme = ExtResource("r1")
+script = ExtResource("r2")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Behind" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 96
-theme_override_constants/margin_top = 64
-theme_override_constants/margin_right = 96
-theme_override_constants/margin_bottom = 64
+mouse_filter = 2
+color = Color(0.078, 0.082, 0.059, 1)
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
-layout_mode = 2
-theme_override_constants/separation = 32
+[node name="Back" type="TextureRect" parent="."]
+texture = ExtResource("r3")
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -24.0
+offset_right = 40.0
+offset_bottom = 24.0
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
 
-[node name="Header" type="VBoxContainer" parent="Margin/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 6
+[node name="Spores" type="CPUParticles2D" parent="."]
+position = Vector2(1100, 1120)
 
-[node name="Title" type="Label" parent="Margin/VBox/Header"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
-theme_override_font_sizes/font_size = 54
-text = "FOREST RETURN"
-horizontal_alignment = 1
+[node name="Heroes" type="TextureRect" parent="."]
+texture = ExtResource("r4")
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -24.0
+offset_right = 40.0
+offset_bottom = 24.0
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
 
-[node name="Subtitle" type="Label" parent="Margin/VBox/Header"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.72, 0.65, 1)
-theme_override_font_sizes/font_size = 20
-text = "PLAYTEST BUILD  ·  FLOOR 1: THE TRASHBIN  ·  FLOOR 2: HYDROPONICS LABS  ·  FLOOR 3: CONSERVATORY"
-horizontal_alignment = 1
+[node name="Shade" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("s2")
 
-[node name="ContentRow" type="HBoxContainer" parent="Margin/VBox"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 36
-
-[node name="ActionsPanel" type="PanelContainer" parent="Margin/VBox/ContentRow"]
-custom_minimum_size = Vector2(460, 0)
-layout_mode = 2
-
-[node name="Margin" type="MarginContainer" parent="Margin/VBox/ContentRow/ActionsPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
-
-[node name="VBox" type="VBoxContainer" parent="Margin/VBox/ContentRow/ActionsPanel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 6
+[node name="Side" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+offset_left = 96.0
+offset_top = 60.0
+offset_right = 860.0
+offset_bottom = -60.0
 alignment = 1
+theme_override_constants/separation = 0
+mouse_filter = 2
 
-[node name="MenuLabel" type="Label" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
-theme_override_font_sizes/font_size = 24
-text = "START PLAYTEST"
-horizontal_alignment = 1
+[node name="Title" type="Label" parent="Side"]
+text = "Forest Return"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 132
+theme_override_constants/outline_size = 16
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)
 
-[node name="CoopModeLabel" type="Label" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.66, 0.94, 0.88, 1)
-theme_override_font_sizes/font_size = 14
-text = "MODE: 1P SOLO"
-horizontal_alignment = 1
+[node name="Tagline" type="Label" parent="Side"]
+text = "Take the scrapyard back, one root at a time."
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 28
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)
+
+[node name="Gap" type="Control" parent="Side"]
+custom_minimum_size = Vector2(0, 44)
+mouse_filter = 2
+
+[node name="BtnPlayBase" type="Button" parent="Side"]
+text = "Play"
+theme_type_variation = &"MenuButton2"
+alignment = 0
+unique_name_in_owner = true
+
+[node name="BtnCoopSetup" type="Button" parent="Side"]
+text = "Play together"
+theme_type_variation = &"MenuButton2"
+alignment = 0
+unique_name_in_owner = true
+
+[node name="BtnControls" type="Button" parent="Side"]
+text = "How to play"
+theme_type_variation = &"MenuButton2"
+alignment = 0
+unique_name_in_owner = true
+
+[node name="BtnSettings" type="Button" parent="Side"]
+text = "Settings"
+theme_type_variation = &"MenuButton2"
+alignment = 0
+unique_name_in_owner = true
+
+[node name="BtnPlaytest" type="Button" parent="Side"]
+text = "Playtest"
+theme_type_variation = &"MenuButton2"
+alignment = 0
+unique_name_in_owner = true
+
+[node name="BtnQuit" type="Button" parent="Side"]
+text = "Quit"
+theme_type_variation = &"MenuButton2"
+alignment = 0
+unique_name_in_owner = true
+
+[node name="BtnForm" parent="." instance=ExtResource("r5")]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -456.0
+offset_top = -164.0
+offset_right = -56.0
+offset_bottom = -56.0
+unique_name_in_owner = true
+
+[node name="CoopModeLabel" type="Label" parent="."]
+text = ""
+theme_type_variation = &"MicroLabel"
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -756.0
+offset_top = -204.0
+offset_right = -60.0
+offset_bottom = -172.0
+horizontal_alignment = 2
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.055, 0.059, 0.039, 0.92)
+theme_override_colors/font_color = Color(0.957, 0.933, 0.863, 1)
+unique_name_in_owner = true
+
+[node name="ControlsPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -976.0
+offset_top = -250.0
+offset_right = -56.0
+offset_bottom = 190.0
+grow_horizontal = 0
+grow_vertical = 2
+visible = false
+unique_name_in_owner = true
+
+[node name="Column" type="VBoxContainer" parent="ControlsPanel"]
+theme_override_constants/separation = 16
+mouse_filter = 2
+
+[node name="Head" type="Label" parent="ControlsPanel/Column"]
+text = "How to play"
+theme_type_variation = &"HeadingLabel"
+
+[node name="Goal" type="Label" parent="ControlsPanel/Column"]
+text = "Break every robot in a room and its doors open. The sign on a door shows the reward behind it. Smash crates for scrap, and plant containers for seeds. After five rooms, the boss."
+theme_type_variation = &"BodyLabel"
 autowrap_mode = 3
 
-[node name="BtnCoopSetup" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "LOCAL CO-OP SETUP  (1P / 2P)"
+[node name="ControlsHeader" type="Label" parent="ControlsPanel/Column"]
+text = ""
+theme_type_variation = &"NameLabel"
+unique_name_in_owner = true
 
-[node name="BtnPlayBase" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "PLAY  (MOTHER TREE BASE)"
+[node name="Keys" type="GridContainer" parent="ControlsPanel/Column"]
+columns = 2
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 14
+mouse_filter = 2
+unique_name_in_owner = true
 
-[node name="BtnPlay" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "FLOOR 1 RUN  (DIRECT)"
+[node name="PlaytestPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -876.0
+offset_top = -330.0
+offset_right = -56.0
+offset_bottom = 200.0
+grow_horizontal = 0
+grow_vertical = 2
+visible = false
+unique_name_in_owner = true
 
-[node name="BtnPlayFloor2" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "PLAY  (FLOOR 2: HYDROPONICS)"
-
-[node name="BtnPlayFloor3" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "PLAY  (FLOOR 3: CONSERVATORY)"
-
-[node name="BtnBoss" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "FLOOR 1 BOSS  (THE HARVESTER)"
-
-[node name="BtnBossFloor2" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "FLOOR 2 BOSS  (CONDUIT-CENTIPEDE)"
-
-[node name="BtnBossFloor3" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "FLOOR 3 BOSS  (SOVEREIGN GLASSHOUSE)"
-
-[node name="BtnTestArena" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "ENEMY TEST ARENA"
-
-[node name="BtnAudioLab" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "AUDIO TEST LAB  (ALL 195)"
-
-[node name="Spacer" type="Control" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-
-[node name="BtnQuit" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "QUIT"
-
-[node name="Note" type="Label" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.63, 0.58, 1)
-theme_override_font_sizes/font_size = 14
-text = "Note: The Mask slot on the HUD is a placeholder in this build."
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="TutorialPanel" type="PanelContainer" parent="Margin/VBox/ContentRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Margin" type="MarginContainer" parent="Margin/VBox/ContentRow/TutorialPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 10
-
-[node name="VBox" type="VBoxContainer" parent="Margin/VBox/ContentRow/TutorialPanel/Margin"]
-layout_mode = 2
+[node name="Column" type="VBoxContainer" parent="PlaytestPanel"]
 theme_override_constants/separation = 16
+mouse_filter = 2
 
-[node name="GoalHeader" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.301961, 1, 0.2, 1)
-theme_override_font_sizes/font_size = 24
-text = "HOW TO PLAY"
+[node name="Head" type="Label" parent="PlaytestPanel/Column"]
+text = "Playtest"
+theme_type_variation = &"HeadingLabel"
 
-[node name="GoalBody" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "• Defeat all waves in 5 random Floor 1 rooms to unlock the Boss Arena (The Harvester), then board the elevator to Floor 2! Its boss guards the lift to Floor 3.
-• Walk into an unlocked exit door (beacons turn GREEN) to advance to the next room.
-• Break enemy mechanics with Heavy hits: shatter Mulch-Spitter glass domes, crack rolling Scrap-Isopod shells, and bait Weed-Wacker charges into walls!"
-autowrap_mode = 2
+[node name="Note" type="Label" parent="PlaytestPanel/Column"]
+text = "Jump straight to any part of the game. In a room, F1 opens the dev tools and F2 the powers."
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
 
-[node name="ControlsHeader" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 1, 0.941176, 1)
-theme_override_font_sizes/font_size = 24
-text = "CONTROLS  (THE TANK — STRONG FORM)"
+[node name="Grid" type="GridContainer" parent="PlaytestPanel/Column"]
+columns = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+mouse_filter = 2
 
-[node name="ControlsBody" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "• [W A S D] or [Arrow Keys]  —  Move
-• [Left Click] or [J]  —  3-Hit Maul Combo (Cleave → Reverse → Earthshatter)
-• [Hold Right Click] or [K]  —  Charged Heavy: Timber-Breaker (Super Armor & Armor/Glass Break)
-• [Space] or [Shift]  —  Root-Step Dash (i-frames; press LMB during dash for Uppercut)
-• [Q] or [E]  —  Seismic Root-Slam (360° AoE Special with Super Armor)"
-autowrap_mode = 2
+[node name="BtnPlay" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Floor 1 · The Trashbin"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
 
-[node name="DevHeader" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
-theme_override_font_sizes/font_size = 24
-text = "DEV TOOLS  (PLAYTEST TESTING MENU)"
+[node name="BtnBoss" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Boss · The Harvester"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
 
-[node name="DevBody" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "• Press [F1] or [~] (Backquote) at any time in-game to open/close the Dev Tools panel.
-• Available actions: Restart Level, Win Level, Lose Level, Heal Player, Kill Player, Kill All Enemies, Kill Boss, Reroll Current Room (same #), Next Room / Boss (5-room rule), Jump to Floor 1 Boss, and Jump to Floor 2, Floor 3 or their bosses."
-autowrap_mode = 2
+[node name="BtnPlayFloor2" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Floor 2 · Hydroponics Labs"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
+[node name="BtnBossFloor2" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Boss · Conduit-Centipede"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
+[node name="BtnPlayFloor3" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Floor 3 · The Conservatory"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
+[node name="BtnBossFloor3" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Boss · Sovereign Glasshouse"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
+[node name="BtnTestArena" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Enemy test arena"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
+[node name="BtnPowerArena" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Power test arena"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
+[node name="BtnAudioLab" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Audio test lab"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
+[node name="SettingsPanel" parent="." instance=ExtResource("r6")]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -676.0
+offset_top = -330.0
+offset_right = -56.0
+offset_bottom = 200.0
+grow_horizontal = 0
+grow_vertical = 2
+visible = false
+unique_name_in_owner = true

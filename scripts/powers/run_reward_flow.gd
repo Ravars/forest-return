@@ -4,6 +4,7 @@ extends Node
 ## GameUIController creates one per scene. A pod left behind follows the players into the next room.
 
 signal reward_finished(reward_id: StringName)
+signal screen_toggled(open: bool)
 
 const SCREEN_SCENE := preload("res://scenes/ui/screens/boon_liberation_screen.tscn")
 const POD_DISTANCE := 2.8
@@ -128,6 +129,7 @@ func _open_screen() -> void:
 		screen.visible = false
 		add_child(screen)
 	screen.visible = true
+	screen_toggled.emit(true)
 	if not get_tree().paused:
 		get_tree().paused = true
 		_paused_by_us = true
@@ -135,6 +137,7 @@ func _open_screen() -> void:
 
 func _close_screen() -> void:
 	screen.visible = false
+	screen_toggled.emit(false)
 	if _paused_by_us:
 		get_tree().paused = false
 		_paused_by_us = false

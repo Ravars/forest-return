@@ -1,99 +1,85 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/coop_disconnect_overlay.gd" id="1_disc"]
-[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/ui/coop_disconnect_overlay.gd" id="r1"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="r2"]
 
 [node name="CoopDisconnectOverlay" type="CanvasLayer"]
 layer = 60
-script = ExtResource("1_disc")
+script = ExtResource("r1")
 
 [node name="Root" type="Control" parent="."]
-visible = false
-layout_mode = 3
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme = ExtResource("2_theme")
+theme = ExtResource("r2")
+visible = false
 
 [node name="Dimmer" type="ColorRect" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.04, 0.04, 0.04, 0.78)
+color = Color(0.039, 0.043, 0.027, 0.82)
 
 [node name="Center" type="CenterContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Root/Center"]
-custom_minimum_size = Vector2(600, 0)
-layout_mode = 2
+custom_minimum_size = Vector2(760, 0)
 
 [node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 18
+mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 18
+mouse_filter = 2
 
 [node name="TitleLabel" type="Label" parent="Root/Center/Panel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.164706, 0.372549, 1)
-theme_override_font_sizes/font_size = 26
-text = "PLAYER 2 CONTROLLER DISCONNECTED"
+text = "Controller lost"
+theme_type_variation = &"HeadingLabel"
 horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1.000, 0.541, 0.459, 1)
 
 [node name="DetailLabel" type="Label" parent="Root/Center/Panel/Margin/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "Reconnect the controller or choose a fallback device below."
+text = ""
+theme_type_variation = &"BodyLabel"
 horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="ReassignRow" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
+mouse_filter = 2
 
 [node name="JoyOption" type="OptionButton" parent="Root/Center/Panel/Margin/VBox/ReassignRow"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
+custom_minimum_size = Vector2(0, 58)
 size_flags_horizontal = 3
+clip_text = true
 
 [node name="BtnAssignJoy" type="Button" parent="Root/Center/Panel/Margin/VBox/ReassignRow"]
-custom_minimum_size = Vector2(150, 40)
-layout_mode = 2
-text = "Assign Joypad"
+text = "Use this one"
+custom_minimum_size = Vector2(190, 58)
 
 [node name="ActionRow" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
+mouse_filter = 2
 
 [node name="BtnUseKeyboard" type="Button" parent="Root/Center/Panel/Margin/VBox/ActionRow"]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
+text = "Use the keyboard"
+custom_minimum_size = Vector2(0, 66)
 size_flags_horizontal = 3
-text = "Switch to Keyboard + Mouse"
 
 [node name="BtnDropP2" type="Button" parent="Root/Center/Panel/Margin/VBox/ActionRow"]
-custom_minimum_size = Vector2(0, 42)
-layout_mode = 2
+text = "Go on alone"
+custom_minimum_size = Vector2(0, 66)
 size_flags_horizontal = 3
-text = "Drop P2 & Continue Solo"
 
 [node name="BtnResumeAnyway" type="Button" parent="Root/Center/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 38)
-layout_mode = 2
-text = "Dismiss & Resume"
+text = "Close and resume"
+custom_minimum_size = Vector2(0, 58)

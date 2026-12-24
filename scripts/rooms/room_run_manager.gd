@@ -294,6 +294,7 @@ func _on_wave_enemy_spawned(enemy: EnemyBase) -> void:
 
 ## Only enemies of the waves carry scrap, so summoned ones cannot be farmed.
 func _on_enemy_died(enemy: EnemyBase) -> void:
+	RunStats.kills += 1
 	var found := RunPowers.find_scrap(scrap_worth(enemy))
 	if is_instance_valid(current_room_instance):
 		PickupDrop.spawn(current_room_instance, enemy.global_position, found)
@@ -332,6 +333,7 @@ func _unlock_room_doors() -> void:
 		door.set_unlocked(true)
 	_roll_door_rewards()
 
+	RunStats.rooms += 1
 	room_cleared.emit(current_room_index)
 
 

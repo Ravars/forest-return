@@ -1,81 +1,106 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/components/boon_choice_card.gd" id="1_boon_card"]
+[ext_resource type="Script" path="res://scripts/ui/components/boon_choice_card.gd" id="r1"]
+
+[sub_resource type="Gradient" id="s1"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="s2"]
+gradient = SubResource("s1")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="BoonChoiceCard" type="Button"]
-custom_minimum_size = Vector2(560, 118)
-layout_mode = 2
-focus_mode = 2
-alignment = 0
-script = ExtResource("1_boon_card")
+theme_type_variation = &"CardButton"
+custom_minimum_size = Vector2(400, 560)
+script = ExtResource("r1")
 
-[node name="Row" type="HBoxContainer" parent="."]
+[node name="Column" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = 12.0
-offset_right = -16.0
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="IconFrame" type="Panel" parent="Row"]
-custom_minimum_size = Vector2(78, 78)
-layout_mode = 2
-size_flags_vertical = 4
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+theme_override_constants/separation = 10
 mouse_filter = 2
 
-[node name="Icon" type="TextureRect" parent="Row/IconFrame"]
+[node name="Art" type="Panel" parent="Column"]
+custom_minimum_size = Vector2(0, 190)
+mouse_filter = 2
+clip_contents = true
+
+[node name="Glow" type="TextureRect" parent="Column/Art"]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 2
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -130.0
+offset_top = -100.0
+offset_right = 130.0
+offset_bottom = 100.0
 mouse_filter = 2
 expand_mode = 1
+texture = SubResource("s2")
+
+[node name="Icon" type="TextureRect" parent="Column/Art"]
+expand_mode = 1
 stretch_mode = 5
-
-[node name="TextCol" type="VBoxContainer" parent="Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -74.0
+offset_top = -74.0
+offset_right = 74.0
+offset_bottom = 74.0
 
-[node name="TopRow" type="HBoxContainer" parent="Row/TextCol"]
-layout_mode = 2
+[node name="Rarity" type="Label" parent="Column"]
+text = "SPROUT · LEVEL 1"
+theme_type_variation = &"MicroLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Column"]
+text = "Thornskin"
+theme_type_variation = &"HeadingLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 38
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Column"]
+text = ""
+theme_type_variation = &"BodyLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+size_flags_vertical = 3
+
+[node name="Stat" type="Label" parent="Column"]
+text = ""
+theme_type_variation = &"BoldLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 20
+
+[node name="Keyword" type="PanelContainer" parent="Column"]
+theme_type_variation = &"InsetPanel"
 mouse_filter = 2
 
-[node name="TitleLabel" type="Label" parent="Row/TextCol/TopRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 21
-text = "SAP-SURGE SLAM"
-
-[node name="RarityLabel" type="Label" parent="Row/TextCol/TopRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "CANOPY"
-horizontal_alignment = 2
-
-[node name="DescLabel" type="Label" parent="Row/TextCol"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.941176, 0.917647, 0.839216, 1)
-theme_override_font_sizes/font_size = 16
-text = "Root-Slam leaves glowing moss."
-autowrap_mode = 2
-
-[node name="StatLabel" type="Label" parent="Row/TextCol"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.301961, 1, 0.745098, 1)
-theme_override_font_sizes/font_size = 15
-text = "▸ +35% Armor / Glass Break"
+[node name="Text" type="RichTextLabel" parent="Column/Keyword"]
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+mouse_filter = 2

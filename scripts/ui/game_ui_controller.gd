@@ -1,10 +1,7 @@
 class_name GameUIController
 extends Node
-## Reusable gameplay UI bridge connecting HudScreen and ReabsorbedSummaryScreen
-## to PlayerTank, RoomRunManager, and HarvesterBossArenaController.
-## Live-binds implemented systems (HP, boss HP, cooldowns, dash pips, room code,
-## door/elevator prompts, and death summary) while keeping unimplemented UI elements
-## (the mask) visible as dummy placeholders.
+## The UI of every playable scene: binds the HUD, the pause menu, the rewards, the rats and the summary
+## to the players, the room manager and the boss arenas.
 
 signal play_again_requested(target_scene_path: String)
 signal return_to_tree_requested(target_scene_path: String)
@@ -28,7 +25,7 @@ const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 @onready var death_screen: ReabsorbedSummaryScreen = $ReabsorbedSummaryScreen
 @onready var dev_tools: DevToolsOverlay = $DevToolsOverlay
 @onready var mobile_controls: MobileControlsOverlay = $MobileControlsOverlay
-@onready var temp_config_menu: TempConfigMenu = $TempConfigMenu
+@onready var pause_menu: PauseMenu = $PauseMenu
 
 var rewards: RunRewardFlow = null
 var rat_services: RatServiceFlow = null
@@ -42,11 +39,13 @@ var _room_manager: RoomRunManager = null
 var _boss_arena: HarvesterBossArenaController = null
 var _centipede_arena: ConduitCentipedeArenaController = null
 var _sovereign_arena: SovereignGlasshouseArenaController = null
-var _last_attacker_name: String = "THE TRASHBIN"
+var _last_attacker_name: String = "The Trashbin"
+var _last_attacker_id: String = ""
 var _damage_by_source: Dictionary = {}
 
 
 func _ready() -> void:
+	GameSettings.load_once()
 	hud.show_backdrop_preview = false
 	hud.show_run_money()
 	hud.hide_boss()
@@ -56,6 +55,9 @@ func _ready() -> void:
 	rewards = RunRewardFlow.new()
 	rewards.name = "RunRewardFlow"
 	add_child(rewards)
+	rewards.screen_toggled.connect(func(open: bool) -> void:
+		hud.visible = not open
+		mobile_controls.set_suppressed(open))
 	rat_services = RatServiceFlow.new()
 	rat_services.name = "RatServiceFlow"
 	add_child(rat_services)
@@ -79,12 +81,23 @@ func _ready() -> void:
 		mobile_controls.touch_mode_changed.connect(_on_touch_mode_changed)
 		if dev_tools != null and not mobile_controls.dev_tools_toggled.is_connected(dev_tools.toggle):
 			mobile_controls.dev_tools_toggled.connect(dev_tools.toggle)
-	if temp_config_menu != null:
-		temp_config_menu.bind_mobile_controls(mobile_controls)
-		if not hud.config_button_pressed.is_connected(temp_config_menu.toggle_menu):
-			hud.config_button_pressed.connect(temp_config_menu.toggle_menu)
+	pause_menu.settings.bind_touch_controls(mobile_controls)
+	pause_menu.may_open = func() -> bool: return not death_screen.visible
+	pause_menu.leave_requested.connect(_on_return_to_tree_pressed)
+	pause_menu.main_menu_requested.connect(_on_main_menu_pressed)
+	hud.pause_pressed.connect(pause_menu.toggle_menu)
 
 	call_deferred(&"_bind_scene_systems")
+
+
+## Time in the hub or in a menu is not part of the run.
+func _process(delta: float) -> void:
+	if (_room_manager != null or _is_boss_scene()) and not death_screen.visible:
+		RunStats.seconds += delta
+
+
+func _is_boss_scene() -> bool:
+	return _boss_arena != null or _centipede_arena != null or _sovereign_arena != null
 
 
 func _bind_scene_systems() -> void:
@@ -136,6 +149,8 @@ func _bind_scene_systems() -> void:
 
 	if _room_manager == null:
 		rewards.respawn_unclaimed()
+	# In the hub there is no run to give up.
+	pause_menu.show_leave(_room_manager != null or _is_boss_scene())
 
 	if _boss_arena != null:
 		hud.set_room_code("FL-01 · BOSS")
@@ -190,8 +205,17 @@ func _resolve_node(path: NodePath, fallback_group: StringName) -> Node:
 func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: Node3D) -> void:
 	hud.set_room_code(_get_room_code(room_index))
 	hud.hide_boss()
+	hud.banner.dismiss()
 	hud.set_context_prompt("", "", false)
+	var in_run := _room_manager.room_pool != null and _room_manager.room_pool.room_code.is_empty()
+	hud.set_room_progress(room_index, _room_manager.get_rooms_before_boss() if in_run else 0)
+	if in_run and room_index == 1:
+		_announce_floor(_room_manager.get_floor_code())
 	rewards.respawn_unclaimed()
+
+
+func _announce_floor(code: String) -> void:
+	hud.banner.announce(HudScreen.FLOOR_NAMES.get(code, code), "Floor %d" % code.right(2).to_int(), UITokens.TEXT_PRIMARY, 1.6)
 
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
@@ -208,18 +232,20 @@ func _get_room_code(room_index: int) -> String:
 
 
 func _on_room_cleared(_room_index: int) -> void:
+	hud.banner.announce("Room Cleared", "", UITokens.ACCENT_VITAL_HP, 0.9)
 	if _room_manager != null and _room_manager.room_reward != &"":
 		rewards.add_reward(_room_manager.room_reward)
 	if _room_manager != null and _room_manager.is_final_room_before_boss():
 		hud.set_context_prompt("MOVE", _room_manager.room_pool.final_exit_prompt, true)
 	elif _room_manager != null and _room_manager.has_hideout_door_offered():
-		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR (GOLD = RAT HIDEOUT)", true)
+		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR · GOLD LEADS TO THE RATS", true)
 	else:
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
 
 
 func _on_hideout_entered(_room_instance: Node3D) -> void:
 	rat_services.start_visit()
+	hud.banner.dismiss()
 	var floor_code := _room_manager.get_floor_code() if _room_manager != null else "FL-01"
 	hud.set_room_code("%s · RAT HIDEOUT" % floor_code)
 	hud.hide_boss()
@@ -259,7 +285,8 @@ func _on_boss_fight_started(boss: HarvesterBoss) -> void:
 	if boss == null:
 		return
 	hud.set_room_code("FL-01 · BOSS")
-	hud.bind_boss("THE HARVESTER · FURNACE-MECH", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.frenzy_hp_ratio], ["FURNACE OPEN", "MELTDOWN"])
+	hud.bind_boss("The Harvester", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.frenzy_hp_ratio], ["Furnace open", "Meltdown"], "harvester")
+	hud.banner.announce("The Harvester", "Furnace-mech of the Trashbin", UITokens.ACCENT_LANTERN_GLOW)
 	hud.set_context_prompt("", "", false)
 
 
@@ -275,10 +302,16 @@ func _on_centipede_boss_started(boss: ConduitCentipedeBoss) -> void:
 		return
 	hud.set_room_code("FL-02 · BOSS")
 	hud.bind_centipede(boss)
+	hud.banner.announce("The Conduit-Centipede", "It lives in the pipes", UITokens.ACCENT_LANTERN_GLOW)
 	hud.set_context_prompt("", "", false)
 
 
+## Every boss ends here.
 func _give_boss_scrap(boss: Node3D) -> void:
+	RunStats.bosses += 1
+	RunStats.kills += 1
+	hud.hide_boss()
+	hud.banner.announce("Freed", "The plant inside can breathe again", UITokens.ACCENT_VITAL_HP, 2.0)
 	var found := RunPowers.find_scrap(BOSS_SCRAP)
 	if is_instance_valid(boss):
 		PickupDrop.spawn(get_parent(), boss.global_position, found)
@@ -293,6 +326,7 @@ func _on_sovereign_boss_started(boss: SovereignGlasshouseBoss) -> void:
 	if boss == null:
 		return
 	hud.bind_sovereign(boss)
+	hud.banner.announce("The Sovereign Glasshouse", "Keeper of every caged flower", UITokens.ACCENT_LANTERN_GLOW)
 	hud.set_context_prompt("", "", false)
 
 
@@ -302,24 +336,28 @@ func _on_sovereign_boss_completed(boss: SovereignGlasshouseBoss) -> void:
 
 
 func _on_player_damaged(amount: float, hit_data: HitData) -> void:
-	var attacker := "THE TRASHBIN"
+	var attacker := "The Trashbin"
+	_last_attacker_id = ""
 	if hit_data != null and hit_data.source != null and is_instance_valid(hit_data.source):
 		if hit_data.source is EnemyBase and (hit_data.source as EnemyBase).stats != null:
-			attacker = (hit_data.source as EnemyBase).stats.display_name.to_upper()
+			attacker = (hit_data.source as EnemyBase).stats.display_name
 		else:
-			attacker = String(hit_data.source.name).to_upper()
+			attacker = String(hit_data.source.name).capitalize()
+		# Portraits are named after the folder of the scene.
+		_last_attacker_id = hit_data.source.scene_file_path.get_base_dir().get_file()
 	_last_attacker_name = attacker
 	_damage_by_source[attacker] = float(_damage_by_source.get(attacker, 0.0)) + amount
 
 
 func _on_player_died() -> void:
 	if not _are_all_players_dead():
-		hud.set_context_prompt("CO-OP", "TEAMMATE DOWNED · CLEAR ROOM TO REVIVE", true)
+		hud.set_context_prompt("", "YOUR PARTNER IS DOWN · CLEAR THE ROOM TO REVIVE THEM", true)
 		return
 	if mobile_controls != null:
 		mobile_controls.set_suppressed(true)
 	var nemesis_dmg := int(round(float(_damage_by_source.get(_last_attacker_name, 0.0))))
-	death_screen.set_nemesis(_last_attacker_name, nemesis_dmg)
+	death_screen.set_nemesis(_last_attacker_name, nemesis_dmg, _last_attacker_id)
+	hud.visible = false
 	death_screen.visible = true
 
 

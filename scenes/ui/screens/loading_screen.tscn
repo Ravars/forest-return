@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/loading_screen.gd" id="r1"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="r2"]
+[ext_resource type="Texture2D" path="res://assets/ui/title_back.png" id="r3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/glass_gauge.tscn" id="r4"]
+
+[node name="LoadingScreen" type="CanvasLayer"]
+layer = 100
+visible = false
+script = ExtResource("r1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("r2")
+
+[node name="Behind" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.078, 0.082, 0.059, 1)
+
+[node name="Back" type="TextureRect" parent="Root"]
+texture = ExtResource("r3")
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -24.0
+offset_right = 40.0
+offset_bottom = 24.0
+expand_mode = 1
+stretch_mode = 6
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.039, 0.043, 0.027, 0.84)
+
+[node name="Column" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -130.0
+offset_bottom = 130.0
+alignment = 1
+theme_override_constants/separation = 16
+mouse_filter = 2
+
+[node name="Place" type="Label" parent="Root/Column"]
+text = "Forest Return"
+theme_type_variation = &"TitleLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bar" parent="Root/Column" instance=ExtResource("r4")]
+custom_minimum_size = Vector2(560, 30)
+size_flags_horizontal = 4
+trail = false
+current_value = 0.0
+show_numeric_text = false
+enable_low_danger_shift = false
+
+[node name="Message" type="Label" parent="Root/Column"]
+text = "LOADING"
+theme_type_variation = &"MicroLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tip" type="Label" parent="Root"]
+text = ""
+theme_type_variation = &"BodyLabel"
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -130.0
+offset_bottom = -80.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 24

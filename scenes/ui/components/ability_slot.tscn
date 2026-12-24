@@ -1,67 +1,73 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/components/ability_slot.gd" id="1_ability"]
+[ext_resource type="Script" path="res://scripts/ui/components/ability_slot.gd" id="r1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/key_cap.tscn" id="r2"]
 
 [node name="AbilitySlot" type="Control"]
-custom_minimum_size = Vector2(64, 72)
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("1_ability")
+custom_minimum_size = Vector2(76, 100)
+mouse_filter = 2
+script = ExtResource("r1")
 
-[node name="Frame" type="Panel" parent="."]
+[node name="Leaf" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = -1
+offset_top = 8.0
+offset_right = 76.0
+offset_bottom = 84.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Leaf"]
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+
+[node name="Shade" type="Control" parent="Leaf"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+clip_contents = true
+
+[node name="Timer" type="Label" parent="Leaf"]
+text = ""
+theme_type_variation = &"NumberLabel"
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 12.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Icon" type="TextureRect" parent="Frame"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -18.0
-offset_top = -22.0
-offset_right = 18.0
-offset_bottom = 10.0
-grow_horizontal = 2
-grow_vertical = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="StateLabel" type="Label" parent="Frame"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -19.0
-offset_bottom = -2.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_font_sizes/font_size = 11
-text = "RDY"
 horizontal_alignment = 1
 vertical_alignment = 1
+theme_override_font_sizes/font_size = 30
+mouse_filter = 2
 
-[node name="KeyBadge" type="PanelContainer" parent="."]
+[node name="Buds" type="Control" parent="."]
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = -1
+offset_right = 76.0
+offset_bottom = 16.0
+mouse_filter = 2
+
+[node name="Key" parent="." instance=ExtResource("r2")]
+layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -22.0
-offset_right = 22.0
-offset_bottom = 20.0
+offset_left = -16.0
+offset_top = 70.0
+offset_right = 16.0
+offset_bottom = 98.0
 grow_horizontal = 2
-
-[node name="KeyLabel" type="Label" parent="KeyBadge"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
-theme_override_font_sizes/font_size = 11
-text = "Q"
-horizontal_alignment = 1
-vertical_alignment = 1
+grow_vertical = 1

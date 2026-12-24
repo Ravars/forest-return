@@ -1,157 +1,194 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/screens/rat_trade_screen.gd" id="1_trade_screen"]
-[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="2_theme"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/trade_offering_card.tscn" id="3_offering"]
-[ext_resource type="PackedScene" path="res://scenes/ui/components/currency_counter.tscn" id="4_currency"]
+[ext_resource type="Script" path="res://scripts/ui/screens/rat_trade_screen.gd" id="r1"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="r2"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/trader.png" id="r3"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_heartwood.svg" id="r4"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_scrap.svg" id="r5"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_seed.svg" id="r6"]
+
+[sub_resource type="Gradient" id="s1"]
+offsets = PackedFloat32Array(0.35, 1)
+colors = PackedColorArray(0.03, 0.03, 0.02, 0.8, 0.03, 0.03, 0.02, 0.1)
+
+[sub_resource type="GradientTexture2D" id="s2"]
+gradient = SubResource("s1")
 
 [node name="RatTradeScreen" type="CanvasLayer"]
-script = ExtResource("1_trade_screen")
-
-[node name="HubBackdrop" type="ColorRect" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.18, 0.13, 0.08, 1)
+layer = 45
+process_mode = 3
+script = ExtResource("r1")
 
 [node name="Root" type="Control" parent="."]
-layout_mode = 3
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme = ExtResource("2_theme")
+theme = ExtResource("r2")
+
+[node name="Dimmer" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("s2")
 
 [node name="LeftBanner" type="PanelContainer" parent="Root"]
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = -1
 anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = 32.0
-offset_right = 660.0
-offset_bottom = -32.0
-grow_vertical = 2
+offset_left = 40.0
+offset_top = 36.0
+offset_right = 940.0
+offset_bottom = -36.0
 
-[node name="BannerVBox" type="VBoxContainer" parent="Root/LeftBanner"]
-layout_mode = 2
-theme_override_constants/separation = 18
+[node name="Column" type="VBoxContainer" parent="Root/LeftBanner"]
+theme_override_constants/separation = 16
+mouse_filter = 2
 
-[node name="TabRow" type="HBoxContainer" parent="Root/LeftBanner/BannerVBox"]
-layout_mode = 2
-theme_override_constants/separation = 10
+[node name="Header" type="HBoxContainer" parent="Root/LeftBanner/Column"]
+theme_override_constants/separation = 22
+mouse_filter = 2
 
-[node name="BlacksmithTab" type="Button" parent="Root/LeftBanner/BannerVBox/TabRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "FORGE-01 · BLACKSMITH"
+[node name="Portrait" type="Panel" parent="Root/LeftBanner/Column/Header"]
+theme_type_variation = &"PortraitFrame"
+mouse_filter = 2
+custom_minimum_size = Vector2(168, 168)
 
-[node name="ShamanTab" type="Button" parent="Root/LeftBanner/BannerVBox/TabRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "MASKS · SHAMAN RAT"
-
-[node name="OfferingsRow" type="HBoxContainer" parent="Root/LeftBanner/BannerVBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Offering0" parent="Root/LeftBanner/BannerVBox/OfferingsRow" instance=ExtResource("3_offering")]
-layout_mode = 2
-
-[node name="Offering1" parent="Root/LeftBanner/BannerVBox/OfferingsRow" instance=ExtResource("3_offering")]
-layout_mode = 2
-
-[node name="Offering2" parent="Root/LeftBanner/BannerVBox/OfferingsRow" instance=ExtResource("3_offering")]
-layout_mode = 2
-
-[node name="DetailPanel" type="PanelContainer" parent="Root/LeftBanner/BannerVBox"]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="DetailVBox" type="VBoxContainer" parent="Root/LeftBanner/BannerVBox/DetailPanel"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="DetailTitle" type="Label" parent="Root/LeftBanner/BannerVBox/DetailPanel/DetailVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 1)
-theme_override_font_sizes/font_size = 26
-text = "GRANITE CAPS"
-
-[node name="DetailSubtitle" type="Label" parent="Root/LeftBanner/BannerVBox/DetailPanel/DetailVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
-theme_override_font_sizes/font_size = 13
-text = "ROOTBOUND MAUL UPGRADE"
-
-[node name="DetailEffects" type="Label" parent="Root/LeftBanner/BannerVBox/DetailPanel/DetailVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.301961, 1, 0.745098, 1)
-theme_override_font_sizes/font_size = 17
-text = "▸ +25% Heavy Impact Damage"
-autowrap_mode = 2
-
-[node name="DetailFlavor" type="Label" parent="Root/LeftBanner/BannerVBox/DetailPanel/DetailVBox"]
-layout_mode = 2
-size_flags_vertical = 10
-theme_override_colors/font_color = Color(0.709804, 0.690196, 0.607843, 1)
-theme_override_font_sizes/font_size = 15
-text = "\"Heavier stone means fewer swings before the bolts fly.\""
-autowrap_mode = 2
-
-[node name="ActionRow" type="HBoxContainer" parent="Root/LeftBanner/BannerVBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="BuyButton" type="Button" parent="Root/LeftBanner/BannerVBox/ActionRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "[A] FORGE UPGRADE"
-
-[node name="BackButton" type="Button" parent="Root/LeftBanner/BannerVBox/ActionRow"]
-custom_minimum_size = Vector2(140, 0)
-layout_mode = 2
-text = "[B] BACK"
-
-[node name="HubHint" type="Label" parent="Root"]
+[node name="Image" type="TextureRect" parent="Root/LeftBanner/Column/Header/Portrait"]
+texture = ExtResource("r3")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
 layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -460.0
-offset_top = -30.0
-offset_right = -60.0
-offset_bottom = 30.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.909804, 0.607843, 0.235294, 0.45)
-theme_override_font_sizes/font_size = 18
-text = "LANTERN-LIT RAT SOCIETY HUB
-(3D scene remains open here)"
-horizontal_alignment = 1
-
-[node name="BottomRight" type="VBoxContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
+anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -280.0
-offset_top = -124.0
-offset_right = -40.0
-offset_bottom = -32.0
-grow_horizontal = 0
-grow_vertical = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+
+[node name="Words" type="VBoxContainer" parent="Root/LeftBanner/Column/Header"]
+size_flags_horizontal = 3
+alignment = 1
 theme_override_constants/separation = 6
-alignment = 2
+mouse_filter = 2
 
-[node name="ScrapCounter" parent="Root/BottomRight" instance=ExtResource("4_currency")]
-layout_mode = 2
+[node name="Heading" type="Label" parent="Root/LeftBanner/Column/Header/Words"]
+text = "Trader Rat"
+theme_type_variation = &"HeadingLabel"
 
-[node name="SeedCounter" parent="Root/BottomRight" instance=ExtResource("4_currency")]
-layout_mode = 2
+[node name="Speech" type="PanelContainer" parent="Root/LeftBanner/Column/Header/Words"]
+theme_type_variation = &"Parchment"
+mouse_filter = 2
+
+[node name="Line" type="Label" parent="Root/LeftBanner/Column/Header/Words/Speech"]
+text = ""
+theme_type_variation = &"BodyLabel"
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.165, 0.141, 0.094, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+
+[node name="Purse" type="HBoxContainer" parent="Root/LeftBanner/Column"]
+theme_override_constants/separation = 10
+mouse_filter = 2
+
+[node name="HeartIcon" type="TextureRect" parent="Root/LeftBanner/Column/Purse"]
+texture = ExtResource("r4")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+custom_minimum_size = Vector2(34, 34)
+
+[node name="Health" type="Label" parent="Root/LeftBanner/Column/Purse"]
+text = "100 / 100"
+theme_type_variation = &"BoldLabel"
+theme_override_font_sizes/font_size = 24
+custom_minimum_size = Vector2(120, 0)
+
+[node name="ScrapIcon" type="TextureRect" parent="Root/LeftBanner/Column/Purse"]
+texture = ExtResource("r5")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+custom_minimum_size = Vector2(34, 34)
+
+[node name="Scrap" type="Label" parent="Root/LeftBanner/Column/Purse"]
+text = "0"
+theme_type_variation = &"BoldLabel"
+theme_override_font_sizes/font_size = 24
+custom_minimum_size = Vector2(70, 0)
+
+[node name="SeedIcon" type="TextureRect" parent="Root/LeftBanner/Column/Purse"]
+texture = ExtResource("r6")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+custom_minimum_size = Vector2(34, 34)
+
+[node name="Seeds" type="Label" parent="Root/LeftBanner/Column/Purse"]
+text = "0"
+theme_type_variation = &"BoldLabel"
+theme_override_font_sizes/font_size = 24
+
+[node name="Cards" type="GridContainer" parent="Root/LeftBanner/Column"]
+columns = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+mouse_filter = 2
+
+[node name="Detail" type="PanelContainer" parent="Root/LeftBanner/Column"]
+theme_type_variation = &"InsetPanel"
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Root/LeftBanner/Column/Detail"]
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Root/LeftBanner/Column/Detail/Column"]
+text = ""
+theme_type_variation = &"NameLabel"
+
+[node name="Subtitle" type="Label" parent="Root/LeftBanner/Column/Detail/Column"]
+text = ""
+theme_type_variation = &"MicroLabel"
+
+[node name="Effects" type="Label" parent="Root/LeftBanner/Column/Detail/Column"]
+text = ""
+theme_type_variation = &"BodyLabel"
+autowrap_mode = 3
+
+[node name="Flavor" type="Label" parent="Root/LeftBanner/Column/Detail/Column"]
+text = ""
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 19
+
+[node name="Actions" type="HBoxContainer" parent="Root/LeftBanner/Column"]
+theme_override_constants/separation = 16
+mouse_filter = 2
+
+[node name="Buy" type="Button" parent="Root/LeftBanner/Column/Actions"]
+text = "Buy"
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(0, 60)
+size_flags_horizontal = 3
+focus_mode = 0
+
+[node name="Leave" type="Button" parent="Root/LeftBanner/Column/Actions"]
+text = "Leave"
+custom_minimum_size = Vector2(220, 60)
+focus_mode = 0
+
+[node name="Fade" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+visible = false
+color = Color(0.071, 0.047, 0.024, 1)

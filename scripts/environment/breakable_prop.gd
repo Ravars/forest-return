@@ -104,7 +104,7 @@ func shatter(by: Node3D = null) -> void:
 func _free_the_plant() -> void:
 	if not SEEDS.has(kind):
 		return
-	RunPowers.seeds += SEEDS[kind]
+	RunPowers.find_seeds(SEEDS[kind])
 	PickupDrop.spawn(get_parent(), global_position, SEEDS[kind], PickupDrop.Look.SEED)
 	var sprout := _model.find_child("Sprout", true, false) as Node3D
 	if sprout == null:

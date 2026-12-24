@@ -52,7 +52,7 @@ func _run_tests() -> void:
 	var killer := (load("res://scenes/enemies/compactor/compactor.tscn") as PackedScene).instantiate() as CompactorEnemy
 	run_root.current_room_instance.add_child(killer)
 	await _step_physics(1)
-	var expected_killer_name := killer.stats.display_name.to_upper()
+	var expected_killer_name := killer.stats.display_name
 	tank.hurtbox.receive_hit(HitData.create(9999.0, HitData.HitStrength.HEAVY, 6.0, Vector3.BACK, killer))
 	await _step_physics(2)
 	_assert(ui.death_screen.visible, "ReabsorbedSummaryScreen shows when player dies")

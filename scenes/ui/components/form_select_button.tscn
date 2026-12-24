@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/components/form_select_button.gd" id="r1"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/tank.png" id="r2"]
+
+[node name="FormSelectButton" type="Button"]
+theme_type_variation = &"CardButton"
+custom_minimum_size = Vector2(400, 108)
+script = ExtResource("r1")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 6.0
+offset_right = -14.0
+offset_bottom = -6.0
+theme_override_constants/separation = 16
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Row"]
+texture = ExtResource("r2")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+custom_minimum_size = Vector2(92, 92)
+
+[node name="Text" type="VBoxContainer" parent="Row"]
+alignment = 1
+theme_override_constants/separation = -2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Row/Text"]
+text = "The Tank"
+theme_type_variation = &"NameLabel"
+
+[node name="Role" type="Label" parent="Row/Text"]
+text = ""
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 18

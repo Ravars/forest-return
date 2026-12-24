@@ -1,22 +1,22 @@
 class_name PromptPill
 extends PanelContainer
-## Dark riveted contextual action prompt pill (e.g. "[E] FREE PLANT", "[A] CHOOSE").
+## Key caps and what they do: [E] [Attack] Shop. "MOVE" is an arrow instead of a key.
+
+const CAP := preload("res://scenes/ui/components/key_cap.tscn")
 
 @export var key_text: String = "E":
 	set(v):
-		key_text = v
-		_refresh()
+		if key_text != v:
+			key_text = v
+			_refresh()
 @export var action_text: String = "FREE PLANT":
 	set(v):
-		action_text = v
-		_refresh()
-@export var accent_color: Color = UITokens.ACCENT_LANTERN:
-	set(v):
-		accent_color = v
-		_refresh()
+		if action_text != v:
+			action_text = v
+			_refresh()
 
-@onready var _key_badge: Label = $HBox/KeyBadge
-@onready var _action_label: Label = $HBox/ActionLabel
+@onready var _keys: HBoxContainer = $Row/Keys
+@onready var _action: Label = $Row/Action
 
 
 func _ready() -> void:
@@ -26,7 +26,18 @@ func _ready() -> void:
 func _refresh() -> void:
 	if not is_node_ready():
 		return
-	add_theme_stylebox_override("panel", UITokens.make_panel_style(UITokens.SURFACE_OBSIDIAN, UITokens.INK_OUTLINE, 2, 4, 14, 6))
-	_key_badge.text = "[%s]" % key_text
-	_key_badge.add_theme_color_override("font_color", accent_color)
-	_action_label.text = action_text
+	for child in _keys.get_children():
+		_keys.remove_child(child)
+		child.queue_free()
+	if key_text == "MOVE":
+		var arrow := Label.new()
+		arrow.text = "→"
+		arrow.theme_type_variation = &"NumberLabel"
+		arrow.add_theme_color_override(&"font_color", UITokens.ACCENT_LANTERN_GLOW)
+		_keys.add_child(arrow)
+	elif key_text != "":
+		for key in key_text.split(" / "):
+			var cap := CAP.instantiate()
+			(cap.get_node(^"Label") as Label).text = key
+			_keys.add_child(cap)
+	_action.text = action_text

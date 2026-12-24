@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/components/boon_socket.tscn" id="r1"]
+
+[node name="PowerRow" type="HBoxContainer"]
+theme_override_constants/separation = 16
+mouse_filter = 2
+
+[node name="Socket" parent="." instance=ExtResource("r1")]
+
+[node name="Text" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 0
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Text"]
+text = "Thornskin"
+theme_type_variation = &"BoldLabel"
+
+[node name="About" type="Label" parent="Text"]
+text = ""
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 19

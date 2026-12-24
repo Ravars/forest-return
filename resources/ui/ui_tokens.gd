@@ -4,17 +4,17 @@ extends RefCounted
 ## Matches forest-return/DESIGN.md and EnemyArtAndCombatBible.md color/material rules.
 
 # Core Surfaces & Ink Outlines
-const INK_OUTLINE := Color("#141210")
+const INK_OUTLINE := Color("#0E0F0A")
 const INK_SEAM := Color("#1B1E1A")
-const SURFACE_OBSIDIAN := Color(0.102, 0.114, 0.098, 0.92) # #1A1D19
-const SURFACE_IRON := Color("#2B2E29")
-const SURFACE_ENAMEL := Color("#3A3D34")
+const SURFACE_OBSIDIAN := Color(0.086, 0.092, 0.066, 0.94)
+const SURFACE_IRON := Color("#2C2D23")
+const SURFACE_ENAMEL := Color("#414232")
 const SURFACE_PARCHMENT := Color("#D8CEB6")
 const SURFACE_PARCHMENT_INK := Color("#1E1B16")
 
-const TEXT_PRIMARY := Color("#F0EAD6")
-const TEXT_SECONDARY := Color("#B5B09B")
-const TEXT_DISABLED := Color("#666458")
+const TEXT_PRIMARY := Color("#F4EEDC")
+const TEXT_SECONDARY := Color("#BDB9A0")
+const TEXT_DISABLED := Color("#7F7C68")
 
 # Semantic & Currency Accents
 const ACCENT_LANTERN := Color("#E89B3C")
@@ -23,7 +23,7 @@ const ACCENT_SCRAP := Color("#C88A2E")
 const ACCENT_SCRAP_GLOW := Color("#E8A848")
 const ACCENT_SEED := Color("#4DFFBE")
 const ACCENT_SEED_GLOW := Color("#A6FFE0")
-const ACCENT_VITAL_HP := Color("#4DFF33")
+const ACCENT_VITAL_HP := Color("#7ED63A")
 const ACCENT_VITAL_HP_GLOW := Color("#B8FF9E")
 const ACCENT_SPIRIT_CYAN := Color("#66FFF0")
 const ACCENT_MASK_EYE := Color("#D9FF26")
@@ -60,6 +60,12 @@ const RARITY_DATA := {
 	Rarity.SYMBIOSIS: {"label": "SYMBIOSIS", "color": Color("#4DFFBE"), "border": Color("#E5B526")},
 	Rarity.BLIGHT: {"label": "BLIGHT", "color": Color("#FF2A5F"), "border": Color("#8F1414")},
 }
+
+# Fonts: names and titles, reading, small stencilled labels
+const FONT_TITLE := preload("res://resources/ui/fonts/title.tres")
+const FONT_TEXT := preload("res://resources/ui/fonts/text.tres")
+const FONT_BOLD := preload("res://resources/ui/fonts/bold.tres")
+const FONT_LABEL := preload("res://resources/ui/fonts/label.tres")
 
 # Spacing Grid (8px base unit)
 const SPACE_MICRO := 4
@@ -100,6 +106,7 @@ static func get_floor_accent(floor_theme: int) -> Color:
 			return ACCENT_BRASS
 
 
+## The leaf-cut plate in any colour. `border_color` becomes the thin rim inside the ink edge.
 static func make_panel_style(
 	bg_color: Color = SURFACE_IRON,
 	border_color: Color = INK_OUTLINE,
@@ -107,17 +114,20 @@ static func make_panel_style(
 	corner_radius: int = 4,
 	pad_x: int = SPACE_STD,
 	pad_y: int = SPACE_INNER
-) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg_color
-	sb.border_color = border_color
-	sb.set_border_width_all(border_width)
-	sb.set_corner_radius_all(corner_radius)
-	sb.content_margin_left = pad_x
-	sb.content_margin_right = pad_x
-	sb.content_margin_top = pad_y
-	sb.content_margin_bottom = pad_y
-	return sb
+) -> InkPlate:
+	var plate := InkPlate.new()
+	plate.fill_top = Color(bg_color.lightened(0.05), bg_color.a)
+	plate.fill_bottom = Color(bg_color.darkened(0.32), bg_color.a)
+	plate.rim = border_color
+	plate.rim_width = maxf(border_width - 1.0, 1.0)
+	plate.edge_width = 2.0 if border_width < 3 else 3.0
+	plate.leaf = 10.0 + corner_radius * 2.0
+	plate.nick = 5.0
+	plate.content_margin_left = pad_x
+	plate.content_margin_right = pad_x
+	plate.content_margin_top = pad_y
+	plate.content_margin_bottom = pad_y
+	return plate
 
 
 static func make_bar_style(
@@ -134,5 +144,12 @@ static func make_bar_style(
 	return sb
 
 
-static func make_parchment_style(pad_x: int = 20, pad_y: int = 16) -> StyleBoxFlat:
-	return make_panel_style(SURFACE_PARCHMENT, INK_OUTLINE, 3, 3, pad_x, pad_y)
+## Picture of a character: "tank", "rose", "trader", or the name of an enemy's scene. Null when there is none.
+static func portrait(id: String) -> Texture2D:
+	var path := "res://assets/ui/portraits/%s.png" % id
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+## Names are written "Like This" in the title font.
+static func as_name(text: String) -> String:
+	return text.to_lower().capitalize() if text == text.to_upper() else text

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+
+[node name="KeyCap" type="PanelContainer"]
+custom_minimum_size = Vector2(32, 30)
+mouse_filter = 2
+theme_type_variation = &"KeyCap"
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="."]
+text = "E"
+theme_type_variation = &"KeyLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2

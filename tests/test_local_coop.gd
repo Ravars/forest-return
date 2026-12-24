@@ -95,7 +95,7 @@ func _run_tests() -> void:
 	var menu := MENU_SCENE.instantiate() as PlaytestMainMenu
 	root.add_child(menu)
 	await process_frame
-	var btn_coop := menu.get_node_or_null("Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnCoopSetup") as Button
+	var btn_coop := menu.get_node_or_null("%BtnCoopSetup") as Button
 	_assert(btn_coop != null, "PlaytestMainMenu has BtnCoopSetup button")
 	menu.queue_free()
 	await process_frame

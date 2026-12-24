@@ -28,6 +28,7 @@ static func start_new_run() -> void:
 	unclaimed.clear()
 	scrap = 0
 	seeds = 0
+	RunStats.clear()
 	if not keep_between_runs:
 		clear_all()
 
@@ -101,7 +102,13 @@ static func charm_bonus(player_index: int, id: StringName) -> float:
 static func find_scrap(amount: int) -> int:
 	var found := roundi(amount * (1.0 + charm_bonus(0, RunCharms.MAGNET) + charm_bonus(1, RunCharms.MAGNET)))
 	scrap += found
+	RunStats.scrap_found += found
 	return found
+
+
+static func find_seeds(amount: int) -> void:
+	seeds += amount
+	RunStats.seeds_found += amount
 
 
 static func spend_scrap(amount: int) -> bool:

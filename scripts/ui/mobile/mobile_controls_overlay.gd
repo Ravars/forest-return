@@ -1,6 +1,6 @@
 class_name MobileControlsOverlay
 extends CanvasLayer
-## Android-only on-screen touch controls overlay using Kenney Mobile Controls (Style A).
+## Android-only on-screen touch controls, with the moves of whoever is played.
 ## Automatically hidden on non-Android platforms (Windows, Linux, macOS, Web) unless
 ## explicitly enabled via force_show_in_editor (in-editor) or set_forced_visible(true) (tests).
 
@@ -32,6 +32,7 @@ var _forced_visible: bool = false
 var _suppressed: bool = false
 var _attack_caption: String = ""
 var _combat_buttons: Array[TouchActionButton] = []
+var _special_total: float = 0.0
 var _controls_scale: float = DEFAULT_CONTROLS_SCALE
 var _base_left_zone: Rect2
 var _base_right_zone: Rect2
@@ -66,6 +67,10 @@ func _notification(what: int) -> void:
 func _process(_delta: float) -> void:
 	if not visible or not is_instance_valid(_player) or _player.input_controller == null:
 		return
+	var left := _player._special_cooldown_remaining
+	_special_total = maxf(_special_total, left) if left > 0.0 else 0.0
+	btn_special.waiting = left / _special_total if left > 0.0 else 0.0
+	btn_dash.waiting = 1.0 if _player.get_dash_pips().x == 0 else 0.0
 	btn_attack.set_caption(TALK_CAPTION if _player.input_controller.interact_ready else _attack_caption)
 
 
@@ -196,6 +201,10 @@ func set_suppressed(suppressed: bool) -> void:
 
 func bind_player(player: PlayerTank) -> void:
 	_player = player
+	if player != null and is_node_ready():
+		var is_rose := player.stats.form_id == PlayerForms.ROSE
+		btn_attack.set_icon(preload("res://assets/ui/icon_rapier.svg") if is_rose else preload("res://assets/ui/icon_hammer.svg"))
+		btn_special.set_icon(HudScreen.ICON_PETALS if is_rose else HudScreen.ICON_SLAM)
 	_sync_player_touch_state()
 
 

@@ -26,9 +26,10 @@ echo === Packaging Forest Return builds for itch.io ===
 echo Output folder: "%OUT_DIR%"
 echo.
 
-call :slim_web
+call :check_web
 if errorlevel 1 (
-    echo [ERROR] The web build was not packaged: itch.io would refuse to run it.
+    echo [ERROR] Web build not packaged: index.pck is above the 200 MB itch.io allows.
+    echo         Turn on the Smaller Textures plugin, or lower its limits, and export again.
 ) else (
     call :zip_platform "web"     "forest-return-web.zip"
 )
@@ -49,14 +50,13 @@ if /I not "%~1"=="--no-pause" (
 exit /b 0
 
 
-:slim_web
-REM itch.io refuses browser games holding a file above 200 MB, so big textures are halved in the web build only.
+:check_web
+REM itch.io refuses browser games holding a file above 200 MB. The Smaller Textures plugin (addons\smaller_textures)
+REM keeps the export below that; it must be on in Project Settings ^> Plugins.
 if not exist "%BUILDS_DIR%\web\index.pck" exit /b 0
-set "GODOT_EXE=godot"
-where godot >nul 2>nul || set "GODOT_EXE=C:\Programas\Godot\godot.exe"
-echo [SLIM] web
-"%GODOT_EXE%" --headless --path "%ROOT_DIR%." --script res://tools/slim_web_pack.gd -- "%BUILDS_DIR%\web"
-exit /b %ERRORLEVEL%
+for %%F in ("%BUILDS_DIR%\web\index.pck") do if %%~zF GTR 209715200 exit /b 1
+exit /b 0
+
 
 :zip_platform
 set "PLAT=%~1"

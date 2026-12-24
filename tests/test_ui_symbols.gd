@@ -14,6 +14,12 @@ func _run() -> void:
 	_scan("res://scripts", fonts, missing)
 	_scan("res://scenes", fonts, missing)
 	_scan("res://resources", fonts, missing)
+	# The UI has its own fonts; each must reach the symbols on its own or through its fallbacks.
+	for font: Font in [UITokens.FONT_TITLE, UITokens.FONT_TEXT, UITokens.FONT_BOLD, UITokens.FONT_LABEL]:
+		var with_fallbacks: Array[Font] = [font]
+		with_fallbacks.append_array(font.fallbacks)
+		for folder: String in ["res://scripts/ui", "res://scripts/powers", "res://scripts/rooms", "res://scripts/temp_playtest", "res://scenes/ui", "res://scenes/temp_playtest", "res://resources/powers"]:
+			_scan(folder, with_fallbacks, missing)
 	for symbol: String in missing:
 		print("  [FAIL] %s (U+%04X) is in no shipped font: %s. Add it to tools/make_symbol_font.py" % [symbol, symbol.unicode_at(0), missing[symbol]])
 	print("UI SYMBOLS: %s" % ("ALL PASSED" if missing.is_empty() else "%d MISSING" % missing.size()))

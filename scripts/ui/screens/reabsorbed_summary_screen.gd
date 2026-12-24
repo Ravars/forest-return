@@ -1,91 +1,94 @@
 class_name ReabsorbedSummaryScreen
 extends CanvasLayer
-## Translated Death & Run Summary screen (from Stitch mockup `reabsorbed-summary`).
-## Combines Hades ceremony banner + Curse of the Dead Gods tilted Nemesis killer card & ledger,
-## with touch- and mouse-friendly Play Again, Return to Base, and Main Menu buttons.
+## After a fall: who did it, what the run achieved, and what was grown along the way.
 
 signal play_again_pressed
 signal return_to_tree_pressed
 signal main_menu_pressed
-signal inspect_manual_pressed
 
-@onready var _banner: CeremonyBanner = $Root/TopCenter/Banner
-@onready var _nemesis_card: PanelContainer = $Root/SummaryRow/NemesisCard
-@onready var _nemesis_icon: TextureRect = $Root/SummaryRow/NemesisCard/VBox/Icon
-@onready var _nemesis_name: Label = $Root/SummaryRow/NemesisCard/VBox/EnemyName
-@onready var _nemesis_dmg: Label = $Root/SummaryRow/NemesisCard/VBox/DamageLabel
-@onready var _ledger_panel: PanelContainer = $Root/SummaryRow/LedgerPanel
-@onready var _build_panel: PanelContainer = $Root/SummaryRow/BuildPanel
-@onready var _boon_grid: GridContainer = $Root/SummaryRow/BuildPanel/VBox/BoonGrid
-@onready var btn_play_again: Button = $Root/BottomBar/BtnPlayAgain
-@onready var btn_return_to_tree: Button = $Root/BottomBar/BtnReturnToTree
-@onready var btn_main_menu: Button = $Root/BottomBar/BtnMainMenu
-
-const ICON_SKULL := preload("res://assets/ui/icon_skull_nemesis.svg")
-const ICON_PLANT := preload("res://assets/ui/icon_plant_core.svg")
-const ICON_DASH := preload("res://assets/ui/icon_dash.svg")
-const ICON_HAMMER := preload("res://assets/ui/icon_hammer.svg")
-const ICON_MASK := preload("res://assets/ui/icon_mask.svg")
+@onready var _banner: CeremonyBanner = $Root/Banner
+@onready var _panels: Array[Control] = [$Root/Row/Killer, $Root/Row/Ledger, $Root/Row/Build]
+@onready var _nemesis_icon: TextureRect = $Root/Row/Killer/Column/Portrait
+@onready var _nemesis_name: Label = $Root/Row/Killer/Column/Name
+@onready var _nemesis_dmg: Label = $Root/Row/Killer/Column/Damage
+@onready var _rows: GridContainer = $Root/Row/Ledger/Column/Rows
+@onready var _powers: VBoxContainer = $Root/Row/Build/Column/Scroll/Powers
+@onready var _no_powers: Label = $Root/Row/Build/Column/Empty
+@onready var btn_play_again: Button = $Root/Buttons/PlayAgain
+@onready var btn_return_to_tree: Button = $Root/Buttons/ReturnToTree
+@onready var btn_main_menu: Button = $Root/Buttons/MainMenu
 
 
 func _ready() -> void:
-	layer = 40
-	_banner.banner_title = "R E A B S O R B E D"
-	_banner.subtitle = "THE LAST TREE RECLAIMS YOUR VESSEL"
-	_banner.accent_color = UITokens.ACCENT_RUST_GLOW
-
-	_nemesis_card.add_theme_stylebox_override("panel", UITokens.make_panel_style(Color(0.14, 0.08, 0.08, 0.95), UITokens.ACCENT_DANGER_HP, 3, 4, 20, 20))
-	_ledger_panel.add_theme_stylebox_override("panel", UITokens.make_panel_style(UITokens.SURFACE_IRON, UITokens.ACCENT_BRASS, 3, 4, 24, 22))
-	_build_panel.add_theme_stylebox_override("panel", UITokens.make_panel_style(UITokens.SURFACE_IRON, UITokens.INK_OUTLINE, 3, 4, 20, 20))
-
-	_nemesis_icon.texture = ICON_SKULL
-	_nemesis_name.text = "THE HARVESTER"
-	_nemesis_dmg.text = "DAMAGE TAKEN: 84"
-
-	btn_play_again.pressed.connect(_on_play_again_button_pressed)
-	btn_return_to_tree.pressed.connect(_on_return_to_tree_button_pressed)
-	btn_main_menu.pressed.connect(_on_main_menu_button_pressed)
-
-	var sockets := _boon_grid.get_children()
-	if sockets.size() >= 4:
-		(sockets[0] as BoonSocket).configure(ICON_HAMMER, UITokens.Rarity.CANOPY, 2, true)
-		(sockets[1] as BoonSocket).configure(ICON_DASH, UITokens.Rarity.BLOOM, 1, true)
-		(sockets[2] as BoonSocket).configure(ICON_PLANT, UITokens.Rarity.SPROUT, 1, true)
-		(sockets[3] as BoonSocket).configure(ICON_MASK, UITokens.Rarity.SYMBIOSIS, 0, true)
-
+	btn_play_again.pressed.connect(_answer.bind(play_again_pressed))
+	btn_return_to_tree.pressed.connect(_answer.bind(return_to_tree_pressed))
+	btn_main_menu.pressed.connect(_answer.bind(main_menu_pressed))
 	visibility_changed.connect(func() -> void:
 		if visible:
-			UIAudioHelper.play(self, UIAudioHelper.SFX_REABSORBED, -2.0)
-			if btn_play_again != null:
-				btn_play_again.grab_focus())
+			_open())
 
 
-func set_nemesis(enemy_name: String, damage_taken: int) -> void:
-	_nemesis_name.text = enemy_name
-	_nemesis_dmg.text = "DAMAGE TAKEN: %d" % damage_taken
+func set_nemesis(enemy_name: String, damage_taken: int, portrait_id: String = "") -> void:
+	_nemesis_name.text = UITokens.as_name(enemy_name)
+	_nemesis_dmg.text = "%d damage to you" % damage_taken
+	var picture := UITokens.portrait(portrait_id)
+	_nemesis_icon.texture = picture if picture != null else preload("res://assets/ui/icon_skull_nemesis.svg")
 
 
-func _on_play_again_button_pressed() -> void:
+func _open() -> void:
+	UIAudioHelper.play(self, UIAudioHelper.SFX_REABSORBED, -2.0)
+	_fill()
+	_banner.appear()
+	for i in _panels.size():
+		var panel := _panels[i]
+		panel.modulate.a = 0.0
+		var tween := create_tween()
+		tween.tween_interval(0.35 + 0.14 * i)
+		tween.tween_property(panel, ^"modulate:a", 1.0, 0.3)
+	btn_play_again.grab_focus()
+
+
+func _fill() -> void:
+	for child in _rows.get_children() + _powers.get_children():
+		child.queue_free()
+	for line: Array in [
+		[preload("res://assets/ui/icon_ui_clock.svg"), "Time", RunStats.time_text()],
+		[preload("res://assets/ui/icon_ui_door.svg"), "Rooms cleared", str(RunStats.rooms)],
+		[preload("res://assets/ui/icon_skull_nemesis.svg"), "Robots broken", str(RunStats.kills)],
+		[preload("res://assets/ui/icon_ui_crown.svg"), "Bosses beaten", str(RunStats.bosses)],
+		[preload("res://assets/ui/icon_scrap.svg"), "Scrap found", str(RunStats.scrap_found)],
+		[preload("res://assets/ui/icon_seed.svg"), "Seeds freed", str(RunStats.seeds_found)],
+	]:
+		var icon := TextureRect.new()
+		icon.texture = line[0]
+		icon.custom_minimum_size = Vector2(40, 40)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_rows.add_child(icon)
+		var what := Label.new()
+		what.text = line[1]
+		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_rows.add_child(what)
+		var value := Label.new()
+		value.text = line[2]
+		value.theme_type_variation = &"NumberLabel"
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_rows.add_child(value)
+	var players := CoopPlayerSpawner.get_all_players(self)
+	var count := 0
+	for player in players:
+		for entry in RunPowers.get_owned(player.player_index):
+			var power: PowerData = entry["power"]
+			var row := preload("res://scenes/ui/components/power_row.tscn").instantiate()
+			_powers.add_child(row)
+			(row.get_node(^"Socket") as BoonSocket).configure(power.icon, UITokens.Rarity.SYMBIOSIS if power.is_combined() else entry["level"] - 1, entry["level"])
+			(row.get_node(^"Text/Title") as Label).text = UITokens.as_name(power.title)
+			(row.get_node(^"Text/About") as Label).text = "Player %d" % (player.player_index + 1) if players.size() > 1 else "Level %d" % entry["level"]
+			count += 1
+	_no_powers.visible = count == 0
+	(_powers.get_parent() as Control).visible = count > 0
+
+
+func _answer(what: Signal) -> void:
 	UIAudioHelper.play(self, UIAudioHelper.SFX_CONFIRM, -2.5)
-	play_again_pressed.emit()
-
-
-func _on_return_to_tree_button_pressed() -> void:
-	UIAudioHelper.play(self, UIAudioHelper.SFX_CONFIRM, -2.5)
-	return_to_tree_pressed.emit()
-
-
-func _on_main_menu_button_pressed() -> void:
-	UIAudioHelper.play(self, UIAudioHelper.SFX_CONFIRM, -2.5)
-	main_menu_pressed.emit()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
-		return
-	if event.is_action_pressed("ui_accept"):
-		UIAudioHelper.play(self, UIAudioHelper.SFX_CONFIRM, -2.5)
-		return_to_tree_pressed.emit()
-	elif event.is_action_pressed("ui_focus_next"):
-		UIAudioHelper.play(self, UIAudioHelper.SFX_TAB, -3.5)
-		inspect_manual_pressed.emit()
+	what.emit()

@@ -1,23 +1,23 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/game_ui_controller.gd" id="1_ctrl"]
-[ext_resource type="PackedScene" path="res://scenes/ui/screens/hud_screen.tscn" id="2_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/screens/reabsorbed_summary_screen.tscn" id="3_death"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dev_tools_overlay.tscn" id="4_dev"]
-[ext_resource type="PackedScene" path="res://scenes/ui/mobile_controls_overlay.tscn" id="5_mobile"]
-[ext_resource type="PackedScene" path="res://scenes/ui/temp_config_menu.tscn" id="6_temp_cfg"]
+[ext_resource type="Script" path="res://scripts/ui/game_ui_controller.gd" id="r1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/hud_screen.tscn" id="r2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/reabsorbed_summary_screen.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dev_tools_overlay.tscn" id="r4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mobile_controls_overlay.tscn" id="r5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/pause_menu.tscn" id="r6"]
 
 [node name="GameUI" type="Node"]
-script = ExtResource("1_ctrl")
+script = ExtResource("r1")
 
-[node name="HudScreen" parent="." instance=ExtResource("2_hud")]
+[node name="HudScreen" parent="." instance=ExtResource("r2")]
 show_backdrop_preview = false
 
-[node name="ReabsorbedSummaryScreen" parent="." instance=ExtResource("3_death")]
+[node name="ReabsorbedSummaryScreen" parent="." instance=ExtResource("r3")]
 visible = false
 
-[node name="DevToolsOverlay" parent="." instance=ExtResource("4_dev")]
+[node name="DevToolsOverlay" parent="." instance=ExtResource("r4")]
 
-[node name="MobileControlsOverlay" parent="." instance=ExtResource("5_mobile")]
+[node name="MobileControlsOverlay" parent="." instance=ExtResource("r5")]
 
-[node name="TempConfigMenu" parent="." instance=ExtResource("6_temp_cfg")]
+[node name="PauseMenu" parent="." instance=ExtResource("r6")]

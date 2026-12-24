@@ -8,9 +8,9 @@ const ROSE := &"rose_fast"
 const ORDER: Array[StringName] = [TANK, ROSE]
 const INFO := {
 	TANK: {"scene": "res://scenes/player/tank/player_tank.tscn", "title": "THE TANK", "role": "STRONG FORM", "color": Color("#62E882"),
-		"controls": "• [W A S D] or [Arrow Keys]  —  Move\n• [Left Click] or [J]  —  3-Hit Maul Combo (Cleave → Reverse → Earthshatter)\n• [Hold Right Click] or [K]  —  Charged Heavy: Timber-Breaker (Super Armor & Armor/Glass Break)\n• [Space] or [Shift]  —  Root-Step Dash (i-frames; press LMB during dash for Uppercut)\n• [Q] or [E]  —  Seismic Root-Slam (360° AoE Special with Super Armor)"},
+		"controls": "• [W A S D] or [Arrow Keys]  —  Move\n• [Left Click] or [J]  —  Hammer: three swings, the last one shakes the ground\n• [Right Click] or [K]  —  Hold to charge a blow that breaks armor and glass. Nothing staggers you while you charge\n• [Space] or [Shift]  —  Dash through danger. Attack while dashing for an uppercut\n• [Q] or [E]  —  Root Slam: spikes hit everything around you"},
 	ROSE: {"scene": "res://scenes/player/rose/player_rose.tscn", "title": "THE BRIAR ROSE", "role": "FAST FORM", "color": Color("#FF9FBE"),
-		"controls": "• [W A S D] or [Arrow Keys]  —  Move\n• [Left Click] or [J]  —  4-Step Rapier Combo (Thrust → Cut → Flurry → Pirouette). Every hit plants a rosebud, up to 5\n• [Hold Right Click] or [K]  —  Rose Lance: fly through enemies and make their buds bloom. Release as the ring flashes for a PERFECT\n• [Space] or [Shift]  —  Petal-Step: 2 charges, passes through enemies (press LMB during dash for the Flèche). A perfect dodge returns a charge\n• [Q] or [E]  —  Petal Tempest: whirl while moving, throw projectiles back, then bloom every bud nearby"},
+		"controls": "• [W A S D] or [Arrow Keys]  —  Move\n• [Left Click] or [J]  —  Rapier: four quick steps. Every hit plants a rosebud on the enemy, up to five\n• [Right Click] or [K]  —  Hold, then fly through enemies and make their buds bloom. Let go as the ring flashes for a perfect strike\n• [Space] or [Shift]  —  Two dashes that pass through enemies. A perfect dodge gives one back\n• [Q] or [E]  —  Petal Tempest: whirl while moving, throw shots back, then bloom every bud nearby"},
 }
 
 ## Choice per player slot. Lives as long as the game runs.

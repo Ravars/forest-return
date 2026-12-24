@@ -10,11 +10,11 @@ signal deal_taken(rat: RatNpc, deal: RatDeal)
 const SCREEN_SCENE := preload("res://scenes/ui/screens/rat_trade_screen.tscn")
 const REACH := 2.6
 const INFO := {
-	RatNpc.Service.SHOP: {"title": "TRADER RAT", "prompt": "SHOP", "deals": RatDeal.SHOP, "button": "BUY",
+	RatNpc.Service.SHOP: {"title": "Trader Rat", "portrait": "trader", "prompt": "Shop", "deals": RatDeal.SHOP, "button": "Buy",
 		"line": "\"Scrap for goods, friend. No refunds, no names.\"", "empty": "\"You cleaned me out. Go on, shoo.\""},
-	RatNpc.Service.REST: {"title": "TEA KEEPER", "prompt": "REST", "deals": RatDeal.REST, "button": "CHOOSE",
+	RatNpc.Service.REST: {"title": "Tea Keeper", "portrait": "keeper", "prompt": "Rest", "deals": RatDeal.REST, "button": "Choose",
 		"line": "\"One cup each. Choose what goes in it.\"", "empty": "\"You've had yours. Go gently.\""},
-	RatNpc.Service.TRADE: {"title": "RAT ELDER", "prompt": "TRADE", "deals": RatDeal.TRADE, "button": "TRADE",
+	RatNpc.Service.TRADE: {"title": "Rat Elder", "portrait": "elder", "prompt": "Trade", "deals": RatDeal.TRADE, "button": "Trade",
 		"line": "\"Seeds, sap, a branch or two. Never scrap.\"", "empty": "\"Nothing left between us but goodbyes.\""},
 }
 
@@ -120,7 +120,7 @@ func open(rat: RatNpc, player: PlayerTank) -> void:
 	var info: Dictionary = INFO[rat.service]
 	var who := "  ·  PLAYER %d" % (player.player_index + 1) if CoopPlayerSpawner.get_all_players(self).size() > 1 else ""
 	UIAudioHelper.play(self, UIAudioHelper.SFX_TAB, -3.0)
-	screen.present(info["title"] + who, info["button"], touch)
+	screen.present(info["title"] + who, info["button"], touch, info["portrait"])
 	var taken: Array[RatDeal] = []
 	while true:
 		var deals := get_deals(rat, player)

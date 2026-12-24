@@ -173,7 +173,7 @@ func _test_reward_loop() -> void:
 	for _i in range(4):
 		await process_frame
 	_assert(not paused and not flow.is_choosing and RunPowers.get_owned(0).size() == 1, "Choosing gives one power and resumes the game")
-	_assert((ui.hud._boon_col.get_child(0) as BoonSocket).filled and not (ui.hud._boon_col.get_child(1) as BoonSocket).filled, "The HUD shows exactly that power")
+	_assert((ui.hud._boon_col.get_child(0) as BoonSocket).filled and ui.hud._boon_col.get_children().filter(func(s: Node) -> bool: return (s as Control).visible).size() == 1, "The HUD shows exactly that power")
 	_assert(RunPowers.unclaimed.is_empty(), "The pod is used up")
 
 	# The door decides the next reward; an unopened pod comes along.

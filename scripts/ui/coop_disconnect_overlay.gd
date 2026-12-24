@@ -5,7 +5,6 @@ extends CanvasLayer
 ## lets them reconnect, reassign another controller/keyboard, or drop P2 to Solo.
 
 @onready var _root: Control = $Root
-@onready var _panel: PanelContainer = $Root/Center/Panel
 @onready var _title_label: Label = $Root/Center/Panel/Margin/VBox/TitleLabel
 @onready var _detail_label: Label = $Root/Center/Panel/Margin/VBox/DetailLabel
 @onready var _joy_option: OptionButton = $Root/Center/Panel/Margin/VBox/ReassignRow/JoyOption
@@ -22,10 +21,6 @@ var _available_joy_ids: Array[int] = []
 func _ready() -> void:
 	layer = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_panel.add_theme_stylebox_override(
-		"panel",
-		UITokens.make_panel_style(Color(0.11, 0.09, 0.09, 0.97), Color("#FF2A5F"), 3, 8, 22, 18)
-	)
 	_root.visible = false
 
 	_btn_assign_joy.pressed.connect(_on_assign_joy_pressed)
@@ -50,8 +45,9 @@ func _on_player_device_disconnected(player_index: int, _device_id: int, device_n
 		_was_paused_before = get_tree().paused
 		get_tree().paused = true
 	_root.visible = true
-	_title_label.text = "PLAYER %d CONTROLLER DISCONNECTED" % (player_index + 1)
-	_detail_label.text = "Lost connection to %s.\nReconnect the controller or choose a fallback device below." % device_name
+	_btn_resume_anyway.grab_focus()
+	_title_label.text = "Player %d lost their controller" % (player_index + 1)
+	_detail_label.text = "%s is not answering. Connect it again, or pick something else to play with." % device_name
 	_refresh_available_joypads()
 
 
@@ -74,13 +70,13 @@ func _refresh_available_joypads() -> void:
 		if assigned == -1 or assigned == _disconnected_player:
 			var jid := int(info["id"])
 			_available_joy_ids.append(jid)
-			_joy_option.add_item("Joypad %d — %s" % [jid, String(info["name"])])
+			_joy_option.add_item("Controller %d · %s" % [jid, String(info["name"])])
 
 	var has_joy := not _available_joy_ids.is_empty()
 	_joy_option.disabled = not has_joy
 	_btn_assign_joy.disabled = not has_joy
 	if not has_joy:
-		_joy_option.add_item("(No unassigned controllers detected)")
+		_joy_option.add_item("No free controller found")
 
 	var other_idx := 1 - _disconnected_player
 	var kb_free: bool = not bool(csm.is_slot_using_keyboard(other_idx))

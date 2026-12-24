@@ -1,59 +1,36 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/components/boon_socket.gd" id="1_socket"]
+[ext_resource type="Script" path="res://scripts/ui/components/boon_socket.gd" id="r1"]
 
 [node name="BoonSocket" type="Control"]
-custom_minimum_size = Vector2(58, 58)
-layout_mode = 3
-anchors_preset = 0
-script = ExtResource("1_socket")
+custom_minimum_size = Vector2(60, 72)
+mouse_filter = 2
+script = ExtResource("r1")
 
-[node name="DiamondBG" type="Panel" parent="."]
+[node name="Leaf" type="Panel" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-grow_horizontal = 2
-grow_vertical = 2
-pivot_offset = Vector2(20, 20)
-rotation = 0.785398
+anchors_preset = -1
+offset_right = 60.0
+offset_bottom = 60.0
+mouse_filter = 2
 
-[node name="Icon" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -15.0
-offset_top = -15.0
-offset_right = 15.0
-offset_bottom = 15.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Icon" type="TextureRect" parent="Leaf"]
 expand_mode = 1
 stretch_mode = 5
-
-[node name="LevelBadge" type="Label" parent="."]
-visible = false
+mouse_filter = 2
 layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
+anchors_preset = -1
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = 6.0
-offset_top = -10.0
-offset_right = 56.0
-offset_bottom = 10.0
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.941176, 0.917647, 0.839216, 1)
-theme_override_font_sizes/font_size = 13
-text = "Lv.1"
-vertical_alignment = 1
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+
+[node name="Buds" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+offset_top = 54.0
+offset_right = 60.0
+offset_bottom = 70.0
+mouse_filter = 2

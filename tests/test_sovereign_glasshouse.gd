@@ -86,7 +86,7 @@ func _part_setup() -> void:
 		if not boss.anim_controller.has_clip(clip):
 			_assert(false, "Clip %s exists" % clip)
 	var ui := arena.get_node("GameUI") as GameUIController
-	_assert(ui.hud._boss_container.visible and ui.hud._boss_name_label.text.contains("SHIELDS 3/3"), "Boss bar shows the shields")
+	_assert(ui.hud._boss_container.visible and ui.hud._boss_note.text.contains("SHIELDS 3/3"), "Boss bar shows the shields")
 	_assert(ui.hud._room_label.text == "FL-03 · BOSS", "Room code (got %s)" % ui.hud._room_label.text)
 	_assert(boss.hatches.size() == 6 and not arena.exit_door.is_unlocked, "Six hatches, exit locked")
 	_assert(not boss.vfx._meshes[&"Sov_Bloom"].visible and boss.vfx._meshes[&"Sov_Glass"].visible, "The dome is whole")
@@ -168,7 +168,7 @@ func _part_shields() -> void:
 	_hit(100.0, true)
 	_assert(not boss.is_shield_intact(0) and _state() == &"Stagger", "Breaking a shield topples the boss (%s)" % _state())
 	_assert(is_equal_approx(boss.health.damage_multiplier, 1.08 * 1.5), "It takes more damage meanwhile (%.2f)" % boss.health.damage_multiplier)
-	_assert((arena.get_node("GameUI") as GameUIController).hud._boss_name_label.text.contains("2/3"), "The boss bar counts it")
+	_assert((arena.get_node("GameUI") as GameUIController).hud._boss_note.text.contains("2/3"), "The boss bar counts it")
 	await _step(150)
 	_assert(_state() == &"Idle" and is_equal_approx(boss.health.damage_multiplier, 1.08), "It gets up again")
 	boss.damage_shield(1, HitData.create(999.0))

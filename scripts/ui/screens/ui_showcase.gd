@@ -1,7 +1,6 @@
 class_name UIShowcase
 extends Node
-## Interactive preview harness for Forest Return's translated UI/HUD screens.
-## Press 1–4 or click the top-left switcher bar to cycle between all 4 screens.
+## Shows the HUD and the screens with sample content, to work on their look. Keys 1 to 4 switch.
 
 @onready var _hud: HudScreen = $HudScreen
 @onready var _boon: BoonLiberationScreen = $BoonLiberationScreen
@@ -17,6 +16,11 @@ var _screens: Array[CanvasLayer] = []
 
 func _ready() -> void:
 	_screens = [_hud, _boon, _trade, _death]
+	_hud.set_room_code("FL-01 · RM 02")
+	_hud.set_room_progress(2, 5)
+	_hud.show_powers(_sample())
+	_hud.set_context_prompt("E / ATTACK", "Shop", true)
+	_death.set_nemesis("The Harvester", 64, "harvester")
 	_btn_hud.pressed.connect(func() -> void: show_screen(0))
 	_btn_boon.pressed.connect(func() -> void: show_screen(1))
 	_btn_trade.pressed.connect(func() -> void: show_screen(2))
@@ -27,6 +31,17 @@ func _ready() -> void:
 func show_screen(index: int) -> void:
 	for i in _screens.size():
 		_screens[i].visible = (i == index)
+	if index == 1:
+		_boon.present(RunRewards.INFO[&"thorn"], _sample(), _sample())
+	elif index == 2:
+		_trade.present("Trader Rat", "Buy", false, "trader")
+
+
+func _sample() -> Array[Dictionary]:
+	var sample: Array[Dictionary] = []
+	for power in PowerCatalog.all().slice(0, 3):
+		sample.append({"power": power, "level": 1 + sample.size()})
+	return sample
 
 
 func _unhandled_input(event: InputEvent) -> void:

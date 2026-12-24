@@ -1,77 +1,110 @@
 class_name AbilitySlot
 extends Control
-## Compact chamfered square ability cooldown slot with key glyph and RDY / seconds state.
-## Caches StyleBoxFlat instances to avoid per-frame allocations.
+## One of the player's moves: icon, key, a shade that wipes away as it recharges, and buds for its charges.
 
 @export var icon_texture: Texture2D:
 	set(v):
-		if icon_texture == v:
-			return
 		icon_texture = v
-		_refresh(true)
+		_refresh()
 @export var key_glyph: String = "Q":
 	set(v):
-		if key_glyph == v:
-			return
 		key_glyph = v
-		_refresh(true)
-@export var ready_label: String = "RDY"
-@export var cooldown_remaining: float = 0.0:
-	set(v):
-		var clamped := maxf(v, 0.0)
-		var new_ready := clamped <= 0.01
-		var new_text := ready_label if new_ready else ("%.1fs" % clamped if clamped < 2.0 else "%ds" % int(ceil(clamped)))
-		cooldown_remaining = clamped
-		if new_ready == _last_is_ready and new_text == _last_state_text:
-			return
-		_refresh(false)
+		_refresh()
 @export var accent_color: Color = UITokens.ACCENT_SPIRIT_CYAN:
 	set(v):
-		if accent_color == v:
-			return
 		accent_color = v
-		_rebuild_styles()
-		_refresh(true)
+		_refresh()
+## What a full recharge takes. Learned from the highest value seen when left at 0.
+@export var cooldown_total: float = 0.0
+@export var cooldown_remaining: float = 0.0:
+	set(v):
+		var was_ready := is_ready_now()
+		cooldown_remaining = maxf(v, 0.0)
+		cooldown_total = maxf(cooldown_total, cooldown_remaining)
+		if is_ready_now() != was_ready:
+			_refresh()
+			if is_ready_now():
+				_celebrate()
+		if is_node_ready():
+			_timer.text = "" if is_ready_now() else ("%.1f" % cooldown_remaining if cooldown_remaining < 1.0 else str(ceili(cooldown_remaining)))
+			_shade.queue_redraw()
+@export var charges: int = 0:
+	set(v):
+		if v > charges and is_node_ready():
+			_celebrate()
+		charges = v
+		_refresh()
+@export var max_charges: int = 0:
+	set(v):
+		max_charges = v
+		_refresh()
 
-@onready var _frame: Panel = $Frame
-@onready var _icon: TextureRect = $Frame/Icon
-@onready var _key_label: Label = $KeyBadge/KeyLabel
-@onready var _state_label: Label = $Frame/StateLabel
+@onready var _leaf: Panel = $Leaf
+@onready var _icon: TextureRect = $Leaf/Icon
+@onready var _shade: Control = $Leaf/Shade
+@onready var _timer: Label = $Leaf/Timer
+@onready var _key: Label = $Key/Label
+@onready var _buds: Control = $Buds
 
-var _style_ready: StyleBoxFlat = null
-var _style_cooldown: StyleBoxFlat = null
-var _last_is_ready: bool = false
-var _last_state_text: String = ""
+var _plate: InkPlate = null
 
 
 func _ready() -> void:
-	_rebuild_styles()
-	_refresh(true)
+	_plate = UITokens.make_panel_style(Color("#2C2D23F0"), accent_color, 3, 8, 0, 0)
+	_leaf.add_theme_stylebox_override(&"panel", _plate)
+	_shade.draw.connect(_draw_shade)
+	_buds.draw.connect(_draw_buds)
+	_refresh()
 
 
-func _rebuild_styles() -> void:
-	_style_ready = UITokens.make_panel_style(UITokens.SURFACE_IRON, accent_color, 2, 3, 0, 0)
-	_style_cooldown = UITokens.make_panel_style(UITokens.SURFACE_OBSIDIAN, UITokens.INK_OUTLINE, 2, 3, 0, 0)
+func is_ready_now() -> bool:
+	return cooldown_remaining <= 0.01 and (max_charges == 0 or charges > 0)
 
 
-func _refresh(force_style: bool = false) -> void:
+func show_key(on: bool) -> void:
+	($Key as Control).visible = on
+
+
+func _refresh() -> void:
 	if not is_node_ready():
 		return
-	if _style_ready == null:
-		_rebuild_styles()
+	_icon.texture = icon_texture
+	_key.text = key_glyph
+	var ready_now := is_ready_now()
+	_icon.modulate = Color.WHITE if ready_now else Color(0.6, 0.6, 0.6, 0.75)
+	_plate.rim = accent_color if ready_now else Color("#55543C")
+	_plate.glow = 0.25 if ready_now else 0.0
+	_buds.queue_redraw()
 
-	var is_ready := cooldown_remaining <= 0.01
-	var state_text := ready_label if is_ready else ("%.1fs" % cooldown_remaining if cooldown_remaining < 2.0 else "%ds" % int(ceil(cooldown_remaining)))
 
-	if force_style or is_ready != _last_is_ready:
-		_frame.add_theme_stylebox_override("panel", _style_ready if is_ready else _style_cooldown)
-		_icon.modulate = Color.WHITE if is_ready else Color(0.55, 0.55, 0.55, 0.55)
-		_state_label.add_theme_color_override("font_color", accent_color if is_ready else UITokens.TEXT_SECONDARY)
+func _celebrate() -> void:
+	if not is_inside_tree():
+		return
+	_leaf.pivot_offset = _leaf.size * 0.5
+	_leaf.scale = Vector2.ONE * 1.16
+	_leaf.modulate = Color(1.7, 1.7, 1.5)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(_leaf, ^"scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_leaf, ^"modulate", Color.WHITE, 0.3)
 
-	if force_style:
-		_icon.texture = icon_texture
-		_key_label.text = key_glyph
 
-	_state_label.text = state_text
-	_last_is_ready = is_ready
-	_last_state_text = state_text
+## A dark wedge that shrinks clockwise.
+func _draw_shade() -> void:
+	if cooldown_remaining <= 0.01 or cooldown_total <= 0.0:
+		return
+	var part := clampf(cooldown_remaining / cooldown_total, 0.0, 1.0)
+	var center := _shade.size * 0.5
+	var points := PackedVector2Array([center])
+	for i in 33:
+		points.append(center + Vector2.UP.rotated(-TAU * minf(part, 0.999) * (1.0 - i / 32.0)) * center.x * 1.5)
+	if part > 0.004:
+		_shade.draw_colored_polygon(points, Color(0.02, 0.025, 0.015, 0.62))
+
+
+func _draw_buds() -> void:
+	var from := _buds.size.x * 0.5 - 8.0 * (max_charges - 1)
+	for i in max_charges:
+		var at := Vector2(from + 16.0 * i, _buds.size.y * 0.5)
+		for ring in [[8.0, UITokens.INK_OUTLINE], [5.0, accent_color if i < charges else Color("#45463A")]]:
+			var r: float = ring[0]
+			_buds.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]), ring[1])

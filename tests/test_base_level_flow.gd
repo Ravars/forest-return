@@ -93,7 +93,7 @@ func _run_tests() -> void:
 	var menu: PlaytestMainMenu = MAIN_MENU_SCENE.instantiate()
 	root.add_child(menu)
 	await process_frame
-	var btn_base := menu.get_node_or_null("Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnPlayBase") as Button
+	var btn_base := menu.get_node_or_null("%BtnPlayBase") as Button
 	_assert(btn_base != null, "PlaytestMainMenu has BtnPlayBase button")
 	_assert(PlaytestMainMenu.BASE_HUB_SCENE == "res://scenes/rooms/base_level.tscn", "PlaytestMainMenu BASE_HUB_SCENE points to base_level.tscn")
 

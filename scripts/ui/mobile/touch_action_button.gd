@@ -1,7 +1,7 @@
 class_name TouchActionButton
 extends Control
 ## Multi-touch combat/utility action button supporting tap and hold-and-release.
-## Designed for Kenney Mobile Controls (Style A + Highlights A + Icons).
+## `waiting` darkens it from the top while the move recharges.
 
 signal action_pressed(action_name: StringName)
 signal action_released(action_name: StringName)
@@ -21,6 +21,15 @@ signal action_released(action_name: StringName)
 @export var allow_mouse_for_testing: bool = true
 
 var is_pressed: bool = false
+## 1 right after use, 0 when ready.
+var waiting: float = 0.0:
+	set(v):
+		if is_equal_approx(waiting, v):
+			return
+		waiting = v
+		if _shade != null:
+			_shade.queue_redraw()
+			_icon_rect.modulate = icon_tint * (Color(0.55, 0.55, 0.55) if v > 0.0 else Color.WHITE)
 
 var _active_finger_id: int = -1
 var _mouse_pressed: bool = false
@@ -28,6 +37,7 @@ var _base_rect: TextureRect
 var _highlight_rect: TextureRect
 var _icon_rect: TextureRect
 var _caption_label: Label
+var _shade: Control
 
 
 func _ready() -> void:
@@ -54,16 +64,22 @@ func _build_visuals() -> void:
 	_icon_rect = _make_tex(&"Icon", icon_texture)
 	_icon_rect.modulate = icon_tint
 
+	_shade = Control.new()
+	_shade.name = "Shade"
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shade.draw.connect(_draw_shade)
+	add_child(_shade)
+
 	_caption_label = Label.new()
 	_caption_label.name = "Caption"
 	_caption_label.text = caption_text
 	_caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caption_label.add_theme_font_size_override("font_size", 14)
+	_caption_label.add_theme_font_size_override("font_size", 17)
 	_caption_label.add_theme_color_override("font_color", Color(0.96, 0.95, 0.90, 0.92))
 	_caption_label.add_theme_color_override("font_outline_color", Color(0.06, 0.08, 0.07, 0.9))
-	_caption_label.add_theme_constant_override("outline_size", 3)
+	_caption_label.add_theme_constant_override("outline_size", 6)
 	_caption_label.visible = not caption_text.is_empty()
 	add_child(_caption_label)
 
@@ -89,6 +105,7 @@ func _refresh_layout() -> void:
 	_base_rect.size = full_size
 	_highlight_rect.position = Vector2.ZERO
 	_highlight_rect.size = full_size
+	_shade.size = full_size
 
 	var icon_side := minf(full_size.x, full_size.y) * clampf(icon_scale_ratio, 0.25, 0.8)
 	var icon_offset_y := -full_size.y * 0.06 if not caption_text.is_empty() else 0.0
@@ -99,6 +116,22 @@ func _refresh_layout() -> void:
 	_caption_label.size = Vector2(full_size.x, full_size.y * 0.26)
 	_caption_label.text = caption_text
 	_caption_label.visible = not caption_text.is_empty()
+
+
+func set_icon(texture: Texture2D) -> void:
+	icon_texture = texture
+	_icon_rect.texture = texture
+
+
+## The part of a circle that is still to recharge.
+func _draw_shade() -> void:
+	if waiting <= 0.0:
+		return
+	var center := _shade.size * 0.5
+	var points := PackedVector2Array([center])
+	for i in 33:
+		points.append(center + Vector2.UP.rotated(-TAU * minf(waiting, 0.999) * (1.0 - i / 32.0)) * center.x * 0.86)
+	_shade.draw_colored_polygon(points, Color(0.02, 0.025, 0.015, 0.6))
 
 
 func set_caption(text: String) -> void:

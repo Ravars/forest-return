@@ -1,30 +1,28 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/components/currency_counter.gd" id="1_currency"]
+[ext_resource type="Script" path="res://scripts/ui/components/currency_counter.gd" id="r1"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_scrap.svg" id="r2"]
 
 [node name="CurrencyCounter" type="HBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 8
 alignment = 2
-script = ExtResource("1_currency")
+theme_override_constants/separation = 10
+mouse_filter = 2
+script = ExtResource("r1")
 
 [node name="DeltaLabel" type="Label" parent="."]
+text = "12 →"
+theme_type_variation = &"BoldLabel"
 visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "→ 22"
-vertical_alignment = 1
 
 [node name="AmountLabel" type="Label" parent="."]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.941176, 0.917647, 0.839216, 1)
-theme_override_font_sizes/font_size = 24
 text = "0"
+theme_type_variation = &"NumberLabel"
 horizontal_alignment = 2
-vertical_alignment = 1
+custom_minimum_size = Vector2(54, 0)
 
 [node name="Icon" type="TextureRect" parent="."]
-custom_minimum_size = Vector2(30, 30)
-layout_mode = 2
+texture = ExtResource("r2")
 expand_mode = 1
 stretch_mode = 5
+mouse_filter = 2
+custom_minimum_size = Vector2(38, 38)

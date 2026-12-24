@@ -116,6 +116,8 @@ func _process(delta: float) -> void:
 
 
 func add_trauma(amount: float) -> void:
+	if not GameSettings.screen_shake:
+		return
 	_trauma = clampf(_trauma + amount, 0.0, 1.0)
 
 

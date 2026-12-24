@@ -141,7 +141,7 @@ func _run_tests() -> void:
 	var menu := MENU_SCENE.instantiate() as PlaytestMainMenu
 	root.add_child(menu)
 	await process_frame
-	var btn_arena := menu.get_node_or_null("Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnTestArena") as Button
+	var btn_arena := menu.get_node_or_null("%BtnTestArena") as Button
 	_assert(btn_arena != null, "PlaytestMainMenu has BtnTestArena button")
 	menu.queue_free()
 	await process_frame

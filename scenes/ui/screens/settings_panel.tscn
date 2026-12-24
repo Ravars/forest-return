@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/settings_panel.gd" id="r1"]
+
+[node name="SettingsPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(620, 0)
+script = ExtResource("r1")
+
+[node name="Column" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 20
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Column"]
+text = "Settings"
+theme_type_variation = &"HeadingLabel"
+
+[node name="Music" type="HBoxContainer" parent="Column"]
+theme_override_constants/separation = 16
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Column/Music"]
+text = "Music"
+theme_type_variation = &"BodyLabel"
+custom_minimum_size = Vector2(150, 0)
+
+[node name="Slider" type="HSlider" parent="Column/Music"]
+max_value = 1.0
+step = 0.05
+size_flags_horizontal = 3
+size_flags_vertical = 4
+custom_minimum_size = Vector2(0, 40)
+
+[node name="Value" type="Label" parent="Column/Music"]
+text = "100%"
+theme_type_variation = &"BoldLabel"
+horizontal_alignment = 2
+custom_minimum_size = Vector2(76, 0)
+
+[node name="Sound" type="HBoxContainer" parent="Column"]
+theme_override_constants/separation = 16
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Column/Sound"]
+text = "Sounds"
+theme_type_variation = &"BodyLabel"
+custom_minimum_size = Vector2(150, 0)
+
+[node name="Slider" type="HSlider" parent="Column/Sound"]
+max_value = 1.0
+step = 0.05
+size_flags_horizontal = 3
+size_flags_vertical = 4
+custom_minimum_size = Vector2(0, 40)
+
+[node name="Value" type="Label" parent="Column/Sound"]
+text = "100%"
+theme_type_variation = &"BoldLabel"
+horizontal_alignment = 2
+custom_minimum_size = Vector2(76, 0)
+
+[node name="Switches" type="VBoxContainer" parent="Column"]
+theme_override_constants/separation = 10
+mouse_filter = 2
+
+[node name="Shake" type="CheckButton" parent="Column/Switches"]
+text = "Screen shake"
+custom_minimum_size = Vector2(0, 54)
+
+[node name="Fullscreen" type="CheckButton" parent="Column/Switches"]
+text = "Fullscreen"
+custom_minimum_size = Vector2(0, 54)
+
+[node name="Touch" type="VBoxContainer" parent="Column"]
+theme_override_constants/separation = 10
+mouse_filter = 2
+
+[node name="Head" type="Label" parent="Column/Touch"]
+text = "TOUCH CONTROLS"
+theme_type_variation = &"MicroLabel"
+
+[node name="Size" type="HBoxContainer" parent="Column/Touch"]
+theme_override_constants/separation = 10
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Column/Touch/Size"]
+text = "Button size"
+theme_type_variation = &"BodyLabel"
+size_flags_horizontal = 3
+
+[node name="Smaller" type="Button" parent="Column/Touch/Size"]
+text = "-"
+custom_minimum_size = Vector2(76, 64)
+
+[node name="Value" type="Label" parent="Column/Touch/Size"]
+text = "100%"
+theme_type_variation = &"NumberLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+custom_minimum_size = Vector2(96, 0)
+
+[node name="Bigger" type="Button" parent="Column/Touch/Size"]
+text = "+"
+custom_minimum_size = Vector2(76, 64)
+
+[node name="Preview" type="Button" parent="Column/Touch"]
+text = "Try touch controls here"
+custom_minimum_size = Vector2(0, 64)
+
+[node name="Close" type="Button" parent="Column"]
+text = "Done"
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(0, 66)
