@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"prism_scarab"
+display_name = "The Prism-Scarab"
+acceleration = 14.0
+friction = 12.0
+gravity = 24.0
+detection_range = 20.0
+leash_range = 28.0
+pack_aggro_radius = 7.0
+separation_radius = 2.0
+separation_weight = 1.0
+light_hit_knockback_scale = 0.0
+heavy_stagger_knockback_scale = 0.6
+hit_react_duration = 0.3
+stagger_duration = 0.8
+death_duration = 1.1
+state_transition_delay = 0.35
+max_health = 115.0
+move_speed = 2.9
+turn_speed = 4.5
+knockback_resistance = 0.9
+poise_threshold = 60.0

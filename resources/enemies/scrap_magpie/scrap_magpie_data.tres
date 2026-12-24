@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ScrapMagpieData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/scrap_magpie_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+flight_height = 1.05
+keep_distance = 5.5
+loaded_speed = 0.8
+scrap_seek_range = 22.0
+grab_duration = 0.6
+scratch_after = 3.0
+scratch_duration = 1.7
+feed_duration = 0.8
+feed_seek_range = 18.0
+max_crammed = 2
+bomb_range = 6.0
+bomb_windup = 1.0
+bomb_lock_time = 0.6
+bomb_flight = 0.4
+bomb_radius = 1.5
+bomb_damage = 14.0
+bomb_stagger = 1.6
+burst_damage = 26.0
+burst_radius = 2.7
+stuck_duration = 1.5
+stuck_damage_multiplier = 1.35
+careful_time = 5.0

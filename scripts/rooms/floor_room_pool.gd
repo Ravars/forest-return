@@ -9,14 +9,19 @@ extends Resource
 @export_range(1, 20, 1) var rooms_before_boss: int = 5
 ## Scene path for this floor's Boss Fight (empty = endless room loop on this floor).
 @export var boss_scene_path: String = ""
+## Shown once the last room is cleared.
+@export var final_exit_prompt: String = "ENTER BOSS ARENA"
+## Room name in the HUD instead of "FL-01 · RM 03". Empty = numbered.
+@export var room_code: String = ""
 
 @export_group("Rooms")
 @export var room_scenes: Array[PackedScene] = []
 @export var avoid_repeating_last_room: bool = true
 
 @export_group("Rat Village Hideout")
-## Safe sanctuary hideout rooms (e.g. Cozy Camp, Supply Alley) offering full heal without counting toward boss room count.
+## Safe sanctuary hideout rooms (e.g. Cozy Camp, Supply Alley) to buy, rest and trade in. They do not count toward the boss room count.
 @export var hideout_room_scenes: Array[PackedScene] = []
+## Chance per cleared room. If none was visited by the last room before the boss room, a door is certain there.
 @export_range(0.0, 1.0, 0.05) var hideout_door_chance: float = 0.0
 @export_range(0, 5, 1) var max_hideouts_per_floor: int = 1
 

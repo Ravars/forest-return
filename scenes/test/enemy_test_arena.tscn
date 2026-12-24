@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/rooms/floor_room_pool.gd" id="7_pool_script"]
 [ext_resource type="Resource" path="res://resources/rooms/floor1_room_pool.tres" id="8_f1_pool"]
 [ext_resource type="Resource" path="res://resources/rooms/floor2_room_pool.tres" id="9_f2_pool"]
+[ext_resource type="Resource" path="res://resources/rooms/floor3_room_pool.tres" id="9_f3_pool"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_test"]
 sky_top_color = Color(0.16, 0.19, 0.21, 1)
@@ -72,7 +73,7 @@ size = Vector3(2.2, 3.0, 2.2)
 [node name="EnemyTestArena" type="Node3D"]
 script = ExtResource("1_ctrl")
 catalog = ExtResource("2_catalog")
-floor_pools = Array[ExtResource("7_pool_script")]([ExtResource("8_f1_pool"), ExtResource("9_f2_pool")])
+floor_pools = Array[ExtResource("7_pool_script")]([ExtResource("8_f1_pool"), ExtResource("9_f2_pool"), ExtResource("9_f3_pool")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_test")

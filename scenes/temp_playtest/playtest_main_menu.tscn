@@ -53,7 +53,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.72, 0.65, 1)
 theme_override_font_sizes/font_size = 20
-text = "PLAYTEST BUILD  ·  FLOOR 1: THE TRASHBIN  &  FLOOR 2: HYDROPONICS LABS"
+text = "PLAYTEST BUILD  ·  FLOOR 1: THE TRASHBIN  ·  FLOOR 2: HYDROPONICS LABS  ·  FLOOR 3: CONSERVATORY"
 horizontal_alignment = 1
 
 [node name="ContentRow" type="HBoxContainer" parent="Margin/VBox"]
@@ -74,7 +74,7 @@ theme_override_constants/margin_bottom = 12
 
 [node name="VBox" type="VBoxContainer" parent="Margin/VBox/ContentRow/ActionsPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 11
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="MenuLabel" type="Label" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
@@ -93,59 +93,71 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="BtnCoopSetup" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "LOCAL CO-OP SETUP  (1P / 2P)"
 
 [node name="BtnPlayBase" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "PLAY  (MOTHER TREE BASE)"
 
 [node name="BtnPlay" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "FLOOR 1 RUN  (DIRECT)"
 
 [node name="BtnPlayFloor2" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "PLAY  (FLOOR 2: HYDROPONICS)"
 
-[node name="BtnBoss" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 50)
+[node name="BtnPlayFloor3" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
+text = "PLAY  (FLOOR 3: CONSERVATORY)"
+
+[node name="BtnBoss" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
 text = "FLOOR 1 BOSS  (THE HARVESTER)"
 
 [node name="BtnBossFloor2" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "FLOOR 2 BOSS  (CONDUIT-CENTIPEDE)"
 
-[node name="BtnTestArena" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 50)
+[node name="BtnBossFloor3" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "ENEMY TEST ARENA  (ALL 17)"
+theme_override_font_sizes/font_size = 18
+text = "FLOOR 3 BOSS  (SOVEREIGN GLASSHOUSE)"
+
+[node name="BtnTestArena" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "ENEMY TEST ARENA"
 
 [node name="BtnAudioLab" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 18
 text = "AUDIO TEST LAB  (ALL 195)"
 
 [node name="Spacer" type="Control" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
 [node name="BtnQuit" type="Button" parent="Margin/VBox/ContentRow/ActionsPanel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "QUIT"
@@ -154,7 +166,7 @@ text = "QUIT"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.63, 0.58, 1)
 theme_override_font_sizes/font_size = 14
-text = "Note: Some HUD elements (Scrap, Seeds, Mask, Revives) are dummy placeholders for this build."
+text = "Note: The Mask slot on the HUD is a placeholder in this build."
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -182,7 +194,7 @@ text = "HOW TO PLAY"
 [node name="GoalBody" type="Label" parent="Margin/VBox/ContentRow/TutorialPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "• Defeat all waves in 5 random Floor 1 rooms to unlock the Boss Arena (The Harvester), then board the elevator to Floor 2!
+text = "• Defeat all waves in 5 random Floor 1 rooms to unlock the Boss Arena (The Harvester), then board the elevator to Floor 2! Its boss guards the lift to Floor 3.
 • Walk into an unlocked exit door (beacons turn GREEN) to advance to the next room.
 • Break enemy mechanics with Heavy hits: shatter Mulch-Spitter glass domes, crack rolling Scrap-Isopod shells, and bait Weed-Wacker charges into walls!"
 autowrap_mode = 2
@@ -213,5 +225,5 @@ text = "DEV TOOLS  (PLAYTEST TESTING MENU)"
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "• Press [F1] or [~] (Backquote) at any time in-game to open/close the Dev Tools panel.
-• Available actions: Restart Level, Win Level, Lose Level, Heal Player, Kill Player, Kill All Enemies, Kill Boss, Reroll Current Room (same #), Next Room / Boss (5-room rule), Jump to Floor 1 Boss, and Jump to Floor 2."
+• Available actions: Restart Level, Win Level, Lose Level, Heal Player, Kill Player, Kill All Enemies, Kill Boss, Reroll Current Room (same #), Next Room / Boss (5-room rule), Jump to Floor 1 Boss, and Jump to Floor 2, Floor 3 or their bosses."
 autowrap_mode = 2

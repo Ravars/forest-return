@@ -5,6 +5,7 @@ extends Node
 ## and CharacterBody3D physics from AI decision-making.
 
 const COVER_LOOK_AHEAD := 2.0
+const COVER_MEMORY_FRAMES := 20
 ## World plus the invisible pit rims (layer 9): seen by the probe, never collided with.
 const COVER_PROBE_MASK := 1 | 256
 
@@ -17,6 +18,8 @@ var _impulse_velocity: Vector3 = Vector3.ZERO
 var _impulse_friction: float = 18.0
 var _use_gravity: bool = true
 var _avoid_side: float = 0.0
+var _avoid_push := Vector3.ZERO
+var _avoid_frame: int = 0
 var _impulse_from_hit: bool = false
 var _slow_sources: Dictionary = {} # source instance id -> multiplier
 
@@ -151,15 +154,33 @@ func compute_cover_avoidance() -> Vector3:
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + heading * COVER_LOOK_AHEAD, COVER_PROBE_MASK)
 	query.exclude = [body.get_rid()]
 	var hit := body.get_world_3d().direct_space_state.intersect_ray(query)
+	var now := Engine.get_physics_frames()
 	if hit.is_empty() or not (hit["collider"] as Node).is_in_group(&"cover"):
+		# Turning sideways makes the probe miss: keep going, or wide cover traps it.
+		if not is_zero_approx(_avoid_side) and now - _avoid_frame <= COVER_MEMORY_FRAMES:
+			return _avoid_push * 0.8
 		_avoid_side = 0.0
 		return Vector3.ZERO
 	var side := heading.cross(Vector3.UP)
 	if is_zero_approx(_avoid_side):
 		# Keep one side until the way is clear, so it never dithers in front of the obstacle.
-		_avoid_side = 1.0 if side.dot(hit["normal"]) >= 0.0 else -1.0
+		_avoid_side = 1.0 if side.dot(origin - _obstacle_centre(hit)) >= 0.0 else -1.0
+		_avoid_push = Vector3.ZERO
+	elif _avoid_push.dot(side) * _avoid_side < 0.0:
+		_avoid_side = -_avoid_side # The heading swung round; the way it was going has not.
+	_avoid_frame = now
 	var closeness := 1.0 - origin.distance_to(hit["position"]) / COVER_LOOK_AHEAD
-	return side * _avoid_side * (0.8 + 1.8 * closeness)
+	_avoid_push = side * _avoid_side * (0.8 + 1.8 * closeness)
+	return _avoid_push
+
+
+## Middle of the shape in the way, so the nearer end is chosen.
+func _obstacle_centre(hit: Dictionary) -> Vector3:
+	var collider := hit["collider"] as CollisionObject3D
+	if collider == null:
+		return hit["position"]
+	var shape := collider.shape_owner_get_owner(collider.shape_find_owner(hit["shape"])) as Node3D
+	return shape.global_position if shape != null else collider.global_position
 
 
 func step_physics(delta: float) -> void:

@@ -108,6 +108,14 @@ text = "Jump to Floor 1 Boss"
 layout_mode = 2
 text = "Jump to Floor 2 Run"
 
+[node name="BtnFloor3Scene" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+text = "Jump to Floor 3 Run"
+
+[node name="BtnFloor3Boss" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+text = "Jump to Floor 3 Boss"
+
 [node name="BtnClose" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
 text = "Close Dev Tools"

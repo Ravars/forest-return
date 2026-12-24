@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RatOutfit" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_outfit.gd" id="1_outfit"]
+
+[resource]
+script = ExtResource("1_outfit")
+display_name = "Shaman"
+torso = &"Torso_Robe"
+hat = &"Hat_ShamanMask"
+neck = &"Neck_Charms"
+waist = &"Waist_Sash"
+right_hand = &"Prop_ShamanStaff"
+fur = Color(0.8510, 0.7765, 0.6588, 1)
+cloth_a = Color(0.5882, 0.3294, 0.2471, 1)
+cloth_b = Color(0.8510, 0.6275, 0.2706, 1)
+hands = 1
+idle_clip = &"Idle_Staff"
+greet_clip = &"Wave_Staff"

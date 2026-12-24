@@ -36,6 +36,14 @@
 
 [ext_resource type="Script" path="res://scripts/environment/floor1_room.gd" id="f1_room"]
 
+[ext_resource type="PackedScene" path="res://scenes/allies/rats/rat_npc.tscn" id="rat_npc"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_gardener.tres" id="rat_gardener"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_pup.tres" id="rat_pup"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_sentinel.tres" id="rat_sentinel"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_tea_keeper.tres" id="rat_tea_keeper"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_trader.tres" id="rat_trader"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_elder.tres" id="rat_elder"]
+
 [sub_resource type="CylinderShape3D" id="Sh_stove"]
 height = 1.4
 radius = 0.52
@@ -292,3 +300,32 @@ shape = SubResource("S6")
 [node name="Wall_E_6_4" type="CollisionShape3D" parent="Collision/WallBody"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.440, 2.200, 4.000)
 shape = SubResource("S5")
+
+[node name="Rats" type="Node3D" parent="."]
+
+[node name="Trader" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.33035, 0, 0.94386, 0, 1, 0, -0.94386, 0, -0.33035, 3.3, 0, 2.2)
+outfit = ExtResource("rat_trader")
+service = 1
+
+[node name="TeaKeeper" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.44721, 0, -0.89443, 0, 1, 0, 0.89443, 0, -0.44721, -2.9, 0, 0.95)
+outfit = ExtResource("rat_tea_keeper")
+service = 2
+
+[node name="Gardener" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.09950, 0, 0.99504, 0, 1, 0, -0.99504, 0, -0.09950, -2.3, 0, -4.2)
+outfit = ExtResource("rat_gardener")
+
+[node name="Pup" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, 0.28735, 1.25, 0, 0.9)
+outfit = ExtResource("rat_pup")
+
+[node name="Sentinel" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.97014, 0, 0.24254, 0, 1, 0, -0.24254, 0, -0.97014, 1.7, 0, -4.6)
+outfit = ExtResource("rat_sentinel")
+
+[node name="Elder" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 2.9, 0, -3.3)
+outfit = ExtResource("rat_elder")
+service = 3

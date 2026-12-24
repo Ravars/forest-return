@@ -389,6 +389,8 @@ func _sync_boss_hud(entry: EnemyTestEntry, inst: EnemyBase) -> void:
 			game_ui.hud.bind_boss("THE HARVESTER · FURNACE-MECH", inst.health, [0.5], ["VACUUM"])
 		elif inst is ConduitCentipedeBoss:
 			game_ui.hud.bind_centipede(inst as ConduitCentipedeBoss)
+		elif inst is SovereignGlasshouseBoss:
+			game_ui.hud.bind_sovereign(inst as SovereignGlasshouseBoss)
 		else:
 			game_ui.hud.bind_boss(entry.display_name.to_upper(), inst.health, [0.5], ["P2"])
 	else:

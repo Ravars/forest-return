@@ -1,0 +1,115 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/scrap_magpie_enemy.gd" id="enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/scrap_magpie/scrap_magpie_stats.tres" id="stats"]
+[ext_resource type="Resource" path="res://resources/enemies/scrap_magpie/scrap_magpie_data.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/enemies/scrap_magpie/N13_TheScrapMagpie.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/scrap_magpie_ai_controller.gd" id="ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_idle_state.gd" id="s_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_fly_move_state.gd" id="s_fly_move"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_swoop_grab_state.gd" id="s_swoop_grab"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_carry_move_state.gd" id="s_carry_move"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_feed_drop_state.gd" id="s_feed_drop"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_bomb_windup_state.gd" id="s_bomb_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_bomb_toss_state.gd" id="s_bomb_toss"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_scratch_state.gd" id="s_scratch"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_beak_stuck_state.gd" id="s_beak_stuck"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_hit_react_state.gd" id="s_hit_react"]
+[ext_resource type="Script" path="res://scripts/enemies/scrap_magpie/states/scrap_magpie_death_state.gd" id="s_death"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.4
+height = 2.2
+
+[sub_resource type="BoxShape3D" id="hurt"]
+size = Vector3(1.5, 2.5, 1.5)
+
+[node name="ScrapMagpie" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("enemy")
+stats = ExtResource("stats")
+magpie_data = ExtResource("data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-1.25, 0, 0, 0, 1.25, 0, 0, 0, -1.25, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("hurt")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("anim")
+clip_prefix = "ScrapMagpie_"
+looping_clips = Array[StringName]([&"Idle", &"Fly_Move", &"Carry_Move", &"Scratch", &"Beak_Stuck"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="ScrapMagpieAIController" type="Node" parent="."]
+script = ExtResource("ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_idle")
+
+[node name="Fly_Move" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_fly_move")
+
+[node name="Swoop_Grab" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_swoop_grab")
+
+[node name="Carry_Move" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_carry_move")
+
+[node name="Feed_Drop" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_feed_drop")
+
+[node name="Bomb_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_bomb_windup")
+
+[node name="Bomb_Toss" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_bomb_toss")
+
+[node name="Scratch" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_scratch")
+
+[node name="Beak_Stuck" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_beak_stuck")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_hit_react")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_death")

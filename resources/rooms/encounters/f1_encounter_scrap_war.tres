@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3]
+
+[ext_resource type="Script" uid="uid://c4s3m85k27tb6" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" uid="uid://dh6u00j7bdhhc" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://cmre0kpsabp4o" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/compactor/compactor.tscn" id="4_comp"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/scrap_magpie/scrap_magpie.tscn" id="5_magpie"]
+
+[sub_resource type="Resource" id="Pack_1"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("4_comp")
+min_count = 2
+max_count = 3
+stagger_delay = 0.18
+telegraph_duration = 0.5
+drop_height = 10.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="Pack_2"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("4_comp")
+min_count = 4
+max_count = 4
+stagger_delay = 0.22
+telegraph_duration = 0.5
+drop_height = 10.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="Bird"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("5_magpie")
+stagger_delay = 0.3
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("2_wave")
+wave_name = "Wave 1 - The Thief"
+entries = Array[ExtResource("3_entry")]([SubResource("Pack_1"), SubResource("Bird")])
+delay_before_wave = 0.2
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("2_wave")
+wave_name = "Wave 2 - Scrap War"
+entries = Array[ExtResource("3_entry")]([SubResource("Pack_2"), SubResource("Bird")])
+delay_before_wave = 0.6
+
+[resource]
+script = ExtResource("1_enc")
+encounter_name = "Scrap War"
+waves = Array[ExtResource("2_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])

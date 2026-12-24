@@ -15,18 +15,27 @@ static var revision: int = 0
 static var unclaimed: Array[Dictionary] = []
 
 static var _owned: Array[Dictionary] = [{}, {}] # per player: power id -> level
-static var _heartwood: Array[int] = [0, 0]
+static var _bonus_health: Array[float] = [0.0, 0.0]
+static var _charms: Array[Dictionary] = [{}, {}] # per player: RunCharms id -> how many
+
+## Money of this run. Players share it.
+static var scrap: int = 0
+## Freed from the robots' plant experiments. Shared too; the rat elder plants them.
+static var seeds: int = 0
 
 
 static func start_new_run() -> void:
 	unclaimed.clear()
+	scrap = 0
+	seeds = 0
 	if not keep_between_runs:
 		clear_all()
 
 
 static func clear_all() -> void:
 	_owned = [{}, {}]
-	_heartwood = [0, 0]
+	_bonus_health = [0.0, 0.0]
+	_charms = [{}, {}]
 	revision += 1
 
 
@@ -57,12 +66,49 @@ static func get_owned(player_index: int) -> Array[Dictionary]:
 
 
 static func bonus_health(player_index: int) -> float:
-	return _heartwood[player_index] * HEARTWOOD_HEALTH
+	return _bonus_health[player_index]
 
 
 static func add_heartwood(player_index: int) -> void:
-	_heartwood[player_index] += 1
+	add_bonus_health(player_index, HEARTWOOD_HEALTH)
+
+
+## Can be negative: some rats take health as payment.
+static func add_bonus_health(player_index: int, amount: float) -> void:
+	_bonus_health[player_index] += amount
 	revision += 1
+
+
+static func charm_count(player_index: int, id: StringName) -> int:
+	return int(_charms[player_index].get(id, 0))
+
+
+static func add_charm(player_index: int, id: StringName, amount: int = 1) -> void:
+	var count := maxi(charm_count(player_index, id) + amount, 0)
+	if count == 0:
+		_charms[player_index].erase(id)
+	else:
+		_charms[player_index][id] = count
+	revision += 1
+
+
+## Everything the charm adds up to, for example 0.2 for two whetstones.
+static func charm_bonus(player_index: int, id: StringName) -> float:
+	return charm_count(player_index, id) * float(RunCharms.INFO[id]["value"])
+
+
+## Money found in the rooms; magnet rings of either player raise it. Returns what was really added.
+static func find_scrap(amount: int) -> int:
+	var found := roundi(amount * (1.0 + charm_bonus(0, RunCharms.MAGNET) + charm_bonus(1, RunCharms.MAGNET)))
+	scrap += found
+	return found
+
+
+static func spend_scrap(amount: int) -> bool:
+	if amount > scrap:
+		return false
+	scrap -= amount
+	return true
 
 
 static func owns_family(player_index: int, family: String) -> bool:
@@ -76,11 +122,48 @@ static func owns_family(player_index: int, family: String) -> bool:
 static func can_offer(player_index: int, power: PowerData, form_id: StringName) -> bool:
 	if level_of(player_index, power.id) >= power.max_level():
 		return false
+	return _has_what_it_needs(player_index, power, form_id)
+
+
+static func _has_what_it_needs(player_index: int, power: PowerData, form_id: StringName) -> bool:
 	if power.is_combined() and not (owns_family(player_index, power.family) and owns_family(player_index, power.second_family)):
 		return false
 	if power.needs_any.is_empty() or form_id in power.forms_without_needs:
 		return true
 	return power.needs_any.any(func(id: StringName) -> bool: return level_of(player_index, id) > 0)
+
+
+## Powers that can be given away without leaving another one useless.
+static func get_loose(player_index: int, form_id: StringName) -> Array[Dictionary]:
+	var loose: Array[Dictionary] = []
+	for entry in get_owned(player_index):
+		var works := func() -> bool:
+			return get_owned(player_index).all(func(other: Dictionary) -> bool:
+				return _has_what_it_needs(player_index, other["power"], form_id))
+		if _without(player_index, (entry["power"] as PowerData).id, works):
+			loose.append(entry)
+	return loose
+
+
+## Powers not owned yet that `id` could be swapped for at the same level.
+static func get_swaps(player_index: int, id: StringName, form_id: StringName) -> Array[PowerData]:
+	var level := level_of(player_index, id)
+	var swaps: Array[PowerData] = []
+	swaps.assign(_without(player_index, id, func() -> Array:
+		return PowerCatalog.all().filter(func(power: PowerData) -> bool:
+			return power.id != id and level_of(player_index, power.id) == 0 and power.max_level() >= level \
+				and can_offer(player_index, power, form_id))))
+	return swaps
+
+
+## Asks a question as if the player did not own `id`.
+static func _without(player_index: int, id: StringName, question: Callable) -> Variant:
+	var before := _owned[player_index]
+	_owned[player_index] = before.duplicate()
+	_owned[player_index].erase(id)
+	var answer: Variant = question.call()
+	_owned[player_index] = before
+	return answer
 
 
 ## Up to three choices as [{"power", "level"}]. The first two come from `family` when it still has some.

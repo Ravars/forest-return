@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/floor2/kit/T_F2_Stone.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/floor2/kit/T_F2_StoneN.png" id="2"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.75, 1.78, 1.8, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.62
+metallic_specular = 0.45
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2")

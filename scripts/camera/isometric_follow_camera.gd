@@ -21,6 +21,10 @@ extends Camera3D
 @export var punch_return_speed: float = 16.0
 @export var fov_return_speed: float = 14.0
 
+## Something big worth keeping in view, such as a rooted boss: the focus leans towards it by `anchor_pull`.
+var anchor: Node3D = null
+var anchor_pull: float = 0.3
+
 var _target: Node3D = null
 var _trauma: float = 0.0
 var _noise := FastNoiseLite.new()
@@ -65,6 +69,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var target_focus: Vector3 = focus_and_zoom["focus"] as Vector3
+	if is_instance_valid(anchor):
+		target_focus = target_focus.lerp(anchor.global_position, anchor_pull)
 	var target_zoom: float = float(focus_and_zoom["zoom"])
 
 	if not _has_focus:

@@ -1,0 +1,133 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/sovereign_glasshouse_boss.gd" id="boss"]
+[ext_resource type="Resource" path="res://resources/enemies/sovereign_glasshouse/sovereign_glasshouse_stats.tres" id="stats"]
+[ext_resource type="PackedScene" path="res://assets/enemies/sovereign_glasshouse/B3_TheSovereignGlasshouse.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurt"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Resource" path="res://resources/enemies/sovereign_glasshouse/sovereign_glasshouse_data.tres" id="data"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/sovereign_glasshouse_ai_controller.gd" id="ai"]
+[ext_resource type="Script" path="res://scripts/vfx/sovereign/sovereign_vfx_controller.gd" id="vfx"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_idle_state.gd" id="s0"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_intro_awaken_state.gd" id="s1"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_beam_sweep_state.gd" id="s2"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_shield_carousel_state.gd" id="s3"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_crush_slam_state.gd" id="s4"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_sap_rain_state.gd" id="s5"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_vine_call_state.gd" id="s6"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_solar_spokes_state.gd" id="s7"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_solar_rotor_state.gd" id="s8"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_vent_winded_state.gd" id="s9"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_stagger_state.gd" id="s10"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_dome_crack_state.gd" id="s11"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_dome_shatter_state.gd" id="s12"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/states/sovereign_death_liberation_state.gd" id="s13"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 1.9
+height = 3.9
+
+[sub_resource type="CylinderShape3D" id="hurt"]
+radius = 2.15
+height = 3.2
+
+[node name="SovereignGlasshouseBoss" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("boss")
+stats = ExtResource("stats")
+boss_data = ExtResource("data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurt")
+
+[node name="Body" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("hurt")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("move")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("anim")
+clip_prefix = "Sovereign_"
+looping_clips = Array[StringName]([&"Idle", &"Turn_Step", &"Vent_Loop", &"Stagger_Loop", &"Shield_Spin_L", &"Shield_Spin_R", &"Rotor_Spin_L", &"Rotor_Spin_R"])
+blend_forced_restarts = true
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="SovereignGlasshouseAIController" type="Node" parent="."]
+script = ExtResource("ai")
+
+[node name="SovereignVfxController" type="Node3D" parent="."]
+script = ExtResource("vfx")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s0")
+
+[node name="Intro_Awaken" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s1")
+
+[node name="Beam_Sweep" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s2")
+
+[node name="Shield_Carousel" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s3")
+
+[node name="Crush_Slam" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s4")
+
+[node name="Sap_Rain" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s5")
+
+[node name="Vine_Call" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s6")
+
+[node name="Solar_Spokes" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s7")
+
+[node name="Solar_Rotor" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s8")
+
+[node name="Vent_Winded" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s9")
+
+[node name="Stagger" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s10")
+
+[node name="Dome_Crack" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s11")
+
+[node name="Dome_Shatter" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s12")
+
+[node name="Death_Liberation" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s13")

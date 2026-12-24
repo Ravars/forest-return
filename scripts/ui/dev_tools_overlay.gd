@@ -9,6 +9,8 @@ signal power_panel_requested
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
 const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
+const FLOOR3_RUN_SCENE := "res://scenes/rooms/floor3_run.tscn"
+const FLOOR3_BOSS_SCENE := "res://scenes/rooms/floor3_boss_fight.tscn"
 const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 
 @export var force_show_mobile_toggle_in_editor: bool = false
@@ -27,6 +29,8 @@ const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 @onready var _btn_next_room: Button = $Root/Panel/Margin/VBox/Buttons/BtnNextRoom
 @onready var _btn_boss_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnBossScene
 @onready var _btn_floor2_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor2Scene
+@onready var _btn_floor3_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor3Scene
+@onready var _btn_floor3_boss: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor3Boss
 @onready var _btn_close: Button = $Root/Panel/Margin/VBox/Buttons/BtnClose
 
 var is_open: bool = false
@@ -50,6 +54,8 @@ func _ready() -> void:
 	_btn_next_room.pressed.connect(load_new_random_room)
 	_btn_boss_scene.pressed.connect(load_boss_scene)
 	_btn_floor2_scene.pressed.connect(load_floor2_scene)
+	_btn_floor3_scene.pressed.connect(load_floor3_scene)
+	_btn_floor3_boss.pressed.connect(load_floor3_boss)
 	var btn_powers := Button.new()
 	btn_powers.name = "BtnPowers"
 	btn_powers.text = "Powers & Rewards  [F2]"
@@ -164,7 +170,7 @@ func kill_all_enemies() -> int:
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		if not (node is EnemyBase):
 			continue
-		if node is HarvesterBoss or node is ConduitCentipedeBoss:
+		if node is HarvesterBoss or node is ConduitCentipedeBoss or node is SovereignGlasshouseBoss:
 			continue
 		var enemy := node as EnemyBase
 		if enemy.health != null and not enemy.health.is_dead:
@@ -232,6 +238,20 @@ func load_floor2_scene() -> void:
 		get_tree().change_scene_to_file(FLOOR2_RUN_SCENE)
 
 
+func load_floor3_scene() -> void:
+	_set_status("Switching to Floor 3 Run...")
+	action_executed.emit(&"load_floor3_scene")
+	if get_tree() != null:
+		get_tree().change_scene_to_file(FLOOR3_RUN_SCENE)
+
+
+func load_floor3_boss() -> void:
+	_set_status("Switching to Floor 3 Boss...")
+	action_executed.emit(&"load_floor3_boss")
+	if get_tree() != null:
+		get_tree().change_scene_to_file(FLOOR3_BOSS_SCENE)
+
+
 func _set_status(msg: String) -> void:
 	if _status_label != null:
 		_status_label.text = msg
@@ -247,7 +267,7 @@ func _find_boss() -> EnemyBase:
 	if get_tree() == null:
 		return null
 	for node in get_tree().get_nodes_in_group(&"enemies"):
-		if node is HarvesterBoss or node is ConduitCentipedeBoss:
+		if node is HarvesterBoss or node is ConduitCentipedeBoss or node is SovereignGlasshouseBoss:
 			return node as EnemyBase
 	return null
 

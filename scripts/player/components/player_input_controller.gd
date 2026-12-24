@@ -4,12 +4,17 @@ extends Node
 ## Projects WASD movement into the active isometric camera's horizontal plane
 ## and supports programmatic input injection for automated testing.
 
+## Light attack or Special was pressed while `interact_ready` was on.
+signal interact_pressed
+
 @export var buffer_duration: float = 0.22
 
 var body: Node3D
 var player_index: int = 0
 var use_simulated_input: bool = false
 var touch_controls_active: bool = false
+## On while the player stands at somebody to talk to: Light attack and Special then talk instead.
+var interact_ready: bool = false
 
 var _simulated_move: Vector3 = Vector3.ZERO
 var _simulated_held: Dictionary = {}
@@ -38,7 +43,14 @@ func update_inputs(delta: float) -> void:
 
 	for action in _buffers.keys():
 		if Input.is_action_just_pressed(_resolve_action(action)):
-			_buffers[action] = buffer_duration
+			_press(action)
+
+
+func _press(action: StringName) -> void:
+	if interact_ready and (action == &"attack_light" or action == &"special"):
+		interact_pressed.emit()
+		return
+	_buffers[action] = buffer_duration
 
 
 func get_move_direction() -> Vector3:
@@ -161,7 +173,7 @@ func set_virtual_move_input(input_vec: Vector2) -> void:
 
 func press_virtual_action(action: StringName) -> void:
 	if _buffers.has(action):
-		_buffers[action] = buffer_duration
+		_press(action)
 	_virtual_held[action] = true
 
 
@@ -182,7 +194,7 @@ func set_simulated_move(world_dir: Vector3) -> void:
 
 func press_simulated_action(action: StringName) -> void:
 	use_simulated_input = true
-	_buffers[action] = buffer_duration
+	_press(action)
 	_simulated_held[action] = true
 
 

@@ -22,6 +22,10 @@ func physics_update(delta: float) -> void:
 	if _think > 0.0:
 		return
 	_think = THINK_INTERVAL
+	rifleman.bank = rifleman.ai.find_bank()
+	if rifleman.bank != null:
+		state_machine.transition_to(&"Aim_LaserTrack")
+		return
 	if not rifleman.ai.is_position_good():
 		var point := rifleman.ai.find_vantage_point()
 		if point != Vector3.INF:

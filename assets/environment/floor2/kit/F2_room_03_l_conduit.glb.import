@@ -1,0 +1,106 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://curvqn30hqy5x"
+path="res://.godot/imported/F2_room_03_l_conduit.glb-ac6c252aea0222a1fe6651d6a44a3d1b.scn"
+
+[deps]
+
+source_file="res://assets/environment/floor2/kit/F2_room_03_l_conduit.glb"
+dest_files=["res://.godot/imported/F2_room_03_l_conduit.glb-ac6c252aea0222a1fe6651d6a44a3d1b.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"Mat_F2_Floor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_floor_room_03_l_conduit.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_floor_room_03_l_conduit.tres"
+},
+"Mat_F2_Fluid": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_fluid.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_fluid.tres"
+},
+"Mat_F2_Glass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_glass.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_glass.tres"
+},
+"Mat_F2_Glow": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_glow.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_glow.tres"
+},
+"Mat_F2_Ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_ink.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_ink.tres"
+},
+"Mat_F2_Kelp": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_kelp.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_kelp.tres"
+},
+"Mat_F2_Lamp": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_lamp.tres"
+},
+"Mat_F2_Metal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_metal.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_metal.tres"
+},
+"Mat_F2_SapFlow": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_sap_flow.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_sap_flow.tres"
+},
+"Mat_F2_Signal": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_signal.tres"
+},
+"Mat_F2_Stone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_stone.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_stone.tres"
+},
+"Mat_F2_Water": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor2/kit/materials/f2_water.tres",
+"use_external/path": "res://assets/environment/floor2/kit/materials/f2_water.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

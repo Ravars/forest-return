@@ -4,6 +4,9 @@ extends SceneTree
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
 const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
+const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
+const FLOOR3_RUN_SCENE := "res://scenes/rooms/floor3_run.tscn"
+const FLOOR3_BOSS_SCENE := "res://scenes/rooms/floor3_boss_fight.tscn"
 
 var _failures: int = 0
 
@@ -105,7 +108,7 @@ func _run_tests() -> void:
 	boss_arena.queue_free()
 	await _step_physics(3)
 
-	# --- PART 3: Floor 2 Playable Run (all 5 rooms + ceiling-drop waves + door transitions) ---
+	# --- PART 3: Floor 2 Playable Run (all 6 rooms + ceiling-drop waves + door transitions) ---
 	var f2_packed := load(FLOOR2_RUN_SCENE) as PackedScene
 	_assert(f2_packed != null, "Loaded floor2_run.tscn")
 	var f2 := f2_packed.instantiate() as RoomRunManager
@@ -113,8 +116,8 @@ func _run_tests() -> void:
 	await _step_physics(6)
 
 	_assert(f2.get_floor_code() == "FL-02", "Floor 2 floor_code is FL-02")
-	_assert(f2.room_pool.room_scenes.size() == 5, "Floor 2 pool includes all 5 Floor 2 rooms")
-	_assert(f2.room_pool.encounter_pool.size() == 5, "Floor 2 pool has 5 multi-wave encounter presets")
+	_assert(f2.room_pool.room_scenes.size() == 6, "Floor 2 pool includes all 6 Floor 2 rooms")
+	_assert(f2.room_pool.encounter_pool.size() >= 6, "Floor 2 pool has at least 6 multi-wave encounter presets")
 	_assert(f2.current_room_index == 1, "Floor 2 started on Room #1")
 	_assert(f2.active_doors.size() >= 1, "Floor 2 Room #1 has interactive Airlock exit door")
 	_assert(not f2.active_doors[0].is_unlocked, "Floor 2 exit door starts locked")
@@ -141,6 +144,36 @@ func _run_tests() -> void:
 
 	f2.queue_free()
 	await _step_physics(2)
+
+	# --- PART 4: Floor 2 Boss lift -> Floor 3 run (5 rooms) -> Grand Rotunda -> Mother Tree ---
+	var centipede_arena := (load(FLOOR2_BOSS_SCENE) as PackedScene).instantiate() as ConduitCentipedeArenaController
+	_assert(centipede_arena.next_floor_scene_path == FLOOR3_RUN_SCENE, "Floor 2 Boss lift targets floor3_run.tscn")
+	centipede_arena.free()
+
+	var f3 := (load(FLOOR3_RUN_SCENE) as PackedScene).instantiate() as RoomRunManager
+	f3.auto_change_scene_to_boss = false
+	root.add_child(f3)
+	await _step_physics(6)
+	var f3_requests: Array[String] = []
+	f3.boss_transition_requested.connect(func(path: String) -> void: f3_requests.append(path))
+	var f3_ui := f3.get_node("GameUI") as GameUIController
+	_assert(f3_ui.hud._room_label.text == "FL-03 · RM 01", "Floor 3 HUD displays FL-03 · RM 01 (got=%s)" % f3_ui.hud._room_label.text)
+	_assert(f3.room_pool.room_scenes.size() == 6 and f3.room_pool.encounter_pool.size() >= 6, "Floor 3 has 6 rooms and at least 6 encounters")
+	for expected_room in range(1, 6):
+		_assert(f3.current_room_index == expected_room and f3.current_encounter != null, "On Floor 3 Room #%d (%s)" % [expected_room, f3.current_encounter.encounter_name])
+		f3.force_win_current_room()
+		await _step_physics(3)
+		if expected_room == 5:
+			_assert(f3_ui.hud._context_pill.action_text.contains("ROTUNDA"), "HUD points to the rotunda after Room #5")
+		f3.active_doors[0].door_chosen.emit(f3.active_doors[0])
+		await _step_physics(5)
+	_assert(f3_requests == ([FLOOR3_BOSS_SCENE] as Array[String]), "Room #5 leads to floor3_boss_fight.tscn")
+	f3.queue_free()
+	await _step_physics(3)
+
+	var throne := (load(FLOOR3_BOSS_SCENE) as PackedScene).instantiate() as SovereignGlasshouseArenaController
+	_assert(throne.next_scene_path == GameUIController.BASE_HUB_SCENE, "Floor 3 Boss exit leads to base_level.tscn")
+	throne.free()
 
 	if _failures > 0:
 		print("=== FLOOR PROGRESSION TESTS FAILED (%d failures) ===" % _failures)

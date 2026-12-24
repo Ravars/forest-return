@@ -30,6 +30,19 @@ func should_start_aim() -> bool:
 	return rifleman.sensor.get_distance_to_target() <= rifleman.rail_data.max_range and has_sightline_from(rifleman.global_position)
 
 
+## A Mirror-Lily that can bend this shot onto the player, or null for a straight shot.
+func find_bank() -> MirrorLilyEnemy:
+	if not is_engaged() or not rifleman.is_attack_ready():
+		return null
+	for node in rifleman.get_tree().get_nodes_in_group(MirrorLilyEnemy.MIRROR_GROUP):
+		var lily := node as MirrorLilyEnemy
+		if lily == null or rifleman.global_position.distance_to(lily.global_position) > rifleman.rail_data.max_range:
+			continue
+		if lily.ai.can_bank_for(rifleman) and (not has_sightline_from(rifleman.global_position) or randf() < lily.lily_data.bank_chance):
+			return lily
+	return null
+
+
 func is_position_good() -> bool:
 	if not is_engaged():
 		return true

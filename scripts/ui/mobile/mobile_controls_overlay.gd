@@ -6,11 +6,14 @@ extends CanvasLayer
 
 signal dev_tools_toggled
 signal controls_scale_changed(new_scale: float)
+## The touch controls were switched on or off (not merely hidden behind a screen).
+signal touch_mode_changed(enabled: bool)
 
 const CONFIG_PATH := "user://temp_config.cfg"
 const MIN_CONTROLS_SCALE := 0.70
 const MAX_CONTROLS_SCALE := 1.50
 const DEFAULT_CONTROLS_SCALE := 1.00
+const TALK_CAPTION := "TALK"
 
 @export var force_show_in_editor: bool = false
 
@@ -27,6 +30,7 @@ const DEFAULT_CONTROLS_SCALE := 1.00
 var _player: PlayerTank = null
 var _forced_visible: bool = false
 var _suppressed: bool = false
+var _attack_caption: String = ""
 var _combat_buttons: Array[TouchActionButton] = []
 var _controls_scale: float = DEFAULT_CONTROLS_SCALE
 var _base_left_zone: Rect2
@@ -46,10 +50,23 @@ func _ready() -> void:
 		btn.action_released.connect(_on_action_button_released)
 	btn_dev_tools.action_pressed.connect(_on_dev_tools_button_pressed)
 
+	_attack_caption = btn_attack.caption_text
 	_capture_base_layout()
 	_load_saved_scale()
 	_apply_controls_scale()
 	_refresh_visibility()
+
+
+## A pause swallows the release of whatever is held, which would leave that button deaf to the next touch.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and is_node_ready():
+		reset_all_inputs()
+
+
+func _process(_delta: float) -> void:
+	if not visible or not is_instance_valid(_player) or _player.input_controller == null:
+		return
+	btn_attack.set_caption(TALK_CAPTION if _player.input_controller.interact_ready else _attack_caption)
 
 
 func get_controls_scale() -> float:
@@ -154,8 +171,11 @@ func is_android_platform() -> bool:
 
 
 func should_show_controls() -> bool:
-	if _suppressed:
-		return false
+	return uses_touch() and not _suppressed
+
+
+## Also true while a screen hides the controls.
+func uses_touch() -> bool:
 	if is_android_platform():
 		return true
 	if _forced_visible:
@@ -166,6 +186,7 @@ func should_show_controls() -> bool:
 func set_forced_visible(forced: bool) -> void:
 	_forced_visible = forced
 	_refresh_visibility()
+	touch_mode_changed.emit(uses_touch())
 
 
 func set_suppressed(suppressed: bool) -> void:

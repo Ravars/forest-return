@@ -7,8 +7,14 @@ const PATH := "res://resources/powers/power_catalog.tres"
 @export var powers: Array[PowerData] = []
 
 
+## Kept, or every call would read all powers from disk again.
+static var _loaded: PowerCatalog = null
+
+
 static func all() -> Array[PowerData]:
-	return (load(PATH) as PowerCatalog).powers
+	if _loaded == null:
+		_loaded = load(PATH) as PowerCatalog
+	return _loaded.powers
 
 
 static func find(id: StringName) -> PowerData:

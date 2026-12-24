@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/floor3/kit/T_F3_Metal.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/floor3/kit/T_F3_MetalN.png" id="2"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.5, 1.48, 1.45, 1)
+albedo_texture = ExtResource("1")
+metallic = 0.3
+roughness = 0.32
+metallic_specular = 0.6
+normal_enabled = true
+normal_scale = 0.4
+normal_texture = ExtResource("2")

@@ -4,6 +4,8 @@ extends Node
 ## Handles velocity, dash/lunge impulses, facing rotation, gravity,
 ## and hazard slow multipliers (e.g. AcidMossPuddle).
 
+## Raised by charms bought during the run.
+var speed_bonus: float = 0.0
 var body: CharacterBody3D
 var stats: PlayerStats
 
@@ -45,7 +47,7 @@ func set_move_direction(direction: Vector3, speed_multiplier: float = 1.0, accel
 	if flat.length_squared() > 0.0001:
 		flat = flat.normalized()
 	var base_speed := stats.move_speed if stats != null else 5.4
-	var effective_speed := base_speed * speed_multiplier * get_effective_slow_multiplier()
+	var effective_speed := base_speed * (1.0 + speed_bonus) * speed_multiplier * get_effective_slow_multiplier()
 	_desired_horizontal_velocity = flat * effective_speed
 	_desired_accel_multiplier = maxf(accel_multiplier, 0.1)
 

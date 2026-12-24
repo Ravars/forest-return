@@ -11,8 +11,10 @@ signal wave_cleared(wave_index: int, total_waves: int)
 signal room_cleared(room_index: int)
 signal door_selected(door: RoomExitDoor, next_room_index: int)
 signal boss_transition_requested(boss_scene_path: String)
-signal hideout_entered(room_instance: Node3D, healed_amount: float)
+signal hideout_entered(room_instance: Node3D)
 signal hideout_exited
+
+const ROOM_CLEAR_SCRAP := 10
 
 @export var room_pool: FloorRoomPool
 @export var player_path: NodePath
@@ -124,6 +126,7 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	current_room_scene = room_scene
 	current_room_instance = room_scene.instantiate() as Node3D
 	room_container.add_child(current_room_instance)
+	PlantExperiments.fill(current_room_instance)
 
 	_place_player_at_entry()
 	_setup_exit_doors()
@@ -137,7 +140,7 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 
 
 ## Loads a safe Rat Village Hideout room without incrementing current_room_index.
-## Restores the player to full HP and unlocks the hideout's exit door immediately.
+## The exit is open at once. What the rats there sell, brew and trade is up to RatServiceFlow.
 func load_hideout_room(override_scene: PackedScene = null) -> void:
 	var hideout_scene := override_scene if override_scene != null else (room_pool.pick_random_hideout_room() if room_pool != null else null)
 	if hideout_scene == null:
@@ -155,7 +158,6 @@ func load_hideout_room(override_scene: PackedScene = null) -> void:
 	_place_player_at_entry()
 	_setup_exit_doors()
 
-	var healed := _heal_player_full_in_hideout()
 	_is_room_cleared = true
 	for door in active_doors:
 		if is_instance_valid(door):
@@ -164,7 +166,7 @@ func load_hideout_room(override_scene: PackedScene = null) -> void:
 	_roll_door_rewards()
 
 	_transitioning = false
-	hideout_entered.emit(current_room_instance, healed)
+	hideout_entered.emit(current_room_instance)
 
 
 func can_offer_hideout_door() -> bool:
@@ -190,29 +192,9 @@ func force_offer_hideout_door() -> RoomExitDoor:
 	var door := active_doors[active_doors.size() - 1]
 	if is_instance_valid(door):
 		door.set_destination(RoomExitDoor.DoorDestination.RAT_HIDEOUT)
+		door.show_sign(RoomExitDoor.HIDEOUT_SIGN)
 		return door
 	return null
-
-
-func _heal_player_full_in_hideout() -> float:
-	CoopPlayerSpawner.revive_downed_players(self, 1.0)
-	var players := CoopPlayerSpawner.get_all_players(self)
-	if players.is_empty():
-		return 0.0
-	var total_gained := 0.0
-	for pt in players:
-		if pt.health == null or pt.health.is_dead:
-			continue
-		total_gained += pt.health.heal(pt.health.max_health)
-		if current_room_instance != null:
-			FloatingDamageNumber3D.spawn_text(
-				current_room_instance,
-				pt.global_position + Vector3(0.0, 2.3, 0.0),
-				"FULL HEAL!",
-				Color(1.0, 0.85, 0.28, 1.0),
-				1.25
-			)
-	return total_gained
 
 
 func get_floor_code() -> String:
@@ -307,6 +289,18 @@ func _on_wave_cleared(wave_index: int, total_waves: int) -> void:
 
 func _on_wave_enemy_spawned(enemy: EnemyBase) -> void:
 	active_enemies.append(enemy)
+	enemy.died.connect(_on_enemy_died)
+
+
+## Only enemies of the waves carry scrap, so summoned ones cannot be farmed.
+func _on_enemy_died(enemy: EnemyBase) -> void:
+	var found := RunPowers.find_scrap(scrap_worth(enemy))
+	if is_instance_valid(current_room_instance):
+		PickupDrop.spawn(current_room_instance, enemy.global_position, found)
+
+
+static func scrap_worth(enemy: EnemyBase) -> int:
+	return 2 + roundi(enemy.stats.max_health / 20.0)
 
 
 func _on_all_waves_cleared() -> void:
@@ -320,8 +314,9 @@ func _unlock_room_doors() -> void:
 		return
 	_is_room_cleared = true
 	CoopPlayerSpawner.revive_downed_players(self, 0.5)
+	RunPowers.find_scrap(ROOM_CLEAR_SCRAP)
 
-	var offer_hideout := can_offer_hideout_door() and randf() < room_pool.hideout_door_chance
+	var offer_hideout := can_offer_hideout_door() and _rolls_hideout()
 	var hideout_door_idx := (active_doors.size() - 1) if offer_hideout else -1
 
 	for i in range(active_doors.size()):
@@ -340,6 +335,13 @@ func _unlock_room_doors() -> void:
 	room_cleared.emit(current_room_index)
 
 
+func _rolls_hideout() -> bool:
+	if room_pool.hideout_door_chance <= 0.0:
+		return false
+	var last_chance := hideout_visits_this_floor == 0 and current_room_index == room_pool.rooms_before_boss - 1
+	return last_chance or randf() < room_pool.hideout_door_chance
+
+
 ## Doors to another fight show what that room will give. Hideouts and the boss have their own look.
 func _roll_door_rewards() -> void:
 	var rewards := RunRewards.roll_for_doors(active_doors.size())
@@ -347,6 +349,8 @@ func _roll_door_rewards() -> void:
 		var door := active_doors[i]
 		if is_instance_valid(door):
 			door.set_reward(rewards[i] if door.destination == RoomExitDoor.DoorDestination.COMBAT_ROOM else &"")
+			if door.destination == RoomExitDoor.DoorDestination.RAT_HIDEOUT:
+				door.show_sign(RoomExitDoor.HIDEOUT_SIGN)
 
 
 func _on_door_chosen(door: RoomExitDoor) -> void:

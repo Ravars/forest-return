@@ -32,12 +32,62 @@ const ARCHETYPE_MAP := {
 		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
 		&"Death": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_death.wav",
 	},
+	"scrap_magpie": {
+		&"Swoop_Grab": "res://assets/audio/enemies_f1/compactor/compactor_telegraph_snap.wav",
+		&"Feed_Drop": "res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
+		&"Bomb_Windup": "res://assets/audio/enemies_f1/mulch_spitter/mulchspitter_lob_windup.wav",
+		&"Beak_Stuck": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_wallcrash.wav",
+		&"Scratch": "res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
+		&"Death": "res://assets/audio/enemies_f1/compactor/compactor_death.wav",
+	},
+	"lotus_tender": {
+		&"Idle": "loop:res://assets/audio/enemies_f3/lotus_tender/lotustender_idle_pollen.wav",
+		&"Sanctuary_Open": "res://assets/audio/enemies_f3/lotus_tender/lotustender_sanctuary_open.wav",
+		&"Sanctuary_Channel": "loop:res://assets/audio/enemies_f3/lotus_tender/lotustender_sanctuary_loop.wav",
+		&"Pollen_Swipe": "res://assets/audio/enemies_f3/maw_weaver/mawweaver_tendril_snap.wav",
+		&"Glass_Break": "res://assets/audio/enemies_f3/lotus_tender/lotustender_glass_wilt.wav",
+		&"Death": "res://assets/audio/enemies_f3/lotus_tender/lotustender_death.wav",
+	},
+	"bio_vat_sentinel": {
+		&"Tripod_Walk": "res://assets/audio/enemies_f3/bio_vat/biovat_turret_track.wav",
+		&"Laser_Charge": "res://assets/audio/enemies_f3/bio_vat/biovat_laser_charge.wav",
+		&"Laser_Sweep": "loop:res://assets/audio/enemies_f3/bio_vat/biovat_laser_fire_loop.wav",
+		&"Laser_Cooldown": "res://assets/audio/enemies_f3/bio_vat/biovat_laser_cooldown.wav",
+		&"Vat_Break": "res://assets/audio/enemies_f3/bio_vat/biovat_tank_shatter.wav",
+		&"Death": "res://assets/audio/enemies_f3/bio_vat/biovat_death.wav",
+	},
+	"prism_scarab": {
+		&"Idle": "loop:res://assets/audio/enemies_f3/prism_scarab/scarab_chrome_shimmer.wav",
+		&"Shell_Brace": "res://assets/audio/enemies_f3/prism_scarab/scarab_reflect_deflect.wav",
+		&"Prism_Open": "res://assets/audio/enemies_f3/prism_scarab/scarab_prism_open.wav",
+		&"Prism_Burst": "loop:res://assets/audio/enemies_f3/prism_scarab/scarab_prism_beam_loop.wav",
+		&"Prism_Close": "res://assets/audio/enemies_f3/prism_scarab/scarab_close_snap.wav",
+		&"Stagger_Exposed": "res://assets/audio/enemies_f3/prism_scarab/scarab_flip_stagger.wav",
+		&"Death": "res://assets/audio/bosses/glasshouse/glasshouse_p3_dome_shatter.wav",
+	},
+	"mirror_lily": {
+		&"Turned": "res://assets/audio/bosses/glasshouse/glasshouse_p1_shield_rotate.wav",
+		&"Flash_Windup": "res://assets/audio/enemies_f2/glasswing/glasswing_laser_lock.wav",
+		&"Flash_Fire": "res://assets/audio/bosses/glasshouse/glasshouse_p1_beam_sweep.wav",
+		&"Crack_Daze": "res://assets/audio/enemies_f2/sap_siphon/siphon_glass_crack.wav",
+		&"Death": "res://assets/audio/bosses/glasshouse/glasshouse_p3_dome_shatter.wav",
+	},
 	"thumper_pylon": {
 		&"Slam_HoistWindup": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_windup.wav",
 		&"Slam_ImpactRing": "res://assets/audio/shared/shared_maul_impact_heavy.wav",
 		&"Jammed": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_wallcrash.wav",
 		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
 		&"Death": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_death.wav",
+	},
+	"junk_hermit": {
+		&"Peek": "res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
+		&"Slam_Windup": "res://assets/audio/enemies_f1/compactor/compactor_telegraph_snap.wav",
+		&"Slam": "res://assets/audio/shared/shared_maul_impact_heavy.wav",
+		&"Shell_Off": "res://assets/audio/shared/shared_armor_deflect.wav",
+		&"Wear_Struggle": "res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
+		&"Death": "res://assets/audio/enemies_f1/compactor/compactor_death.wav",
 	},
 	"weed_wacker": {
 		&"Charge_Windup": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_windup.wav",
@@ -167,6 +217,14 @@ const ARCHETYPE_MAP := {
 		&"Hit_React": "res://assets/audio/enemies_f2/thorn_rifleman/rifleman_hit.wav",
 		&"Death": "res://assets/audio/enemies_f2/thorn_rifleman/rifleman_death.wav",
 	},
+	"valve_monk": {
+		&"Valve_Grab": "res://assets/audio/enemies_f2/bark_golem/barkgolem_slam_windup.wav",
+		&"Valve_Crank": "loop:res://assets/audio/enemies_f2/aegis_canister/aegis_roll_loop.wav",
+		&"Valve_Reverse": "res://assets/audio/enemies_f2/aegis_canister/aegis_shield_break.wav",
+		&"Wheel_Spin": "res://assets/audio/enemies_f2/aegis_canister/aegis_pulse.wav",
+		&"Hit_React": "res://assets/audio/enemies_f2/aegis_canister/aegis_hit.wav",
+		&"Death": "res://assets/audio/enemies_f2/aegis_canister/aegis_death.wav",
+	},
 	"aegis_canister": {
 		&"Idle": "loop:res://assets/audio/enemies_f2/aegis_canister/aegis_hum_loop.wav",
 		&"Move_GuardRoll": "loop:res://assets/audio/enemies_f2/aegis_canister/aegis_roll_loop.wav",
@@ -175,6 +233,25 @@ const ARCHETYPE_MAP := {
 		&"Shield_BreakStagger": "res://assets/audio/enemies_f2/aegis_canister/aegis_shield_break.wav",
 		&"Hit_React": "res://assets/audio/enemies_f2/aegis_canister/aegis_hit.wav",
 		&"Death": "res://assets/audio/enemies_f2/aegis_canister/aegis_death.wav",
+	},
+	"sovereign_tendril": {
+		&"Snap": "res://assets/audio/enemies_f3/maw_weaver/mawweaver_tendril_snap.wav",
+		&"Death": "res://assets/audio/enemies_f3/lotus_tender/lotustender_death.wav",
+	},
+	"glasshouse": {
+		&"Intro_Awaken": "res://assets/audio/bosses/glasshouse/glasshouse_intro.wav",
+		&"Beam_Sweep": "res://assets/audio/bosses/glasshouse/glasshouse_p1_beam_sweep.wav",
+		&"Shield_Carousel": "res://assets/audio/bosses/glasshouse/glasshouse_p1_shield_rotate.wav",
+		&"Crush_Slam": "res://assets/audio/bosses/harvester/harvester_crusher_slam.wav",
+		&"Sap_Rain": "res://assets/audio/enemies_f1/mulch_spitter/mulchspitter_lob_windup.wav",
+		&"Vine_Call": "res://assets/audio/bosses/glasshouse/glasshouse_p2_tendril_erupt.wav",
+		&"Solar_Spokes": "res://assets/audio/enemies_f3/bio_vat/biovat_laser_charge.wav",
+		&"Solar_Rotor": "loop:res://assets/audio/enemies_f3/bio_vat/biovat_laser_fire_loop.wav",
+		&"Vent_Winded": "res://assets/audio/enemies_f3/bio_vat/biovat_laser_cooldown.wav",
+		&"Stagger": "res://assets/audio/bosses/harvester/harvester_stagger_overheat.wav",
+		&"Dome_Crack": "res://assets/audio/bosses/glasshouse/glasshouse_p2_dome_crack.wav",
+		&"Dome_Shatter": "res://assets/audio/bosses/glasshouse/glasshouse_p3_dome_shatter.wav",
+		&"Death_Liberation": "res://assets/audio/bosses/glasshouse/glasshouse_death_liberation.wav",
 	},
 	"centipede": {
 		&"Move_SlitherWave": "loop:res://assets/audio/bosses/centipede/centipede_slither_loop.wav",
@@ -260,7 +337,7 @@ func _on_state_changed(_from_state: StringName, to_state: StringName) -> void:
 		_start_loop(entry.substr(5))
 	else:
 		_stop_loop()
-		var vol := 0.0 if (_archetype_key == "harvester" or _archetype_key == "centipede") else -2.0
+		var vol := 0.0 if _archetype_key in ["harvester", "centipede", "glasshouse"] else -2.0
 		_play_path(entry, vol, randf_range(0.93, 1.07))
 
 

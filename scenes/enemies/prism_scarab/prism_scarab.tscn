@@ -1,0 +1,99 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/prism_scarab_enemy.gd" id="enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/prism_scarab/prism_scarab_stats.tres" id="stats"]
+[ext_resource type="Resource" path="res://resources/enemies/prism_scarab/prism_scarab_data.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/enemies/prism_scarab/15_ThePrismScarab.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/states/prism_scarab_idle_state.gd" id="s_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/states/prism_scarab_move_march_state.gd" id="s_move_march"]
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/states/prism_scarab_shell_brace_state.gd" id="s_shell_brace"]
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/states/prism_scarab_prism_open_state.gd" id="s_prism_open"]
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/states/prism_scarab_prism_burst_state.gd" id="s_prism_burst"]
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/states/prism_scarab_prism_close_state.gd" id="s_prism_close"]
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/states/prism_scarab_stagger_exposed_state.gd" id="s_stagger_exposed"]
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/states/prism_scarab_death_state.gd" id="s_death"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.75
+height = 1.6
+
+[sub_resource type="BoxShape3D" id="hurt"]
+size = Vector3(1.9, 1.6, 2.1)
+
+[node name="PrismScarab" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("enemy")
+stats = ExtResource("stats")
+scarab_data = ExtResource("data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("hurt")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("anim")
+clip_prefix = "PrismScarab_"
+looping_clips = Array[StringName]([&"Idle", &"Move_March", &"PrismBurst_SpinFire", &"Exposed_Loop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_idle")
+
+[node name="Move_March" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_move_march")
+
+[node name="Shell_Brace" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_shell_brace")
+
+[node name="Prism_Open" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_prism_open")
+
+[node name="Prism_Burst" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_prism_burst")
+
+[node name="Prism_Close" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_prism_close")
+
+[node name="Stagger_Exposed" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_stagger_exposed")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_death")

@@ -8,6 +8,7 @@ var _elapsed: float = 0.0
 func enter(_context: Dictionary = {}) -> void:
 	rifleman = enemy as ThornRiflemanEnemy
 	_elapsed = 0.0
+	rifleman.aim_progress = 0.0
 	rifleman.reset_aim_poise()
 	rifleman.movement.halt_immediately()
 	var data := rifleman.rail_data

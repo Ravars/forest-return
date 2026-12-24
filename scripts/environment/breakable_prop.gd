@@ -1,11 +1,11 @@
 class_name BreakableProp
 extends StaticBody3D
-## Smashable Floor 1 clutter. Breaks when a player hits it or dashes into it, or when a charging
+## Smashable clutter of the floors. Anything with a plant in it gives seeds. Breaks when a player hits it or dashes into it, or when a charging
 ## or rolling enemy ploughs through it.
 
 signal broken(by: Node3D)
 
-enum Kind { CRATE, BARREL, TERRARIUM, PILE }
+enum Kind { CRATE, BARREL, TERRARIUM, PILE, FLASK_CRATE, SAP_CANISTER, SEED_POD, HERB_SHELF, TEST_POT, SPROUT_GARDEN, GRAFT_RIG }
 
 const FAST_STATES: Array[StringName] = [&"Dash_RootStep", &"Heavy_ReleaseSlam", &"Charge_Run", &"Roll_AttackLoop", &"Spin_Attack"]
 ## Centre to centre; a little more than a Weed-Wacker and a crate touching.
@@ -13,6 +13,14 @@ const RAM_DISTANCE := 2.1
 const SFX_WOOD := preload("res://assets/audio/shared/shared_maul_impact_light.wav")
 const SFX_METAL := preload("res://assets/audio/shared/shared_maul_impact_mid.wav")
 const SFX_GLASS := preload("res://assets/audio/shared/shared_glass_shatter.wav")
+## Seeds that come out of what the robots locked in glass and pots. RunPowers.seeds counts them.
+const SEEDS := {
+	Kind.TERRARIUM: 1, Kind.SEED_POD: 1, Kind.HERB_SHELF: 2,
+	Kind.TEST_POT: 2, Kind.GRAFT_RIG: 3, Kind.SPROUT_GARDEN: 4,
+}
+const COLOR_SAP := Color("#7CF5D0")
+## The canister's spill: the sludge puddle in its gold, player-friendly form. It never hurts players.
+const SPILL_PATH := "res://resources/enemies/mulch_spitter/mulch_spitter_lob.tres"
 const COLOR_DUST := Color(0.55, 0.48, 0.40, 0.8)
 const COLOR_SMOKE := Color(0.10, 0.09, 0.08, 0.9)
 
@@ -22,6 +30,10 @@ const COLOR_SMOKE := Color(0.10, 0.09, 0.08, 0.9)
 @export var blast_damage: float = 18.0
 @export_group("Terrarium")
 @export var heal_amount: float = 8.0
+@export_group("Sap Canister")
+@export var spill_radius: float = 2.3
+@export var spill_duration: float = 4.5
+@export var spill_burst_damage: float = 10.0
 
 @onready var _hurtbox: Hurtbox3D = $Hurtbox3D
 @onready var _touch: Area3D = $Touch
@@ -37,9 +49,12 @@ func _ready() -> void:
 	_hurtbox.hit_received.connect(func(hit: HitData) -> void: shatter(hit.source as Node3D if is_instance_valid(hit.source) else null))
 	for chunk in _model.find_children("Chunk_*", "MeshInstance3D", true, false):
 		(chunk as MeshInstance3D).visible = false
-	if kind == Kind.TERRARIUM:
+	var sprout := _model.find_child("Sprout", true, false) as Node3D
+	if sprout != null:
+		sprout.visible = false
+	if kind == Kind.TERRARIUM or kind == Kind.SEED_POD:
 		var sway := create_tween().set_loops()
-		var body := _model.find_child("Body", true, false) as Node3D
+		var body := _model.find_child("Leaves" if kind == Kind.SEED_POD else "Body", true, false) as Node3D
 		sway.tween_property(body, ^"scale", Vector3(1.02, 1.05, 1.02), 1.1).set_trans(Tween.TRANS_SINE)
 		sway.tween_property(body, ^"scale", Vector3.ONE, 1.1).set_trans(Tween.TRANS_SINE)
 
@@ -72,13 +87,33 @@ func shatter(by: Node3D = null) -> void:
 			(node as MeshInstance3D).visible = false
 	_throw_chunks(by)
 	_effects()
+	_free_the_plant()
 	match kind:
 		Kind.BARREL:
-			_blast(by)
-		Kind.TERRARIUM:
+			_blast(by, blast_radius, blast_damage)
+		Kind.SAP_CANISTER:
+			_blast(by, spill_radius, spill_burst_damage)
+			AcidMossPuddle.spawn(get_parent(), global_position, load(SPILL_PATH) as MulchSpitterAttackData, spill_radius, spill_duration, true)
+		Kind.TERRARIUM, Kind.SEED_POD:
 			_heal_nearest(by)
 	broken.emit(by)
 	CentipedeFx.free_after(self, 1.6)
+
+
+## Broken, the plant is free: its seeds go with the players, and a sprout takes root where it stood.
+func _free_the_plant() -> void:
+	if not SEEDS.has(kind):
+		return
+	RunPowers.seeds += SEEDS[kind]
+	PickupDrop.spawn(get_parent(), global_position, SEEDS[kind], PickupDrop.Look.SEED)
+	var sprout := _model.find_child("Sprout", true, false) as Node3D
+	if sprout == null:
+		return
+	sprout.reparent(get_parent())
+	sprout.global_position = global_position
+	sprout.visible = true
+	sprout.scale = Vector3.ONE * 0.05
+	sprout.create_tween().tween_property(sprout, ^"scale", Vector3.ONE * 1.3, 0.9).set_delay(0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _throw_chunks(by: Node3D) -> void:
@@ -125,18 +160,44 @@ func _effects() -> void:
 			_play(SFX_GLASS, -2.0, 1.0)
 			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#D8FFF0"), 16, 5.5, 0.6, 0.2, 13.0)
 			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 12, 1.4, 1.3, 0.24, -1.6)
+		Kind.FLASK_CRATE:
+			_play(SFX_GLASS, -5.0, 1.25)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#C8FFF0"), 14, 5.5, 0.55, 0.2, 14.0)
+			CentipedeFx.burst(host, at, CentipedeFx.DROP, COLOR_SAP, 8, 4.0, 0.5, 0.2, 12.0)
+		Kind.SAP_CANISTER:
+			_play(SFX_GLASS, 0.0, 0.8)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#D8FFF0"), 14, 7.0, 0.6, 0.24, 14.0)
+			CentipedeFx.burst(host, at, CentipedeFx.DROP, Color("#FFD24A"), 16, 6.5, 0.6, 0.26, 13.0)
+			CentipedeFx.shockwave(host, global_position + Vector3.UP * 0.07, spill_radius, Color("#FFE9A8"), 0.28, 0.14)
+		Kind.SEED_POD:
+			_play(SFX_GLASS, -2.0, 1.1)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#D8FFF0"), 16, 5.5, 0.6, 0.2, 13.0)
+			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#D8FFB0"), 14, 2.2, 1.4, 0.26, -1.2)
+			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
+		Kind.TEST_POT, Kind.SPROUT_GARDEN, Kind.GRAFT_RIG:
+			_play(SFX_GLASS if kind == Kind.GRAFT_RIG else SFX_METAL, -4.0, 1.25)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#A87858"), 12, 5.0, 0.55, 0.22, 14.0)
+			CentipedeFx.burst(host, at, CentipedeFx.SPARK, Color("#FFD9A0"), 7, 6.0, 0.3, 0.22, 9.0)
+			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#F0A8D0"), 14, 2.6, 1.4, 0.26, -0.8)
+			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
+			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.6, COLOR_DUST, 7, 2.2)
+		Kind.HERB_SHELF:
+			_play(SFX_METAL, -6.0, 1.3)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#A87858"), 12, 5.0, 0.55, 0.22, 14.0)
+			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#6FB04E"), 14, 3.0, 1.0, 0.26, 3.0)
+			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.6, COLOR_DUST, 7, 2.2)
 
 
-func _blast(by: Node3D) -> void:
+func _blast(by: Node3D, radius: float, damage: float) -> void:
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy := node as EnemyBase
 		if enemy == null or enemy == blast_spares or enemy.health.is_dead:
 			continue
 		var away := enemy.global_position - global_position
 		away.y = 0.0
-		if away.length() > blast_radius:
+		if away.length() > radius:
 			continue
-		var hit := HitData.create(blast_damage, HitData.HitStrength.MID, 7.0, away.normalized(), by if by is PlayerTank else null, 30.0, false)
+		var hit := HitData.create(damage, HitData.HitStrength.MID, 7.0, away.normalized(), by if by is PlayerTank else null, 30.0, false)
 		hit.hit_position = enemy.global_position
 		enemy.hurtbox.receive_hit(hit)
 

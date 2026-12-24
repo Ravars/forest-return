@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_npc.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_character.gd" id="2_char"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_villager.tres" id="3_outfit"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.28
+height = 1.4
+
+[node name="RatNpc" type="StaticBody3D"]
+script = ExtResource("1_npc")
+outfit = ExtResource("3_outfit")
+
+[node name="RatCharacter" type="Node3D" parent="."]
+script = ExtResource("2_char")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Capsule")

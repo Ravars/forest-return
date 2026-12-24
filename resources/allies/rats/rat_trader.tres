@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RatOutfit" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_outfit.gd" id="1_outfit"]
+
+[resource]
+script = ExtResource("1_outfit")
+display_name = "Trader"
+torso = &"Torso_Tunic"
+over = &"Over_Vest"
+legs = &"Legs_Trousers"
+hat = &"Hat_FlatCap"
+neck = &"Neck_Scarf"
+back = &"Back_Backpack"
+waist = &"Waist_Belt"
+right_hand = &"Prop_Lantern"
+fur = Color(0.7882, 0.6353, 0.4863, 1)
+cloth_a = Color(0.3098, 0.4784, 0.4314, 1)
+cloth_b = Color(0.7098, 0.3882, 0.2275, 1)
+stout = 0.4
+hands = 1
+idle_clip = &"Idle_Carry"
+greet_clip = &"Wave_Carry"

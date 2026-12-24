@@ -17,6 +17,8 @@ signal offering_selected(card: TradeOfferingCard)
 	set(v):
 		affordable = v
 		_refresh()
+## Shown in place of the price, for example what is handed over or why it cannot be bought.
+@export var cost_text: String = ""
 @export var is_selected: bool = false:
 	set(v):
 		is_selected = v
@@ -47,7 +49,8 @@ func configure(data: Dictionary, player_scrap: int, player_seeds: int) -> void:
 		effects.assign(data["effects"])
 	if data.has("icon") and data["icon"] is Texture2D:
 		icon_texture = data["icon"]
-	affordable = player_scrap >= scrap_cost and player_seeds >= seed_cost
+	cost_text = String(data.get("cost_text", ""))
+	affordable = player_scrap >= scrap_cost and player_seeds >= seed_cost and bool(data.get("available", true))
 	_refresh()
 
 
@@ -64,6 +67,8 @@ func _refresh() -> void:
 	if seed_cost > 0:
 		parts.append("%d Seeds" % seed_cost)
 	_cost_label.text = " + ".join(parts) if not parts.is_empty() else "FREE"
+	if cost_text != "":
+		_cost_label.text = cost_text
 	_cost_label.add_theme_color_override("font_color", UITokens.ACCENT_SCRAP_GLOW if affordable else UITokens.ACCENT_DANGER_HP)
 
 	var border := UITokens.ACCENT_LANTERN if is_selected else (UITokens.INK_OUTLINE if affordable else UITokens.ACCENT_RUST)

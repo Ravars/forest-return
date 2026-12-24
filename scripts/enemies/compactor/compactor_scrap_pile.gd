@@ -21,6 +21,13 @@ static func drop(host: Node, at: Vector3) -> CompactorScrapPile:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	build_cubes(self)
+	scale = Vector3.ONE * 0.05
+	create_tween().tween_property(self, ^"scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## The heap itself; also what a Scrap-Magpie carries.
+static func build_cubes(host: Node3D) -> void:
 	if _cube_meshes.is_empty():
 		for color in COLORS:
 			var mat := StandardMaterial3D.new()
@@ -39,9 +46,7 @@ func _ready() -> void:
 		cube.position = Vector3(cos(angle) * ring, 0.28 if i == 6 else 0.11, sin(angle) * ring)
 		cube.rotation = Vector3(i * 0.7, i * 1.3, i * 0.4)
 		cube.scale = Vector3.ONE * (0.75 + 0.12 * float(i % 4))
-		add_child(cube)
-	scale = Vector3.ONE * 0.05
-	create_tween().tween_property(self, ^"scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		host.add_child(cube)
 
 
 func _process(delta: float) -> void:

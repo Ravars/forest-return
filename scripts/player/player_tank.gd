@@ -40,6 +40,7 @@ var _light_flinch_remaining: float = 0.0
 var _coop_ring: MeshInstance3D = null
 var _counter_remaining: float = 0.0
 var _perfect_dodge_used: bool = false
+var _spared_remaining: float = 0.0
 var _shockwave_hitbox: Hitbox3D = null
 var _shockwave_hit: HitData = null
 var _shockwave_delay: float = 0.0
@@ -48,6 +49,9 @@ const SHOCKWAVE_SIZE := Vector3(2.6, 1.4, 2.6)
 ## The maul lands first; the wave follows so close enemies always take the full hit.
 const SHOCKWAVE_DELAY := 0.05
 const SHOCKWAVE_CENTER := Vector3(0.0, 0.8, -3.55)
+## A Phoenix Seed brings the player back with this much health, and nothing hurts them for a moment.
+const SECOND_LIFE_HEALTH := 0.5
+const SECOND_LIFE_SAFE_TIME := 2.0
 ## Enemies at or below this much max health are popped off the ground by the dash uppercut.
 const LAUNCH_MAX_HEALTH := 90.0
 
@@ -144,6 +148,7 @@ func _process(delta: float) -> void:
 		_special_cooldown_remaining = maxf(_special_cooldown_remaining - delta, 0.0)
 	if _counter_remaining > 0.0:
 		_counter_remaining = maxf(_counter_remaining - delta, 0.0)
+	_spared_remaining = maxf(_spared_remaining - delta, 0.0)
 	if _light_flinch_remaining > 0.0:
 		_light_flinch_remaining = maxf(_light_flinch_remaining - delta, 0.0)
 
@@ -155,6 +160,11 @@ func _physics_process(delta: float) -> void:
 	state_machine.physics_update(delta)
 	_update_shockwave(delta)
 	movement.step_physics(delta)
+
+
+## What the player's own hits are multiplied by.
+func damage_bonus() -> float:
+	return 1.0 + RunPowers.charm_bonus(player_index, RunCharms.WHETSTONE)
 
 
 func can_dash() -> bool:
@@ -352,11 +362,11 @@ func _on_hurtbox_hit_evaded(hit_data: HitData) -> void:
 
 
 func _on_hurtbox_hit_received(hit_data: HitData) -> void:
-	if health.is_dead:
+	if health.is_dead or _spared_remaining > 0.0:
 		return
 	hit_flash.trigger_flash()
 	health.apply_damage(hit_data)
-	if health.is_dead:
+	if health.is_dead or _spared_remaining > 0.0:
 		return
 
 	# Respect Super Armor during Charged Heavy and Special Root-Slam!
@@ -374,7 +384,21 @@ func _on_hurtbox_hit_received(hit_data: HitData) -> void:
 		emit_vfx_event(&"hit_light_flinch", {})
 
 
+func _use_second_life() -> void:
+	RunPowers.add_charm(player_index, RunCharms.SECOND_LIFE, -1)
+	_spared_remaining = SECOND_LIFE_SAFE_TIME
+	deactivate_all_hitboxes()
+	revive_at(global_position, SECOND_LIFE_HEALTH)
+	var color: Color = RunCharms.INFO[RunCharms.SECOND_LIFE]["color"]
+	CentipedeFx.shockwave(get_parent(), global_position, 3.2, color, 0.6)
+	CentipedeFx.burst(get_parent(), global_position + Vector3.UP, CentipedeFx.PETAL, color, 22, 6.0, 0.9, 0.24, 2.0)
+	FloatingDamageNumber3D.spawn_text(get_parent(), global_position + Vector3.UP * 2.4, "SECOND LIFE", color, 1.4)
+
+
 func _on_health_died(killing_hit: HitData) -> void:
+	if RunPowers.charm_count(player_index, RunCharms.SECOND_LIFE) > 0:
+		_use_second_life()
+		return
 	deactivate_all_hitboxes()
 	hurtbox.set_active(false)
 	hurtbox.invulnerable = true

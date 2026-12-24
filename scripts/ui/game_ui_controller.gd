@@ -4,7 +4,7 @@ extends Node
 ## to PlayerTank, RoomRunManager, and HarvesterBossArenaController.
 ## Live-binds implemented systems (HP, boss HP, cooldowns, dash pips, room code,
 ## door/elevator prompts, and death summary) while keeping unimplemented UI elements
-## (scrap/seeds, mask, revives) visible as dummy placeholders.
+## (the mask) visible as dummy placeholders.
 
 signal play_again_requested(target_scene_path: String)
 signal return_to_tree_requested(target_scene_path: String)
@@ -12,6 +12,7 @@ signal main_menu_requested(target_scene_path: String)
 
 const BASE_HUB_SCENE := "res://scenes/rooms/base_level.tscn"
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
+const BOSS_SCRAP := 80
 const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 
 @export var player_path: NodePath
@@ -30,6 +31,7 @@ const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 @onready var temp_config_menu: TempConfigMenu = $TempConfigMenu
 
 var rewards: RunRewardFlow = null
+var rat_services: RatServiceFlow = null
 var power_panel: PowerTestPanel = null
 ## Opens the F2 power panel with the scene (the Power Test Arena does).
 @export var open_power_panel: bool = false
@@ -39,12 +41,14 @@ var _player2: PlayerTank = null
 var _room_manager: RoomRunManager = null
 var _boss_arena: HarvesterBossArenaController = null
 var _centipede_arena: ConduitCentipedeArenaController = null
+var _sovereign_arena: SovereignGlasshouseArenaController = null
 var _last_attacker_name: String = "THE TRASHBIN"
 var _damage_by_source: Dictionary = {}
 
 
 func _ready() -> void:
 	hud.show_backdrop_preview = false
+	hud.show_run_money()
 	hud.hide_boss()
 	hud.set_context_prompt("", "", false)
 	hud.set_room_code(default_room_code)
@@ -52,6 +56,11 @@ func _ready() -> void:
 	rewards = RunRewardFlow.new()
 	rewards.name = "RunRewardFlow"
 	add_child(rewards)
+	rat_services = RatServiceFlow.new()
+	rat_services.name = "RatServiceFlow"
+	add_child(rat_services)
+	rat_services.prompt_changed.connect(_on_rat_prompt_changed)
+	rat_services.screen_toggled.connect(_on_rat_screen_toggled)
 	power_panel = PowerTestPanel.new()
 	power_panel.name = "PowerTestPanel"
 	power_panel.rewards = rewards
@@ -66,7 +75,8 @@ func _ready() -> void:
 	if not death_screen.main_menu_pressed.is_connected(_on_main_menu_pressed):
 		death_screen.main_menu_pressed.connect(_on_main_menu_pressed)
 	if mobile_controls != null:
-		hud.set_mobile_layout(mobile_controls.should_show_controls())
+		hud.set_mobile_layout(mobile_controls.uses_touch())
+		mobile_controls.touch_mode_changed.connect(_on_touch_mode_changed)
 		if dev_tools != null and not mobile_controls.dev_tools_toggled.is_connected(dev_tools.toggle):
 			mobile_controls.dev_tools_toggled.connect(dev_tools.toggle)
 	if temp_config_menu != null:
@@ -118,6 +128,7 @@ func _bind_scene_systems() -> void:
 		var arena_node := get_node_or_null(boss_arena_path)
 		_boss_arena = arena_node as HarvesterBossArenaController
 		_centipede_arena = arena_node as ConduitCentipedeArenaController
+		_sovereign_arena = arena_node as SovereignGlasshouseArenaController
 	elif get_parent() is HarvesterBossArenaController:
 		_boss_arena = get_parent() as HarvesterBossArenaController
 	elif get_parent() is ConduitCentipedeArenaController:
@@ -142,6 +153,14 @@ func _bind_scene_systems() -> void:
 			_centipede_arena.boss_fight_completed.connect(_on_centipede_boss_completed)
 		if _centipede_arena.boss != null:
 			_on_centipede_boss_started(_centipede_arena.boss)
+	elif _sovereign_arena != null:
+		hud.set_room_code("FL-03 · BOSS")
+		if not _sovereign_arena.boss_fight_started.is_connected(_on_sovereign_boss_started):
+			_sovereign_arena.boss_fight_started.connect(_on_sovereign_boss_started)
+		if not _sovereign_arena.boss_fight_completed.is_connected(_on_sovereign_boss_completed):
+			_sovereign_arena.boss_fight_completed.connect(_on_sovereign_boss_completed)
+		if _sovereign_arena.boss != null:
+			_on_sovereign_boss_started(_sovereign_arena.boss)
 
 
 ## Called when a player changes form mid-scene: drops the old body and binds the new one.
@@ -169,36 +188,71 @@ func _resolve_node(path: NodePath, fallback_group: StringName) -> Node:
 
 
 func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: Node3D) -> void:
-	var floor_code := _room_manager.get_floor_code() if _room_manager != null else "FL-01"
-	hud.set_room_code("%s · RM %02d" % [floor_code, room_index])
+	hud.set_room_code(_get_room_code(room_index))
 	hud.hide_boss()
 	hud.set_context_prompt("", "", false)
 	rewards.respawn_unclaimed()
 
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
-	var floor_code := _room_manager.get_floor_code() if _room_manager != null else "FL-01"
 	var rm_idx := _room_manager.current_room_index if _room_manager != null else 1
-	hud.set_room_code("%s · RM %02d · W%d/%d" % [floor_code, rm_idx, wave_index, total_waves])
+	hud.set_room_code("%s · W%d/%d" % [_get_room_code(rm_idx), wave_index, total_waves])
+
+
+func _get_room_code(room_index: int) -> String:
+	if _room_manager == null:
+		return "FL-01 · RM %02d" % room_index
+	if _room_manager.room_pool != null and not _room_manager.room_pool.room_code.is_empty():
+		return _room_manager.room_pool.room_code
+	return "%s · RM %02d" % [_room_manager.get_floor_code(), room_index]
 
 
 func _on_room_cleared(_room_index: int) -> void:
 	if _room_manager != null and _room_manager.room_reward != &"":
 		rewards.add_reward(_room_manager.room_reward)
 	if _room_manager != null and _room_manager.is_final_room_before_boss():
-		hud.set_context_prompt("MOVE", "ENTER BOSS ARENA", true)
+		hud.set_context_prompt("MOVE", _room_manager.room_pool.final_exit_prompt, true)
 	elif _room_manager != null and _room_manager.has_hideout_door_offered():
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR (GOLD = RAT HIDEOUT)", true)
 	else:
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
 
 
-func _on_hideout_entered(_room_instance: Node3D, _healed_amount: float) -> void:
+func _on_hideout_entered(_room_instance: Node3D) -> void:
+	rat_services.start_visit()
 	var floor_code := _room_manager.get_floor_code() if _room_manager != null else "FL-01"
 	hud.set_room_code("%s · RAT HIDEOUT" % floor_code)
 	hud.hide_boss()
 	rewards.respawn_unclaimed()
-	hud.set_context_prompt("MOVE", "FULL HP RESTORED · EXIT TO CONTINUE", true)
+	_on_rat_prompt_changed(null)
+
+
+func _on_touch_mode_changed(enabled: bool) -> void:
+	hud.set_mobile_layout(enabled)
+	if rat_services.get_prompt() != null:
+		_on_rat_prompt_changed(rat_services.get_prompt())
+
+
+func _on_rat_prompt_changed(rat: RatNpc) -> void:
+	if rat != null:
+		var touch := mobile_controls != null and mobile_controls.uses_touch()
+		hud.set_context_prompt(MobileControlsOverlay.TALK_CAPTION if touch else "E / ATTACK", RatServiceFlow.INFO[rat.service]["prompt"], true)
+	elif _room_manager != null and _room_manager.is_in_hideout:
+		hud.set_context_prompt("MOVE", "SHOP, REST AND TRADE · EXIT TO CONTINUE", true)
+
+
+func _on_rat_screen_toggled(open: bool) -> void:
+	if mobile_controls != null:
+		mobile_controls.set_suppressed(open)
+	if open:
+		if not rat_services.screen.cost_previewed.is_connected(_on_cost_previewed):
+			rat_services.screen.cost_previewed.connect(_on_cost_previewed)
+	else:
+		hud.clear_trade_preview()
+
+
+func _on_cost_previewed(scrap: int, seeds: int) -> void:
+	hud.preview_trade_cost(scrap, seeds)
 
 
 func _on_boss_fight_started(boss: HarvesterBoss) -> void:
@@ -213,6 +267,7 @@ func _on_boss_fight_completed(_boss: HarvesterBoss) -> void:
 	hud.set_context_prompt("MOVE", "BOARD FLOOR 2 ELEVATOR", true)
 	# The freed plant never gives a level 1 power.
 	rewards.add_reward(RunRewards.random_family(), 2)
+	_give_boss_scrap(_boss)
 
 
 func _on_centipede_boss_started(boss: ConduitCentipedeBoss) -> void:
@@ -223,8 +278,27 @@ func _on_centipede_boss_started(boss: ConduitCentipedeBoss) -> void:
 	hud.set_context_prompt("", "", false)
 
 
+func _give_boss_scrap(boss: Node3D) -> void:
+	var found := RunPowers.find_scrap(BOSS_SCRAP)
+	if is_instance_valid(boss):
+		PickupDrop.spawn(get_parent(), boss.global_position, found)
+
+
 func _on_centipede_boss_completed(_boss: ConduitCentipedeBoss) -> void:
+	_give_boss_scrap(_boss)
 	hud.set_context_prompt("MOVE", "BOARD CONSERVATORY LIFT", true)
+
+
+func _on_sovereign_boss_started(boss: SovereignGlasshouseBoss) -> void:
+	if boss == null:
+		return
+	hud.bind_sovereign(boss)
+	hud.set_context_prompt("", "", false)
+
+
+func _on_sovereign_boss_completed(boss: SovereignGlasshouseBoss) -> void:
+	_give_boss_scrap(boss)
+	hud.set_context_prompt("MOVE", "RETURN TO THE MOTHER TREE", true)
 
 
 func _on_player_damaged(amount: float, hit_data: HitData) -> void:

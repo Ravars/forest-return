@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MirrorLilyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/mirror_lily_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+mirror_half_width = 0.95
+bounces_to_crack = 3
+bounce_merge_time = 0.5
+bank_chance = 0.75
+keep_distance = 5.0
+max_distance = 9.0
+max_drift_time = 4.5
+turn_rate = 3.0
+turn_rate_locked = 0.22
+turned_duration = 2.8
+turned_max_duration = 5.0
+aim_help_degrees = 25.0
+turned_damage_multiplier = 1.5
+glare_windup = 1.15
+glare_lock_time = 0.45
+glare_turn_rate = 2.2
+glare_range = 11.0
+glare_half_width = 0.45
+glare_damage = 13.0
+glare_turned_damage = 28.0
+glare_cooldown = 2.6
+cracked_duration = 3.2
+cracked_damage_multiplier = 1.5
+missed_duration = 1.4
+missed_damage_multiplier = 1.35

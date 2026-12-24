@@ -26,7 +26,12 @@ echo === Packaging Forest Return builds for itch.io ===
 echo Output folder: "%OUT_DIR%"
 echo.
 
-call :zip_platform "web"     "forest-return-web.zip"
+call :slim_web
+if errorlevel 1 (
+    echo [ERROR] The web build was not packaged: itch.io would refuse to run it.
+) else (
+    call :zip_platform "web"     "forest-return-web.zip"
+)
 call :zip_platform "windows" "forest-return-windows.zip"
 call :zip_platform "linux"   "forest-return-linux.zip"
 call :pack_android
@@ -43,6 +48,15 @@ if /I not "%~1"=="--no-pause" (
 )
 exit /b 0
 
+
+:slim_web
+REM itch.io refuses browser games holding a file above 200 MB, so big textures are halved in the web build only.
+if not exist "%BUILDS_DIR%\web\index.pck" exit /b 0
+set "GODOT_EXE=godot"
+where godot >nul 2>nul || set "GODOT_EXE=C:\Programas\Godot\godot.exe"
+echo [SLIM] web
+"%GODOT_EXE%" --headless --path "%ROOT_DIR%." --script res://tools/slim_web_pack.gd -- "%BUILDS_DIR%\web"
+exit /b %ERRORLEVEL%
 
 :zip_platform
 set "PLAT=%~1"

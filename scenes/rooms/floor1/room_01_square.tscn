@@ -288,3 +288,20 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.00
 
 [node name="Gate_ExitDoor_B" parent="Doors" instance=ExtResource("8")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.000, 0.000, -8.050)
+
+[node name="GardenSlots" type="Node3D" parent="InteriorSlots"]
+
+[node name="GardenSlot_01" type="Marker3D" parent="InteriorSlots/GardenSlots"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -3.50, 0, -5.00)
+
+[node name="GardenSlot_02" type="Marker3D" parent="InteriorSlots/GardenSlots"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 4.50, 0, 6.50)
+
+[node name="GardenSlot_03" type="Marker3D" parent="InteriorSlots/GardenSlots"]
+transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -5.50, 0, 4.50)
+
+[node name="GardenSlot_04" type="Marker3D" parent="InteriorSlots/GardenSlots"]
+transform = Transform3D(-0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, -0.00000, 6.50, 0, 0.00)
+
+[node name="GardenSlot_05" type="Marker3D" parent="InteriorSlots/GardenSlots"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 1.50, 0, -6.00)

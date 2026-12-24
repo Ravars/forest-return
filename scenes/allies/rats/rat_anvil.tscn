@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_prop.gd" id="1_prop"]
+
+[sub_resource type="CylinderShape3D" id="Cyl"]
+height = 0.6
+radius = 0.3
+
+[node name="RatAnvil" type="StaticBody3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+script = ExtResource("1_prop")
+prop = &"Prop_AnvilStump"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("Cyl")

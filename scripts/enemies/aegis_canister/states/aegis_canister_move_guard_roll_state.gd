@@ -33,7 +33,7 @@ func physics_update(delta: float) -> void:
 	if distance <= aegis.guard_data.arrive_distance:
 		state_machine.transition_to(&"Idle")
 		return
-	aegis.movement.set_move_direction(offset, clampf(distance, 0.35, 1.0))
+	aegis.movement.set_move_direction(offset.normalized() + aegis.movement.compute_cover_avoidance(), clampf(distance, 0.35, 1.0))
 	var ground := Vector3(aegis.velocity.x, 0.0, aegis.velocity.z)
 	var direction := -1.0 if ground.dot(aegis.movement.get_forward()) < -0.3 else 1.0
 	aegis.anim_controller.play(&"Move_GuardRoll", 0.15, direction * clampf(ground.length() / TREAD_SPEED, 0.35, 1.6))

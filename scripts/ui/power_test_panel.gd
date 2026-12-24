@@ -169,6 +169,18 @@ func _build() -> void:
 		button.add_child(icon)
 		button.tooltip_text = String(info["title"]).capitalize()
 	_button(drop, "Clear room", _clear_room)
+	var rats := _row(column)
+	_label(rats, "Rats", 13, UITokens.TEXT_SECONDARY)
+	_button(rats, "+100 scrap", func() -> void: RunPowers.scrap += 100)
+	_button(rats, "+10 seeds", func() -> void: RunPowers.seeds += 10)
+	_button(rats, "Go to a hideout", _go_to_hideout)
+	_button(rats, "Lose half health", func() -> void:
+		var health := get_player().health
+		health.current_health = maxf(health.current_health * 0.5, 1.0)
+		health.health_changed.emit(health.current_health, health.max_health))
+	_button(rats, "Drop charms", func() -> void:
+		for id: StringName in RunCharms.INFO:
+			RunPowers.add_charm(_player_index, id, -99))
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -232,6 +244,14 @@ func _clear_room() -> void:
 		return
 	rewards.room_manager.force_win_current_room()
 	_status.text = "Room cleared: the reward is down and the doors show the next ones"
+
+
+func _go_to_hideout() -> void:
+	if rewards.room_manager == null or rewards.room_manager.room_pool.pick_random_hideout_room() == null:
+		_status.text = "This scene has no rat hideouts"
+		return
+	rewards.room_manager.load_hideout_room()
+	_status.text = "In a hideout: walk up to a rat with a sign"
 
 
 func _row(to: Control) -> HBoxContainer:

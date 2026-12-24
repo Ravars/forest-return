@@ -37,8 +37,9 @@ extends Resource
 
 
 func build_hit_data(direction: Vector3, source: Node, damage_scale: float = 1.0) -> HitData:
+	var player := source as PlayerTank
 	var data := HitData.create(
-		damage * damage_scale,
+		damage * damage_scale * (player.damage_bonus() if player != null else 1.0),
 		hit_strength,
 		knockback_force * lerpf(1.0, 1.35, clampf(damage_scale - 1.0, 0.0, 1.0)),
 		direction,

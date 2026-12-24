@@ -13,6 +13,7 @@ var _hit_data: HitData = null
 var _active: bool = false
 var _hitbox: Hitbox3D = null
 var _wall_detector: Area3D = null
+var _material: StandardMaterial3D = null
 
 
 static func spawn_needle(
@@ -43,6 +44,7 @@ static func spawn_needle(
 
 func _ready() -> void:
 	var mat := StandardMaterial3D.new()
+	_material = mat
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = COLOR_CYAN_NEEDLE
 	var mesh_inst := MeshInstance3D.new()
@@ -89,12 +91,38 @@ func _activate() -> void:
 func _physics_process(delta: float) -> void:
 	if not _active:
 		return
-	global_position += _direction * _speed * delta
+	if not _bounce_off_mirror(_speed * delta):
+		global_position += _direction * _speed * delta
 	_elapsed += delta
 	if _check_player_proximity():
 		return
 	if _elapsed >= _lifetime:
 		_finish()
+
+
+## A Mirror-Lily's glass sends it on. Glass the player has turned also makes the needle the player's.
+func _bounce_off_mirror(step: float) -> bool:
+	var lily := MirrorPath.find_mirror(get_tree(), global_position, _direction, step)
+	if lily == null:
+		return false
+	global_position += _direction * lily.get_crossing(global_position, _direction)
+	_direction = lily.reflect(_direction)
+	rotation.y = atan2(-_direction.x, -_direction.z)
+	_elapsed = 0.0
+	if lily.is_turned and _hit_data != null:
+		var hit := _hit_data.duplicate() as HitData
+		hit.damage *= lily.lily_data.turned_damage_multiplier
+		hit.knockback_direction = _direction
+		_hit_data = null
+		_owner_entity = get_tree().get_first_node_in_group(&"player")
+		_hitbox.owner_entity = _owner_entity
+		_hitbox.collision_mask = ProjectileReflector.ENEMY_HURTBOX_LAYER
+		_hitbox.activate(hit)
+		# It leaves from inside the lily's own hurtbox.
+		_hitbox._already_hit.append(lily.hurtbox)
+		_material.albedo_color = MirrorLilyVfx.COLOR_GOLD
+	lily.register_bounce(global_position, _direction)
+	return true
 
 
 func _check_player_proximity() -> bool:

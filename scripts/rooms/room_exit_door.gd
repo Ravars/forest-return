@@ -15,6 +15,8 @@ const COLOR_COMBAT_UNLOCKED := Color(0.301961, 1.0, 0.2, 0.72) # Living Emerald 
 const COLOR_HIDEOUT_UNLOCKED := Color(1.0, 0.78, 0.18, 0.88) # Warm Lantern Gold (Rat Hideout!)
 const COLOR_BOSS_UNLOCKED := Color(1.0, 0.32, 0.08, 0.85) # Fiery Boss Orange-Crimson
 
+const HIDEOUT_SIGN := {"title": "RATS", "color": Color("#FFD27D"), "icon": preload("res://assets/ui/icon_scrap.svg")}
+
 signal door_chosen(door: RoomExitDoor)
 ## Lock state or destination changed; `color` is the beacon colour now shown.
 signal look_changed(unlocked: bool, color: Color)
@@ -50,12 +52,16 @@ func set_destination(dest: DoorDestination) -> void:
 
 func set_reward(id: StringName) -> void:
 	reward_id = id
+	show_sign(RunRewards.INFO[id] if id != &"" else {})
+
+
+## `info` holds title, color and icon. Empty takes the sign down.
+func show_sign(info: Dictionary) -> void:
 	if _reward_sign != null:
 		_reward_sign.queue_free()
 		_reward_sign = null
-	if id == &"":
+	if info.is_empty():
 		return
-	var info: Dictionary = RunRewards.INFO[id]
 	_reward_sign = Node3D.new()
 	_reward_sign.name = "RewardSign"
 	_reward_sign.position = Vector3(0.0, 2.5, 0.0)

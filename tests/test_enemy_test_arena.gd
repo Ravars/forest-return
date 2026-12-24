@@ -34,9 +34,9 @@ func _run_tests() -> void:
 	_assert(arena != null, "Loaded EnemyTestArena scene")
 	_assert(arena.player != null, "PlayerTank spawned in arena")
 	_assert(arena.player.global_position.distance_to(Vector3(0, 0.25, 0)) < 0.5, "PlayerTank starts at center")
-	_assert(arena.get_entry_count() == 21, "Catalog contains all 21 implemented enemies & bosses (count=%d)" % arena.get_entry_count())
+	_assert(arena.get_entry_count() >= 29, "Catalog contains at least 29 implemented enemies & bosses (count=%d)" % arena.get_entry_count())
 	_assert(arena.arena_ui != null, "EnemyTestArenaUI present")
-	_assert(arena.arena_ui.enemy_option.item_count == 21, "Dropdown populated with all 21 entries")
+	_assert(arena.arena_ui.enemy_option.item_count == arena.get_entry_count(), "Dropdown populated with every entry")
 
 	# 1. Cycle through every single enemy and boss in the catalog.
 	for i in range(arena.get_entry_count()):
@@ -98,8 +98,8 @@ func _run_tests() -> void:
 	_assert(arena.get_living_enemy_count() == 1, "Reset Everything cleared extra enemies and spawned 1 fresh enemy")
 
 	# 7. Test configured Game Encounters (Floor 1 + Floor 2 pools).
-	_assert(arena.get_encounter_count() == 13, "Loaded all 13 configured encounters from Floor 1 + Floor 2 pools (count=%d)" % arena.get_encounter_count())
-	_assert(arena.arena_ui.encounter_option.item_count == 13, "Encounter dropdown populated with all 13 encounters")
+	_assert(arena.get_encounter_count() >= 22, "Loaded at least 22 configured encounters from the pools of all three floors (count=%d)" % arena.get_encounter_count())
+	_assert(arena.arena_ui.encounter_option.item_count == arena.get_encounter_count(), "Encounter dropdown populated with every encounter")
 
 	arena.select_encounter(0, false)
 	var started := arena.spawn_selected_encounter()

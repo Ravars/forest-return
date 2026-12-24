@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RatOutfit" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_outfit.gd" id="1_outfit"]
+
+[resource]
+script = ExtResource("1_outfit")
+display_name = "Sentinel"
+torso = &"Torso_Shirt"
+over = &"Over_ScrapCuirass"
+legs = &"Legs_Trousers"
+feet = &"Feet_Boots"
+arms = &"Arms_Pauldrons"
+extra_pieces = Array[StringName]([&"Arms_Bracers"])
+hat = &"Hat_PotHelmet"
+waist = &"Waist_Belt"
+right_hand = &"Prop_Spear"
+left_hand = &"Prop_PotLidShield"
+fur = Color(0.6588, 0.5255, 0.3922, 1)
+cloth_a = Color(0.5882, 0.3294, 0.2471, 1)
+cloth_b = Color(0.4784, 0.3843, 0.2824, 1)
+stout = 0.35
+height = 1.08
+hands = 2
+idle_clip = &"Idle_Sentry"
+greet_clip = &""

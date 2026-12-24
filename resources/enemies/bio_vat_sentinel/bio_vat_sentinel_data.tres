@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BioVatSentinelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/bio_vat_sentinel_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+charge_duration = 1.15
+lock_time = 0.45
+charge_turn_rate = 1.5
+sweep_duration = 1.5
+sweep_arc_degrees = 70.0
+beam_range = 11.0
+beam_half_width = 0.38
+beam_damage = 15.0
+beam_enemy_damage = 10.0
+turned_damage = 26.0
+beam_cooldown = 2.2
+shared_gap = 1.6
+fire_distance = 9.0
+aim_turn_rate = 2.4
+vent_duration = 1.4
+vent_damage_multiplier = 1.35
+stun_duration = 3.0
+stun_damage_multiplier = 1.6
+broken_rest_scale = 1.5
+flood_radius = 3.6
+flood_damage = 16.0
+flood_duration = 6.0
+flood_slow = 0.55

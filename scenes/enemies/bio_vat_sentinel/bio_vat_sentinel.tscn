@@ -1,0 +1,103 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/bio_vat_sentinel_enemy.gd" id="enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/bio_vat_sentinel/bio_vat_sentinel_stats.tres" id="stats"]
+[ext_resource type="Resource" path="res://resources/enemies/bio_vat_sentinel/bio_vat_sentinel_data.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/enemies/bio_vat_sentinel/14_TheBioVatSentinel.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/states/bio_vat_sentinel_idle_state.gd" id="s_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/states/bio_vat_sentinel_aim_track_state.gd" id="s_aim_track"]
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/states/bio_vat_sentinel_tripod_walk_state.gd" id="s_tripod_walk"]
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/states/bio_vat_sentinel_laser_charge_state.gd" id="s_laser_charge"]
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/states/bio_vat_sentinel_laser_sweep_state.gd" id="s_laser_sweep"]
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/states/bio_vat_sentinel_laser_cooldown_state.gd" id="s_laser_cooldown"]
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/states/bio_vat_sentinel_vat_break_state.gd" id="s_vat_break"]
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/states/bio_vat_sentinel_hit_react_state.gd" id="s_hit_react"]
+[ext_resource type="Script" path="res://scripts/enemies/bio_vat_sentinel/states/bio_vat_sentinel_death_state.gd" id="s_death"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.65
+height = 2.1
+
+[sub_resource type="BoxShape3D" id="hurt"]
+size = Vector3(1.8, 2.3, 1.8)
+
+[node name="BioVatSentinel" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("enemy")
+stats = ExtResource("stats")
+sentinel_data = ExtResource("data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("hurt")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("anim")
+clip_prefix = "BioVat_"
+looping_clips = Array[StringName]([&"Idle", &"Aim_TrackTurret", &"Tripod_Walk", &"Stunned_Loop"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_idle")
+
+[node name="Aim_Track" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_aim_track")
+
+[node name="Tripod_Walk" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_tripod_walk")
+
+[node name="Laser_Charge" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_laser_charge")
+
+[node name="Laser_Sweep" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_laser_sweep")
+
+[node name="Laser_Cooldown" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_laser_cooldown")
+
+[node name="Vat_Break" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_vat_break")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_hit_react")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_death")

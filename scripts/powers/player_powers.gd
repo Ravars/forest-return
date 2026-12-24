@@ -29,6 +29,7 @@ var _last_heavy_frame: int = -1000
 var _thornskin_ready_at: float = 0.0
 var _sap_ready_at: float = 0.0
 var _clock: float = 0.0
+var _charms_revision: int = -1
 
 
 static func of(p: PlayerTank) -> PlayerPowers:
@@ -57,6 +58,9 @@ func value(id: StringName) -> float:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	if _charms_revision != RunPowers.revision:
+		_charms_revision = RunPowers.revision
+		_wear_charms()
 	_check_walls(delta)
 	_scan -= delta
 	if _scan > 0.0:
@@ -70,6 +74,12 @@ func _physics_process(delta: float) -> void:
 			_watched[enemy.get_instance_id()] = true
 			enemy.health.died.connect(_on_enemy_killed.bind(enemy))
 		_update_weakness(enemy)
+
+
+## Whetstones work through PlayerTank.damage_bonus(), Phoenix Seeds through its death.
+func _wear_charms() -> void:
+	player.movement.speed_bonus = RunPowers.charm_bonus(player.player_index, RunCharms.OILED_ROOTS)
+	player.health.set_damage_modifier(self, &"charm", 1.0 - RunPowers.charm_bonus(player.player_index, RunCharms.TAR_BARK))
 
 
 # --- Shared by the powers -------------------------------------------------

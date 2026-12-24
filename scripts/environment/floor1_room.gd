@@ -7,6 +7,7 @@ const GATE_TIME := 0.55
 const LAMP_LOCKED := Color("#FF2A5F")
 
 @export var dust_color: Color = Color(0.85, 0.80, 0.62, 0.35)
+@export var gate_puff_color: Color = Color(0.55, 0.48, 0.40, 0.7)
 @export var room_size: Vector2 = Vector2(16, 16)
 @export var conveyor_speed: float = 0.7
 
@@ -87,7 +88,7 @@ func _on_door_look(unlocked: bool, color: Color, id: String) -> void:
 	tw.tween_property(upper, ^"position:y", 1.85 if unlocked else 0.0, GATE_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(lower, ^"position:y", -1.62 if unlocked else 0.0, GATE_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if is_inside_tree():
-		CentipedeFx.burst(self, root.global_position + Vector3(0.0, 0.3, 0.4), CentipedeFx.PUFF, Color(0.55, 0.48, 0.40, 0.7), 6, 1.6, 0.8, 0.8, -0.2)
+		CentipedeFx.burst(self, root.global_position + Vector3(0.0, 0.3, 0.4), CentipedeFx.PUFF, gate_puff_color, 6, 1.6, 0.8, 0.8, -0.2)
 
 
 func _add_dust() -> void:

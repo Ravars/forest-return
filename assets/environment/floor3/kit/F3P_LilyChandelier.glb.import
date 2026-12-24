@@ -1,0 +1,108 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://3vhv0r13arc6"
+path="res://.godot/imported/F3P_LilyChandelier.glb-0fb7702334039c87ef6bd889c233cac1.scn"
+
+[deps]
+
+source_file="res://assets/environment/floor3/kit/F3P_LilyChandelier.glb"
+dest_files=["res://.godot/imported/F3P_LilyChandelier.glb-0fb7702334039c87ef6bd889c233cac1.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"Mat_F3_Beam": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_beam.tres"
+},
+"Mat_F3_Ceramic": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_ceramic.tres"
+},
+"Mat_F3_Dome": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_dome.tres"
+},
+"Mat_F3_Glass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_glass.tres"
+},
+"Mat_F3_Glow": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_glow.tres"
+},
+"Mat_F3_Ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor3/kit/materials/f3_ink.tres",
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_ink.tres"
+},
+"Mat_F3_Lamp": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor3/kit/materials/f3_lamp.tres",
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_lamp.tres"
+},
+"Mat_F3_Leaf": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor3/kit/materials/f3_leaf.tres",
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_leaf.tres"
+},
+"Mat_F3_Metal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor3/kit/materials/f3_metal.tres",
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_metal.tres"
+},
+"Mat_F3_Pearl": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_pearl.tres"
+},
+"Mat_F3_Shaft": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_shaft.tres"
+},
+"Mat_F3_Signal": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_signal.tres"
+},
+"Mat_F3_Stained": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_stained.tres"
+},
+"Mat_F3_Water": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor3/kit/materials/f3_water.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

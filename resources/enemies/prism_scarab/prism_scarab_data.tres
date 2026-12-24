@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PrismScarabData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/prism_scarab/prism_scarab_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+shell_light_multiplier = 0.35
+shell_heavy_multiplier = 0.8
+flip_poise = 60.0
+exposed_duration = 2.6
+exposed_damage_multiplier = 1.6
+trigger_distance = 4.4
+open_windup = 0.95
+burst_duration = 2.8
+spin_degrees_per_second = 48.0
+beam_length = 5.6
+beam_half_width = 0.30
+beam_damage = 11.0
+turned_damage = 20.0
+burn_interval = 0.8
+open_damage_multiplier = 1.3
+burst_cooldown = 3.4
+hits_to_turn = 2
+turned_duration = 2.6

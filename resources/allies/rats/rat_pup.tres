@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RatOutfit" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_outfit.gd" id="1_outfit"]
+
+[resource]
+script = ExtResource("1_outfit")
+display_name = "Pup"
+torso = &"Torso_Shirt"
+legs = &"Legs_Shorts"
+neck = &"Neck_Scarf"
+left_hand = &"Prop_Slingshot"
+fur = Color(0.8863, 0.7686, 0.6039, 1)
+cloth_a = Color(0.7098, 0.5373, 0.2902, 1)
+cloth_b = Color(0.5882, 0.3294, 0.2471, 1)
+height = 0.66
+head_size = 1.25
+greet_clip = &"Cheer"

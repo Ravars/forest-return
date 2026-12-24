@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/floor3/kit/T_F3_Ceramic.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/floor3/kit/T_F3_CeramicN.png" id="2"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.28, 1.26, 1.24, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.34
+metallic_specular = 0.55
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("2")

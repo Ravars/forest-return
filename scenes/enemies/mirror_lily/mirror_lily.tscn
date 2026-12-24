@@ -1,0 +1,107 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/mirror_lily_enemy.gd" id="enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/mirror_lily/mirror_lily_stats.tres" id="stats"]
+[ext_resource type="Resource" path="res://resources/enemies/mirror_lily/mirror_lily_data.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/enemies/mirror_lily/N19_TheMirrorLily.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/mirror_lily_ai_controller.gd" id="ai"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/states/mirror_lily_idle_state.gd" id="s_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/states/mirror_lily_drift_move_state.gd" id="s_drift_move"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/states/mirror_lily_mirror_hold_state.gd" id="s_mirror_hold"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/states/mirror_lily_flash_windup_state.gd" id="s_flash_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/states/mirror_lily_flash_fire_state.gd" id="s_flash_fire"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/states/mirror_lily_turned_state.gd" id="s_turned"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/states/mirror_lily_crack_daze_state.gd" id="s_crack_daze"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/states/mirror_lily_mend_state.gd" id="s_mend"]
+[ext_resource type="Script" path="res://scripts/enemies/mirror_lily/states/mirror_lily_death_state.gd" id="s_death"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.4
+height = 2.0
+
+[sub_resource type="BoxShape3D" id="hurt"]
+size = Vector3(1.5, 2.5, 1.5)
+
+[node name="MirrorLily" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("enemy")
+stats = ExtResource("stats")
+lily_data = ExtResource("data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("hurt")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("anim")
+clip_prefix = "MirrorLily_"
+looping_clips = Array[StringName]([&"Idle", &"Drift_Move", &"Mirror_Hold", &"Turned_Hold", &"Crack_Daze"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="MirrorLilyAIController" type="Node" parent="."]
+script = ExtResource("ai")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_idle")
+
+[node name="Drift_Move" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_drift_move")
+
+[node name="Mirror_Hold" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_mirror_hold")
+
+[node name="Flash_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_flash_windup")
+
+[node name="Flash_Fire" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_flash_fire")
+
+[node name="Turned" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_turned")
+
+[node name="Crack_Daze" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_crack_daze")
+
+[node name="Mend" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_mend")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_death")

@@ -5,10 +5,13 @@ extends Node
 ## 2. Automatically tunes expensive mobile GPU settings (real-time directional shadows and
 ##    full-screen glow bloom) on Android while leaving Desktop/Web at full visual fidelity.
 ## 3. Provides smooth threaded async scene loading with a lightweight loading overlay so
-##    heavy scenes (base_level, floor1_run, floor2_run) never freeze the main thread.
+##    heavy scenes (base_level, floor1_run, floor2_run, floor3_run) never freeze the main thread.
 
 signal scene_load_started(scene_path: String)
 signal scene_load_finished(scene_path: String)
+
+## Arrows and shapes the built-in font lacks. A browser has no system font to borrow them from.
+const SYMBOL_FONT := "res://assets/ui/fonts/ui_symbols.ttf"
 
 var _loading_path: String = ""
 var _loading_layer: CanvasLayer = null
@@ -19,6 +22,7 @@ var _warmup_done: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	ThemeDB.fallback_font.fallbacks = [load(SYMBOL_FONT) as Font]
 	_build_loading_overlay()
 
 	if is_android_platform():
@@ -239,6 +243,10 @@ func _show_loading_overlay(scene_path: String) -> void:
 		pretty = "ENTERING FLOOR 2 BOSS..."
 	elif scene_path.contains("floor2_run"):
 		pretty = "ENTERING FLOOR 2: HYDROPONICS..."
+	elif scene_path.contains("floor3_boss"):
+		pretty = "ENTERING FLOOR 3 BOSS..."
+	elif scene_path.contains("floor3_run"):
+		pretty = "ENTERING FLOOR 3: THE CONSERVATORY..."
 	elif scene_path.contains("main_menu"):
 		pretty = "RETURNING TO MENU..."
 	_loading_label.text = pretty

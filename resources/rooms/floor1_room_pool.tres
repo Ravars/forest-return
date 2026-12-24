@@ -27,6 +27,10 @@
 [ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_special_delivery.tres" id="24_enc7"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/thumper_pylon/thumper_pylon.tscn" id="25_n8"]
 [ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_pinball_beat.tres" id="26_enc8"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/junk_hermit/junk_hermit.tscn" id="27_n15"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_shell_game.tres" id="28_enc9"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/scrap_magpie/scrap_magpie.tscn" id="29_n13"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f1_encounter_scrap_war.tres" id="30_enc10"]
 
 [resource]
 script = ExtResource("1_pool")
@@ -34,5 +38,5 @@ boss_scene_path = "res://scenes/rooms/floor1_boss_fight.tscn"
 room_scenes = Array[PackedScene]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5"), ExtResource("22_r6")])
 hideout_room_scenes = Array[PackedScene]([ExtResource("16_rh1"), ExtResource("17_rh2")])
 hideout_door_chance = 0.4
-encounter_pool = Array[ExtResource("1_1gnuu")]([ExtResource("12_enc1"), ExtResource("13_enc2"), ExtResource("14_enc3"), ExtResource("15_enc4"), ExtResource("20_enc5"), ExtResource("21_enc6"), ExtResource("24_enc7"), ExtResource("26_enc8")])
-enemy_pool = Array[PackedScene]([ExtResource("7_e1"), ExtResource("8_e2"), ExtResource("9_e3"), ExtResource("10_e4"), ExtResource("11_e5"), ExtResource("18_n1"), ExtResource("19_n3"), ExtResource("23_n6"), ExtResource("25_n8")])
+encounter_pool = Array[ExtResource("1_1gnuu")]([ExtResource("12_enc1"), ExtResource("13_enc2"), ExtResource("14_enc3"), ExtResource("15_enc4"), ExtResource("20_enc5"), ExtResource("21_enc6"), ExtResource("24_enc7"), ExtResource("26_enc8"), ExtResource("28_enc9"), ExtResource("30_enc10")])
+enemy_pool = Array[PackedScene]([ExtResource("7_e1"), ExtResource("8_e2"), ExtResource("9_e3"), ExtResource("10_e4"), ExtResource("11_e5"), ExtResource("18_n1"), ExtResource("19_n3"), ExtResource("23_n6"), ExtResource("25_n8"), ExtResource("27_n15"), ExtResource("29_n13")])

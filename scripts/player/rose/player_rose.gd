@@ -114,7 +114,7 @@ func bloom(target: EnemyBase, scale: float = 1.0) -> bool:
 func _bloom_hit(damage: float, target: EnemyBase, full: bool) -> HitData:
 	var away := target.global_position - global_position
 	away.y = 0.0
-	var hit := HitData.create(damage, HitData.HitStrength.MID, 3.0, away.normalized(), self, damage * 1.2, full)
+	var hit := HitData.create(damage * damage_bonus(), HitData.HitStrength.MID, 3.0, away.normalized(), self, damage * 1.2, full)
 	hit.hit_position = target.global_position
 	return hit
 

@@ -12,7 +12,7 @@ var _remaining: float = 0.0
 static func apply(enemy: EnemyBase, duration: float) -> RootBindEffect:
 	if enemy == null or enemy.health == null or enemy.health.is_dead or duration <= 0.0:
 		return null
-	if enemy is HarvesterBoss or enemy is ConduitCentipedeBoss:
+	if enemy is HarvesterBoss or enemy is ConduitCentipedeBoss or enemy is SovereignGlasshouseBoss:
 		return null
 	var existing := enemy.get_node_or_null(NODE_NAME) as RootBindEffect
 	if existing != null:

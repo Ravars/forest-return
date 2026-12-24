@@ -1,0 +1,94 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/tendril/sovereign_tendril.gd" id="boss"]
+[ext_resource type="Resource" path="res://resources/enemies/sovereign_glasshouse/sovereign_tendril_stats.tres" id="stats"]
+[ext_resource type="PackedScene" path="res://assets/enemies/sovereign_glasshouse/B3T_SovereignTendril.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurt"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/tendril/tendril_erupt_state.gd" id="s0"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/tendril/tendril_idle_sway_state.gd" id="s1"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/tendril/tendril_snap_state.gd" id="s2"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/tendril/tendril_withdraw_state.gd" id="s3"]
+[ext_resource type="Script" path="res://scripts/enemies/sovereign_glasshouse/tendril/tendril_death_state.gd" id="s4"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.4
+height = 2.2
+
+[sub_resource type="CapsuleShape3D" id="hurt"]
+radius = 0.6
+height = 2.0
+
+[sub_resource type="SphereShape3D" id="head"]
+radius = 0.85
+
+[node name="SovereignTendril" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("boss")
+stats = ExtResource("stats")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurt")
+
+[node name="Base" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("hurt")
+
+[node name="Head" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("head")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("move")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("anim")
+clip_prefix = "Tendril_"
+looping_clips = Array[StringName]([&"Idle_Sway", &"Stuck_Loop"])
+blend_forced_restarts = true
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Erupt")
+
+[node name="Erupt" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s0")
+
+[node name="Idle_Sway" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s1")
+
+[node name="Snap" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s2")
+
+[node name="Withdraw" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s3")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s4")

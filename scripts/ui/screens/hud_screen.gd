@@ -44,6 +44,8 @@ var _extra_sockets: GridContainer = null
 var _last_special_cd: float = -1.0
 var _pip_style_filled: StyleBoxFlat = null
 var _pip_style_empty: StyleBoxFlat = null
+var _shows_run: bool = false
+var _shown_scrap: float = 0.0
 var _p2_panel: PanelContainer = null
 var _p2_hp_bar: ProgressBar = null
 var _p2_hp_label: Label = null
@@ -62,12 +64,53 @@ func _on_config_button_pressed() -> void:
 	config_button_pressed.emit()
 
 
-func _process(_delta: float) -> void:
+## Real scrap and seeds instead of the mock-up numbers.
+func show_run_money() -> void:
+	_shows_run = true
+	_seed_counter.amount = RunPowers.seeds
+	_shown_scrap = RunPowers.scrap
+	_scrap_counter.amount = RunPowers.scrap
+	_show_charms(0)
+
+
+## Charms of the run above the health bar: one icon per kind, with its count.
+func _show_charms(player_index: int) -> void:
+	for child in _revive_row.get_children():
+		child.queue_free()
+	for id: StringName in RunCharms.INFO:
+		var count := RunPowers.charm_count(player_index, id)
+		if count == 0:
+			continue
+		var icon := TextureRect.new()
+		icon.texture = RunCharms.INFO[id]["icon"]
+		icon.custom_minimum_size = Vector2(28, 28)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_revive_row.add_child(icon)
+		if count > 1:
+			var label := Label.new()
+			label.text = "×%d" % count
+			label.add_theme_font_size_override("font_size", 15)
+			label.add_theme_color_override("font_color", RunCharms.INFO[id]["color"])
+			_revive_row.add_child(label)
+
+
+func _process(delta: float) -> void:
+	if _shows_run and _seed_counter.amount != RunPowers.seeds:
+		_seed_counter.amount = RunPowers.seeds
+	if _shows_run and RunPowers.scrap == 0:
+		_shown_scrap = 0.0
+		_scrap_counter.amount = 0
+	elif _shows_run and int(_shown_scrap) != RunPowers.scrap:
+		_shown_scrap = move_toward(_shown_scrap, RunPowers.scrap, maxf(absf(RunPowers.scrap - _shown_scrap) * 6.0, 20.0) * delta)
+		_scrap_counter.amount = roundi(_shown_scrap)
 	if _bound_player == null or not is_instance_valid(_bound_player):
 		return
 	if _powers_revision != RunPowers.revision:
 		_powers_revision = RunPowers.revision
 		show_powers(RunPowers.get_owned(_bound_player.player_index))
+		if _shows_run:
+			_show_charms(_bound_player.player_index)
 	var spec_cd: float = _bound_player._special_cooldown_remaining
 	if not is_equal_approx(spec_cd, _last_special_cd):
 		_last_special_cd = spec_cd
@@ -209,6 +252,20 @@ func bind_centipede(boss: ConduitCentipedeBoss) -> void:
 
 func _centipede_title(boss: ConduitCentipedeBoss) -> String:
 	return "THE CONDUIT-CENTIPEDE · ARMOUR %d/%d" % [boss.get_intact_plate_count(), ConduitCentipedeBoss.PLATES.size()]
+
+
+## Floor 3 boss bar: phase ticks plus the shields it still has.
+func bind_sovereign(boss: SovereignGlasshouseBoss) -> void:
+	var ticks: Array[float] = [boss.boss_data.phase2_hp_ratio, boss.boss_data.phase3_hp_ratio]
+	bind_boss(_sovereign_title(boss), boss.health, ticks, ["DOME CRACKS", "OVERGROWN"])
+	boss.shield_broken.connect(func(_index: int) -> void:
+		if _bound_boss_health == boss.health:
+			_boss_name_label.text = _sovereign_title(boss)
+	)
+
+
+func _sovereign_title(boss: SovereignGlasshouseBoss) -> String:
+	return "THE SOVEREIGN GLASSHOUSE · SHIELDS %d/%d" % [boss.get_intact_shield_count(), SovereignGlasshouseBoss.SHIELD_COUNT]
 
 
 func hide_boss() -> void:

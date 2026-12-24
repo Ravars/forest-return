@@ -7,6 +7,8 @@ const BASE_HUB_SCENE := "res://scenes/rooms/base_level.tscn"
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
 const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
+const FLOOR3_RUN_SCENE := "res://scenes/rooms/floor3_run.tscn"
+const FLOOR3_BOSS_SCENE := "res://scenes/rooms/floor3_boss_fight.tscn"
 const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 const ENEMY_TEST_ARENA_SCENE := "res://scenes/test/enemy_test_arena.tscn"
 const POWER_TEST_ARENA_SCENE := "res://scenes/test/power_test_arena.tscn"
@@ -20,6 +22,8 @@ const COOP_LOBBY_SCENE := "res://scenes/ui/screens/coop_lobby_screen.tscn"
 @onready var _btn_play_base: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnPlayBase
 @onready var _btn_play: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnPlay
 @onready var _btn_play_floor2: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnPlayFloor2
+@onready var _btn_play_floor3: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnPlayFloor3
+@onready var _btn_boss_floor3: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnBossFloor3
 @onready var _btn_boss: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnBoss
 @onready var _btn_boss_floor2: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnBossFloor2
 @onready var _btn_test_arena: Button = $Margin/VBox/ContentRow/ActionsPanel/Margin/VBox/BtnTestArena
@@ -44,6 +48,8 @@ func _ready() -> void:
 	_add_form_button()
 	_btn_play.pressed.connect(_on_play_pressed)
 	_btn_play_floor2.pressed.connect(_on_play_floor2_pressed)
+	_btn_play_floor3.pressed.connect(func() -> void: _load_scene(FLOOR3_RUN_SCENE))
+	_btn_boss_floor3.pressed.connect(func() -> void: _load_scene(FLOOR3_BOSS_SCENE))
 	_btn_boss.pressed.connect(_on_boss_pressed)
 	_btn_boss_floor2.pressed.connect(_on_boss_floor2_pressed)
 	if _btn_test_arena != null:

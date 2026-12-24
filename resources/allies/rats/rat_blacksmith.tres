@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RatOutfit" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_outfit.gd" id="1_outfit"]
+[ext_resource type="AudioStream" path="res://assets/audio/hub/hub_blacksmith_anvil.wav" id="2_snd"]
+
+[resource]
+script = ExtResource("1_outfit")
+display_name = "Blacksmith"
+torso = &"Torso_Shirt"
+over = &"Over_Apron"
+legs = &"Legs_Trousers"
+feet = &"Feet_Boots"
+arms = &"Arms_Bracers"
+hat = &"Hat_Goggles"
+right_hand = &"Prop_Hammer"
+left_hand = &"Prop_Tongs"
+fur = Color(0.6902, 0.5412, 0.4000, 1)
+cloth_a = Color(0.8471, 0.7686, 0.6118, 1)
+cloth_b = Color(0.4196, 0.3529, 0.2824, 1)
+stout = 0.55
+height = 1.05
+hands = 1
+idle_clip = &"Work_Hammer"
+greet_clip = &"Wave_Carry"
+work_sound_time = 0.56
+work_sound = ExtResource("2_snd")

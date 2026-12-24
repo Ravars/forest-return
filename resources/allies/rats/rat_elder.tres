@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RatOutfit" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_outfit.gd" id="1_outfit"]
+
+[resource]
+script = ExtResource("1_outfit")
+display_name = "Elder"
+torso = &"Torso_Robe"
+over = &"Over_ShawlHerbs"
+face = &"Face_ElderWhiskers"
+extra_pieces = Array[StringName]([&"Face_Spectacles"])
+right_hand = &"Prop_Cane"
+fur = Color(0.8235, 0.8000, 0.7608, 1)
+cloth_a = Color(0.4314, 0.4549, 0.5882, 1)
+cloth_b = Color(0.7216, 0.6039, 0.4549, 1)
+height = 0.95
+hands = 1
+idle_clip = &"Idle_Elder"
+greet_clip = &""

@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/valve_monk/valve_monk.tscn" id="4_monk"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="5_pruner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/bark_golem/bark_golem.tscn" id="6_golem"]
+
+[sub_resource type="Resource" id="E11"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("4_monk")
+min_count = 1
+max_count = 1
+stagger_delay = 0.3
+telegraph_duration = 0.6
+drop_height = 11.5
+drop_duration = 0.28
+
+[sub_resource type="Resource" id="E12"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("5_pruner")
+min_count = 1
+max_count = 2
+stagger_delay = 0.3
+telegraph_duration = 0.6
+drop_height = 11.5
+drop_duration = 0.28
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("2_wave")
+wave_name = "Wave 1 - Follow the Steam"
+entries = Array[ExtResource("3_entry")]([SubResource("E11"), SubResource("E12")])
+delay_before_wave = 0.2
+
+[sub_resource type="Resource" id="E21"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("4_monk")
+min_count = 1
+max_count = 1
+stagger_delay = 0.3
+telegraph_duration = 0.6
+drop_height = 11.5
+drop_duration = 0.28
+
+[sub_resource type="Resource" id="E22"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("6_golem")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.6
+drop_height = 11.5
+drop_duration = 0.28
+
+[sub_resource type="Resource" id="E23"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("5_pruner")
+min_count = 1
+max_count = 2
+stagger_delay = 0.3
+telegraph_duration = 0.6
+drop_height = 11.5
+drop_duration = 0.28
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("2_wave")
+wave_name = "Wave 2 - Turn It Back"
+entries = Array[ExtResource("3_entry")]([SubResource("E21"), SubResource("E22"), SubResource("E23")])
+delay_before_wave = 0.6
+
+[resource]
+script = ExtResource("1_enc")
+encounter_name = "Steam Prayer"
+waves = Array[ExtResource("2_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])

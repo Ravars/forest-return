@@ -1,0 +1,103 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/lotus_tender_enemy.gd" id="enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/lotus_tender/lotus_tender_stats.tres" id="stats"]
+[ext_resource type="Resource" path="res://resources/enemies/lotus_tender/lotus_tender_data.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/enemies/lotus_tender/13_TheLotusTender.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/states/lotus_tender_idle_state.gd" id="s_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/states/lotus_tender_move_follow_state.gd" id="s_move_follow"]
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/states/lotus_tender_sanctuary_open_state.gd" id="s_sanctuary_open"]
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/states/lotus_tender_sanctuary_channel_state.gd" id="s_sanctuary_channel"]
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/states/lotus_tender_sanctuary_close_state.gd" id="s_sanctuary_close"]
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/states/lotus_tender_pollen_swipe_state.gd" id="s_pollen_swipe"]
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/states/lotus_tender_glass_break_state.gd" id="s_glass_break"]
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/states/lotus_tender_hit_react_state.gd" id="s_hit_react"]
+[ext_resource type="Script" path="res://scripts/enemies/lotus_tender/states/lotus_tender_death_state.gd" id="s_death"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.55
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="hurt"]
+size = Vector3(1.7, 2.3, 1.7)
+
+[node name="LotusTender" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("enemy")
+stats = ExtResource("stats")
+tender_data = ExtResource("data")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-1.1, 0, 0, 0, 1.1, 0, 0, 0, -1.1, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("hurt")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("anim")
+clip_prefix = "LotusTender_"
+looping_clips = Array[StringName]([&"Idle", &"Move_SpiderWalk", &"Sanctuary_ChannelLoop", &"Wilt_Daze"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_idle")
+
+[node name="Move_Follow" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_move_follow")
+
+[node name="Sanctuary_Open" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_sanctuary_open")
+
+[node name="Sanctuary_Channel" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_sanctuary_channel")
+
+[node name="Sanctuary_Close" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_sanctuary_close")
+
+[node name="Pollen_Swipe" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_pollen_swipe")
+
+[node name="Glass_Break" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_glass_break")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_hit_react")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_death")

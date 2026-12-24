@@ -101,6 +101,13 @@ func _refresh_layout() -> void:
 	_caption_label.visible = not caption_text.is_empty()
 
 
+func set_caption(text: String) -> void:
+	if caption_text == text:
+		return
+	caption_text = text
+	_refresh_layout()
+
+
 func _is_point_inside(local_pos: Vector2) -> bool:
 	var full_size := size if (size.x > 1.0 and size.y > 1.0) else custom_minimum_size
 	if not is_circular_hitbox:

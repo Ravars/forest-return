@@ -15,6 +15,18 @@
 [ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="12_audio"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_hub_rat_village.wav" id="13_amb"]
 
+[ext_resource type="PackedScene" path="res://scenes/allies/rats/rat_npc.tscn" id="rat_npc"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_blacksmith.tres" id="rat_blacksmith"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_elder.tres" id="rat_elder"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_gardener.tres" id="rat_gardener"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_pup.tres" id="rat_pup"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_seamstress.tres" id="rat_seamstress"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_sentinel.tres" id="rat_sentinel"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_shaman.tres" id="rat_shaman"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_trader.tres" id="rat_trader"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_villager.tres" id="rat_villager"]
+[ext_resource type="PackedScene" path="res://scenes/allies/rats/rat_anvil.tscn" id="rat_anvil"]
+
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_hub"]
 sky_top_color = Color(0.08, 0.12, 0.15, 1)
 sky_horizon_color = Color(0.16, 0.22, 0.25, 1)
@@ -432,3 +444,45 @@ default_room_code = "HUB · MOTHER TREE"
 script = ExtResource("12_audio")
 ambience_stream = ExtResource("13_amb")
 ambience_volume_db = -3.0
+
+[node name="Rats" type="Node3D" parent="."]
+
+[node name="Blacksmith" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.83359, 0, -0.55238, 0, 1, 0, 0.55238, 0, -0.83359, -6.2, 0, 1.7)
+outfit = ExtResource("rat_blacksmith")
+
+[node name="Shaman" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.80000, 0, -0.60000, 0, 1, 0, 0.60000, 0, -0.80000, -5.6, 0, -4.3)
+outfit = ExtResource("rat_shaman")
+
+[node name="Trader" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(0.09950, 0, -0.99504, 0, 1, 0, 0.99504, 0, 0.09950, -7.2, 0, 7.3)
+outfit = ExtResource("rat_trader")
+
+[node name="Elder" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.19612, 0, -0.98058, 0, 1, 0, 0.98058, 0, -0.19612, -4.2, 0, 3.4)
+outfit = ExtResource("rat_elder")
+
+[node name="Villager" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(0.89443, 0, -0.44721, 0, 1, 0, 0.44721, 0, 0.89443, -5.9, 0, 6.9)
+outfit = ExtResource("rat_villager")
+activity = &"Talk"
+
+[node name="Seamstress" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.60000, 0, -0.80000, 0, 1, 0, 0.80000, 0, -0.60000, -9.2, 0, 3.2)
+outfit = ExtResource("rat_seamstress")
+
+[node name="Gardener" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(0.65850, 0, -0.75258, 0, 1, 0, 0.75258, 0, 0.65850, -7.6, 0, 4.9)
+outfit = ExtResource("rat_gardener")
+
+[node name="Pup" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(0.19612, 0, 0.98058, 0, 1, 0, -0.98058, 0, 0.19612, -3.7, 0, 6.2)
+outfit = ExtResource("rat_pup")
+
+[node name="Sentinel" parent="Rats" instance=ExtResource("rat_npc")]
+transform = Transform3D(-0.37139, 0, -0.92848, 0, 1, 0, 0.92848, 0, -0.37139, -7.5, 0, -2.7)
+outfit = ExtResource("rat_sentinel")
+
+[node name="RatAnvil" parent="Rats" instance=ExtResource("rat_anvil")]
+transform = Transform3D(0.55238, 0, -0.83359, 0, 1, 0, 0.83359, 0, 0.55238, -5.92, 0, 2.12)

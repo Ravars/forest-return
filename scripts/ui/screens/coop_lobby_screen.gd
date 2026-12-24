@@ -8,6 +8,7 @@ const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 const BASE_HUB_SCENE := "res://scenes/rooms/base_level.tscn"
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
+const FLOOR3_RUN_SCENE := "res://scenes/rooms/floor3_run.tscn"
 const ENEMY_TEST_ARENA_SCENE := "res://scenes/test/enemy_test_arena.tscn"
 
 @onready var _mode_badge: Label = $Margin/VBox/HeaderRow/ModeBadge
@@ -70,6 +71,7 @@ func _ready() -> void:
 	_btn_launch_base.pressed.connect(func() -> void: _load_scene(BASE_HUB_SCENE))
 	_btn_launch_f1.pressed.connect(func() -> void: _load_scene(FLOOR1_RUN_SCENE))
 	_btn_launch_f2.pressed.connect(func() -> void: _load_scene(FLOOR2_RUN_SCENE))
+	($Margin/VBox/LaunchRow/BtnLaunchF3 as Button).pressed.connect(func() -> void: _load_scene(FLOOR3_RUN_SCENE))
 	_btn_launch_arena.pressed.connect(func() -> void: _load_scene(ENEMY_TEST_ARENA_SCENE))
 
 	var csm := _get_csm()

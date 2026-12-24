@@ -11,7 +11,7 @@ signal lift_exit_entered
 @export var boss_scene: PackedScene
 @export var boss_room_path: NodePath = ^"F2RoomBossCentipede"
 @export var player_path: NodePath = ^"PlayerTank"
-@export var next_floor_scene_path: String = "res://scenes/temp_playtest/playtest_main_menu.tscn"
+@export var next_floor_scene_path: String = "res://scenes/rooms/floor3_run.tscn"
 @export var auto_change_scene_on_lift: bool = true
 ## The boss bursts out of the floor hatch when the fight starts.
 @export var play_intro: bool = true

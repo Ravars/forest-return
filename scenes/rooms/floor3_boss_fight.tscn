@@ -1,0 +1,71 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/sovereign_glasshouse_arena_controller.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sovereign_glasshouse/sovereign_glasshouse_boss.tscn" id="2_boss"]
+[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
+[ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="6_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_floor3_conservatory.wav" id="7_amb"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_boss_harvester.wav" id="8_music"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor3/room_boss_rotunda.tscn" id="9_room"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_glasshouse"]
+sky_top_color = Color(0.08, 0.14, 0.16, 1)
+sky_horizon_color = Color(0.16, 0.25, 0.28, 1)
+ground_bottom_color = Color(0.06, 0.1, 0.11, 1)
+ground_horizon_color = Color(0.12, 0.2, 0.22, 1)
+
+[sub_resource type="Sky" id="Sky_glasshouse"]
+sky_material = SubResource("ProceduralSkyMaterial_glasshouse")
+
+[sub_resource type="Environment" id="Environment_glasshouse"]
+background_mode = 1
+background_color = Color(0.030, 0.040, 0.050, 1)
+sky = SubResource("Sky_glasshouse")
+ambient_light_source = 3
+ambient_light_color = Color(0.86, 0.86, 0.80, 1)
+ambient_light_sky_contribution = 0.55
+ambient_light_energy = 0.85
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.03
+fog_enabled = true
+fog_light_color = Color(0.050, 0.078, 0.088, 1)
+fog_light_energy = 1.0
+fog_density = 0.0
+fog_sky_affect = 0.0
+fog_height = -1.2
+fog_height_density = 0.11
+
+[node name="Floor3BossFight" type="Node3D"]
+script = ExtResource("1_manager")
+boss_scene = ExtResource("2_boss")
+boss_room_path = NodePath("F3RoomBossRotunda")
+player_path = NodePath("PlayerTank")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_glasshouse")
+
+[node name="F3RoomBossRotunda" parent="." instance=ExtResource("9_room")]
+
+[node name="PlayerTank" parent="." instance=ExtResource("3_player")]
+
+[node name="IsometricCamera" type="Camera3D" parent="."]
+fov = 44.0
+script = ExtResource("4_cam")
+target_path = NodePath("../PlayerTank")
+offset = Vector3(0, 16.5, 15.0)
+
+[node name="GameUI" parent="." instance=ExtResource("5_ui")]
+player_path = NodePath("../PlayerTank")
+boss_arena_path = NodePath("..")
+default_room_code = "FL-03 · BOSS"
+
+[node name="RoomAudioDirector" type="Node" parent="."]
+script = ExtResource("6_audio")
+ambience_stream = ExtResource("7_amb")
+music_stream = ExtResource("8_music")
+ambience_volume_db = -4.0
+music_volume_db = -9.0

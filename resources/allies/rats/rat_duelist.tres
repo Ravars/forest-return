@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RatOutfit" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/allies/rats/rat_outfit.gd" id="1_outfit"]
+
+[resource]
+script = ExtResource("1_outfit")
+display_name = "Duelist"
+torso = &"Torso_Shirt"
+back = &"Back_Cape"
+legs = &"Legs_Shorts"
+feet = &"Feet_Wraps"
+face = &"Face_EyePatch"
+waist = &"Waist_Sash"
+arms = &"Arms_Bracers"
+hat = &"Hat_Bandana"
+right_hand = &"Prop_ScissorBlade"
+left_hand = &"Prop_NeedleDagger"
+fur = Color(0.5490, 0.4784, 0.4314, 1)
+cloth_a = Color(0.7882, 0.7059, 0.5490, 1)
+cloth_b = Color(0.6039, 0.2471, 0.2196, 1)
+stout = -0.15
+hands = 2
+idle_clip = &"Guard"
+greet_clip = &""

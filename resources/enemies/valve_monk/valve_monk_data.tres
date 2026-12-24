@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ValveMonkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/valve_monk/valve_monk_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+keep_distance = 6.5
+cast_range = 10.5
+cast_cooldown = 2.4
+cast_stagger = 4.0
+grab_duration = 0.5
+first_delay = 1.1
+ring_step = 0.28
+row_step = 0.55
+vent_radius = 1.3
+ring_radius = 2.7
+row_spacing = 2.7
+player_damage = 14.0
+enemy_damage = 8.0
+room_vent_range = 9.0
+turn_damage = 20.0
+reverse_delay = 0.35
+reverse_step = 0.14
+reverse_damage = 26.0
+spin_duration = 1.5
+spin_duration_turned = 2.4
+spin_damage_multiplier = 1.4

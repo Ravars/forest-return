@@ -60,7 +60,7 @@ func _run_tests() -> void:
 
 	# Enter the Golden Rat Hideout door!
 	var hideout_signals := [0]
-	run.hideout_entered.connect(func(_inst: Node3D, _healed: float) -> void:
+	run.hideout_entered.connect(func(_inst: Node3D) -> void:
 		hideout_signals[0] += 1
 	)
 	hideout_door.door_chosen.emit(hideout_door)
@@ -70,7 +70,7 @@ func _run_tests() -> void:
 	_assert(run.is_in_hideout, "RoomRunManager is_in_hideout == true")
 	_assert(run.current_room_index == 1, "Rat Hideout did NOT increment current_room_index (still #1)")
 	_assert(run.get_alive_enemy_count() == 0, "Zero enemies spawned inside Rat Hideout")
-	_assert(is_equal_approx(tank.health.current_health, tank.health.max_health), "Player received FULL HEALTH RECOVERY (%.1f / %.1f)" % [tank.health.current_health, tank.health.max_health])
+	_assert(is_equal_approx(tank.health.current_health, injured_hp), "Entering does not heal, the tea keeper does (%.1f / %.1f)" % [tank.health.current_health, tank.health.max_health])
 	_assert(ui != null and ui.hud._room_label.text == "FL-01 · RAT HIDEOUT", "HUD displays FL-01 · RAT HIDEOUT (got=%s)" % (ui.hud._room_label.text if ui != null else "null"))
 	_assert(run.active_doors.size() >= 1 and run.active_doors[0].is_unlocked, "Rat Hideout has an unlocked exit door to return to the run")
 

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"n19_mirror_lily"
+display_name = "The Mirror-Lily"
+max_health = 44.0
+move_speed = 2.7
+acceleration = 14.0
+friction = 10.0
+turn_speed = 5.0
+gravity = 24.0
+detection_range = 18.0
+leash_range = 24.0
+pack_aggro_radius = 6.0
+separation_radius = 2.0
+separation_weight = 1.0
+poise_threshold = 24.0
+knockback_resistance = 0.6
+light_hit_knockback_scale = 0.0
+heavy_stagger_knockback_scale = 0.0
+hit_react_duration = 0.35
+stagger_duration = 0.9
+death_duration = 1.1
+state_transition_delay = 0.4

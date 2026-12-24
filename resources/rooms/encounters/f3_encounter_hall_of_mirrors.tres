@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mirror_lily/mirror_lily.tscn" id="e_lily"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/bio_vat_sentinel/bio_vat_sentinel.tscn" id="e_vat"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/thorn_rifleman/thorn_rifleman.tscn" id="e_rifle"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/prism_scarab/prism_scarab.tscn" id="e_sca"]
+
+[sub_resource type="Resource" id="W1_lily"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("e_lily")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="W1_vat"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("e_vat")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="W2_lily"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("e_lily")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="W2_rifle"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("e_rifle")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="W2_sca"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("e_sca")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("2_wave")
+wave_name = "Wave 1 - Bent Light"
+entries = Array[ExtResource("3_entry")]([SubResource("W1_lily"), SubResource("W1_vat")])
+delay_before_wave = 0.2
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("2_wave")
+wave_name = "Wave 2 - Every Angle"
+entries = Array[ExtResource("3_entry")]([SubResource("W2_lily"), SubResource("W2_rifle"), SubResource("W2_sca")])
+delay_before_wave = 0.6
+
+[resource]
+script = ExtResource("1_enc")
+encounter_name = "Hall of Mirrors"
+waves = Array[ExtResource("2_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])
