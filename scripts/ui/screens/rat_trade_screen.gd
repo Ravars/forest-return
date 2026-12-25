@@ -121,6 +121,12 @@ func _pick(card: TradeOfferingCard) -> void:
 	if not card.affordable:
 		UIAudioHelper.play(self, UIAudioHelper.SFX_DENIED, -2.5)
 		return
+	var lower_title := card.offering_title.to_lower()
+	if lower_title.contains("mask") or lower_title.contains("shaman"):
+		UIAudioHelper.play(self, UIAudioHelper.SFX_SHAMAN_MASK_EQUIP, -2.0)
+		UIAudioHelper.play(self, UIAudioHelper.SFX_INTERACT_TRADEMASK, -4.0)
+	else:
+		UIAudioHelper.play(self, UIAudioHelper.SFX_BLACKSMITH_UPGRADE, -2.0)
 	deal_picked.emit(_cards.find(card))
 
 

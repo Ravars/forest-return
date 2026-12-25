@@ -62,6 +62,8 @@ func _physics_process(delta: float) -> void:
 
 func _whip(out: Vector3) -> void:
 	var at := global_position + out * RADIUS
+	if is_instance_valid(_stalker):
+		_stalker.emit_vfx_event(&"stalker_grove_whip", {"position": at})
 	StalkerFx.leaves(self, at + Vector3.UP * 0.9, 5, 3.5, out)
 	for stalk in _stalks:
 		if is_instance_valid(stalk) and stalk.global_position.distance_to(at) < 0.9:

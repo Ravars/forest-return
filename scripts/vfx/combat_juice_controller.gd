@@ -12,17 +12,23 @@ extends Node
 @export var hit_stop_time_scale: float = 0.03
 
 const SFX_DASH := preload("res://assets/audio/player/tank/tank_dash_rootstep.wav")
+const SFX_DASH_RECOVER := preload("res://assets/audio/player/tank/tank_dash_recover.wav")
+const SFX_IDLE_CREAK := preload("res://assets/audio/player/tank/tank_idle_creak.wav")
 const SFX_COMBO1 := preload("res://assets/audio/player/tank/tank_combo1_cleave.wav")
 const SFX_COMBO2 := preload("res://assets/audio/player/tank/tank_combo2_reverse.wav")
+const SFX_COMBO3_WINDUP := preload("res://assets/audio/player/tank/tank_combo3_windup.wav")
 const SFX_COMBO3_SLAM := preload("res://assets/audio/player/tank/tank_combo3_slam.wav")
 const SFX_UPPERCUT := preload("res://assets/audio/player/tank/tank_dash_uppercut.wav")
 const SFX_CHARGE_READY := preload("res://assets/audio/player/tank/tank_heavy_charge_ready.wav")
 const SFX_HEAVY_SLAM := preload("res://assets/audio/player/tank/tank_heavy_release_slam.wav")
+const SFX_SPECIAL_WINDUP := preload("res://assets/audio/player/tank/tank_special_windup.wav")
 const SFX_ROOT_SLAM := preload("res://assets/audio/player/tank/tank_special_rootslam.wav")
 const SFX_HIT_LIGHT := preload("res://assets/audio/player/tank/tank_hit_light.wav")
+const SFX_HIT_HEAVY := preload("res://assets/audio/player/tank/tank_hit_heavy.wav")
 const SFX_IMPACT_LIGHT := preload("res://assets/audio/shared/shared_maul_impact_light.wav")
 const SFX_IMPACT_MID := preload("res://assets/audio/shared/shared_maul_impact_mid.wav")
 const SFX_IMPACT_HEAVY := preload("res://assets/audio/shared/shared_maul_impact_heavy.wav")
+const SFX_HITSTOP_SUBTHUD := preload("res://assets/audio/shared/shared_hitstop_subthud.wav")
 const SFX_ARMOR_DEFLECT := preload("res://assets/audio/shared/shared_armor_deflect.wav")
 const SFX_PLAYER_SPAWN := preload("res://assets/audio/shared/shared_player_spawn.wav")
 const SFX_REBIRTH_RISE := preload("res://assets/audio/player/tank/tank_rebirth_rise.wav")
@@ -47,6 +53,8 @@ var _sfx_index: int = 0
 var _charge_loop_player: AudioStreamPlayer = null
 var _footstep_timer: float = 0.0
 var _footstep_interval: float = 0.36
+var _prev_state_name: StringName = &""
+var _idle_creak_timer: float = 6.0
 
 
 func _ready() -> void:
@@ -89,13 +97,26 @@ func _process(delta: float) -> void:
 	if _player == null or not enable_sfx:
 		return
 	var state := _player.state_machine.current_state
-	if state != null and state.name == &"Move_Run":
+	var cur_name: StringName = state.name if state != null else &""
+	if _prev_state_name == &"Dash_RootStep" and cur_name != &"Dash_RootStep":
+		_play_sfx(SFX_DASH_RECOVER, -7.5, randf_range(0.94, 1.06), &"Foley")
+	_prev_state_name = cur_name
+
+	if cur_name == &"Move_Run":
 		_footstep_timer -= delta
 		if _footstep_timer <= 0.0:
 			_footstep_timer = _footstep_interval
 			_play_sfx(SFX_FOOTSTEP, -8.5, randf_range(0.90, 1.10), &"Foley")
 	else:
 		_footstep_timer = 0.08
+
+	if cur_name == &"Idle_Combat" or cur_name == &"Idle_Hub":
+		_idle_creak_timer -= delta
+		if _idle_creak_timer <= 0.0:
+			_idle_creak_timer = randf_range(7.0, 11.5)
+			_play_sfx(SFX_IDLE_CREAK, -14.0, randf_range(0.92, 1.08), &"Foley")
+	else:
+		_idle_creak_timer = maxf(_idle_creak_timer, 4.0)
 
 
 func _exit_tree() -> void:
@@ -121,6 +142,8 @@ func _get_vfx_parent() -> Node:
 func _on_hit_stop_requested(duration: float) -> void:
 	if not enable_hit_stop or duration <= 0.0:
 		return
+	if duration >= 0.045:
+		_play_sfx(SFX_HITSTOP_SUBTHUD, -4.5, randf_range(0.94, 1.04), &"Impacts")
 	var now := Time.get_ticks_msec()
 	var target := now + int(clampf(duration, 0.015, 0.14) * 1000.0)
 	_hit_stop_until_msec = maxi(_hit_stop_until_msec, target)
@@ -184,6 +207,7 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 		&"timber_breaker_impact":
 			_fx_heavy_slam(origin + fwd * SLAM_REACH, fwd, float(payload.get("charge_ratio", 0.5)), bool(payload.get("perfect", false)))
 		&"seismic_root_slam_windup":
+			_play_sfx(SFX_SPECIAL_WINDUP, -2.5, randf_range(0.95, 1.05), &"SFX")
 			_fx_special_windup(origin)
 		&"seismic_root_slam_shockwave":
 			_fx_seismic_root_slam(payload.get("origin", origin), fwd, payload.get("reflected", []))
@@ -198,7 +222,7 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 			_fx_hurt(origin, 0.0)
 		&"hit_heavy_brace":
 			_shake(0.45, -fwd, 0.30, -1.0)
-			_play_sfx(SFX_HIT_LIGHT, 0.0, randf_range(0.78, 0.86), &"Impacts")
+			_play_sfx(SFX_HIT_HEAVY, -1.0, randf_range(0.94, 1.04), &"Impacts")
 			_fx_hurt(origin, 1.0)
 		&"player_death_collapse":
 			_fx_death(origin)
@@ -258,6 +282,7 @@ func _fx_perfect_dodge(origin: Vector3) -> void:
 func _fx_combo_start(attack_name: String) -> void:
 	if not _is_slam(attack_name):
 		return
+	_play_sfx(SFX_COMBO3_WINDUP, -3.5, randf_range(0.95, 1.05), &"SFX")
 	var attack := _player.get_combo_attack(_player.combo_attacks.size() - 1)
 	_cue(attack.hitbox_start_time - SLAM_TRAIL_LEAD, func() -> void:
 		TankFx.overhead(_player, 1.0, 150.0, -170.0, TankFx.GOLD, 0.17, 2.3)

@@ -11,7 +11,7 @@ const COLOR_STEAM := Color(0.86, 0.97, 0.94, 0.7)
 const COLOR_CLOTH := Color("#3B4A6B")
 const HEAD_HEIGHT := 1.95
 
-const SFX_BLAST := preload("res://assets/audio/shared/shared_maul_impact_heavy.wav")
+const SFX_BLAST := preload("res://assets/audio/enemies_f2/valve_monk/valvemonk_vent_blast.wav")
 
 var monk: ValveMonkEnemy
 var _eye: StandardMaterial3D = null
@@ -35,11 +35,12 @@ static func steam_blast(host: Node3D, at: Vector3, radius: float, gold: bool) ->
 	CentipedeFx.shockwave(host, at + Vector3(0.0, 0.08, 0.0), radius, tint, 0.26, 0.18)
 	var sound := AudioStreamPlayer3D.new()
 	sound.stream = SFX_BLAST
-	sound.volume_db = -11.0
-	sound.pitch_scale = randf_range(1.55, 1.75)
+	sound.volume_db = -3.0
+	sound.pitch_scale = randf_range(0.94, 1.06)
 	sound.bus = &"Impacts"
 	host.add_child(sound)
 	sound.global_position = at
+	sound.finished.connect(sound.queue_free)
 	sound.play()
 
 

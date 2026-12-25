@@ -6,6 +6,12 @@ extends Node3D
 ## How alive the hub must be for each stage.
 const STAGES: Array[float] = [0.12, 0.38, 0.70]
 
+const SFX_TREE_HUM := preload("res://assets/audio/hub/hub_tree_hum_loop.wav")
+const SFX_BIOSPRING := preload("res://assets/audio/hub/hub_biospring_loop.wav")
+const SFX_LANTERN := preload("res://assets/audio/hub/hub_lantern_flicker.wav")
+const SFX_SHAMAN_CHIMES := preload("res://assets/audio/hub/hub_shaman_chimes.wav")
+const SFX_FREE_PLANT := preload("res://assets/audio/player/tank/tank_interact_freeplant.wav")
+
 @onready var _model: Node3D = $Model
 @onready var _glow: OmniLight3D = $SapGlow
 
@@ -19,6 +25,37 @@ func _ready() -> void:
 	_sap = (sap.get_active_material(0) as ShaderMaterial).duplicate() as ShaderMaterial
 	sap.material_override = _sap
 	show_life(HubGarden.life(), false)
+	_setup_hub_spatial_audio()
+
+
+func _setup_hub_spatial_audio() -> void:
+	_spawn_hub_loop(SFX_TREE_HUM, Vector3(0.0, 2.5, 0.0), -10.0, 28.0)
+	_spawn_hub_loop(SFX_BIOSPRING, Vector3(4.5, 0.4, 3.0), -13.0, 20.0)
+	_spawn_hub_loop(SFX_LANTERN, Vector3(-7.0, 1.6, 1.5), -14.0, 18.0)
+	_spawn_hub_loop(SFX_SHAMAN_CHIMES, Vector3(-8.5, 2.4, -3.5), -13.0, 20.0)
+
+
+func _spawn_hub_loop(stream: AudioStream, local_pos: Vector3, vol_db: float, max_dist: float) -> void:
+	if stream == null:
+		return
+	var s := stream.duplicate() as AudioStream
+	if s is AudioStreamWAV:
+		var wav := s as AudioStreamWAV
+		var total_samples := int(round(wav.get_length() * float(wav.mix_rate)))
+		if total_samples > 0:
+			wav.loop_begin = 0
+			if wav.loop_end <= wav.loop_begin:
+				wav.loop_end = total_samples
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	var p := AudioStreamPlayer3D.new()
+	p.stream = s
+	p.position = local_pos
+	p.volume_db = vol_db
+	p.unit_size = 9.0
+	p.max_distance = max_dist
+	p.bus = &"Ambience" if AudioServer.get_bus_index(&"Ambience") >= 0 else &"Master"
+	add_child(p)
+	p.play()
 
 
 static func stage_for(life: float) -> int:
@@ -49,6 +86,7 @@ func show_life(life: float, lively: bool) -> bool:
 
 ## Light runs up through her, and leaves come down.
 func rejoice() -> void:
+	UIAudioHelper.play(self, SFX_FREE_PLANT, -2.0)
 	var beat := create_tween()
 	beat.tween_method(_set_power, _power, 2.6, 0.7).set_trans(Tween.TRANS_SINE)
 	beat.tween_method(_set_power, 2.6, _power, 1.8).set_trans(Tween.TRANS_SINE)

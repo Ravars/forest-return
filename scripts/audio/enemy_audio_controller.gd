@@ -14,12 +14,16 @@ const DEFAULT_POOL_SIZE := 4
 const SFX_SHARED_ROBOT_DEATH := preload("res://assets/audio/shared/shared_robot_death.wav")
 const SFX_SHARED_DEFLECT := preload("res://assets/audio/shared/shared_armor_deflect.wav")
 const SFX_SHARED_SPAWN := preload("res://assets/audio/shared/shared_enemy_spawn.wav")
+const SFX_SHARED_GLASS_CRACK := preload("res://assets/audio/shared/shared_glass_crack.wav")
 const SFX_SHARED_GLASS_SHATTER := preload("res://assets/audio/shared/shared_glass_shatter.wav")
+const SFX_SPRINKLER_ARM_REVERSE := preload("res://assets/audio/enemies_f1/sprinkler_spire/sprinkler_arm_reverse.wav")
+const SFX_MAGNET_CHAIN_SNAP := preload("res://assets/audio/enemies_f1/magnet_wench/magnetwench_chain_snap.wav")
 
 # Exact state -> audio cue maps per archetype.
 # Prefix "loop:" plays on the dedicated looping AudioStreamPlayer3D until state exits.
 const ARCHETYPE_MAP := {
 	"compactor": {
+		&"Idle": "loop:res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
 		&"Attack_Telegraph": "res://assets/audio/enemies_f1/compactor/compactor_telegraph_snap.wav",
 		&"Attack_LeapBite": "res://assets/audio/enemies_f1/compactor/compactor_bite_impact.wav",
 		&"Scrap_Feast": "res://assets/audio/enemies_f1/compactor/compactor_bite_impact.wav",
@@ -28,21 +32,17 @@ const ARCHETYPE_MAP := {
 		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
 		&"Death": "res://assets/audio/enemies_f1/compactor/compactor_death.wav",
 	},
-	"crate_dropper": {
-		&"Drop_Telegraph": "res://assets/audio/enemies_f1/mulch_spitter/mulchspitter_lob_windup.wav",
-		&"Drop_Release": "res://assets/audio/enemies_f1/compactor/compactor_telegraph_snap.wav",
-		&"Reload": "res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
-		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
-		&"Death": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_death.wav",
-	},
 	"scrap_magpie": {
-		&"Swoop_Grab": "res://assets/audio/enemies_f1/compactor/compactor_telegraph_snap.wav",
-		&"Feed_Drop": "res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
-		&"Bomb_Windup": "res://assets/audio/enemies_f1/mulch_spitter/mulchspitter_lob_windup.wav",
-		&"Beak_Stuck": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_wallcrash.wav",
-		&"Scratch": "res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
-		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
-		&"Death": "res://assets/audio/enemies_f1/compactor/compactor_death.wav",
+		&"Fly_Move": "loop:res://assets/audio/enemies_f1/scrap_magpie/magpie_fly_loop.wav",
+		&"Carry_Move": "loop:res://assets/audio/enemies_f1/scrap_magpie/magpie_fly_loop.wav",
+		&"Swoop_Grab": "res://assets/audio/enemies_f1/scrap_magpie/magpie_swoop_grab.wav",
+		&"Feed_Drop": "res://assets/audio/enemies_f1/scrap_magpie/magpie_feed_drop.wav",
+		&"Bomb_Windup": "res://assets/audio/enemies_f1/scrap_magpie/magpie_bomb_windup.wav",
+		&"Bomb_Toss": "res://assets/audio/enemies_f1/scrap_magpie/magpie_bomb_toss.wav",
+		&"Beak_Stuck": "res://assets/audio/enemies_f1/scrap_magpie/magpie_beak_stuck.wav",
+		&"Scratch": "res://assets/audio/enemies_f1/scrap_magpie/magpie_feed_drop.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/scrap_magpie/magpie_hit.wav",
+		&"Death": "res://assets/audio/enemies_f1/scrap_magpie/magpie_death.wav",
 	},
 	"lotus_tender": {
 		&"Idle": "loop:res://assets/audio/enemies_f3/lotus_tender/lotustender_idle_pollen.wav",
@@ -60,6 +60,14 @@ const ARCHETYPE_MAP := {
 		&"Vat_Break": "res://assets/audio/enemies_f3/bio_vat/biovat_tank_shatter.wav",
 		&"Death": "res://assets/audio/enemies_f3/bio_vat/biovat_death.wav",
 	},
+	"pollen_gyro": {
+		&"Idle_Hover": "loop:res://assets/audio/enemies_f3/pollen_gyro/pollengyro_hover_loop.wav",
+		&"Orbit_Contract": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_orbit_contract.wav",
+		&"Orbit_BurstRing": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_orbit_burst_ring.wav",
+		&"PodBreak_Recoil": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_pod_break.wav",
+		&"Hit_React": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_hit.wav",
+		&"Death": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_death.wav",
+	},
 	"prism_scarab": {
 		&"Idle": "loop:res://assets/audio/enemies_f3/prism_scarab/scarab_chrome_shimmer.wav",
 		&"Shell_Brace": "res://assets/audio/enemies_f3/prism_scarab/scarab_reflect_deflect.wav",
@@ -70,27 +78,45 @@ const ARCHETYPE_MAP := {
 		&"Death": "res://assets/audio/bosses/glasshouse/glasshouse_p3_dome_shatter.wav",
 	},
 	"mirror_lily": {
-		&"Turned": "res://assets/audio/bosses/glasshouse/glasshouse_p1_shield_rotate.wav",
-		&"Flash_Windup": "res://assets/audio/enemies_f2/glasswing/glasswing_laser_lock.wav",
-		&"Flash_Fire": "res://assets/audio/bosses/glasshouse/glasshouse_p1_beam_sweep.wav",
-		&"Crack_Daze": "res://assets/audio/enemies_f2/sap_siphon/siphon_glass_crack.wav",
-		&"Death": "res://assets/audio/bosses/glasshouse/glasshouse_p3_dome_shatter.wav",
+		&"Idle": "loop:res://assets/audio/enemies_f2/mirror_lily/mirrorlily_drift_loop.wav",
+		&"Drift_Move": "loop:res://assets/audio/enemies_f2/mirror_lily/mirrorlily_drift_loop.wav",
+		&"Mirror_Hold": "res://assets/audio/enemies_f2/mirror_lily/mirrorlily_reflect_chime.wav",
+		&"Turned": "res://assets/audio/enemies_f2/mirror_lily/mirrorlily_turned_spin.wav",
+		&"Flash_Windup": "res://assets/audio/enemies_f2/mirror_lily/mirrorlily_flash_windup.wav",
+		&"Flash_Fire": "res://assets/audio/enemies_f2/mirror_lily/mirrorlily_flash_fire.wav",
+		&"Crack_Daze": "res://assets/audio/enemies_f2/mirror_lily/mirrorlily_crack_daze.wav",
+		&"Mend": "res://assets/audio/enemies_f2/mirror_lily/mirrorlily_mend_chime.wav",
+		&"Death": "res://assets/audio/enemies_f2/mirror_lily/mirrorlily_death.wav",
+	},
+	"crate_dropper": {
+		&"Idle": "loop:res://assets/audio/enemies_f1/crate_dropper/cratedropper_hover_loop.wav",
+		&"Hover_Move": "loop:res://assets/audio/enemies_f1/crate_dropper/cratedropper_hover_loop.wav",
+		&"Drop_Telegraph": "res://assets/audio/enemies_f1/crate_dropper/cratedropper_drop_telegraph.wav",
+		&"Drop_Release": "res://assets/audio/enemies_f1/crate_dropper/cratedropper_drop_release.wav",
+		&"Reload": "res://assets/audio/enemies_f1/crate_dropper/cratedropper_reload.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/crate_dropper/cratedropper_hit.wav",
+		&"Death": "res://assets/audio/enemies_f1/crate_dropper/cratedropper_death.wav",
 	},
 	"thumper_pylon": {
-		&"Slam_HoistWindup": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_windup.wav",
-		&"Slam_ImpactRing": "res://assets/audio/shared/shared_maul_impact_heavy.wav",
-		&"Jammed": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_wallcrash.wav",
-		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
-		&"Death": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_death.wav",
+		&"Move_Stomp": "loop:res://assets/audio/enemies_f1/thumper_pylon/thumper_stomp_move.wav",
+		&"Slam_HoistWindup": "res://assets/audio/enemies_f1/thumper_pylon/thumper_hoist_windup.wav",
+		&"Slam_ImpactRing": "res://assets/audio/enemies_f1/thumper_pylon/thumper_slam_impact_ring.wav",
+		&"Slam_Retract": "res://assets/audio/enemies_f1/thumper_pylon/thumper_retract.wav",
+		&"Jammed": "res://assets/audio/enemies_f1/thumper_pylon/thumper_jammed.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/thumper_pylon/thumper_hit.wav",
+		&"Death": "res://assets/audio/enemies_f1/thumper_pylon/thumper_death.wav",
 	},
 	"junk_hermit": {
-		&"Peek": "res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
-		&"Slam_Windup": "res://assets/audio/enemies_f1/compactor/compactor_telegraph_snap.wav",
-		&"Slam": "res://assets/audio/shared/shared_maul_impact_heavy.wav",
-		&"Shell_Off": "res://assets/audio/shared/shared_armor_deflect.wav",
-		&"Wear_Struggle": "res://assets/audio/enemies_f1/compactor/compactor_idle_chatter.wav",
-		&"Hit_React": "res://assets/audio/enemies_f1/compactor/compactor_hit.wav",
-		&"Death": "res://assets/audio/enemies_f1/compactor/compactor_death.wav",
+		&"Walk": "loop:res://assets/audio/enemies_f1/junk_hermit/hermit_walk_shuffle.wav",
+		&"Peek": "res://assets/audio/enemies_f1/junk_hermit/hermit_peek.wav",
+		&"Slam_Windup": "res://assets/audio/enemies_f1/junk_hermit/hermit_slam_windup.wav",
+		&"Slam": "res://assets/audio/enemies_f1/junk_hermit/hermit_slam_impact.wav",
+		&"Shell_Off": "res://assets/audio/enemies_f1/junk_hermit/hermit_shell_off.wav",
+		&"Naked_Run": "loop:res://assets/audio/enemies_f1/junk_hermit/hermit_naked_run_loop.wav",
+		&"Dig": "res://assets/audio/enemies_f1/junk_hermit/hermit_dig_wear.wav",
+		&"Wear_Struggle": "res://assets/audio/enemies_f1/junk_hermit/hermit_dig_wear.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/junk_hermit/hermit_shell_off.wav",
+		&"Death": "res://assets/audio/enemies_f1/junk_hermit/hermit_death.wav",
 	},
 	"weed_wacker": {
 		&"Charge_Windup": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_windup.wav",
@@ -101,7 +127,22 @@ const ARCHETYPE_MAP := {
 		&"Spin_Windup": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_windup.wav",
 		&"Spin_Attack": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_brake.wav",
 		&"WallCrash_StunLoop": "loop:res://assets/audio/enemies_f1/weed_wacker/weedwacker_stun_loop.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_hit.wav",
 		&"Death": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_death.wav",
+	},
+	"sprinkler_spire": {
+		&"Spin_Windup": "res://assets/audio/enemies_f1/sprinkler_spire/sprinkler_spin_windup.wav",
+		&"Spin_FireLoop": "loop:res://assets/audio/enemies_f1/sprinkler_spire/sprinkler_spin_fire_loop.wav",
+		&"Overheat_Vent": "res://assets/audio/enemies_f1/sprinkler_spire/sprinkler_overheat_vent.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/sprinkler_spire/sprinkler_hit.wav",
+		&"Death": "res://assets/audio/enemies_f1/sprinkler_spire/sprinkler_death.wav",
+	},
+	"magnet_wench": {
+		&"Hook_Windup": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_hook_windup.wav",
+		&"Hook_LaunchAndPull": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_hook_launch.wav",
+		&"Hook_MissStuck": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_hook_stuck.wav",
+		&"Hit_React": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_hit.wav",
+		&"Death": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_death.wav",
 	},
 	"mulch_spitter": {
 		&"Attack_Windup": "res://assets/audio/enemies_f1/mulch_spitter/mulchspitter_lob_windup.wav",
@@ -221,12 +262,13 @@ const ARCHETYPE_MAP := {
 		&"Death": "res://assets/audio/enemies_f2/thorn_rifleman/rifleman_death.wav",
 	},
 	"valve_monk": {
-		&"Valve_Grab": "res://assets/audio/enemies_f2/bark_golem/barkgolem_slam_windup.wav",
-		&"Valve_Crank": "loop:res://assets/audio/enemies_f2/aegis_canister/aegis_roll_loop.wav",
-		&"Valve_Reverse": "res://assets/audio/enemies_f2/aegis_canister/aegis_shield_break.wav",
-		&"Wheel_Spin": "res://assets/audio/enemies_f2/aegis_canister/aegis_pulse.wav",
-		&"Hit_React": "res://assets/audio/enemies_f2/aegis_canister/aegis_hit.wav",
-		&"Death": "res://assets/audio/enemies_f2/aegis_canister/aegis_death.wav",
+		&"Walk": "loop:res://assets/audio/enemies_f2/valve_monk/valvemonk_walk.wav",
+		&"Valve_Grab": "res://assets/audio/enemies_f2/valve_monk/valvemonk_valve_grab.wav",
+		&"Valve_Crank": "loop:res://assets/audio/enemies_f2/valve_monk/valvemonk_valve_crank_loop.wav",
+		&"Valve_Reverse": "res://assets/audio/enemies_f2/valve_monk/valvemonk_valve_reverse.wav",
+		&"Wheel_Spin": "loop:res://assets/audio/enemies_f2/valve_monk/valvemonk_wheel_spin_free.wav",
+		&"Hit_React": "res://assets/audio/enemies_f2/valve_monk/valvemonk_valve_grab.wav",
+		&"Death": "res://assets/audio/enemies_f2/valve_monk/valvemonk_death.wav",
 	},
 	"aegis_canister": {
 		&"Idle": "loop:res://assets/audio/enemies_f2/aegis_canister/aegis_hum_loop.wav",
@@ -292,6 +334,8 @@ func setup(enemy: EnemyBase) -> void:
 		enemy.state_machine.state_changed.connect(_on_state_changed)
 	if enemy.hurtbox != null and not enemy.hurtbox.hit_deflected.is_connected(_on_hit_deflected):
 		enemy.hurtbox.hit_deflected.connect(_on_hit_deflected)
+	if enemy.health != null and not enemy.health.damaged.is_connected(_on_damaged):
+		enemy.health.damaged.connect(_on_damaged)
 	if enemy.health != null and not enemy.health.died.is_connected(_on_died):
 		enemy.health.died.connect(_on_died)
 
@@ -351,6 +395,18 @@ func _on_state_changed(_from_state: StringName, to_state: StringName) -> void:
 
 func _on_hit_deflected(_hit_data: HitData) -> void:
 	_play_stream(SFX_SHARED_DEFLECT, -1.5, randf_range(0.94, 1.06), &"Impacts")
+
+
+func _on_damaged(_amount: float, _hit_data: HitData) -> void:
+	if _enemy == null or _enemy.state_machine == null:
+		return
+	var cur := _enemy.state_machine.get_current_state_name()
+	if _archetype_key == "sprinkler_spire" and cur == &"Spin_FireLoop":
+		_play_stream(SFX_SPRINKLER_ARM_REVERSE, -1.5, randf_range(0.94, 1.06), &"Impacts")
+	elif _archetype_key == "magnet_wench" and cur == &"Hook_LaunchAndPull":
+		_play_stream(SFX_MAGNET_CHAIN_SNAP, -1.5, randf_range(0.94, 1.06), &"Impacts")
+	elif _archetype_key in ["mulch_spitter", "sap_siphon", "bio_vat_sentinel", "mirror_lily", "lotus_tender"]:
+		_play_stream(SFX_SHARED_GLASS_CRACK, -5.0, randf_range(0.92, 1.08), &"Impacts")
 
 
 func _on_died(_killing_hit: HitData) -> void:

@@ -2,11 +2,22 @@ class_name StalkerJuiceController
 extends CombatJuiceController
 ## The Bamboo Stalker's feedback: clean arcs at the end of the spear, a clear ring for every tip hit, and bamboo.
 
-const SFX_MID_DASH := preload("res://assets/audio/player/mid/mid_dash.wav")
-const SFX_MID_HIT := preload("res://assets/audio/player/mid/mid_hit.wav")
-const SFX_MID_SPECIAL := preload("res://assets/audio/player/mid/mid_special.wav")
-const SFX_MID_STRIKE1 := preload("res://assets/audio/player/mid/mid_strike_1.wav")
-const SFX_MID_STRIKE2 := preload("res://assets/audio/player/mid/mid_strike_2.wav")
+const SFX_STALKER_FOOTSTEP := preload("res://assets/audio/player/stalker/stalker_footstep_cane.wav")
+const SFX_STALKER_DASH := preload("res://assets/audio/player/stalker/stalker_dash_lowstep.wav")
+const SFX_STALKER_THRUST := preload("res://assets/audio/player/stalker/stalker_combo1_thrust.wav")
+const SFX_STALKER_SWEEP := preload("res://assets/audio/player/stalker/stalker_combo2_sweep.wav")
+const SFX_STALKER_WHIRL := preload("res://assets/audio/player/stalker/stalker_combo3_whirl.wav")
+const SFX_STALKER_SKYCHOP := preload("res://assets/audio/player/stalker/stalker_combo4_skychop.wav")
+const SFX_STALKER_LOWREAP := preload("res://assets/audio/player/stalker/stalker_dash_lowreap.wav")
+const SFX_STALKER_TIP := preload("res://assets/audio/player/stalker/stalker_tip_sweetspot.wav")
+const SFX_STALKER_VAULT_CHARGE := preload("res://assets/audio/player/stalker/stalker_vault_charge_loop.wav")
+const SFX_STALKER_VAULT_LEAP := preload("res://assets/audio/player/stalker/stalker_vault_leap.wav")
+const SFX_STALKER_VAULT_LAND := preload("res://assets/audio/player/stalker/stalker_vault_land_stab.wav")
+const SFX_STALKER_GROVE_TWIRL := preload("res://assets/audio/player/stalker/stalker_grove_twirl.wav")
+const SFX_STALKER_GROVE_ERUPT := preload("res://assets/audio/player/stalker/stalker_grove_erupt.wav")
+const SFX_STALKER_GROVE_WHIP := preload("res://assets/audio/player/stalker/stalker_grove_whip.wav")
+const SFX_STALKER_HIT := preload("res://assets/audio/player/stalker/stalker_hit_light.wav")
+const SFX_STALKER_DEATH := preload("res://assets/audio/player/stalker/stalker_death.wav")
 
 
 func _init() -> void:
@@ -19,17 +30,21 @@ func _make_aura() -> TankAuraController:
 
 func _voice(stream: AudioStream) -> AudioStream:
 	match stream:
-		SFX_DASH: return SFX_MID_DASH
-		SFX_COMBO1, SFX_UPPERCUT: return SFX_MID_STRIKE1
-		SFX_COMBO2: return SFX_MID_STRIKE2
-		SFX_ROOT_SLAM: return SFX_MID_SPECIAL
-		SFX_HIT_LIGHT: return SFX_MID_HIT
+		SFX_FOOTSTEP: return SFX_STALKER_FOOTSTEP
+		SFX_DASH: return SFX_STALKER_DASH
+		SFX_COMBO1: return SFX_STALKER_THRUST
+		SFX_COMBO2: return SFX_STALKER_SWEEP
+		SFX_UPPERCUT: return SFX_STALKER_LOWREAP
+		SFX_CHARGE_LOOP: return SFX_STALKER_VAULT_CHARGE
+		SFX_HEAVY_SLAM: return SFX_STALKER_VAULT_LAND
+		SFX_ROOT_SLAM: return SFX_STALKER_GROVE_ERUPT
+		SFX_HIT_LIGHT, SFX_HIT_HEAVY: return SFX_STALKER_HIT
 	return stream
 
 
 func _play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0, bus_name: StringName = &"SFX") -> void:
 	if stream == SFX_FOOTSTEP:
-		super(stream, volume_db - 4.0, pitch * 1.35, bus_name)
+		super(stream, volume_db - 2.0, pitch, bus_name)
 	else:
 		super(stream, volume_db, pitch, bus_name)
 
@@ -39,6 +54,7 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 		&"combo_swing_active":
 			_fx_strike(String(payload.get("attack_name", "")), int(payload.get("hit_index", 0)), bool(payload.get("countered", false)))
 		&"stalker_tip_hit":
+			_play_sfx(SFX_STALKER_TIP, -1.5, randf_range(0.96, 1.06), &"SFX")
 			StalkerFx.tip_hit(_host(), (payload["position"] as Vector3) + Vector3.UP * 0.5, _player.movement.get_forward(), _player.global_position.y)
 		&"stalker_joint":
 			_fx_joint(int(payload["count"]))
@@ -46,6 +62,8 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 			_fx_twirl(int(payload["index"]), payload["reflected"])
 		&"stalker_bamboo_burst":
 			_fx_bamboo_burst(payload["position"])
+		&"stalker_grove_whip":
+			_play_sfx(SFX_STALKER_GROVE_WHIP, -2.5, randf_range(0.94, 1.08), &"SFX")
 		&"heavy_charge_start":
 			StalkerFx.leaves(_host(), _player.global_position + Vector3.UP * 0.2, 5, 1.6)
 		_:
@@ -99,13 +117,13 @@ func _fx_strike(attack_name: String, index: int, countered: bool) -> void:
 		_shake(0.12, fwd, 0.12, -0.5)
 		StalkerFx.sweep(_player, 1.1, 105.0, -205.0, -4.0, color, 0.17)
 	elif attack_name.contains("whirl"):
-		_play_sfx(SFX_COMBO2 if index == 0 else SFX_COMBO1, -2.0, 1.0 + 0.1 * index)
+		_play_sfx(SFX_STALKER_WHIRL, -1.5, 0.96 + 0.08 * index)
 		_shake(0.10, fwd, 0.08, -0.3)
 		StalkerFx.sweep(_player, 1.05, 60.0 if index == 0 else 230.0, 190.0, 5.0, color, 0.17)
 		StalkerFx.leaves(host, origin + Vector3.UP * 0.9, 5, 4.5, Vector3.UP, 95.0)
 	elif attack_name.contains("skychop"):
 		var at := origin + fwd * 2.1
-		_play_sfx(SFX_COMBO3_SLAM, -2.0, 1.16, &"Impacts")
+		_play_sfx(SFX_STALKER_SKYCHOP, -1.0, randf_range(0.96, 1.04), &"Impacts")
 		_shake(0.42, fwd, 0.30, -1.9)
 		_aura.flash(3.0)
 		TankFx.cracks(host, at, fwd, 2.4, 40.0, color, 0.9)
@@ -132,7 +150,7 @@ func _fx_joint(count: int) -> void:
 func _fx_heavy_release(fwd: Vector3, perfect: bool) -> void:
 	var host := _host()
 	var origin := _player.global_position
-	_play_sfx(SFX_DASH, 0.0, 0.85, &"Foley")
+	_play_sfx(SFX_STALKER_VAULT_LEAP, -1.0, randf_range(0.95, 1.05), &"SFX")
 	_shake(0.16, fwd, 0.20, 2.4)
 	_aura.flash(4.0)
 	if perfect:
@@ -176,14 +194,14 @@ func _fx_bamboo_burst(at: Vector3) -> void:
 
 func _fx_special_windup(origin: Vector3) -> void:
 	_aura.flash(4.0)
-	_play_sfx(SFX_DASH, -2.0, 0.8)
+	_play_sfx(SFX_STALKER_GROVE_TWIRL, -2.0, 0.94)
 	var gather := CentipedeFx.burst(_host(), origin + Vector3.UP * 0.2, CentipedeFx.GLOW, StalkerFx.SAP, 14, 0.4, 0.6, 0.28, -4.0)
 	gather.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	gather.emission_sphere_radius = 1.6
 
 
 func _fx_twirl(index: int, reflected: Array) -> void:
-	_play_sfx(SFX_COMBO2 if index % 2 == 0 else SFX_COMBO1, -7.0, 1.05 + 0.06 * index)
+	_play_sfx(SFX_STALKER_GROVE_TWIRL, -5.0, 1.0 + 0.06 * index)
 	StalkerFx.sweep(_player, 2.25, 120.0 * index, -230.0, 0.0, StalkerFx.TEAL if index % 2 == 0 else StalkerFx.CANE, 0.16, 1.9)
 	for projectile: Node3D in reflected:
 		StalkerFx.hit(_host(), projectile.global_position, Vector3.UP, 0.5)
@@ -218,6 +236,7 @@ func _fx_hurt(origin: Vector3, power: float) -> void:
 
 
 func _fx_death(origin: Vector3) -> void:
+	_play_sfx(SFX_STALKER_DEATH, -1.5, 1.0, &"SFX")
 	_shake(0.4, Vector3.ZERO, 0.0, -3.0)
 	var host := _host()
 	for i in 5:

@@ -3,11 +3,23 @@ extends CombatJuiceController
 ## The Briar Rose's feedback: petals instead of rubble, quick light hit-stop, small camera moves.
 ## Heavier shake and slow blooms are saved for the detonations.
 
-const SFX_ROSE_DASH := preload("res://assets/audio/player/fast/fast_dash_quick.wav")
-const SFX_ROSE_HIT := preload("res://assets/audio/player/fast/fast_hit.wav")
+const SFX_ROSE_FOOTSTEP := preload("res://assets/audio/player/rose/rose_footstep_light.wav")
+const SFX_ROSE_DASH := preload("res://assets/audio/player/rose/rose_dash_petalstep.wav")
+const SFX_ROSE_PERFECT_DODGE := preload("res://assets/audio/player/rose/rose_perfect_dodge.wav")
+const SFX_ROSE_THRUST := preload("res://assets/audio/player/rose/rose_combo1_thrust.wav")
+const SFX_ROSE_CUT := preload("res://assets/audio/player/rose/rose_combo2_cut.wav")
+const SFX_ROSE_FLURRY := preload("res://assets/audio/player/rose/rose_combo3_flurry.wav")
+const SFX_ROSE_PIROUETTE := preload("res://assets/audio/player/rose/rose_combo4_pirouette.wav")
+const SFX_ROSE_FLECHE := preload("res://assets/audio/player/rose/rose_dash_fleche.wav")
+const SFX_ROSE_LANCE_CHARGE := preload("res://assets/audio/player/rose/rose_lance_charge_loop.wav")
+const SFX_ROSE_LANCE_RELEASE := preload("res://assets/audio/player/rose/rose_lance_release.wav")
+const SFX_ROSE_TEMPEST := preload("res://assets/audio/player/rose/rose_tempest_loop.wav")
+const SFX_ROSE_REFLECT := preload("res://assets/audio/player/rose/rose_tempest_reflect.wav")
+const SFX_ROSE_BUD_PLANT := preload("res://assets/audio/player/rose/rose_bud_plant.wav")
+const SFX_ROSE_BUD_BLOOM := preload("res://assets/audio/player/rose/rose_bud_bloom.wav")
+const SFX_ROSE_HIT := preload("res://assets/audio/player/rose/rose_hit_light.wav")
+const SFX_ROSE_DEATH := preload("res://assets/audio/player/rose/rose_death.wav")
 const SFX_ROSE_BURST := preload("res://assets/audio/player/fast/fast_special_burst.wav")
-const SFX_ROSE_STRIKE1 := preload("res://assets/audio/player/fast/fast_strike_1.wav")
-const SFX_ROSE_STRIKE2 := preload("res://assets/audio/player/fast/fast_strike_2.wav")
 const LANCE_TRAIL_STEP := 0.045
 
 
@@ -21,18 +33,20 @@ func _make_aura() -> TankAuraController:
 
 func _voice(stream: AudioStream) -> AudioStream:
 	match stream:
+		SFX_FOOTSTEP: return SFX_ROSE_FOOTSTEP
 		SFX_DASH: return SFX_ROSE_DASH
-		SFX_COMBO1, SFX_UPPERCUT: return SFX_ROSE_STRIKE1
-		SFX_COMBO2: return SFX_ROSE_STRIKE2
+		SFX_COMBO1: return SFX_ROSE_THRUST
+		SFX_COMBO2: return SFX_ROSE_CUT
+		SFX_UPPERCUT: return SFX_ROSE_FLECHE
+		SFX_CHARGE_LOOP: return SFX_ROSE_LANCE_CHARGE
 		SFX_ROOT_SLAM, SFX_HEAVY_SLAM, SFX_COMBO3_SLAM: return SFX_ROSE_BURST
-		SFX_HIT_LIGHT: return SFX_ROSE_HIT
+		SFX_HIT_LIGHT, SFX_HIT_HEAVY: return SFX_ROSE_HIT
 	return stream
 
 
 func _play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0, bus_name: StringName = &"SFX") -> void:
-	# The shared wooden footstep is far too heavy for someone this light.
 	if stream == SFX_FOOTSTEP:
-		super(stream, volume_db - 7.0, pitch * 1.7, bus_name)
+		super(stream, volume_db - 2.0, pitch, bus_name)
 	else:
 		super(stream, volume_db, pitch, bus_name)
 
@@ -64,7 +78,7 @@ func _fx_dash(origin: Vector3, fwd: Vector3) -> void:
 
 
 func _fx_perfect_dodge(origin: Vector3) -> void:
-	_play_sfx(SFX_CHARGE_READY, 0.0, 1.45, &"SFX")
+	_play_sfx(SFX_ROSE_PERFECT_DODGE, -1.0, randf_range(0.96, 1.04), &"SFX")
 	_slow_motion(0.12)
 	_shake(0.08, Vector3.ZERO, 0.0, 3.5)
 	_aura.flash(6.0)
@@ -94,16 +108,16 @@ func _fx_strike(attack_name: String, index: int, countered: bool) -> void:
 		_shake(0.06, fwd, 0.10, -0.3)
 		RoseFx.swing(_player, host, 1.0, 100.0, -185.0, -10.0, color, 0.15)
 	elif attack_name.contains("flurry"):
-		_play_sfx(SFX_COMBO1, -4.0, 1.06 + 0.10 * index)
+		_play_sfx(SFX_ROSE_FLURRY, -3.0, 0.96 + 0.06 * index)
 		_shake(0.05, fwd, 0.08, -0.2)
 		RoseFx.thrust(_player, [1.15, 0.80, 1.0][index % 3], 2.6, 0.5, color, 0.13, [7.0, -7.0, 0.0][index % 3])
 	elif attack_name.contains("pirouette"):
 		if index == 0:
-			_play_sfx(SFX_COMBO2, -1.5, 0.92)
+			_play_sfx(SFX_ROSE_PIROUETTE, -1.5, 0.98)
 			RoseFx.swing(_player, host, 0.95, 90.0, -350.0, 5.0, color, 0.20, 2.0)
 			RoseFx.blossom(host, origin + Vector3.UP * 0.05, 2.6, 0.5, false)
 			return
-		_play_sfx(SFX_COMBO1, 0.0, 0.88)
+		_play_sfx(SFX_ROSE_PIROUETTE, 0.0, 1.06)
 		_play_sfx(SFX_ROOT_SLAM, -9.0, 1.35)
 		_shake(0.24, fwd, 0.24, -1.4)
 		_aura.flash(3.0)
@@ -120,7 +134,7 @@ func _fx_strike(attack_name: String, index: int, countered: bool) -> void:
 func _fx_heavy_release(fwd: Vector3, perfect: bool) -> void:
 	var host := _host()
 	var origin := _player.global_position
-	_play_sfx(SFX_UPPERCUT, 0.0, 0.82)
+	_play_sfx(SFX_ROSE_LANCE_RELEASE, -1.0, randf_range(0.96, 1.06))
 	_shake(0.16, fwd, 0.35, 3.0)
 	_aura.flash(5.0)
 	RoseFx.thrust(_player, 1.0, 3.6, 1.0, RoseFx.POLLEN if perfect else RoseFx.BLUSH, 0.34)
@@ -149,7 +163,7 @@ func _fx_heavy_slam(_slam_pos: Vector3, fwd: Vector3, charge_ratio: float, perfe
 func _fx_special_windup(origin: Vector3) -> void:
 	_aura.flash(5.0)
 	var host := _host()
-	_play_sfx(SFX_DASH, -3.0, 0.8)
+	_play_sfx(SFX_ROSE_TEMPEST, -2.5, 1.0)
 	RoseFx.mandala(host, origin, 3.4, 0.7, 0.35)
 	var gather := CentipedeFx.burst(host, origin + Vector3.UP * 0.8, CentipedeFx.GLOW, RoseFx.POLLEN, 14, 0.4, 0.4, 0.26, -2.0)
 	gather.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
@@ -186,7 +200,7 @@ func _fx_tempest_tick(index: int, reflected: Array) -> void:
 	for projectile: Node3D in reflected:
 		RoseFx.prick(host, projectile.global_position, Vector3.UP, 0.8)
 	if not reflected.is_empty():
-		_play_sfx(SFX_ARMOR_DEFLECT, -2.0, 1.35, &"Impacts")
+		_play_sfx(SFX_ROSE_REFLECT, -1.5, randf_range(0.95, 1.08), &"Impacts")
 
 
 func _fx_seismic_root_slam(origin: Vector3, _fwd: Vector3, _reflected: Array) -> void:
@@ -203,7 +217,7 @@ func _fx_seismic_root_slam(origin: Vector3, _fwd: Vector3, _reflected: Array) ->
 
 func _fx_bloom(at: Vector3, count: int, full: bool) -> void:
 	RoseFx.bloom(_host(), at, _player.global_position.y, count, full)
-	_play_sfx(SFX_CHARGE_READY, -3.0 if full else -8.0, 0.86 + 0.08 * count, &"SFX")
+	_play_sfx(SFX_ROSE_BUD_BLOOM, -1.5 if full else -5.0, 0.90 + 0.05 * count, &"SFX")
 	_shake(0.34 if full else 0.10 + 0.03 * count, Vector3.ZERO, 0.0, -1.6 if full else -0.4)
 	if full:
 		_play_sfx(SFX_ROOT_SLAM, -4.0, 1.25, &"Impacts")
@@ -213,6 +227,7 @@ func _fx_bloom(at: Vector3, count: int, full: bool) -> void:
 func _fx_maul_impact(pos: Vector3, fwd: Vector3, strength: int) -> void:
 	var power := [0.15, 0.5, 1.0][clampi(strength, 0, 2)] as float
 	_play_sfx(SFX_IMPACT_LIGHT if strength < HitData.HitStrength.HEAVY else SFX_IMPACT_MID, -5.0 + power * 3.0, randf_range(1.15, 1.35), &"Impacts")
+	_play_sfx(SFX_ROSE_BUD_PLANT, -6.5, randf_range(0.94, 1.08), &"SFX")
 	_shake(0.06 + power * 0.16, Vector3.ZERO, 0.0, -0.3 - power * 0.5)
 	RoseFx.prick(_host(), pos + Vector3.UP * 0.35 - fwd * 0.2, fwd, power)
 
@@ -229,6 +244,7 @@ func _fx_hurt(origin: Vector3, power: float) -> void:
 
 func _fx_death(origin: Vector3) -> void:
 	var host := _host()
+	_play_sfx(SFX_ROSE_DEATH, -1.5, 1.0, &"SFX")
 	_shake(0.35, Vector3.ZERO, 0.0, -3.0)
 	RoseFx.petals(host, origin + Vector3.UP * 1.2, 26, 5.0, Vector3.UP, 120.0, 1.6)
 	for i in range(5):
