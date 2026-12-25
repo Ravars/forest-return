@@ -202,9 +202,10 @@ func set_suppressed(suppressed: bool) -> void:
 func bind_player(player: PlayerTank) -> void:
 	_player = player
 	if player != null and is_node_ready():
-		var is_rose := player.stats.form_id == PlayerForms.ROSE
-		btn_attack.set_icon(preload("res://assets/ui/icon_rapier.svg") if is_rose else preload("res://assets/ui/icon_hammer.svg"))
-		btn_special.set_icon(HudScreen.ICON_PETALS if is_rose else HudScreen.ICON_SLAM)
+		btn_attack.set_icon(player.stats.heavy_icon if player.stats.heavy_icon != null else HudScreen.ICON_HAMMER)
+		btn_special.set_icon(player.stats.special_icon if player.stats.special_icon != null else HudScreen.ICON_SLAM)
+		btn_heavy.visible = player.heavy_attack != null
+		btn_special.visible = player.special_attack != null
 	_sync_player_touch_state()
 
 

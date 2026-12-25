@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+[ext_resource type="Script" path="res://scripts/story/story_condition.gd" id="2_cond"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_cond")
+fact = "boss_beaten"
+about = "harvester"
+test = 2
+amount = 0
+
+[resource]
+script = ExtResource("1_beat")
+moment = 1
+about = "harvester"
+conditions = Array[ExtResource("2_cond")]([SubResource("c0")])
+after = Array[StringName]([&"death_harvester_1"])
+script_text = "elder: The big furnace got you, eh? We hear it down here, when it eats.
+elder: Bring it down once, and the whole village sleeps better."

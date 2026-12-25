@@ -5,6 +5,7 @@ extends CanvasLayer
 
 signal action_executed(action_name: StringName)
 signal power_panel_requested
+signal story_panel_requested
 
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
@@ -64,6 +65,14 @@ func _ready() -> void:
 		power_panel_requested.emit())
 	_btn_restart.get_parent().add_child(btn_powers)
 	_btn_restart.get_parent().move_child(btn_powers, 0)
+	var btn_story := Button.new()
+	btn_story.name = "BtnStory"
+	btn_story.text = "Story  [F3]"
+	btn_story.pressed.connect(func() -> void:
+		set_open(false)
+		story_panel_requested.emit())
+	_btn_restart.get_parent().add_child(btn_story)
+	_btn_restart.get_parent().move_child(btn_story, 1)
 	if _btn_close != null:
 		_btn_close.pressed.connect(func() -> void: set_open(false))
 	if mobile_toggle_button != null:

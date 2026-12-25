@@ -1,12 +1,12 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://c3qom3phhkmoj"]
 
 [ext_resource type="FontVariation" path="res://resources/ui/fonts/text.tres" id="1_aflqw"]
 [ext_resource type="FontVariation" path="res://resources/ui/fonts/bold.tres" id="2_3saqa"]
-[ext_resource type="Script" path="res://resources/ui/ink_plate.gd" id="3_5m41i"]
-[ext_resource type="Texture2D" path="res://assets/ui/ui_switch_on.svg" id="4_avxvl"]
-[ext_resource type="Texture2D" path="res://assets/ui/ui_switch_off.svg" id="5_kncj1"]
-[ext_resource type="Texture2D" path="res://assets/ui/ui_grabber.svg" id="6_kg2g4"]
-[ext_resource type="Texture2D" path="res://assets/ui/ui_grabber_lit.svg" id="7_njwpb"]
+[ext_resource type="Script" uid="uid://cpqwi5bkhc87u" path="res://resources/ui/ink_plate.gd" id="3_5m41i"]
+[ext_resource type="Texture2D" uid="uid://cyugrju3spja8" path="res://assets/ui/ui_switch_on.svg" id="4_avxvl"]
+[ext_resource type="Texture2D" uid="uid://ddg0tyycfka3" path="res://assets/ui/ui_switch_off.svg" id="5_kncj1"]
+[ext_resource type="Texture2D" uid="uid://btl0maf485uao" path="res://assets/ui/ui_grabber.svg" id="6_kg2g4"]
+[ext_resource type="Texture2D" uid="uid://clyj3yfcqgsud" path="res://assets/ui/ui_grabber_lit.svg" id="7_njwpb"]
 [ext_resource type="FontVariation" path="res://resources/ui/fonts/title.tres" id="8_niyxv"]
 [ext_resource type="FontVariation" path="res://resources/ui/fonts/label.tres" id="9_a7gij"]
 

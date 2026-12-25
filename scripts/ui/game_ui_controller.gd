@@ -10,6 +10,10 @@ signal main_menu_requested(target_scene_path: String)
 const BASE_HUB_SCENE := "res://scenes/rooms/base_level.tscn"
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const BOSS_SCRAP := 80
+## The freed plant blooms and the words "Freed" are read before the seed leaves it.
+const SEED_DELAY := 1.6
+## How far it reaches to the front, and how high its dome is.
+const HARVESTER_WRECK := Vector2(2.4, 2.3)
 const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 
 @export var player_path: NodePath
@@ -30,6 +34,8 @@ const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 var rewards: RunRewardFlow = null
 var rat_services: RatServiceFlow = null
 var power_panel: PowerTestPanel = null
+var story: StoryDirector = null
+var story_panel: StoryPanel = null
 ## Opens the F2 power panel with the scene (the Power Test Arena does).
 @export var open_power_panel: bool = false
 
@@ -69,6 +75,18 @@ func _ready() -> void:
 	power_panel.open_on_start = open_power_panel
 	add_child(power_panel)
 	dev_tools.power_panel_requested.connect(power_panel.toggle)
+	story = StoryDirector.new()
+	story.name = "StoryDirector"
+	add_child(story)
+	story.screen_toggled.connect(func(open: bool) -> void:
+		hud.visible = not open
+		mobile_controls.set_suppressed(open))
+	story_panel = StoryPanel.new()
+	story_panel.name = "StoryPanel"
+	story_panel.director = story
+	add_child(story_panel)
+	story_panel.film_requested.connect(play_seed_film)
+	dev_tools.story_panel_requested.connect(story_panel.toggle)
 
 	if not death_screen.play_again_pressed.is_connected(_on_play_again_pressed):
 		death_screen.play_again_pressed.connect(_on_play_again_pressed)
@@ -134,6 +152,7 @@ func _bind_scene_systems() -> void:
 		if not _room_manager.hideout_entered.is_connected(_on_hideout_entered):
 			_room_manager.hideout_entered.connect(_on_hideout_entered)
 		rewards.room_manager = _room_manager
+		story.watch_rooms(_room_manager)
 		if _room_manager.current_room_index > 0:
 			_on_room_loaded(_room_manager.current_room_index, _room_manager.current_room_scene, _room_manager.current_room_instance)
 
@@ -176,6 +195,8 @@ func _bind_scene_systems() -> void:
 			_sovereign_arena.boss_fight_completed.connect(_on_sovereign_boss_completed)
 		if _sovereign_arena.boss != null:
 			_on_sovereign_boss_started(_sovereign_arena.boss)
+	elif get_parent().scene_file_path == BASE_HUB_SCENE:
+		story.on_hub_entered()
 
 
 ## Called when a player changes form mid-scene: drops the old body and binds the new one.
@@ -212,6 +233,7 @@ func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: 
 	if in_run and room_index == 1:
 		_announce_floor(_room_manager.get_floor_code())
 	rewards.respawn_unclaimed()
+	story.on_room_loaded(room_index)
 
 
 func _announce_floor(code: String) -> void:
@@ -241,6 +263,7 @@ func _on_room_cleared(_room_index: int) -> void:
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR · GOLD LEADS TO THE RATS", true)
 	else:
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
+	story.on_room_cleared()
 
 
 func _on_hideout_entered(_room_instance: Node3D) -> void:
@@ -251,6 +274,7 @@ func _on_hideout_entered(_room_instance: Node3D) -> void:
 	hud.hide_boss()
 	rewards.respawn_unclaimed()
 	_on_rat_prompt_changed(null)
+	story.on_hideout_entered()
 
 
 func _on_touch_mode_changed(enabled: bool) -> void:
@@ -262,7 +286,8 @@ func _on_touch_mode_changed(enabled: bool) -> void:
 func _on_rat_prompt_changed(rat: RatNpc) -> void:
 	if rat != null:
 		var touch := mobile_controls != null and mobile_controls.uses_touch()
-		hud.set_context_prompt(MobileControlsOverlay.TALK_CAPTION if touch else "E / ATTACK", RatServiceFlow.INFO[rat.service]["prompt"], true)
+		var button := "X" if PlayerInputController.shows_joypad_hints(self) else "E / ATTACK"
+		hud.set_context_prompt(MobileControlsOverlay.TALK_CAPTION if touch else button, RatServiceFlow.INFO[rat.service]["prompt"], true)
 	elif _room_manager != null and _room_manager.is_in_hideout:
 		hud.set_context_prompt("MOVE", "SHOP, REST AND TRADE · EXIT TO CONTINUE", true)
 
@@ -288,6 +313,9 @@ func _on_boss_fight_started(boss: HarvesterBoss) -> void:
 	hud.bind_boss("The Harvester", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.frenzy_hp_ratio], ["Furnace open", "Meltdown"], "harvester")
 	hud.banner.announce("The Harvester", "Furnace-mech of the Trashbin", UITokens.ACCENT_LANTERN_GLOW)
 	hud.set_context_prompt("", "", false)
+	story.on_boss_met(boss)
+	if SeedFilm.form_inside(StoryDirector.id_of(boss)) != &"":
+		SeedFilm.prepare()
 
 
 func _on_boss_fight_completed(_boss: HarvesterBoss) -> void:
@@ -304,10 +332,13 @@ func _on_centipede_boss_started(boss: ConduitCentipedeBoss) -> void:
 	hud.bind_centipede(boss)
 	hud.banner.announce("The Conduit-Centipede", "It lives in the pipes", UITokens.ACCENT_LANTERN_GLOW)
 	hud.set_context_prompt("", "", false)
+	story.on_boss_met(boss)
+	if SeedFilm.form_inside(StoryDirector.id_of(boss)) != &"":
+		SeedFilm.prepare()
 
 
 ## Every boss ends here.
-func _give_boss_scrap(boss: Node3D) -> void:
+func _give_boss_scrap(boss: EnemyBase) -> void:
 	RunStats.bosses += 1
 	RunStats.kills += 1
 	hud.hide_boss()
@@ -315,6 +346,33 @@ func _give_boss_scrap(boss: Node3D) -> void:
 	var found := RunPowers.find_scrap(BOSS_SCRAP)
 	if is_instance_valid(boss):
 		PickupDrop.spawn(get_parent(), boss.global_position, found)
+	var form := SeedFilm.form_inside(StoryDirector.id_of(boss)) # Asked before the story counts it as beaten.
+	if form == &"":
+		story.on_boss_beaten(boss)
+		return
+	# Nobody walks out before the seed is on its way.
+	var doors := get_parent().find_children("*", "RoomExitDoor", true, false)
+	for door: RoomExitDoor in doors:
+		door.set_unlocked(false)
+	await get_tree().create_timer(SEED_DELAY).timeout
+	await story.on_boss_beaten(boss)
+	await play_seed_film(form, boss)
+	for door: RoomExitDoor in doors:
+		door.set_unlocked(true)
+
+
+## Shows the form's seed on its way to the Mother Tree, wherever the players are.
+func play_seed_film(form: StringName, boss: EnemyBase = null) -> void:
+	while get_tree().paused:
+		await get_tree().process_frame
+	# The Harvester's wreck stays, with the plant still in its dome.
+	if boss is HarvesterBoss and is_instance_valid(boss):
+		await SeedFilm.play(self, form, boss.global_position, HARVESTER_WRECK)
+		return
+	var plant := get_parent().find_child("Bloom_Plant", true, false) as Node3D
+	if plant == null or not plant.visible:
+		plant = _player
+	await SeedFilm.play(self, form, plant.global_position)
 
 
 func _on_centipede_boss_completed(_boss: ConduitCentipedeBoss) -> void:
@@ -328,6 +386,7 @@ func _on_sovereign_boss_started(boss: SovereignGlasshouseBoss) -> void:
 	hud.bind_sovereign(boss)
 	hud.banner.announce("The Sovereign Glasshouse", "Keeper of every caged flower", UITokens.ACCENT_LANTERN_GLOW)
 	hud.set_context_prompt("", "", false)
+	story.on_boss_met(boss)
 
 
 func _on_sovereign_boss_completed(boss: SovereignGlasshouseBoss) -> void:
@@ -353,6 +412,10 @@ func _on_player_died() -> void:
 	if not _are_all_players_dead():
 		hud.set_context_prompt("", "YOUR PARTNER IS DOWN · CLEAR THE ROOM TO REVIVE THEM", true)
 		return
+	if mobile_controls != null:
+		mobile_controls.set_suppressed(true)
+	# A thrown or left-over thing may have struck last; only characters have a portrait.
+	await story.on_all_players_died(StringName(_last_attacker_id) if UITokens.portrait(_last_attacker_id) != null else &"")
 	if mobile_controls != null:
 		mobile_controls.set_suppressed(true)
 	var nemesis_dmg := int(round(float(_damage_by_source.get(_last_attacker_name, 0.0))))

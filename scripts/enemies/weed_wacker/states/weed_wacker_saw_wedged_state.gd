@@ -18,7 +18,7 @@ func enter(_context: Dictionary = {}) -> void:
 	_elapsed = 0.0
 	ww.movement.halt_immediately()
 	ww.health.damage_multiplier = ww.charge_attack.stunned_damage_multiplier
-	ww.anim_controller.play(&"WallCrash_StunLoop", 0.06, 1.0, true)
+	ww.anim_controller.play(&"Saw_Wedged", 0.06, 1.0, true)
 
 
 func exit() -> void:

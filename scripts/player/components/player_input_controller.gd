@@ -16,6 +16,7 @@ var touch_controls_active: bool = false
 ## On while the player stands at somebody to talk to: Light attack and Special then talk instead.
 var interact_ready: bool = false
 
+var _deaf_frames: int = 0
 var _simulated_move: Vector3 = Vector3.ZERO
 var _simulated_held: Dictionary = {}
 var _virtual_move: Vector2 = Vector2.ZERO
@@ -26,6 +27,12 @@ var _buffers: Dictionary = {
 	&"dash": 0.0,
 	&"special": 0.0,
 }
+
+
+## The press that closed a menu must not also swing or dash.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		_deaf_frames = 3
 
 
 func setup(p_body: Node3D, p_buffer_duration: float) -> void:
@@ -39,6 +46,10 @@ func update_inputs(delta: float) -> void:
 			_buffers[action] = maxf(_buffers[action] - delta, 0.0)
 
 	if use_simulated_input or touch_controls_active:
+		return
+
+	if _deaf_frames > 0:
+		_deaf_frames -= 1
 		return
 
 	for action in _buffers.keys():
@@ -139,6 +150,12 @@ func _get_assigned_joypad_id() -> int:
 	if csm != null and csm.has_method(&"get_slot_joypad_id"):
 		return int(csm.call(&"get_slot_joypad_id", player_index))
 	return -1
+
+
+## Whether hints on the screen should name joypad buttons for this player.
+static func shows_joypad_hints(from: Node, index: int = 0) -> bool:
+	var csm := from.get_tree().root.get_node_or_null(^"CoopSessionManager")
+	return csm != null and csm.call(&"shows_joypad_hints", index)
 
 
 func _get_csm() -> Node:

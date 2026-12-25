@@ -99,7 +99,7 @@ script = ExtResource("6_movement")
 [node name="EnemyAnimationController" type="Node" parent="."]
 script = ExtResource("7_anim")
 clip_prefix = "WeedWacker_"
-looping_clips = Array[StringName]([&"Idle", &"Move_Walk", &"Charge_Run", &"WallCrash_StunLoop"])
+looping_clips = Array[StringName]([&"Idle", &"Move_Walk", &"Charge_Run", &"WallCrash_StunLoop", &"Saw_Wedged"])
 
 [node name="EnemyTargetSensor" type="Node" parent="."]
 script = ExtResource("8_sensor")

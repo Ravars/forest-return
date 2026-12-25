@@ -8,6 +8,9 @@ signal hit_landed(hurtbox: Hurtbox3D, hit_data: HitData)
 @export var owner_entity: Node
 @export var default_hit_data: HitData
 
+## Called with (hurtbox, hit_data) just before a hit is delivered, so it can differ from target to target.
+var adjust_hit: Callable
+
 var _is_active: bool = false
 var _current_hit_data: HitData = null
 var _already_hit: Array[Hurtbox3D] = []
@@ -64,7 +67,10 @@ func _try_hit_area(area: Area3D) -> void:
 	if not (area is Hurtbox3D):
 		return
 	var hurtbox := area as Hurtbox3D
-	if hurtbox.owner_entity == owner_entity:
+	# A projectile can outlive the one who threw it.
+	if not is_instance_valid(owner_entity):
+		owner_entity = null
+	elif hurtbox.owner_entity == owner_entity:
 		return
 	if hurtbox in _already_hit:
 		return
@@ -77,6 +83,8 @@ func _try_hit_area(area: Area3D) -> void:
 		owner_entity,
 		hurtbox.global_position
 	)
+	if adjust_hit.is_valid():
+		adjust_hit.call(hurtbox, delivered)
 	_already_hit.append(hurtbox)
 	if _is_stopped_by_barrier(hurtbox, delivered):
 		return

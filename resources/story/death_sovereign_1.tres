@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 0
+about = "sovereign_glasshouse"
+script_text = "sovereign_glasshouse: Return the specimen to the soil. It is not ready to be kept.
+mother_tree: You stood in its garden. No one of mine has stood there in a hundred years."

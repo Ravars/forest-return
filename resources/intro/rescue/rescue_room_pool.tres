@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="OrderedRoomPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/intro/ordered_room_pool.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_01_square.tscn" id="r0"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_02_wide_rect.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://scenes/intro/rescue_captive_room.tscn" id="r2"]
+[ext_resource type="Resource" path="res://resources/intro/rescue/rescue_1.tres" id="e0"]
+[ext_resource type="Resource" path="res://resources/intro/rescue/rescue_2.tres" id="e1"]
+[ext_resource type="Resource" path="res://resources/intro/rescue/rescue_3.tres" id="e2"]
+
+[resource]
+script = ExtResource("1")
+floor_name = "UPPER FLOOR"
+room_code = "UPPER FLOOR"
+rooms_before_boss = 3
+room_scenes = Array[PackedScene]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2")])
+encounter_pool = Array[ExtResource("2")]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2")])

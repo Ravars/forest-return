@@ -28,6 +28,8 @@ extends Resource
 @export var dash_label: String = "ROOT-STEP"
 ## Icon of the charged heavy attack; empty keeps the hammer.
 @export var heavy_icon: Texture2D
+## Icon of the special; empty keeps the ground slam.
+@export var special_icon: Texture2D
 
 @export_group("Combat & Charge")
 @export_range(0.05, 0.5, 0.01) var input_buffer_duration: float = 0.22

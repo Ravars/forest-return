@@ -307,7 +307,8 @@ func heal_player() -> void:
 		if pt.health.is_dead:
 			pt.revive_at(pt.global_position, 1.0)
 			if pt.hurtbox != null:
-				pt.hurtbox.invulnerable = player_god_mode
+				pt.hurtbox.invulnerable = false
+				pt.hurtbox.ignores_hits = player_god_mode
 		else:
 			pt.health.current_health = pt.health.max_health
 			pt.health.health_changed.emit(pt.health.current_health, pt.health.max_health)
@@ -322,7 +323,7 @@ func set_player_invulnerable(enabled: bool) -> void:
 	player_god_mode = enabled
 	for pt in CoopPlayerSpawner.get_all_players(self):
 		if pt != null and is_instance_valid(pt) and pt.hurtbox != null:
-			pt.hurtbox.invulnerable = enabled
+			pt.hurtbox.ignores_hits = enabled
 
 
 func reset_everything() -> void:

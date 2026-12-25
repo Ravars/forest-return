@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/pruner/pruner_enemy.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://resources/enemies/pruner/pruner_stats.tres" id="2_stats"]
@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_quick_snip_melee_state.gd" id="22_quicksnip"]
 [ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_hit_react_state.gd" id="23_hitreact"]
 [ext_resource type="Script" path="res://scripts/enemies/pruner/states/pruner_death_state.gd" id="24_death"]
+[ext_resource type="Script" path="res://scripts/enemies/pruner/pruner_vfx.gd" id="25_vfx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.38
@@ -38,14 +39,8 @@ size = Vector3(2.9, 1.2, 2.35)
 [sub_resource type="BoxShape3D" id="BoxShape3D_quicksnip"]
 size = Vector3(1.5, 1.1, 1.6)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lane"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.164706, 0.372549, 0.58)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lane"]
-material = SubResource("StandardMaterial3D_lane")
-size = Vector3(0.85, 0.03, 7.6)
+[sub_resource type="PlaneMesh" id="PlaneMesh_lane"]
+size = Vector2(1, 1)
 
 [node name="Pruner" type="CharacterBody3D"]
 collision_layer = 4
@@ -68,7 +63,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -3.9)
 visible = false
 cast_shadow = 0
-mesh = SubResource("BoxMesh_lane")
+mesh = SubResource("PlaneMesh_lane")
 
 [node name="Hurtbox3D" type="Area3D" parent="."]
 collision_layer = 64
@@ -123,6 +118,9 @@ script = ExtResource("10_flash")
 
 [node name="PrunerAIController" type="Node" parent="."]
 script = ExtResource("13_ai")
+
+[node name="PrunerVfx" type="Node3D" parent="."]
+script = ExtResource("25_vfx")
 
 [node name="EnemyStateMachine" type="Node" parent="."]
 script = ExtResource("14_sm")

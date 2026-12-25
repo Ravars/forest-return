@@ -7,7 +7,6 @@ signal pause_pressed
 
 const ICON_HAMMER := preload("res://assets/ui/icon_hammer.svg")
 const ICON_SLAM := preload("res://assets/ui/icon_move_slam.svg")
-const ICON_PETALS := preload("res://assets/ui/icon_move_petals.svg")
 const SOCKET := preload("res://scenes/ui/components/boon_socket.tscn")
 const FLOOR_NAMES := {"FL-01": "The Trashbin", "FL-02": "Hydroponics Labs", "FL-03": "The Conservatory", "BASE": "The Mother Tree"}
 const P2_COLOR := Color("#4AC8D9")
@@ -56,6 +55,7 @@ var _pips_shown: float = 0.0
 var _powers_revision: int = -1
 var _shows_run: bool = false
 var _shown_scrap: float = 0.0
+var _at_home: bool = false
 var _touch: bool = false
 var _room_now: int = 0
 var _room_count: int = 0
@@ -77,14 +77,23 @@ func _ready() -> void:
 ## Scrap and seeds of the run. New finds are counted up.
 func show_run_money() -> void:
 	_shows_run = true
+	_at_home = false
 	_shown_scrap = RunPowers.scrap
 	_scrap_counter.amount = RunPowers.scrap
 	_seed_counter.amount = RunPowers.seeds
 	_show_charms(0)
 
 
+## In the hub: what was brought home so far.
+func show_home_money() -> void:
+	_at_home = true
+	_shown_scrap = HubGarden.scrap
+	_scrap_counter.amount = HubGarden.scrap
+	_seed_counter.amount = HubGarden.seeds
+
+
 func _process(delta: float) -> void:
-	if _shows_run:
+	if _shows_run or _at_home:
 		_count_money(delta)
 	if not is_instance_valid(_bound_player):
 		return
@@ -111,12 +120,14 @@ func _process(delta: float) -> void:
 
 
 func _count_money(delta: float) -> void:
-	if _seed_counter.amount != RunPowers.seeds:
-		_seed_counter.amount = RunPowers.seeds
-	if RunPowers.scrap == 0:
+	var scrap := HubGarden.scrap if _at_home else RunPowers.scrap
+	var seeds := HubGarden.seeds if _at_home else RunPowers.seeds
+	if _seed_counter.amount != seeds:
+		_seed_counter.amount = seeds
+	if scrap == 0:
 		_shown_scrap = 0.0
-	elif int(_shown_scrap) != RunPowers.scrap:
-		_shown_scrap = move_toward(_shown_scrap, RunPowers.scrap, maxf(absf(RunPowers.scrap - _shown_scrap) * 6.0, 20.0) * delta)
+	elif int(_shown_scrap) != scrap:
+		_shown_scrap = move_toward(_shown_scrap, scrap, maxf(absf(scrap - _shown_scrap) * 6.0, 20.0) * delta)
 	if _scrap_counter.amount != roundi(_shown_scrap):
 		_scrap_counter.amount = roundi(_shown_scrap)
 
@@ -149,11 +160,12 @@ func bind_player(player: PlayerTank) -> void:
 	if not player.health.health_changed.is_connected(_on_player_health_changed):
 		player.health.health_changed.connect(_on_player_health_changed)
 	_on_player_health_changed(player.health.current_health, player.health.max_health)
-	var is_rose := player.stats.form_id == PlayerForms.ROSE
 	_portrait.texture = UITokens.portrait(FormSelectButton.PORTRAITS.get(player.stats.form_id, "tank"))
 	_heavy_slot.icon_texture = player.stats.heavy_icon if player.stats.heavy_icon != null else ICON_HAMMER
-	_special_slot.icon_texture = ICON_PETALS if is_rose else ICON_SLAM
+	_special_slot.icon_texture = player.stats.special_icon if player.stats.special_icon != null else ICON_SLAM
 	_special_slot.cooldown_total = 0.0
+	_heavy_slot.visible = player.heavy_attack != null
+	_special_slot.visible = player.special_attack != null
 	_pips = Vector2i(-1, -1)
 
 

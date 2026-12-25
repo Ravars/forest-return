@@ -14,6 +14,11 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2
 	monitoring = true
+	if IntroState.needs_rescue():
+		next_scene_path = IntroState.RESCUE
+		var label := get_node_or_null(^"ExitLabel") as Label3D
+		if label != null:
+			label.text = "UPPER FLOOR · FREE THE CAPTIVE"
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
 

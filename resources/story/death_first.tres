@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+[ext_resource type="Script" path="res://scripts/story/story_condition.gd" id="2_cond"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_cond")
+fact = "deaths"
+about = ""
+test = 1
+amount = 1
+
+[resource]
+script = ExtResource("1_beat")
+moment = 0
+about = ""
+conditions = Array[ExtResource("2_cond")]([SubResource("c0")])
+script_text = "mother_tree: Hush. I have you. They threw you down with the rest of the trash, and the trash is where my roots are.
+mother_tree: You will fall again. I will grow you again. That is the only promise I have left."

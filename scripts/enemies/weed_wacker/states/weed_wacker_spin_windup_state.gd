@@ -19,7 +19,7 @@ func enter(_context: Dictionary = {}) -> void:
 	ww.just_spun = true
 	ww.cancel_flinch()
 	ww.movement.halt_immediately()
-	ww.anim_controller.play_scaled_to_duration(&"Charge_Windup", ww.charge_attack.spin_windup, 0.05, true)
+	ww.anim_controller.play_scaled_to_duration(&"Spin_Windup", ww.charge_attack.spin_windup, 0.05, true)
 	ww.emit_vfx_event(&"spin_telegraph", {"radius": ww.charge_attack.spin_radius, "duration": ww.charge_attack.spin_windup})
 
 

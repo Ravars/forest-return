@@ -9,6 +9,8 @@ signal lid_snapped_shut
 
 const COLOR_ACID_GLOW := Color(0.831373, 1.0, 0.2, 1.0) # #D4FF33
 const COLOR_CRIMSON_RIM := Color(0.721569, 0.137255, 0.203922, 1.0) # #B82334
+## Time into Mortar_Fire at which the bomb leaves the barrel.
+const FIRE_DELAY := 0.08
 
 @export var artillery_data: PitcherMortarArtilleryData
 @export var is_elite: bool = false
@@ -19,17 +21,17 @@ const COLOR_CRIMSON_RIM := Color(0.721569, 0.137255, 0.203922, 1.0) # #B82334
 var volley_counter: int = 0
 var locked_target_points: Array[Vector3] = []
 
-var _target_ring_nodes: Array[MeshInstance3D] = []
+var vfx: PitcherMortarVfx = null
 
 
 func _on_enemy_ready() -> void:
 	if artillery_data == null:
 		artillery_data = PitcherMortarArtilleryData.new()
 	ai.setup(self)
-
-
-func _exit_tree() -> void:
-	clear_target_rings()
+	vfx = PitcherMortarVfx.new()
+	vfx.name = "PitcherMortarVfx"
+	add_child(vfx)
+	vfx.setup(self)
 
 
 func clear_all_cooldowns() -> void:
@@ -46,7 +48,7 @@ func should_use_triple_barrage() -> bool:
 
 func set_single_target_point(world_pos: Vector3) -> void:
 	locked_target_points = [Vector3(world_pos.x, 0.05, world_pos.z)]
-	_sync_target_rings()
+	vfx.show_markers(locked_target_points)
 
 
 func compute_barrage_target_points() -> Array[Vector3]:
@@ -61,15 +63,12 @@ func compute_barrage_target_points() -> Array[Vector3]:
 		var offset := Vector3.ZERO if i == 0 else Vector3(cos(angle) * spread, 0.0, sin(angle) * spread)
 		var pt := center + offset
 		locked_target_points.append(Vector3(pt.x, 0.05, pt.z))
-	_sync_target_rings()
+	vfx.show_markers(locked_target_points)
 	return locked_target_points
 
 
 func clear_target_rings() -> void:
-	for r in _target_ring_nodes:
-		if is_instance_valid(r):
-			r.queue_free()
-	_target_ring_nodes.clear()
+	vfx.clear_markers()
 
 
 func launch_acid_bomb_at(index: int) -> DigestiveAcidBomb:
@@ -90,34 +89,9 @@ func launch_acid_bomb_at(index: int) -> DigestiveAcidBomb:
 		artillery_data.armor_melt_multiplier,
 		self
 	)
+	bomb.marker_start = vfx.release_marker(index)
 	bomb_launched.emit(bomb)
 	return bomb
-
-
-func _sync_target_rings() -> void:
-	clear_target_rings()
-	var host := get_parent()
-	if host == null:
-		return
-	for pt in locked_target_points:
-		var ring := MeshInstance3D.new()
-		ring.name = "PitcherTargetRing"
-		var torus := TorusMesh.new()
-		torus.inner_radius = maxf(artillery_data.pool_radius - 0.16, 0.3)
-		torus.outer_radius = artillery_data.pool_radius
-		torus.rings = 24
-		torus.ring_segments = 8
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_color = Color(COLOR_ACID_GLOW.r, COLOR_ACID_GLOW.g, COLOR_ACID_GLOW.b, 0.72)
-		torus.material = mat
-		ring.mesh = torus
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		ring.position = pt
-		host.add_child(ring)
-		ring.global_position = pt
-		_target_ring_nodes.append(ring)
 
 
 func _handle_non_lethal_hit(hit_data: HitData) -> void:

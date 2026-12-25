@@ -8,10 +8,6 @@ signal hook_launched(hook: MagneticChainHook)
 signal player_hooked(target_body: Node3D)
 signal hook_jammed
 
-const COLOR_SPARK_ORANGE := Color(1.0, 0.619608, 0.172549, 0.78) # #FF9E2C
-
-static var _shared_telegraph_mat: StandardMaterial3D = null
-
 @export var hook_data: MagnetWenchHookData
 @export var free_on_death: bool = false
 
@@ -21,18 +17,24 @@ var locked_aim_direction: Vector3 = Vector3.FORWARD
 var active_hook: MagneticChainHook = null
 var is_jammed: bool = false
 
-var _telegraph_line: MeshInstance3D = null
+## True until the Idle state has played the clip of the magnet slamming home.
+var hook_coming_home: bool = false
+var vfx: MagnetWenchVfx = null
 
 
 func _on_enemy_ready() -> void:
 	if hook_data == null:
 		hook_data = MagnetWenchHookData.new()
 	ai.setup(self)
+	vfx = MagnetWenchVfx.new()
+	vfx.name = "MagnetWenchVfx"
+	add_child(vfx)
+	vfx.setup(self)
 
 
 func _exit_tree() -> void:
 	clear_telegraph_line()
-	clear_active_hook()
+	clear_active_hook(true)
 
 
 func clear_all_cooldowns() -> void:
@@ -60,45 +62,25 @@ func _on_hurtbox_hit_received(hit_data: HitData) -> void:
 
 
 func show_telegraph_line(aim_dir: Vector3) -> void:
-	var host := get_parent()
-	if host == null:
-		return
 	var flat_dir := Vector3(aim_dir.x, 0.0, aim_dir.z).normalized()
 	if flat_dir.length_squared() < 0.001:
 		flat_dir = movement.get_forward()
 	locked_aim_direction = flat_dir
-
-	if _shared_telegraph_mat == null:
-		_shared_telegraph_mat = StandardMaterial3D.new()
-		_shared_telegraph_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_shared_telegraph_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_shared_telegraph_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_shared_telegraph_mat.albedo_color = COLOR_SPARK_ORANGE
-
-	if not is_instance_valid(_telegraph_line):
-		_telegraph_line = MeshInstance3D.new()
-		_telegraph_line.name = "MagnetWenchTelegraphLine"
-		var box := BoxMesh.new()
-		box.size = Vector3(0.14, 0.03, hook_data.max_hook_range)
-		_telegraph_line.mesh = box
-		_telegraph_line.material_override = _shared_telegraph_mat
-		_telegraph_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		host.add_child(_telegraph_line)
-
-	var angle := atan2(flat_dir.x, flat_dir.z)
-	var mid := Vector3(global_position.x, 0.09, global_position.z) + flat_dir * (hook_data.max_hook_range * 0.5)
-	_telegraph_line.global_position = mid
-	_telegraph_line.rotation = Vector3(0.0, angle, 0.0)
+	vfx.show_lane(flat_dir)
 
 
 func clear_telegraph_line() -> void:
-	if is_instance_valid(_telegraph_line):
-		_telegraph_line.queue_free()
-	_telegraph_line = null
+	if is_instance_valid(vfx):
+		vfx.clear_lane()
+
+
+## Wheel at the tip of the boom, where the chain runs out.
+func get_chain_anchor() -> Vector3:
+	return vfx.get_bone_position(&"Sheave")
 
 
 func spawn_chain_hook() -> MagneticChainHook:
-	clear_active_hook()
+	clear_active_hook(true)
 	var host := get_parent()
 	if host == null:
 		return null
@@ -116,7 +98,12 @@ func spawn_chain_hook() -> MagneticChainHook:
 	return active_hook
 
 
-func clear_active_hook() -> void:
+## The hook snaps back to the boom, or is simply removed when `at_once`.
+func clear_active_hook(at_once: bool = false) -> void:
 	if is_instance_valid(active_hook):
-		active_hook.queue_free()
+		if at_once:
+			active_hook.queue_free()
+		else:
+			active_hook.retract()
+			hook_coming_home = true
 	active_hook = null

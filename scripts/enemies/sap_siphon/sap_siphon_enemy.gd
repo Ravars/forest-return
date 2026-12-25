@@ -10,9 +10,6 @@ signal glass_cracked
 signal healing_mist_spawned(zone: SapHealingMistZone)
 
 const COLOR_BIO_MINT := Color(0.172549, 0.94902, 0.701961, 1.0)
-const COLOR_TETHER_CORE := Color(0.301961, 1.0, 0.745098, 0.9)
-const COLOR_SHORT_CIRCUIT_YELLOW := Color(1.0, 0.882353, 0.301961, 1.0)
-const COLOR_SHORT_CIRCUIT_CYAN := Color(0.25098, 0.768627, 1.0, 1.0)
 
 @export var tether_data: SapSiphonTetherData
 @export var free_on_death: bool = false
@@ -22,10 +19,10 @@ const COLOR_SHORT_CIRCUIT_CYAN := Color(0.25098, 0.768627, 1.0, 1.0)
 
 var is_glass_cracked: bool = false
 var tethered_ally: EnemyBase = null
+var vfx: SapSiphonVfx = null
 
 var _tether_cooldown_remaining: float = 0.0
-var _tether_beam_mesh: MeshInstance3D = null
-var _ally_shield_ring: MeshInstance3D = null
+var _is_tether_attached: bool = false
 var _mist_spawned: bool = false
 
 
@@ -39,7 +36,10 @@ func _on_enemy_ready() -> void:
 		health.threshold_crossed.connect(_on_health_threshold_crossed)
 
 	ai.setup(self)
-	_setup_tether_beam_visual()
+	vfx = SapSiphonVfx.new()
+	vfx.name = "SapSiphonVfx"
+	add_child(vfx)
+	vfx.setup(self)
 
 
 func _exit_tree() -> void:
@@ -50,7 +50,6 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if _tether_cooldown_remaining > 0.0:
 		_tether_cooldown_remaining = maxf(_tether_cooldown_remaining - delta, 0.0)
-	_update_tether_beam_visual()
 
 
 func is_tether_ready() -> bool:
@@ -84,30 +83,21 @@ func attach_ally_tether(ally: EnemyBase) -> bool:
 
 	tethered_ally = ally
 	ally.health.set_damage_modifier(self, &"sap_shield", get_active_shield_multiplier())
-	_spawn_ally_shield_ring(ally)
-	if _tether_beam_mesh != null:
-		_tether_beam_mesh.visible = true
-	_update_tether_beam_visual()
+	_is_tether_attached = true
 	ally_tether_started.emit(ally)
 	return true
 
 
 func release_ally_tether(broken_violently: bool) -> void:
-	var prev := tethered_ally
+	if not _is_tether_attached:
+		return
+	_is_tether_attached = false
+	# The ally may be gone already.
+	var prev: EnemyBase = tethered_ally if is_instance_valid(tethered_ally) else null
 	tethered_ally = null
-
-	if is_instance_valid(_ally_shield_ring):
-		_ally_shield_ring.queue_free()
-	_ally_shield_ring = null
-
-	if _tether_beam_mesh != null:
-		_tether_beam_mesh.visible = false
-
-	if is_instance_valid(prev) and prev.health != null:
+	if prev != null and prev.health != null:
 		prev.health.clear_damage_modifier(self)
-
-	if prev != null:
-		ally_tether_ended.emit(prev, broken_violently)
+	ally_tether_ended.emit(prev, broken_violently)
 
 
 func tick_tether_regen(delta: float) -> void:
@@ -130,71 +120,6 @@ func spawn_healing_mist() -> SapHealingMistZone:
 	)
 	healing_mist_spawned.emit(zone)
 	return zone
-
-
-func _setup_tether_beam_visual() -> void:
-	_tether_beam_mesh = MeshInstance3D.new()
-	_tether_beam_mesh.name = "BioMintTetherBeam"
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.075
-	cyl.bottom_radius = 0.075
-	cyl.height = 1.0
-	cyl.radial_segments = 10
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = COLOR_TETHER_CORE
-	cyl.material = mat
-	_tether_beam_mesh.mesh = cyl
-	_tether_beam_mesh.visible = false
-	_tether_beam_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_tether_beam_mesh.top_level = true
-	add_child(_tether_beam_mesh)
-
-
-func _update_tether_beam_visual() -> void:
-	if _tether_beam_mesh == null or not _tether_beam_mesh.visible:
-		return
-	if not is_instance_valid(tethered_ally) or not is_inside_tree():
-		_tether_beam_mesh.visible = false
-		return
-
-	var start_pos := global_position + Vector3(0.0, 0.7, 0.0)
-	var end_pos := tethered_ally.global_position + Vector3(0.0, 0.95, 0.0)
-	var diff := end_pos - start_pos
-	var dist := diff.length()
-	if dist < 0.05:
-		return
-
-	var mid := (start_pos + end_pos) * 0.5
-	var up_dir := diff / dist
-	var ref := Vector3.FORWARD if absf(up_dir.dot(Vector3.UP)) > 0.95 else Vector3.UP
-	var right := ref.cross(up_dir).normalized()
-	var fwd := up_dir.cross(right).normalized()
-	_tether_beam_mesh.global_transform = Transform3D(Basis(right, up_dir, fwd), mid)
-	_tether_beam_mesh.scale = Vector3(1.0, dist, 1.0)
-
-
-func _spawn_ally_shield_ring(ally: EnemyBase) -> void:
-	if is_instance_valid(_ally_shield_ring):
-		_ally_shield_ring.queue_free()
-	var ring := MeshInstance3D.new()
-	ring.name = "SapSiphonShieldAura"
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.85
-	torus.outer_radius = 1.02
-	torus.rings = 6 # Hexagonal leaf-shield silhouette!
-	torus.ring_segments = 8
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(COLOR_BIO_MINT.r, COLOR_BIO_MINT.g, COLOR_BIO_MINT.b, 0.65)
-	torus.material = mat
-	ring.mesh = torus
-	ring.position = Vector3(0.0, 0.12, 0.0)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ally.add_child(ring)
-	_ally_shield_ring = ring
 
 
 func _on_health_threshold_crossed(ratio: float) -> void:

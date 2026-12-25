@@ -29,7 +29,7 @@ func enter(context: Dictionary = {}) -> void:
 		true
 	)
 	siphon.emit_vfx_event(&"sap_siphon_tether_windup", {
-		"color": SapSiphonEnemy.COLOR_TETHER_CORE,
+		"color": SapSiphonEnemy.COLOR_BIO_MINT,
 	})
 
 

@@ -10,6 +10,7 @@ func enter(_data: Dictionary = {}) -> void:
 	winch.clear_telegraph_line()
 	winch.clear_active_hook()
 	winch.movement.halt_immediately()
+	winch.hook_coming_home = false
 	_timer = winch.stats.hit_react_duration
 	winch.anim_controller.play(&"Hit_React", 0.05)
 

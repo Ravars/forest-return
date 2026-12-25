@@ -4,7 +4,10 @@ extends Node3D
 ## Auto-attaches via EnemyBase and reacts to state_machine.state_changed,
 ## hurtbox.hit_deflected, health.damaged, and health.died.
 
-const MAX_DISTANCE := 34.0
+const MAX_DISTANCE := 45.0
+const BOSS_MAX_DISTANCE := 65.0
+const DEFAULT_UNIT_SIZE := 11.0
+const BOSS_UNIT_SIZE := 20.0
 const DEFAULT_POOL_SIZE := 4
 
 # Shared fallback cues
@@ -310,20 +313,25 @@ func _detect_archetype(enemy: EnemyBase) -> String:
 
 
 func _build_players() -> void:
+	var is_boss := _is_boss_archetype()
 	for i in range(DEFAULT_POOL_SIZE):
-		var p := _make_player3d()
+		var p := _make_player3d(is_boss)
 		add_child(p)
 		_players.append(p)
-	_loop_player = _make_player3d()
-	_loop_player.volume_db = -4.0
+	_loop_player = _make_player3d(is_boss)
+	_loop_player.volume_db = -1.0 if is_boss else -4.0
 	add_child(_loop_player)
 
 
-func _make_player3d() -> AudioStreamPlayer3D:
+func _is_boss_archetype() -> bool:
+	return _archetype_key in ["harvester", "centipede", "glasshouse"]
+
+
+func _make_player3d(is_boss: bool = false) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
 	p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
-	p.max_distance = MAX_DISTANCE
-	p.unit_size = 7.5
+	p.max_distance = BOSS_MAX_DISTANCE if is_boss else MAX_DISTANCE
+	p.unit_size = BOSS_UNIT_SIZE if is_boss else DEFAULT_UNIT_SIZE
 	p.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
 	return p
 
@@ -337,7 +345,7 @@ func _on_state_changed(_from_state: StringName, to_state: StringName) -> void:
 		_start_loop(entry.substr(5))
 	else:
 		_stop_loop()
-		var vol := 0.0 if _archetype_key in ["harvester", "centipede", "glasshouse"] else -2.0
+		var vol := 2.0 if _is_boss_archetype() else -1.5
 		_play_path(entry, vol, randf_range(0.93, 1.07))
 
 
@@ -379,7 +387,14 @@ func _start_loop(res_path: String) -> void:
 	if stream == null:
 		return
 	if stream is AudioStreamWAV:
-		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+		var wav := stream as AudioStreamWAV
+		# CRITICAL: In Godot 4, setting LOOP_FORWARD while loop_end == 0 loops 0 samples (total silence!).
+		var total_samples := int(round(wav.get_length() * float(wav.mix_rate)))
+		if total_samples > 0:
+			wav.loop_begin = 0
+			if wav.loop_end <= wav.loop_begin:
+				wav.loop_end = total_samples
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	_current_loop_path = res_path
 	_loop_player.stream = stream
 	_loop_player.play()

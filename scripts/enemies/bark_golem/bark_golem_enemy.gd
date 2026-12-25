@@ -22,6 +22,7 @@ const COLOR_FOLIAGE_GREEN := Color(0.427451, 0.65098, 0.196078, 1.0) # #6DA632
 @onready var shield_bash_hitbox: Hitbox3D = $ShieldBashHitbox3D
 @onready var slam_wedge_decal: MeshInstance3D = $SlamWedgeDecal
 
+var vfx: BarkGolemVfx = null
 var _bash_cooldown_remaining: float = 0.0
 var _locked_slam_direction: Vector3 = Vector3.FORWARD
 
@@ -40,6 +41,10 @@ func _on_enemy_ready() -> void:
 		hurtbox.hit_deflected.connect(_on_hurtbox_hit_deflected)
 
 	ai.setup(self)
+	vfx = BarkGolemVfx.new()
+	vfx.name = "BarkGolemVfx"
+	add_child(vfx)
+	vfx.setup(self)
 
 
 func _process(delta: float) -> void:
@@ -117,46 +122,11 @@ func fire_wood_splinter_fan() -> Array[WoodSplinterProjectile]:
 		spawned.append(proj)
 
 	splinters_fired.emit(spawned.size())
-	_add_camera_trauma(0.28)
+	add_camera_trauma(0.28)
 	return spawned
 
 
-func spawn_shield_break_vfx() -> void:
-	var parent_node := get_parent()
-	if parent_node == null:
-		return
-	var root := Node3D.new()
-	root.name = "BarkGolemGuardBreakVFX"
-	parent_node.add_child(root)
-	root.global_position = global_position + Vector3(0.0, 1.35, 0.0)
-
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(COLOR_GUARD_BREAK_YELLOW.r, COLOR_GUARD_BREAK_YELLOW.g, COLOR_GUARD_BREAK_YELLOW.b, 0.9)
-
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.55
-	torus.outer_radius = 0.85
-	torus.rings = 20
-	torus.ring_segments = 8
-	torus.material = mat
-	ring.mesh = torus
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(ring)
-
-	var tw := parent_node.create_tween().set_parallel(true)
-	tw.tween_property(ring, "scale", Vector3(3.2, 1.4, 3.2), 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.28)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(root):
-			root.queue_free()
-	)
-	_add_camera_trauma(0.22)
-
-
-func _add_camera_trauma(amount: float) -> void:
+func add_camera_trauma(amount: float) -> void:
 	if get_tree() == null:
 		return
 	var cam := get_tree().get_first_node_in_group(&"main_camera")

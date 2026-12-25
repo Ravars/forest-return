@@ -30,6 +30,10 @@ extends Resource
 @export var has_super_armor: bool = false
 @export var use_radial_hitbox: bool = false
 
+@export_group("Reach")
+## Width, height and length of the hit area, starting at the player. Zero keeps the form's own.
+@export var hitbox_size: Vector3 = Vector3.ZERO
+
 @export_group("Multi-Hit")
 ## Swings above 1 re-strike the same targets, spaced `multi_hit_interval` apart.
 @export_range(1, 8, 1) var hit_count: int = 1

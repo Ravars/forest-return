@@ -113,6 +113,7 @@ func _run_tests() -> void:
 	var saw_charge := false
 	var saw_fire := false
 	var saw_refill := false
+	var saw_marker := false
 	for _i in range(180):
 		await _step_physics(1)
 		var st := mortar.state_machine.get_current_state_name()
@@ -120,6 +121,7 @@ func _run_tests() -> void:
 			saw_aim = true
 		elif st == &"Mortar_ChargeWindup":
 			saw_charge = true
+			saw_marker = saw_marker or mortar.vfx._markers.size() == 1
 		elif st == &"Mortar_Fire":
 			saw_fire = true
 		elif st == &"Mortar_RefillRecover":
@@ -131,6 +133,10 @@ func _run_tests() -> void:
 	_assert(saw_fire, "Transitioned to Mortar_Fire")
 	_assert(launched_bombs.size() == 1, "Launched 1 high-arcing DigestiveAcidBomb (count=%d)" % launched_bombs.size())
 	_assert(saw_refill, "Entered Mortar_RefillRecover")
+	_assert(saw_marker, "Landing marker shown during the charge")
+	var bomb := launched_bombs[0]
+	_assert(is_instance_valid(bomb) and is_instance_valid(bomb._marker) and bomb.marker_start > 0.4, "The marker stays with the bomb until it lands (from %.2f)" % bomb.marker_start)
+	var marker := bomb._marker
 
 	# Wait for acid bomb to land -> spawns DigestiveAcidPool + applies Armor Melt (1.35x) to player!
 	await _step_physics(65)
@@ -141,6 +147,8 @@ func _run_tests() -> void:
 	_assert(pools.size() >= 1, "Acid bomb spawned DigestiveAcidPool (count=%d)" % pools.size())
 	_assert(player_hits.size() >= 1, "Acid bomb / pool damaged player (hits=%d)" % player_hits.size())
 	_assert(is_equal_approx(player_health.damage_multiplier, 1.35), "DigestiveAcidPool applied Armor Melt (1.35x) to standing player (mult=%.2f)" % player_health.damage_multiplier)
+
+	_assert(not is_instance_valid(marker), "The marker is gone after the impact")
 
 	# Stepping out of pool restores damage_multiplier to 1.0
 	player.global_position = Vector3(-12.0, 0.0, -3.0)
@@ -154,6 +162,7 @@ func _run_tests() -> void:
 	mortar.hurtbox.receive_hit(heavy_hit)
 	await _step_physics(2)
 	_assert(mortar.state_machine.get_current_state_name() == &"Stagger_LidSnap", "Heavy hit interrupts ChargeWindup into Stagger_LidSnap")
+	_assert(mortar.vfx._markers.is_empty(), "A cancelled shot takes its marker away")
 	await _step_physics(38)
 
 	# 4. Elite TripleLob_Barrage fires 3 bombs!

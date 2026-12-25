@@ -52,7 +52,7 @@ func physics_update(delta: float) -> void:
 		_hitbox_active = true
 		pruner.movement.apply_impulse(_snip_dir * data.lunge_speed)
 		pruner.quick_snip_hitbox.activate(data.build_hit_data(_snip_dir, pruner))
-		pruner.spawn_double_snap_glint(2)
+		pruner.emit_vfx_event(&"pruner_snip_cut", {"direction": _snip_dir})
 	elif _hitbox_active and _elapsed >= active_end:
 		_hitbox_active = false
 		pruner.quick_snip_hitbox.deactivate()

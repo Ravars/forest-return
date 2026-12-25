@@ -36,15 +36,23 @@ const COOP_LOBBY_SCENE := "res://scenes/ui/screens/coop_lobby_screen.tscn"
 var _sway := Vector2.ZERO
 
 
+## Before the form button asks which forms there are.
+func _enter_tree() -> void:
+	PlayerForms.story_locks = true
+
+
 func _ready() -> void:
 	GameSettings.load_once()
 	for entry: Array in [
-		[_btn_play_base, BASE_HUB_SCENE], [_btn_coop_setup, COOP_LOBBY_SCENE],
 		[%BtnPlay, FLOOR1_RUN_SCENE], [_btn_play_floor2, FLOOR2_RUN_SCENE], [_btn_play_floor3, FLOOR3_RUN_SCENE],
 		[%BtnBoss, FLOOR1_BOSS_SCENE], [%BtnBossFloor2, FLOOR2_BOSS_SCENE], [%BtnBossFloor3, FLOOR3_BOSS_SCENE],
 		[%BtnTestArena, ENEMY_TEST_ARENA_SCENE], [%BtnPowerArena, POWER_TEST_ARENA_SCENE], [%BtnAudioLab, AUDIO_TEST_LAB_SCENE],
 	]:
-		(entry[0] as Button).pressed.connect(_load_scene.bind(entry[1]))
+		(entry[0] as Button).pressed.connect(_playtest.bind(entry[1]))
+	(%BtnIntro as Button).pressed.connect(_replay.bind(IntroState.SCENE))
+	(%BtnRescue as Button).pressed.connect(_replay.bind(IntroState.RESCUE))
+	_btn_coop_setup.pressed.connect(_load_scene.bind(COOP_LOBBY_SCENE))
+	_btn_play_base.pressed.connect(_play)
 	_btn_controls.pressed.connect(_toggle_drawer.bind(_controls_panel))
 	_btn_playtest.pressed.connect(_toggle_drawer.bind(_playtest_panel))
 	_btn_settings.pressed.connect(_toggle_drawer.bind(_settings_panel))
@@ -152,6 +160,29 @@ func _scatter_spores() -> void:
 	_spores.emitting = true
 
 
+## The first game starts with the intro. It has one hero, so two players go straight to the Mother Tree.
+func _play() -> void:
+	IntroState.replaying = false
+	_load_scene(BASE_HUB_SCENE if IntroState.is_seen() or _is_coop() else IntroState.SCENE)
+
+
+## Straight into a scene, with every form to choose from.
+func _playtest(path: String) -> void:
+	PlayerForms.story_locks = false
+	_load_scene(path)
+
+
+## Plays a part of the intro again, and what follows it, as if it were the first time.
+func _replay(path: String) -> void:
+	IntroState.replaying = true
+	_load_scene(path)
+
+
+func _is_coop() -> bool:
+	var csm := get_tree().root.get_node_or_null("CoopSessionManager")
+	return csm != null and csm.call(&"is_coop_enabled")
+
+
 func _load_scene(path: String) -> void:
 	UIAudioHelper.play(self, UIAudioHelper.SFX_CONFIRM, -2.5)
 	var perf := get_tree().root.get_node_or_null("PerformanceDirector")
@@ -165,3 +196,5 @@ func _refresh_coop_mode_label() -> void:
 	var csm := get_tree().root.get_node_or_null("CoopSessionManager")
 	_coop_mode_label.text = String(csm.call(&"get_mode_summary")) if csm != null and csm.call(&"is_coop_enabled") else ""
 	_coop_mode_label.visible = _coop_mode_label.text != ""
+	(%BtnIntro as Button).disabled = _is_coop()
+	(%BtnRescue as Button).disabled = _is_coop()

@@ -128,6 +128,8 @@ func _run_tests() -> void:
 	_assert(saw_double_snap, "Entered DashSlash_DoubleSnap telegraph")
 	_assert(saw_lane_decal, "Displayed crimson DashLaneDecal during DoubleSnap")
 	_assert(vfx_events.count(&"pruner_snap_glint") >= 2, "Fired Double-Snap glint cues (count=%d)" % vfx_events.count(&"pruner_snap_glint"))
+	_assert(pruner.dash_lane_decal.material_override is ShaderMaterial, "Dash lane uses the filling danger lane")
+	_assert(vfx_events.count(&"pruner_xcross_slash") == 1, "X-cross effect fired once with the slash")
 	_assert(saw_dash_loop, "Transitioned to DashSlash_DashLoop")
 	_assert(saw_xcross, "Transitioned to DashSlash_XCross")
 	_assert(hits_received.size() >= 1, "XSlashHitbox3D landed hit on player (hits=%d)" % hits_received.size())
@@ -159,6 +161,7 @@ func _run_tests() -> void:
 			break
 	_assert(saw_quick_snip, "Triggered QuickSnip_Melee when player hugs Pruner")
 	_assert(hits_received.size() > prev_hits, "QuickSnipHitbox3D damaged close player")
+	_assert(vfx_events.count(&"pruner_snip_cut") == 1, "Snip arc fired with the snip hitbox")
 	_assert(saw_backstep, "Followed QuickSnip_Melee with Move_Backstep to reset dash spacing")
 
 	# 5. Heavy hit interrupts DashSlash_DoubleSnap
@@ -176,6 +179,17 @@ func _run_tests() -> void:
 	_assert(pruner.health.is_dead, "Pruner died on lethal hit")
 	_assert(pruner.state_machine.get_current_state_name() == &"Death", "Transitioned to Death state")
 	_assert(pruner.hurtbox.invulnerable, "Hurtbox disabled on Death")
+
+	# 7. Removed in the middle of a dash: nothing it left behind breaks or stays
+	await _step_physics(180)
+	var before := arena.get_child_count()
+	var second := packed.instantiate() as PrunerEnemy
+	arena.add_child(second)
+	second.state_machine.transition_to(&"DashSlash_DashLoop")
+	await _step_physics(6)
+	second.queue_free()
+	await create_timer(1.2).timeout
+	_assert(arena.get_child_count() == before, "Effects free themselves after the Pruner is removed mid-dash")
 
 	arena.queue_free()
 	await _step_physics(2)

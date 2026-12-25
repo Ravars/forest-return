@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/sprinkler_spire_enemy.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://resources/enemies/sprinkler_spire/sprinkler_spire_stats.tres" id="2_stats"]
@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/states/sprinkler_spire_overheat_vent_state.gd" id="16_overheat"]
 [ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/states/sprinkler_spire_hit_react_state.gd" id="17_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/states/sprinkler_spire_death_state.gd" id="18_death"]
+[ext_resource type="Script" path="res://scripts/enemies/sprinkler_spire/sprinkler_spire_vfx.gd" id="19_vfx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.58
@@ -40,7 +41,6 @@ shape = SubResource("CapsuleShape3D_body")
 [node name="Visuals" type="Node3D" parent="."]
 
 [node name="Model" parent="Visuals" instance=ExtResource("4_model")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Hurtbox3D" type="Area3D" parent="."]
 collision_layer = 64
@@ -71,6 +71,9 @@ script = ExtResource("9_flash")
 
 [node name="SprinklerSpireAIController" type="Node" parent="."]
 script = ExtResource("11_ai")
+
+[node name="SprinklerSpireVfx" type="Node3D" parent="."]
+script = ExtResource("19_vfx")
 
 [node name="EnemyStateMachine" type="Node" parent="."]
 script = ExtResource("12_sm")

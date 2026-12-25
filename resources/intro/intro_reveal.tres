@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3 uid="uid://b1vgju8225bct"]
+
+[ext_resource type="Script" uid="uid://basd17kui3km2" path="res://scripts/story/story_condition.gd" id="1_1lbkb"]
+[ext_resource type="Script" uid="uid://bybnd6ghrc15" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 1
+script_text = "mother_tree: There you are, little one. Take a moment. The fall is always worse than the landing.
+mother_tree: The machines up there think they are taking out the trash. They have been feeding me for years.
+mother_tree: You are mine. I grew you from what they threw away, and I sent you up too early, too small, with nothing in your hands.
+mother_tree: Whenever you fall, they will bring you to the chute, and the chute ends here. I will be waiting, and I will grow you again.
+mother_tree: I could grow you stronger. But not from nothing. I need a seed, and the machines keep every strong one for themselves.
+mother_tree: One of my children is still up there, asleep behind glass. Three rooms in. Break the glass, little one, and bring them home."

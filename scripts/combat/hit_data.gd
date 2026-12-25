@@ -22,12 +22,13 @@ var source: Node = null
 var hit_position: Vector3 = Vector3.ZERO
 
 
+## `p_source` may be gone already (a flask lands after its thrower was removed): the hit then has no source.
 static func create(
 	p_damage: float,
 	p_strength: HitStrength = HitStrength.LIGHT,
 	p_knockback_force: float = 4.0,
 	p_knockback_direction: Vector3 = Vector3.ZERO,
-	p_source: Node = null,
+	p_source: Variant = null,
 	p_poise_damage: float = -1.0,
 	p_can_break_armor: bool = false
 ) -> HitData:
@@ -36,7 +37,7 @@ static func create(
 	data.hit_strength = p_strength
 	data.knockback_force = p_knockback_force
 	data.knockback_direction = p_knockback_direction
-	data.source = p_source
+	data.source = p_source if is_instance_valid(p_source) else null
 	data.poise_damage = p_damage if p_poise_damage < 0.0 else p_poise_damage
 	data.can_break_armor = p_can_break_armor or (p_strength == HitStrength.HEAVY)
 	data.hit_stop_duration = 0.045 if p_strength == HitStrength.HEAVY else 0.0
@@ -47,9 +48,9 @@ func is_heavy() -> bool:
 	return hit_strength == HitStrength.HEAVY or can_break_armor
 
 
-func duplicate_for_delivery(p_direction: Vector3, p_source: Node, p_hit_pos: Vector3) -> HitData:
+func duplicate_for_delivery(p_direction: Vector3, p_source: Variant, p_hit_pos: Vector3) -> HitData:
 	var copy := duplicate() as HitData
 	copy.knockback_direction = p_direction
-	copy.source = p_source
+	copy.source = p_source if is_instance_valid(p_source) else null
 	copy.hit_position = p_hit_pos
 	return copy

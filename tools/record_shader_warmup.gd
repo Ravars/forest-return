@@ -35,7 +35,7 @@ func _run() -> void:
 	var parts := int(args[1]) if args.size() > 1 else 1
 	await process_frame
 	process_frame.connect(_look)
-	for form: StringName in [&"tank_strong", &"rose_fast"]:
+	for form: StringName in PlayerForms.ORDER:
 		PlayerForms.select(0, form)
 		_arena = (load(ARENA) as PackedScene).instantiate()
 		_arena.auto_spawn_first_enemy = false

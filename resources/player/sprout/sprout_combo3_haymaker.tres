@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"combo3_haymaker"
+animation_name = &"Combo3_Haymaker"
+damage = 12.0
+poise_damage = 12.0
+knockback_force = 6.0
+hit_strength = 1
+hit_stop_duration = 0.05
+total_duration = 0.74
+hitbox_start_time = 0.27
+hitbox_end_time = 0.38
+combo_chain_window_start = 0.6
+dash_cancel_window_start = 0.5
+forward_lunge_speed = 6.0
+lunge_friction = 24.0

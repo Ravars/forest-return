@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 1
+script_text = "mother_tree: Oh. You brought them home.
+mother_tree: You are the same sap, you two. I cannot give back what the machines took. But I can give you their shape.
+mother_tree: Hold the seed close. This will feel like growing up all at once."

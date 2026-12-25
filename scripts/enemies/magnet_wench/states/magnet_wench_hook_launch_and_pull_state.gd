@@ -35,6 +35,7 @@ func exit() -> void:
 func _on_hook_latched(target_body: Node3D) -> void:
 	_pulled_target = target_body
 	_pull_timer = winch.hook_data.pull_max_duration
+	winch.anim_controller.play(&"Hook_Reel", 0.03)
 	winch.player_hooked.emit(target_body)
 
 

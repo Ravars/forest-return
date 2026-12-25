@@ -56,7 +56,6 @@ func physics_update(delta: float) -> void:
 		pruner.xslash_hitbox.activate(hit_data)
 		if not _vfx_spawned:
 			_vfx_spawned = true
-			pruner.spawn_xcross_slash_vfx()
 			pruner.emit_vfx_event(&"pruner_xcross_slash", {
 				"direction": _slash_dir,
 				"color": PrunerEnemy.COLOR_DANGER_CRIMSON,

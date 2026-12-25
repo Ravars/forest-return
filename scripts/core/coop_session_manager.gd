@@ -49,14 +49,37 @@ var slots: Array[Dictionary] = [
 ]
 
 var disconnect_overlay: CanvasLayer = null
+## Whether the last button or stick used was on a joypad, for the hints on the screen.
+var last_input_was_joypad: bool = false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	_add_menu_buttons()
 	rebuild_input_map()
 	call_deferred(&"_ensure_disconnect_overlay")
+
+
+## Godot moves the focus with a joypad, but has no button to choose or go back with. Any joypad may use the menus.
+func _add_menu_buttons() -> void:
+	for pair: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		var event := _make_joy_btn(-1, pair[1])
+		if not InputMap.action_has_event(pair[0], event):
+			InputMap.action_add_event(pair[0], event)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+		last_input_was_joypad = true
+	elif event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch:
+		last_input_was_joypad = false
+
+
+## Whether to show this player joypad buttons in hints. Alone, a joypad works without choosing it anywhere.
+func shows_joypad_hints(player_index: int = 0) -> bool:
+	return not is_slot_using_keyboard(player_index) or (not is_coop_enabled() and last_input_was_joypad)
 
 
 func _ensure_disconnect_overlay() -> void:
@@ -317,9 +340,9 @@ func rebuild_input_map() -> void:
 			var dev_type := int(s["device_type"])
 			if dev_type == DeviceType.KEYBOARD_MOUSE:
 				_add_keyboard_events(act_name, base_act)
-				# In Solo mode, also allow Joypad 0 to control P1 seamlessly.
+				# Alone, any joypad plays too: the only one plugged in is not always number 0.
 				if not coop and p_idx == 0:
-					_add_joypad_events(act_name, base_act, 0)
+					_add_joypad_events(act_name, base_act, -1)
 			elif dev_type == DeviceType.JOYPAD:
 				_add_joypad_events(act_name, base_act, int(s["joypad_id"]))
 

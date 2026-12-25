@@ -4,7 +4,7 @@ extends Button
 
 signal form_changed(form_id: StringName)
 
-const PORTRAITS := {PlayerForms.TANK: "tank", PlayerForms.ROSE: "rose"}
+const PORTRAITS := {PlayerForms.TANK: "tank", PlayerForms.STALKER: "stalker", PlayerForms.ROSE: "rose", PlayerForms.SPROUT: "sprout"}
 
 @export_range(0, 1, 1) var player_index: int = 0
 
@@ -33,4 +33,7 @@ func _refresh() -> void:
 	_portrait.texture = UITokens.portrait(PORTRAITS[form])
 	_title.text = UITokens.as_name(PlayerForms.INFO[form]["title"])
 	_title.add_theme_color_override(&"font_color", PlayerForms.INFO[form]["color"])
-	_role.text = "%s · press to switch" % UITokens.as_name(PlayerForms.INFO[form]["role"])
+	var role := UITokens.as_name(PlayerForms.INFO[form]["role"])
+	disabled = PlayerForms.get_unlocked().size() < 2
+	focus_mode = Control.FOCUS_NONE if disabled else Control.FOCUS_ALL
+	_role.text = role if disabled else "%s · press to switch" % role

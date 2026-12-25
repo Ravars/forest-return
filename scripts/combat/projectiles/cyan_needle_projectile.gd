@@ -3,6 +3,10 @@ extends Node3D
 ## High-speed electric-cyan (#00E5FF) needle bolt fired in a 3-shot volley by 12 — The Glasswing Skimmer.
 
 const COLOR_CYAN_NEEDLE := Color(0.0, 0.898039, 1.0, 1.0) # #00E5FF
+const TRAIL_LENGTH := 2.1
+
+static var _needle_mesh: ArrayMesh = null
+static var _trail_mesh: ArrayMesh = null
 
 var _direction: Vector3 = Vector3.FORWARD
 var _speed: float = 17.0
@@ -13,7 +17,10 @@ var _hit_data: HitData = null
 var _active: bool = false
 var _hitbox: Hitbox3D = null
 var _wall_detector: Area3D = null
+## Tints the whole bolt; the white-hot core shows through as vertex colour.
 var _material: StandardMaterial3D = null
+var _trail: MeshInstance3D = null
+var _travelled: float = 0.0
 
 
 static func spawn_needle(
@@ -43,17 +50,7 @@ static func spawn_needle(
 
 
 func _ready() -> void:
-	var mat := StandardMaterial3D.new()
-	_material = mat
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = COLOR_CYAN_NEEDLE
-	var mesh_inst := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.08, 0.08, 0.85)
-	box.material = mat
-	mesh_inst.mesh = box
-	mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mesh_inst)
+	_build_look()
 
 	_hitbox = Hitbox3D.new()
 	_hitbox.collision_layer = 32
@@ -66,7 +63,7 @@ func _ready() -> void:
 	col.shape = sph
 	_hitbox.add_child(col)
 	add_child(_hitbox)
-	_hitbox.hit_landed.connect(func(_hb: Hurtbox3D, _hd: HitData) -> void: _finish())
+	_hitbox.hit_landed.connect(func(_hb: Hurtbox3D, _hd: HitData) -> void: _finish(true))
 
 	_wall_detector = Area3D.new()
 	_wall_detector.collision_layer = 0
@@ -78,7 +75,7 @@ func _ready() -> void:
 	wcol.shape = wsph
 	_wall_detector.add_child(wcol)
 	add_child(_wall_detector)
-	_wall_detector.body_entered.connect(func(_b: Node3D) -> void: _finish())
+	_wall_detector.body_entered.connect(func(_b: Node3D) -> void: _finish(true))
 
 
 func _activate() -> void:
@@ -94,6 +91,8 @@ func _physics_process(delta: float) -> void:
 	if not _bounce_off_mirror(_speed * delta):
 		global_position += _direction * _speed * delta
 	_elapsed += delta
+	_travelled += _speed * delta
+	_trail.scale.z = clampf(_travelled / TRAIL_LENGTH, 0.05, 1.0)
 	if _check_player_proximity():
 		return
 	if _elapsed >= _lifetime:
@@ -109,6 +108,7 @@ func _bounce_off_mirror(step: float) -> bool:
 	_direction = lily.reflect(_direction)
 	rotation.y = atan2(-_direction.x, -_direction.z)
 	_elapsed = 0.0
+	_travelled = 0.0
 	if lily.is_turned and _hit_data != null:
 		var hit := _hit_data.duplicate() as HitData
 		hit.damage *= lily.lily_data.turned_damage_multiplier
@@ -139,15 +139,65 @@ func _check_player_proximity() -> bool:
 		if Vector2(diff.x, diff.z).length() <= 0.65 and absf(diff.y) <= 1.1:
 			var delivered := _hit_data.duplicate_for_delivery(_direction, _owner_entity, hb.global_position)
 			if hb.receive_hit(delivered):
-				_finish()
+				_finish(true)
 				return true
 	return false
 
 
-func _finish() -> void:
+## `struck` is false when the needle merely runs out of range.
+func _finish(struck: bool = false) -> void:
 	if not _active:
 		return
 	_active = false
+	if struck:
+		_spawn_impact()
 	if _hitbox != null:
 		_hitbox.deactivate()
 	queue_free()
+
+
+func _spawn_impact() -> void:
+	var host := get_parent_node_3d()
+	if host == null or not host.is_inside_tree():
+		return
+	var color := _material.albedo_color
+	var at := SteelFx.toward_camera(host, global_position, 1.0)
+	SteelFx.glint(host, at, color, 1.9, 0.18, 45.0)
+	CentipedeFx.burst(host, at, CentipedeFx.SPARK, color, 9, 7.0, 0.24, 0.18, 6.0, Vector3.UP * 0.5 - _direction, 60.0)
+	CentipedeFx.burst(host, at, CentipedeFx.SHARD, color, 4, 4.0, 0.4, 0.13, 11.0, Vector3.UP * 0.7 - _direction, 50.0)
+
+
+func _build_look() -> void:
+	_material = SteelFx.glow_material(COLOR_CYAN_NEEDLE)
+	var core := SteelFx.glow_material()
+	if _needle_mesh == null:
+		_needle_mesh = _flat_mesh(0.62, 0.62, 1.0)
+		_trail_mesh = _flat_mesh(0.0, TRAIL_LENGTH, 0.0)
+	_add_blade(_needle_mesh, _material, 0.34)
+	_add_blade(_needle_mesh, core, 0.13)
+	_trail = _add_blade(_trail_mesh, _material, 0.30)
+	_trail.scale.z = 0.05
+
+
+func _add_blade(mesh: Mesh, material: Material, width: float) -> MeshInstance3D:
+	var blade := MeshInstance3D.new()
+	blade.mesh = mesh
+	blade.material_override = material
+	blade.scale.x = width
+	blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(blade)
+	return blade
+
+
+## Flat pointed blade, one metre wide, from `ahead` in front to `behind` at the back, where it fades to `end_alpha`.
+static func _flat_mesh(ahead: float, behind: float, end_alpha: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-0.5, 0.5]:
+		for tip: float in [-ahead, behind]:
+			st.set_color(Color.WHITE)
+			st.add_vertex(Vector3(side, 0.0, 0.0))
+			st.add_vertex(Vector3.ZERO)
+			st.set_color(Color(1.0, 1.0, 1.0, end_alpha))
+			st.add_vertex(Vector3(0.0, 0.0, tip))
+	return st.commit()

@@ -1,0 +1,77 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/intro/rescue_run.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/intro/rescue/rescue_room_pool.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/player/sprout/player_sprout.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/intro/intro_pipe.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/intro/intro_curtain.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="8"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/amb_floor1_trashbin.wav" id="9"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/music_floor1_combat.wav" id="10"]
+
+[sub_resource type="Environment" id="S1"]
+background_mode = 1
+background_color = Color(0.012, 0.018, 0.024, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.56, 0.68, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
+fog_enabled = true
+fog_light_color = Color(0.03, 0.05, 0.065, 1)
+fog_density = 0.0
+fog_sky_affect = 0.0
+fog_height = -1.2
+fog_height_density = 0.24
+
+[node name="RescueRun" type="Node3D"]
+script = ExtResource("1")
+room_pool = ExtResource("2")
+player_path = NodePath("PlayerSprout")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("S1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 14, 0)
+light_color = Color(0.62, 0.80, 1, 1)
+light_energy = 0.55
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+
+[node name="RoomContainer" type="Node3D" parent="."]
+
+[node name="PlayerSprout" parent="." instance=ExtResource("3")]
+falls_quietly = true
+
+[node name="IntroPipe" parent="." instance=ExtResource("4")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 200.000, 0.000)
+
+[node name="IsometricCamera" type="Camera3D" parent="."]
+current = true
+fov = 42.0
+script = ExtResource("5")
+target_path = NodePath("../PlayerSprout")
+
+[node name="FilmCamera" type="Camera3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 2.000, 4.000)
+fov = 42.0
+
+[node name="GameUI" parent="." instance=ExtResource("6")]
+player_path = NodePath("../PlayerSprout")
+room_run_manager_path = NodePath("..")
+default_room_code = "UPPER FLOOR"
+
+[node name="IntroCurtain" parent="." instance=ExtResource("7")]
+
+[node name="RoomAudioDirector" type="Node" parent="."]
+script = ExtResource("8")
+ambience_stream = ExtResource("9")
+music_stream = ExtResource("10")
+ambience_volume_db = -5.0
+music_volume_db = -11.0

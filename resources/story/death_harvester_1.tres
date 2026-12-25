@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3 uid="uid://bawhy5fo5k7cq"]
+
+[ext_resource type="Script" uid="uid://bybnd6ghrc15" path="res://scripts/story/story_beat.gd" id="1_beat"]
+[ext_resource type="Script" uid="uid://basd17kui3km2" path="res://scripts/story/story_condition.gd" id="1_l6rfu"]
+
+[sub_resource type="Resource" id="Resource_cdafy"]
+script = ExtResource("1_l6rfu")
+fact = "boss_met"
+metadata/_custom_type_script = "uid://basd17kui3km2"
+
+[resource]
+script = ExtResource("1_beat")
+about = "harvester"
+conditions = Array[ExtResource("1_l6rfu")]([SubResource("Resource_cdafy")])
+script_text = "mother_tree: So you have met the Harvester. I felt the heat of its furnace on you, all the way down here.
+mother_tree: It does not hate you, little one. It was built to gather, and nobody ever told it to stop."

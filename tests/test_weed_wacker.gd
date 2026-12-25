@@ -71,7 +71,7 @@ func _run_tests() -> void:
 
 	await _step_physics(2)
 
-	# 1. Verify all 10 animations exist
+	# 1. Verify all 13 animations exist
 	var expected_clips: Array[StringName] = [
 		&"Idle",
 		&"Move_Walk",
@@ -81,6 +81,9 @@ func _run_tests() -> void:
 		&"WallCrash_Impact",
 		&"WallCrash_StunLoop",
 		&"WallCrash_Recover",
+		&"Saw_Wedged",
+		&"Spin_Windup",
+		&"Spin_Attack",
 		&"Hit_React",
 		&"Death",
 	]
@@ -313,6 +316,25 @@ func _test_rework(arena: Node3D, player: Node3D, player_hits: Array[HitData], pa
 	ww.state_machine.transition_to(&"Spin_Windup", {}, true)
 	ww.hurtbox.receive_hit(HitData.create(1.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, player))
 	_assert_eq(ww.state_machine.get_current_state_name(), &"WallCrash_StunLoop", "A heavy hit breaks the spin")
+	ww.queue_free()
+
+	# Effects: the blade is a real bone, everything it spawns goes away, and removal mid-charge is safe.
+	await _step_physics(300)
+	var before := arena.get_child_count()
+	ww = _spawn(arena, packed, Vector3(-20, 0, 24)) as WeedWackerEnemy
+	await _step_physics(3)
+	_assert(ww.vfx.bone_position(&"Saw_Blade").distance_to(ww.global_position + Vector3(0.0, 0.85, 0.0)) > 0.3, "The effects follow the model's saw blade")
+	ww.state_machine.transition_to(&"Charge_Run", {"charge_direction": Vector3.RIGHT}, true)
+	await _step_physics(20)
+	_assert(arena.get_child_count() > before + 5, "The charge throws sparks, grass and floor bits")
+	ww.queue_free()
+	await _step_physics(240)
+	_assert_eq(arena.get_child_count(), before, "Removed mid-charge, its effects free themselves")
+	ww = _spawn(arena, packed, Vector3(-20, 0, 24)) as WeedWackerEnemy
+	await _step_physics(3)
+	ww.hurtbox.receive_hit(HitData.create(999.0, HitData.HitStrength.HEAVY, 8.0, Vector3.BACK, player))
+	await _step_physics(70)
+	_assert(ww.health.is_dead, "Death plays its whole sequence")
 	ww.queue_free()
 
 	# Named damage modifiers (Sap-Siphon shield, acid pools).

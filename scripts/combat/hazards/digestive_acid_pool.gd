@@ -4,8 +4,10 @@ extends Node3D
 ## 10 — The Pitcher-Mortar. Deals periodic acid damage and applies Armor Melt (1.35x incoming
 ## damage vulnerability) to players standing inside, restoring cleanly on exit or expiry.
 
-const COLOR_ACID_CORE := Color(0.831373, 1.0, 0.2, 0.42) # #D4FF33
-const COLOR_CRIMSON_RIM := Color(0.721569, 0.137255, 0.203922, 0.88) # #B82334
+const COLOR_ACID := Color("#D4FF33")
+const COLOR_STEAM := Color(0.80, 0.92, 0.45, 0.26)
+const POOL_SHADER := preload("res://assets/enemies/pitcher_mortar/vfx/fx_acid_pool.gdshader")
+const FADE_TIME := 0.8
 
 var radius: float = 2.4
 var lifetime: float = 5.5
@@ -17,9 +19,9 @@ var source_entity: Node = null
 var _elapsed: float = 0.0
 var _tick_timer: float = 0.2
 var _melted_players: Dictionary = {} # instance_id -> HealthComponent
-var _disc_mat: StandardMaterial3D
-var _rim_mat: StandardMaterial3D
-var _rim_mesh: MeshInstance3D
+var _heat: float = 1.0
+var _disc_mat: ShaderMaterial
+var _clouds: Array[CPUParticles3D] = []
 
 
 static func spawn_at(
@@ -29,7 +31,7 @@ static func spawn_at(
 	p_lifetime: float = 5.5,
 	p_tick_damage: float = 7.0,
 	p_armor_melt_mult: float = 1.35,
-	p_source: Node = null
+	p_source: Variant = null # May be gone already.
 ) -> DigestiveAcidPool:
 	var pool := DigestiveAcidPool.new()
 	pool.name = "DigestiveAcidPool"
@@ -37,7 +39,7 @@ static func spawn_at(
 	pool.lifetime = maxf(p_lifetime, 0.5)
 	pool.tick_damage = maxf(p_tick_damage, 1.0)
 	pool.armor_melt_multiplier = maxf(p_armor_melt_mult, 1.0)
-	pool.source_entity = p_source
+	pool.source_entity = p_source if is_instance_valid(p_source) else null
 	pool.position = Vector3(world_pos.x, 0.05, world_pos.z)
 	parent.add_child(pool)
 	pool.global_position = Vector3(world_pos.x, 0.05, world_pos.z)
@@ -53,45 +55,34 @@ func _exit_tree() -> void:
 
 
 func _build_visuals() -> void:
-	_disc_mat = StandardMaterial3D.new()
-	_disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_disc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_disc_mat.albedo_color = COLOR_ACID_CORE
+	var disc := CentipedeFx.ground_quad(self, global_position + Vector3(0.0, 0.02, 0.0), radius, POOL_SHADER)
+	_disc_mat = disc.material_override as ShaderMaterial
+	_disc_mat.set_shader_parameter(&"seed", fposmod(position.x * 3.7 + position.z * 1.9, 10.0))
+	CentipedeFx.tween_param(disc.create_tween(), _disc_mat, &"grow", 0.55, 1.0, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_add_cloud(CentipedeFx.make_particles(CentipedeFx.BUBBLE, COLOR_ACID, 7, 0.9, 0.7, 0.3, -0.4), 0.8)
+	_add_cloud(CentipedeFx.make_particles(CentipedeFx.DROP, COLOR_ACID, 6, 2.6, 0.45, 0.13, 8.0), 0.85)
+	_add_cloud(CentipedeFx.make_particles(CentipedeFx.PUFF, COLOR_STEAM, 6, 0.7, 1.5, 0.9, -0.5), 0.75)
 
-	var disc := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = radius
-	cyl.bottom_radius = radius
-	cyl.height = 0.05
-	cyl.radial_segments = 24
-	cyl.material = _disc_mat
-	disc.mesh = cyl
-	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(disc)
 
-	_rim_mat = StandardMaterial3D.new()
-	_rim_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_rim_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_rim_mat.albedo_color = COLOR_CRIMSON_RIM
-
-	_rim_mesh = MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = maxf(radius - 0.18, 0.25)
-	torus.outer_radius = radius
-	torus.rings = 24
-	torus.ring_segments = 8
-	torus.material = _rim_mat
-	_rim_mesh.mesh = torus
-	_rim_mesh.position.y = 0.04
-	_rim_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_rim_mesh)
+## Bubbles, sizzling drops and steam all over the pool.
+func _add_cloud(p: CPUParticles3D, spread_part: float) -> void:
+	p.explosiveness = 0.0
+	p.spread = 20.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_height = 0.05
+	p.emission_ring_radius = radius * spread_part
+	p.emission_ring_inner_radius = 0.0
+	p.position.y = 0.12
+	add_child(p)
+	p.emitting = true
+	_clouds.append(p)
 
 
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
-	if _rim_mesh != null:
-		var pulse := 1.0 + sin(_elapsed * 6.0) * 0.035
-		_rim_mesh.scale = Vector3(pulse, 1.0, pulse)
+	_heat = maxf(_heat - delta * 3.5, 0.0)
+	_disc_mat.set_shader_parameter(&"heat", _heat)
 
 	_update_armor_melt_presence()
 
@@ -103,12 +94,10 @@ func _physics_process(delta: float) -> void:
 	if _elapsed >= lifetime:
 		_restore_all_melted_players()
 		queue_free()
-	elif _elapsed >= lifetime - 0.8:
-		var fade := clampf((lifetime - _elapsed) / 0.8, 0.0, 1.0)
-		if _disc_mat != null:
-			_disc_mat.albedo_color.a = COLOR_ACID_CORE.a * fade
-		if _rim_mat != null:
-			_rim_mat.albedo_color.a = COLOR_CRIMSON_RIM.a * fade
+	elif _elapsed >= lifetime - FADE_TIME:
+		_disc_mat.set_shader_parameter(&"alpha", clampf((lifetime - _elapsed) / FADE_TIME, 0.0, 1.0))
+		for cloud in _clouds:
+			cloud.emitting = false
 
 
 func _update_armor_melt_presence() -> void:
@@ -157,3 +146,6 @@ func _apply_acid_tick() -> void:
 			if hurtbox != null and not hurtbox.invulnerable:
 				var hd := HitData.create(tick_damage, HitData.HitStrength.LIGHT, 0.0, Vector3.ZERO, source_entity, 0.0, false)
 				hurtbox.receive_hit(hd)
+				_heat = 1.0
+				CentipedeFx.burst(self, p.global_position + Vector3(0.0, 0.25, 0.0), CentipedeFx.DROP, COLOR_ACID, 7, 3.6, 0.4, 0.18, 10.0)
+				CentipedeFx.burst(self, p.global_position + Vector3(0.0, 0.4, 0.0), CentipedeFx.PUFF, COLOR_STEAM, 3, 1.2, 0.6, 0.6, -1.0)

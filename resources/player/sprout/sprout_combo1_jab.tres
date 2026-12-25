@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"combo1_jab"
+animation_name = &"Combo1_Jab"
+damage = 6.0
+poise_damage = 6.0
+knockback_force = 1.5
+hit_strength = 0
+hit_stop_duration = 0.02
+total_duration = 0.36
+hitbox_start_time = 0.1
+hitbox_end_time = 0.18
+combo_chain_window_start = 0.2
+dash_cancel_window_start = 0.2
+forward_lunge_speed = 4.0
+lunge_friction = 24.0

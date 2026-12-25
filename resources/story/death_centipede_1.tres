@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 0
+about = "conduit_centipede"
+script_text = "mother_tree: The one in the pipes drinks what my sisters used to be. That is why it glows."

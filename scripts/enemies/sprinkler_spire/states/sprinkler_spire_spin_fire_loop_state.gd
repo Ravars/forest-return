@@ -16,8 +16,6 @@ func enter(_data: Dictionary = {}) -> void:
 
 func physics_update(delta: float) -> void:
 	spire.current_spin_angle = fmod(spire.current_spin_angle + spire.turret_data.spin_speed_rad * delta, TAU)
-	if spire.model_root != null:
-		spire.model_root.rotation.y = spire.current_spin_angle
 
 	_shot_timer -= delta
 	if _shot_timer <= 0.0:

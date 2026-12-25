@@ -38,7 +38,7 @@ func physics_update(delta: float) -> void:
 	var data := mortar.artillery_data
 	_elapsed += delta
 
-	if not _fired and _elapsed >= 0.08:
+	if not _fired and _elapsed >= PitcherMortarEnemy.FIRE_DELAY:
 		_fired = true
 		mortar.launch_acid_bomb_at(0)
 		mortar.emit_vfx_event(&"pitcher_mortar_fire", {

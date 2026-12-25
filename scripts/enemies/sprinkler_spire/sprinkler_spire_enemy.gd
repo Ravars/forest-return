@@ -5,31 +5,24 @@ extends EnemyBase
 ## 3 staggered spiraling lime droplet streams, then overheats for a 1.4s punish window.
 
 signal droplet_fired(projectile: ToxicDropletProjectile)
+signal volley_fired
 signal overheat_started
-
-const COLOR_LIME_TELEGRAPH := Color(0.682353, 0.909804, 0.117647, 0.75) # #AEE81E
-
-static var _shared_line_mat: StandardMaterial3D = null
 
 @export var turret_data: SprinklerSpireTurretData
 @export var free_on_death: bool = false
 
 @onready var ai: SprinklerSpireAIController = $SprinklerSpireAIController
+@onready var vfx: SprinklerSpireVfx = $SprinklerSpireVfx
 
 var current_spin_angle: float = 0.0
 var is_overheated: bool = false
-
-var _telegraph_root: Node3D = null
 
 
 func _on_enemy_ready() -> void:
 	if turret_data == null:
 		turret_data = SprinklerSpireTurretData.new()
 	ai.setup(self)
-
-
-func _exit_tree() -> void:
-	clear_telegraph_lines()
+	vfx.setup(self)
 
 
 func clear_all_cooldowns() -> void:
@@ -57,43 +50,11 @@ func _on_hurtbox_hit_received(hit_data: HitData) -> void:
 
 
 func show_telegraph_lines(base_angle: float) -> void:
-	clear_telegraph_lines()
-	var host := get_parent()
-	if host == null:
-		return
-	if _shared_line_mat == null:
-		_shared_line_mat = StandardMaterial3D.new()
-		_shared_line_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_shared_line_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_shared_line_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_shared_line_mat.albedo_color = COLOR_LIME_TELEGRAPH
-
-	_telegraph_root = Node3D.new()
-	_telegraph_root.name = "SprinklerTelegraphLines"
-	host.add_child(_telegraph_root)
-	_telegraph_root.global_position = Vector3(global_position.x, 0.08, global_position.z)
-
-	var count := maxi(turret_data.nozzle_count, 1)
-	var line_len := 6.5
-	var box := BoxMesh.new()
-	box.size = Vector3(0.14, 0.03, line_len)
-
-	for i in range(count):
-		var angle := base_angle + (TAU / float(count)) * float(i)
-		var dir := Vector3(sin(angle), 0.0, cos(angle))
-		var line := MeshInstance3D.new()
-		line.mesh = box
-		line.material_override = _shared_line_mat
-		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		line.position = dir * (line_len * 0.5 + 0.6)
-		line.rotation.y = angle
-		_telegraph_root.add_child(line)
+	vfx.show_lanes(base_angle, turret_data.windup_duration)
 
 
 func clear_telegraph_lines() -> void:
-	if is_instance_valid(_telegraph_root):
-		_telegraph_root.queue_free()
-	_telegraph_root = null
+	vfx.hide_lanes()
 
 
 func fire_nozzle_volley() -> Array[ToxicDropletProjectile]:
@@ -118,4 +79,5 @@ func fire_nozzle_volley() -> Array[ToxicDropletProjectile]:
 		)
 		fired.append(proj)
 		droplet_fired.emit(proj)
+	volley_fired.emit()
 	return fired

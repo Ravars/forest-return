@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 3
+about = "harvester"
+script_text = "narrator: The furnace goes dark. Something green uncurls behind the grate.
+player: Breathe. You are out."

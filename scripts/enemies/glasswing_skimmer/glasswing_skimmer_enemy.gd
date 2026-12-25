@@ -6,9 +6,6 @@ extends EnemyBase
 
 signal needle_fired(bolt: CyanNeedleProjectile)
 
-const COLOR_CYAN_LASER := Color(0.0, 0.898039, 1.0, 1.0) # #00E5FF
-const COLOR_COBALT_TRAIL := Color(0.070588, 0.345098, 0.788235, 0.65)
-
 @export var combat_data: GlasswingCombatData
 @export var free_on_death: bool = false
 
@@ -16,6 +13,7 @@ const COLOR_COBALT_TRAIL := Color(0.070588, 0.345098, 0.788235, 0.65)
 @onready var dive_hitbox: Hitbox3D = $DiveStingHitbox3D
 @onready var laser_sight: MeshInstance3D = $LaserSightMesh
 @onready var ground_shadow: MeshInstance3D = $GroundShadow
+@onready var vfx: GlasswingSkimmerVfx = $GlasswingSkimmerVfx
 
 var _dive_cooldown_remaining: float = 0.0
 var _locked_aim_dir: Vector3 = Vector3.FORWARD
@@ -31,6 +29,7 @@ func _on_enemy_ready() -> void:
 	set_laser_sight_visible(false)
 	_strafe_sign = 1.0 if (get_instance_id() % 2 == 0) else -1.0
 	ai.setup(self)
+	vfx.setup(self)
 
 
 func _process(delta: float) -> void:

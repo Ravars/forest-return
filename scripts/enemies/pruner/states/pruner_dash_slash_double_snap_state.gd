@@ -64,12 +64,10 @@ func physics_update(delta: float) -> void:
 
 	if not _snap1_done and _elapsed >= data.first_snap_time:
 		_snap1_done = true
-		pruner.spawn_double_snap_glint(1)
 		pruner.emit_vfx_event(&"pruner_snap_glint", {"snap": 1})
 
 	if not _snap2_done and _elapsed >= data.second_snap_time:
 		_snap2_done = true
-		pruner.spawn_double_snap_glint(2)
 		pruner.emit_vfx_event(&"pruner_snap_glint", {"snap": 2})
 
 	if _elapsed >= data.telegraph_duration:

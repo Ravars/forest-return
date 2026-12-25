@@ -2,11 +2,14 @@ class_name SapHealingMistZone
 extends Area3D
 ## Luminous Bio-Mint (#2CF2B3) healing mist dropped when The Sap-Siphon shatters on death.
 ## Rewards aggressive diving: heals the player once when they step or dash through the mist.
+## Soft petal edge, a big plus and rising plus signs: it must never look like a danger zone.
 
 signal player_healed(player: Node3D, amount: float)
 
-const COLOR_BIO_MINT := Color(0.172549, 0.94902, 0.701961, 0.42)
-const COLOR_MINT_RING := Color(0.301961, 1.0, 0.745098, 0.85)
+const COLOR_BIO_MINT := Color("#2CF2B3")
+const COLOR_LIGHT := Color("#D9FFF0")
+const MIST_SHADER := preload("res://assets/enemies/sap_siphon/vfx/fx_healing_mist.gdshader")
+const FADE_TIME := 0.8
 
 var heal_amount: float = 20.0
 var radius: float = 2.6
@@ -14,9 +17,9 @@ var lifetime: float = 5.5
 
 var _elapsed: float = 0.0
 var _consumed: bool = false
-var _disc_mat: StandardMaterial3D
-var _ring_mat: StandardMaterial3D
-var _ring_mesh: MeshInstance3D
+var _disc: MeshInstance3D
+var _disc_mat: ShaderMaterial
+var _clouds: Array[CPUParticles3D] = []
 
 
 static func spawn_at(
@@ -56,57 +59,58 @@ func _ready() -> void:
 
 
 func _build_visuals() -> void:
-	_disc_mat = StandardMaterial3D.new()
-	_disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_disc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_disc_mat.albedo_color = COLOR_BIO_MINT
+	_disc = CentipedeFx.ground_quad(self, global_position + Vector3(0.0, 0.03, 0.0), radius, MIST_SHADER)
+	_disc_mat = _disc.material_override as ShaderMaterial
+	_disc_mat.set_shader_parameter(&"color", COLOR_BIO_MINT)
+	CentipedeFx.tween_param(_disc.create_tween(), _disc_mat, &"grow", 0.1, 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_add_cloud(SapSiphonVfx.make_plus_particles(COLOR_LIGHT, 9, 1.5, 0.42, 1.3), 0.75)
+	_add_cloud(CentipedeFx.make_particles(CentipedeFx.PUFF, Color(COLOR_BIO_MINT, 0.22), 9, 0.4, 1.8, 1.1, -0.25), 0.8)
+	_add_cloud(CentipedeFx.make_particles(CentipedeFx.GLOW, COLOR_BIO_MINT, 10, 0.8, 1.4, 0.24, -0.5), 0.9)
 
-	var disc := MeshInstance3D.new()
-	var cyl_mesh := CylinderMesh.new()
-	cyl_mesh.top_radius = radius
-	cyl_mesh.bottom_radius = radius
-	cyl_mesh.height = 0.04
-	cyl_mesh.radial_segments = 24
-	cyl_mesh.material = _disc_mat
-	disc.mesh = cyl_mesh
-	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(disc)
 
-	_ring_mat = StandardMaterial3D.new()
-	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_ring_mat.albedo_color = COLOR_MINT_RING
+func _add_cloud(p: CPUParticles3D, spread_part: float) -> void:
+	p.explosiveness = 0.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_height = 0.2
+	p.emission_ring_radius = radius * spread_part
+	p.emission_ring_inner_radius = 0.0
+	p.position.y = 0.25
+	add_child(p)
+	p.emitting = true
+	_clouds.append(p)
 
-	_ring_mesh = MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = maxf(radius - 0.14, 0.2)
-	torus.outer_radius = radius
-	torus.rings = 24
-	torus.ring_segments = 10
-	torus.material = _ring_mat
-	_ring_mesh.mesh = torus
-	_ring_mesh.position.y = 0.04
-	_ring_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_ring_mesh)
+
+## The whole pool is drawn into the healed player.
+func _play_gather(player: Node3D) -> void:
+	var host := get_parent()
+	var disc := CentipedeFx.ground_quad(host, player.global_position + Vector3(0.0, 0.09, 0.0), radius, MIST_SHADER)
+	var mat := disc.material_override as ShaderMaterial
+	mat.set_shader_parameter(&"color", COLOR_BIO_MINT)
+	CentipedeFx.animate(disc, &"grow", 1.0, 0.05, 0.28, true)
+	var signs := SapSiphonVfx.make_plus_particles(COLOR_LIGHT, 9, 0.9, 0.4, 2.6)
+	signs.one_shot = true
+	signs.explosiveness = 0.7
+	signs.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	signs.emission_sphere_radius = 0.7
+	host.add_child(signs)
+	signs.global_position = player.global_position + Vector3(0.0, 0.7, 0.0)
+	signs.emitting = true
+	CentipedeFx.free_after(signs, 1.4)
+	CentipedeFx.column(host, player.global_position, 0.8, 0.55, 2.2, COLOR_BIO_MINT, 0.0, 0.45)
 
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	if _ring_mesh != null:
-		var pulse := 1.0 + sin(_elapsed * 5.0) * 0.05
-		_ring_mesh.scale = Vector3(pulse, 1.0, pulse)
-
 	if not _consumed:
 		_check_player_overlap_fallback()
 
 	if _elapsed >= lifetime:
 		queue_free()
-	elif _elapsed >= lifetime - 0.8:
-		var fade := clampf((lifetime - _elapsed) / 0.8, 0.0, 1.0)
-		if _disc_mat != null:
-			_disc_mat.albedo_color.a = COLOR_BIO_MINT.a * fade
-		if _ring_mat != null:
-			_ring_mat.albedo_color.a = COLOR_MINT_RING.a * fade
+	elif _elapsed >= lifetime - FADE_TIME:
+		_disc_mat.set_shader_parameter(&"alpha", clampf((lifetime - _elapsed) / FADE_TIME, 0.0, 1.0))
+		for cloud in _clouds:
+			cloud.emitting = false
 
 
 func _check_player_overlap_fallback() -> void:
@@ -145,7 +149,8 @@ func _try_heal_player(player: Node3D) -> void:
 				get_parent(),
 				player.global_position + Vector3(0.0, 2.2, 0.0),
 				"+%d HP" % int(roundf(gained)),
-				Color(0.172549, 0.94902, 0.701961, 1.0),
+				COLOR_BIO_MINT,
 				1.15
 			)
+			_play_gather(player)
 		queue_free()

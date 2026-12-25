@@ -124,6 +124,8 @@ func _run_tests() -> void:
 	_assert(siphon.tethered_ally == ally, "Tethered to frontline ally")
 	_assert(is_equal_approx(ally.health.damage_multiplier, 0.55), "Ally granted 45%% damage reduction shield (mult=%.2f)" % ally.health.damage_multiplier)
 
+	_assert(siphon.vfx._strand.visible and ally.has_node("SapSiphonShieldAura"), "Sap strand and leaf shield are drawn on the ally")
+
 	# Step 30 physics frames (~0.5s) to verify passive ally healing
 	await _step_physics(30)
 	_assert(ally.health.current_health > ally_hp_before, "Tether regenerated injured ally HP (%.1f -> %.1f, state=%s, siphon=%s, player=%s, ally=%s)" % [ally_hp_before, ally.health.current_health, str(siphon.state_machine.get_current_state_name()), str(siphon.global_position), str(player.global_position), str(ally.global_position)])
@@ -135,6 +137,9 @@ func _run_tests() -> void:
 	_assert(siphon.state_machine.get_current_state_name() == &"Tether_BreakStagger", "Heavy hit during channel triggers Tether_BreakStagger (got=%s)" % str(siphon.state_machine.get_current_state_name()))
 	_assert(siphon.tethered_ally == null, "Tether released on Tether_BreakStagger")
 	_assert(is_equal_approx(ally.health.damage_multiplier, 1.0), "Ally damage_multiplier restored to 1.0 after tether break")
+
+	await _step_physics(2)
+	_assert(not siphon.vfx._strand.visible and siphon.vfx._aura == null, "Strand and shield let go when the tether breaks")
 
 	# Wait for Tether_BreakStagger to finish
 	await _step_physics(35)
@@ -177,6 +182,25 @@ func _run_tests() -> void:
 	player.global_position = Vector3(siphon.global_position.x, 0.0, siphon.global_position.z)
 	await _step_physics(6)
 	_assert(is_equal_approx(player_health.current_health, 80.0), "Healing Mist healed injured player (+20 HP -> %.1f)" % player_health.current_health)
+
+	# 7. Either end may be removed in the middle of a tether
+	ally.health.current_health = ally.health.max_health
+	var second := packed.instantiate() as SapSiphonEnemy
+	arena.add_child(second)
+	second.global_position = ally.global_position + Vector3(3.0, 0.0, 0.0)
+	second.attach_ally_tether(ally)
+	await _step_physics(10)
+	second.queue_free()
+	await _step_physics(40)
+	_assert(not ally.has_node("SapSiphonShieldAura") and is_equal_approx(ally.health.damage_multiplier, 1.0), "Removing the siphon clears its shield from the ally")
+	var third := packed.instantiate() as SapSiphonEnemy
+	arena.add_child(third)
+	third.global_position = Vector3(3.0, 0.0, 0.0)
+	third.state_machine.transition_to(&"Tether_ChannelLoop", {"ally": ally}, true)
+	await _step_physics(10)
+	ally.free()
+	await _step_physics(40)
+	_assert(third.tethered_ally == null and not third.vfx._strand.visible, "The strand goes when its ally is removed")
 
 	arena.queue_free()
 	await _step_physics(2)

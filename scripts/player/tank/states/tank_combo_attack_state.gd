@@ -44,8 +44,10 @@ func enter(context: Dictionary = {}) -> void:
 	_attack_dir = player.get_assisted_aim(player.input_controller.get_aim_direction(player.movement.get_forward()))
 	player.movement.snap_face_direction(_attack_dir)
 	player.movement.stop_horizontal()
-	if _attack.forward_lunge_speed > 0.0:
-		player.movement.apply_impulse(_attack_dir * _attack.forward_lunge_speed, 0.0, _attack.lunge_friction)
+	player.fit_hitbox(_attack)
+	var lunge := player.lunge_speed(_attack, _attack_dir)
+	if lunge > 0.0:
+		player.movement.apply_impulse(_attack_dir * lunge, 0.0, _attack.lunge_friction)
 
 	player.anim_controller.play_scaled_to_duration(
 		_attack.animation_name,

@@ -126,6 +126,7 @@ func _run_tests() -> void:
 	await _step_physics(2)
 	_assert(golem.state_machine.get_current_state_name() == &"ShieldBreak_Stagger", "Strong Heavy hit shatters guard into ShieldBreak_Stagger")
 	_assert(not golem.is_frontal_block_active(), "Frontal block disabled during ShieldBreak_Stagger")
+	_assert(not golem.vfx.is_shield_whole() and golem.vfx._stump.visible, "Broken shield stump replaces the slab")
 
 	var saw_exposed := false
 	for _i in range(70):
@@ -139,6 +140,7 @@ func _run_tests() -> void:
 	# Wait for exposed window to finish
 	await _step_physics(100)
 	_assert(is_equal_approx(golem.health.damage_multiplier, 1.0), "Damage multiplier resets to 1.0 after Stagger_ExposedLoop")
+	_assert(golem.vfx.is_shield_whole() and not golem.vfx._stump.visible, "Slab grows back with the guard")
 
 	# 5. Overhead Slam -> Slam_Windup (wedge decal) -> Slam_Impact (fires 7 WoodSplinterProjectiles!) -> Slam_Recovery
 	var splinter_counts: Array[int] = []
@@ -168,6 +170,8 @@ func _run_tests() -> void:
 	_assert(saw_impact, "Transitioned to Slam_Impact")
 	_assert(splinter_counts.size() == 1 and splinter_counts[0] == 7, "Slam_Impact fired fan of 7 WoodSplinterProjectiles (counts=%s)" % [str(splinter_counts)])
 	_assert(saw_recovery, "Entered Slam_Recovery")
+	_assert(arena.has_node("BarkGolemCrater"), "Slam leaves a crater")
+	_assert(not golem.slam_wedge_decal.visible, "Wedge decal is gone after the slam")
 
 	# Let splinters fly into player at -4.4m
 	await _step_physics(30)
@@ -187,6 +191,14 @@ func _run_tests() -> void:
 	_assert(golem.health.is_dead, "Bark-Golem died on lethal hit")
 	_assert(golem.state_machine.get_current_state_name() == &"Death", "Transitioned to Death (Death_Liberation) state")
 	_assert(golem.hurtbox.invulnerable, "Hurtbox disabled on Death")
+
+	# 8. The armour bursts, the tree blossoms, and the effects clean up after themselves.
+	await _step_physics(40)
+	_assert(golem.vfx._bloom.visible, "Freed tree blossoms on Death")
+	golem.queue_free()
+	await _step_physics(300)
+	var leftovers := arena.get_children().filter(func(node: Node) -> bool: return node is GeometryInstance3D or node is BarkGolemCrater)
+	_assert(leftovers.is_empty(), "Effects free themselves after the golem is gone (left=%d)" % leftovers.size())
 
 	arena.queue_free()
 	await _step_physics(2)

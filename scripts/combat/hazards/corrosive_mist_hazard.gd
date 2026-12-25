@@ -31,7 +31,7 @@ static func spawn_at(
 	p_radius: float = 1.9,
 	p_lifetime: float = 4.5,
 	p_tick_damage: float = 6.0,
-	p_source: Node = null,
+	p_source: Variant = null, # May be gone already.
 	p_damages_enemies: bool = false,
 	p_excluded_enemy: Node = null
 ) -> CorrosiveMistHazard:
@@ -40,7 +40,7 @@ static func spawn_at(
 	mist.radius = maxf(p_radius, 0.6)
 	mist.lifetime = maxf(p_lifetime, 0.5)
 	mist.tick_damage = maxf(p_tick_damage, 1.0)
-	mist.source_entity = p_source
+	mist.source_entity = p_source if is_instance_valid(p_source) else null
 	mist.damages_enemies = p_damages_enemies
 	mist.excluded_enemy = p_excluded_enemy
 	mist.position = Vector3(world_pos.x, 0.05, world_pos.z)

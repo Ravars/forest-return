@@ -34,7 +34,7 @@ func enter(context: Dictionary = {}) -> void:
 		0.04,
 		true
 	)
-	golem.spawn_shield_break_vfx()
+	golem.add_camera_trauma(0.22)
 	golem.emit_vfx_event(&"bark_golem_shield_break", {
 		"color": BarkGolemEnemy.COLOR_GUARD_BREAK_YELLOW,
 	})

@@ -19,7 +19,6 @@ func enter(_context: Dictionary = {}) -> void:
 		0.05,
 		true
 	)
-	pruner.spawn_blade_lock_sparks()
 	pruner.emit_vfx_event(&"pruner_blade_lock", {
 		"duration": data.blade_lock_duration,
 		"color": PrunerEnemy.COLOR_SPARK_AMBER,

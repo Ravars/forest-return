@@ -26,6 +26,7 @@ func enter(_context: Dictionary = {}) -> void:
 	sk.set_player_body_passthrough(true)
 	sk.movement.apply_impulse(_dir * 7.5, 0.0, 10.0)
 	sk.anim_controller.play_scaled_to_duration(&"DiveSting_Melee", sk.combat_data.dive_duration, 0.04, true)
+	sk.emit_vfx_event(&"skimmer_dive_start", {"direction": _dir})
 
 
 func exit() -> void:
@@ -41,6 +42,7 @@ func physics_update(delta: float) -> void:
 	if not _hitbox_active and _elapsed >= data.dive_hitbox_start and _elapsed < data.dive_hitbox_end:
 		_hitbox_active = true
 		sk.dive_hitbox.activate(HitData.create(data.dive_damage, HitData.HitStrength.MID, 6.0, _dir, sk))
+		sk.emit_vfx_event(&"skimmer_dive_sting", {"direction": _dir})
 	elif _hitbox_active and _elapsed >= data.dive_hitbox_end:
 		_hitbox_active = false
 		sk.dive_hitbox.deactivate()

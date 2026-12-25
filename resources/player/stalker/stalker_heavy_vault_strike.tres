@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+attack_name = &"heavy_vault_strike"
+animation_name = &"Heavy_VaultStrike"
+damage = 32.0
+poise_damage = 48.0
+knockback_force = 8.0
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.065
+total_duration = 0.88
+hitbox_start_time = 0.5
+hitbox_end_time = 0.62
+combo_chain_window_start = 0.68
+dash_cancel_window_start = 0.64
+forward_lunge_speed = 0.0
+lunge_friction = 16.0
+hitbox_size = Vector3(2.4, 1.8, 2.4)

@@ -26,6 +26,7 @@ func enter(_context: Dictionary = {}) -> void:
 	sk.dive_hitbox.deactivate()
 	sk.movement.halt_immediately()
 	sk.anim_controller.play_scaled_to_duration(&"Death", sk.stats.death_duration, 0.05, true)
+	sk.emit_vfx_event(&"skimmer_death")
 
 
 func physics_update(delta: float) -> void:

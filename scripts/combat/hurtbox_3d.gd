@@ -10,6 +10,8 @@ signal hit_evaded(hit_data: HitData)
 
 @export var owner_entity: Node
 @export var invulnerable: bool = false
+## God Mode of the test arena. Apart from `invulnerable`, which every dash switches on and off again.
+var ignores_hits: bool = false
 @export var deflects_light_frontal: bool = false
 @export_range(0.0, 1.0, 0.05) var frontal_deflect_dot_threshold: float = 0.25
 
@@ -27,7 +29,7 @@ func set_active(enabled: bool) -> void:
 
 
 func receive_hit(hit_data: HitData) -> bool:
-	if hit_data == null or not monitorable:
+	if hit_data == null or not monitorable or ignores_hits:
 		return false
 	if invulnerable:
 		hit_evaded.emit(hit_data)

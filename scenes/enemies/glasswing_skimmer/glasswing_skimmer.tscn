@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_hit_react_state.gd" id="20_hit"]
 [ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_stagger_flutter_state.gd" id="21_stagger"]
 [ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/states/glasswing_death_state.gd" id="22_death"]
+[ext_resource type="Script" path="res://scripts/enemies/glasswing_skimmer/glasswing_skimmer_vfx.gd" id="23_vfx"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.55
@@ -33,26 +34,20 @@ size = Vector3(1.5, 1.0, 1.45)
 [sub_resource type="BoxShape3D" id="BoxShape3D_dive"]
 size = Vector3(1.5, 1.1, 1.8)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_laser"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0, 0.898039, 1, 0.8)
-
 [sub_resource type="BoxMesh" id="BoxMesh_laser"]
-material = SubResource("StandardMaterial3D_laser")
 size = Vector3(0.06, 0.06, 13.0)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shadow"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.04, 0.06, 0.1, 0.45)
+albedo_color = Color(0.02, 0.04, 0.08, 0.6)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_shadow"]
 material = SubResource("StandardMaterial3D_shadow")
 top_radius = 0.65
 bottom_radius = 0.65
 height = 0.02
-radial_segments = 16
+radial_segments = 32
 
 [node name="GlasswingSkimmer" type="CharacterBody3D"]
 collision_layer = 4
@@ -123,6 +118,9 @@ script = ExtResource("9_flash")
 
 [node name="GlasswingSkimmerAIController" type="Node" parent="."]
 script = ExtResource("12_ai")
+
+[node name="GlasswingSkimmerVfx" type="Node3D" parent="."]
+script = ExtResource("23_vfx")
 
 [node name="EnemyStateMachine" type="Node" parent="."]
 script = ExtResource("13_sm")

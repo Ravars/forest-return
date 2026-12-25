@@ -4,10 +4,6 @@ extends PlayerTank
 ## Shares the Tank's coordinator and adds two dash charges, rosebuds planted by every hit
 ## and the blooms that set them off.
 
-const BODY_MASK := 5
-const GHOST_MASK := 1
-const MAX_GHOST_TIME := 0.5
-
 @export_group("Briar Rose")
 @export_range(1, 4, 1) var dash_charges: int = 2
 @export_range(1.0, 40.0, 0.5) var bud_damage: float = 6.0
@@ -19,8 +15,6 @@ const MAX_GHOST_TIME := 0.5
 
 var _charges: int = 2
 var _recharge: float = 0.0
-var _ghosting: bool = false
-var _ghost_time: float = 0.0
 
 
 func _ready() -> void:
@@ -38,16 +32,6 @@ func _process(delta: float) -> void:
 			_recharge = stats.dash_cooldown
 
 
-func _physics_process(delta: float) -> void:
-	super(delta)
-	if _ghost_time > 0.0 and not _ghosting:
-		_ghost_time -= delta
-		if _ghost_time <= 0.0 or not _touches_enemy():
-			_ghost_time = 0.0
-			if not health.is_dead:
-				collision_mask = BODY_MASK
-
-
 func can_dash() -> bool:
 	return _charges > 0
 
@@ -61,24 +45,6 @@ func start_dash_cooldown() -> void:
 
 func get_dash_pips() -> Vector2i:
 	return Vector2i(_charges, dash_charges)
-
-
-## While ghosting, the Rose slips between enemies as loose petals. Walls still stop them.
-func set_ghosting(enabled: bool) -> void:
-	_ghosting = enabled
-	if health.is_dead:
-		return
-	if enabled:
-		collision_mask = GHOST_MASK
-	else:
-		_ghost_time = MAX_GHOST_TIME
-
-
-func _touches_enemy() -> bool:
-	collision_mask = BODY_MASK & ~GHOST_MASK
-	var touching := test_move(global_transform, Vector3.ZERO)
-	collision_mask = GHOST_MASK
-	return touching
 
 
 func plant_buds(target_hurtbox: Hurtbox3D, amount: int) -> void:
@@ -148,9 +114,3 @@ func _on_hurtbox_hit_received(hit_data: HitData) -> void:
 	super(hit_data)
 	if not health.is_dead and state_machine.get_current_state_name() == &"Idle_Combat":
 		state_machine.transition_to(&"Idle_Combat", {"recover_clip": &"Hit_Light"}, true)
-
-
-func revive_at(pos: Vector3, hp_ratio: float = 0.5) -> void:
-	_ghosting = false
-	_ghost_time = 0.0
-	super(pos, hp_ratio)

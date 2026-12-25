@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="PlayerStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+form_id = &"sprout"
+display_name = "The Sprout"
+max_health = 60.0
+move_speed = 5.0
+acceleration = 40.0
+friction = 36.0
+turn_speed = 18.0
+dash_speed = 9.5
+dash_friction = 22.0
+dash_duration = 0.28
+dash_iframe_duration = 0.2
+dash_cooldown = 1.0
+dash_label = "TUMBLE"
+special_refund_per_hit = 0.0
+aim_assist_range = 2.6
+aim_assist_half_angle = 60.0
+counter_window = 1.2
+knockback_resistance = 0.0
+hit_light_duration = 0.2
+hit_heavy_duration = 0.52
+death_duration = 2.2
+rebirth_duration = 3.0

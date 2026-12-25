@@ -20,6 +20,7 @@ func enter(_context: Dictionary = {}) -> void:
 	sk.movement.apply_impulse(dir * sk.combat_data.strafe_dash_speed, 0.0, 8.0)
 	sk.start_attack_cooldown(sk.combat_data.cooldown)
 	sk.anim_controller.play_scaled_to_duration(&"StrafeDash_Burst", sk.combat_data.strafe_dash_duration, 0.04, true)
+	sk.emit_vfx_event(&"skimmer_strafe_dash", {"direction": dir})
 
 
 func exit() -> void:

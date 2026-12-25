@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+[ext_resource type="Script" path="res://scripts/story/story_condition.gd" id="2_cond"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_cond")
+fact = "deaths"
+about = "harvester"
+test = 0
+amount = 3
+
+[resource]
+script = ExtResource("1_beat")
+moment = 0
+about = "harvester"
+conditions = Array[ExtResource("2_cond")]([SubResource("c0")])
+after = Array[StringName]([&"death_harvester_1"])
+script_text = "mother_tree: Three times now it has thrown you back to me.
+player: There is something alive in there. Behind the furnace. I heard it.
+mother_tree: Yes. It was one of mine."

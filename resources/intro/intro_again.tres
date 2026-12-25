@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 1
+script_text = "mother_tree: Back so soon. You see? All it cost us was the fall.
+mother_tree: You got further than you think. They are still up there, behind the glass. Go when you are ready."

@@ -31,10 +31,7 @@ func enter(context: Dictionary = {}) -> void:
 		0.04,
 		true
 	)
-	siphon.emit_vfx_event(&"sap_siphon_tether_break", {
-		"spark_yellow": SapSiphonEnemy.COLOR_SHORT_CIRCUIT_YELLOW,
-		"spark_cyan": SapSiphonEnemy.COLOR_SHORT_CIRCUIT_CYAN,
-	})
+	siphon.emit_vfx_event(&"sap_siphon_tether_break")
 
 
 func physics_update(delta: float) -> void:

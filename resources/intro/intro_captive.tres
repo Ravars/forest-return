@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 1
+script_text = "stalker: The pump stopped. I had forgotten what quiet sounds like.
+stalker: And you are... very small. You came all this way with nothing but your hands?
+stalker: This body will not walk again. A seed does not need to. Carry me down, little one, and I will do your walking for you."

@@ -87,7 +87,12 @@ func _run_tests() -> void:
 
 	# 5. Test God Mode toggle.
 	arena.set_player_invulnerable(true)
-	_assert(arena.player.hurtbox.invulnerable, "God Mode sets player hurtbox invulnerable")
+	arena.player.input_controller.press_simulated_action(&"dash")
+	for _i in range(60):
+		await physics_frame
+	_assert(not arena.player.hurtbox.invulnerable, "The dash is over")
+	arena.player.hurtbox.receive_hit(HitData.create(9999.0, HitData.HitStrength.HEAVY))
+	_assert(is_equal_approx(arena.player.health.current_health, arena.player.health.max_health), "God Mode still holds after a dash")
 	arena.set_player_invulnerable(false)
 
 	# 6. Test Reset Everything.

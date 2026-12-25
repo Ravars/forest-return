@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+attack_name = &"combo3_whirl"
+animation_name = &"Combo3_Whirl"
+damage = 10.0
+poise_damage = 12.0
+knockback_force = 3.5
+hit_strength = 1
+hit_stop_duration = 0.025
+total_duration = 0.56
+hitbox_start_time = 0.12
+hitbox_end_time = 0.4
+combo_chain_window_start = 0.4
+dash_cancel_window_start = 0.38
+forward_lunge_speed = 5.0
+lunge_friction = 16.0
+use_radial_hitbox = true
+hit_count = 2
+multi_hit_interval = 0.17

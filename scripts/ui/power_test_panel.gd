@@ -182,6 +182,10 @@ func _build() -> void:
 		for id: StringName in RunCharms.INFO:
 			RunPowers.add_charm(_player_index, id, -99))
 
+	var hub := get_tree().get_first_node_in_group(&"hub_life") as HubLife
+	if hub != null:
+		_build_hub_row(_row(column), hub)
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -198,6 +202,18 @@ func _build() -> void:
 			_label(_list, section, 13, UITokens.ACCENT_SEED if power.is_combined() else RunRewards.INFO[StringName(power.family)]["color"])
 		_add_power(power)
 	_status = _label(column, "Pick a level, or press Try to see a power work.", 13, UITokens.TEXT_SECONDARY)
+
+
+func _build_hub_row(row: HBoxContainer, hub: HubLife) -> void:
+	_label(row, "Hub", 13, UITokens.TEXT_SECONDARY)
+	_button(row, "Clear next area", hub.clear_next)
+	_button(row, "Plant all beds", hub.plant_all)
+	_button(row, "A run goes by", func() -> void:
+		HubGarden.grow_all()
+		hub.show_garden(true))
+	_button(row, "Bury it again", func() -> void:
+		HubGarden.reset()
+		get_tree().reload_current_scene())
 
 
 func _add_power(power: PowerData) -> void:
@@ -230,6 +246,7 @@ func _swap_form() -> void:
 	var player := get_player()
 	if player == null or player.health.is_dead:
 		return
+	PlayerForms.story_locks = false
 	PlayerForms.swap(player, PlayerForms.select_next(_player_index) if player.stats.form_id == PlayerForms.get_selected(_player_index) else PlayerForms.get_selected(_player_index))
 
 

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/compactor/compactor.tscn" id="4"]
+
+[sub_resource type="Resource" id="E0_0"]
+script = ExtResource("3")
+enemy_scene = ExtResource("4")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.75
+
+[sub_resource type="Resource" id="W0"]
+script = ExtResource("2")
+wave_name = "Wave 1"
+entries = Array[ExtResource("3")]([SubResource("E0_0")])
+delay_before_wave = 0.9
+
+[sub_resource type="Resource" id="E1_0"]
+script = ExtResource("3")
+enemy_scene = ExtResource("4")
+min_count = 2
+max_count = 2
+stagger_delay = 0.35
+telegraph_duration = 0.75
+
+[sub_resource type="Resource" id="W1"]
+script = ExtResource("2")
+wave_name = "Wave 2"
+entries = Array[ExtResource("3")]([SubResource("E1_0")])
+delay_before_wave = 0.9
+
+[resource]
+script = ExtResource("1")
+encounter_name = "Rescue 1"
+waves = Array[ExtResource("2")]([SubResource("W0"), SubResource("W1")])

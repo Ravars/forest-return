@@ -17,6 +17,7 @@ const LOADING_SCREEN := "res://scenes/ui/screens/loading_screen.tscn"
 var _loading_path: String = ""
 var _loading_screen: LoadingScreen = null
 var _warming: bool = false
+var _quiet: bool = false
 ## Scenes whose effects are ready.
 var _warmed: Dictionary[String, bool] = {}
 
@@ -38,6 +39,11 @@ func _ready() -> void:
 
 func is_android_platform() -> bool:
 	return OS.has_feature("android") or OS.get_name() == "Android"
+
+
+## While effects are prepared the level stands still behind the loading screen, seen by another camera.
+func is_preparing_effects() -> bool:
+	return _warming
 
 
 func is_loading() -> bool:
@@ -65,6 +71,12 @@ func change_scene(scene_path: String) -> void:
 	_loading_path = scene_path
 	_loading_screen.show_for(scene_path)
 	scene_load_started.emit(scene_path)
+
+
+## For a cutscene that covers the switch itself: no loading screen. The level's effects are prepared on its next visit.
+func change_scene_quietly(packed: PackedScene) -> void:
+	_quiet = true
+	get_tree().change_scene_to_packed(packed)
 
 
 func _process(_delta: float) -> void:
@@ -125,7 +137,9 @@ func _on_node_added_android(node: Node) -> void:
 func _on_scene_changed() -> void:
 	var tree := get_tree()
 	var scene := tree.current_scene
-	if scene == null or _warming or _warmed.has(scene.scene_file_path) or get_viewport().get_camera_3d() == null:
+	var quiet := _quiet
+	_quiet = false
+	if scene == null or quiet or _warming or _warmed.has(scene.scene_file_path) or get_viewport().get_camera_3d() == null:
 		if not _warming:
 			_loading_screen.visible = false
 		return

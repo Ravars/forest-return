@@ -64,6 +64,8 @@ func _run_tests() -> void:
 	var fired: Array[CyanNeedleProjectile] = []
 	sk.needle_fired.connect(func(b: CyanNeedleProjectile) -> void: fired.append(b))
 
+	var events: Array[StringName] = []
+	sk.combat_vfx_event.connect(func(ev: StringName, _payload: Dictionary) -> void: events.append(ev))
 	var saw_aim := false
 	var saw_laser := false
 	var saw_fire := false
@@ -82,6 +84,7 @@ func _run_tests() -> void:
 			break
 	_assert(saw_aim and saw_laser, "Entered Aim_LockWindup with cyan LaserSight")
 	_assert(saw_fire and fired.size() == 3, "Fired 3 cyan needle bolts (count=%d)" % fired.size())
+	_assert(events.has(&"skimmer_strafe_dash"), "Dash burst effect fired")
 	_assert(saw_dash, "Chained directly into StrafeDash_Burst")
 
 	await _step_physics(35)
@@ -99,10 +102,26 @@ func _run_tests() -> void:
 	await _step_physics(6)
 	_assert(sk.state_machine.get_current_state_name() == &"DiveSting_Melee", "Close player triggers DiveSting_Melee")
 
+	await _step_physics(10)
+	_assert(events.has(&"skimmer_dive_start") and events.has(&"skimmer_dive_sting"), "Dive warning and sting effects fired")
+
 	# Death
 	sk.hurtbox.receive_hit(HitData.create(999.0, HitData.HitStrength.HEAVY, 5.0, Vector3.BACK, player, 50.0, true))
 	await _step_physics(4)
 	_assert(sk.health.is_dead and sk.state_machine.get_current_state_name() == &"Death", "Transitions cleanly to Death")
+
+	# Removed while aiming, with a needle in the air: nothing breaks or stays
+	await _step_physics(180)
+	var before := arena.get_child_count()
+	var second := (load(SKIMMER_SCENE) as PackedScene).instantiate() as GlasswingSkimmerEnemy
+	arena.add_child(second)
+	second.global_position = Vector3(12, 0, 12)
+	second.state_machine.transition_to(&"Aim_LockWindup")
+	await _step_physics(6)
+	second.fire_needle_bolt()
+	second.queue_free()
+	await create_timer(2.6).timeout
+	_assert(arena.get_child_count() == before, "Effects free themselves after the Skimmer is removed")
 
 	arena.queue_free()
 	await _step_physics(2)

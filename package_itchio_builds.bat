@@ -36,6 +36,7 @@ if errorlevel 1 (
 call :zip_platform "windows" "forest-return-windows.zip"
 call :zip_platform "linux"   "forest-return-linux.zip"
 call :pack_android
+set "ANDROID_FAILED=%ERRORLEVEL%"
 
 echo.
 echo === Done! Ready for itch.io upload: ===
@@ -47,7 +48,7 @@ if /I not "%~1"=="--no-pause" (
     echo Press any key to close...
     pause >nul
 )
-exit /b 0
+exit /b %ANDROID_FAILED%
 
 
 :check_web
@@ -90,7 +91,7 @@ set "OLD_ZIP=%OUT_DIR%\forest-return-android.zip"
 
 if not exist "%APK_SRC%" (
     echo [SKIP] Android APK not found: "%APK_SRC%"
-    goto :eof
+    exit /b 0
 )
 
 if exist "%APK_DST%" del /f /q "%APK_DST%"
@@ -98,7 +99,49 @@ if exist "%OLD_ZIP%" del /f /q "%OLD_ZIP%"
 
 echo [APK] android -^> forest-return-android.apk
 copy /y "%APK_SRC%" "%APK_DST%" >nul
+call :sign_android
+if errorlevel 1 (
+    del /f /q "%APK_DST%"
+    echo [ERROR] Android build not packaged: phones refuse to install an APK without a valid signature.
+    exit /b 1
+)
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$mb = [Math]::Round((Get-Item '%APK_DST%').Length / 1MB, 2); " ^
-  "Write-Host ('  OK: forest-return-android.apk (' + $mb + ' MB)')"
-goto :eof
+  "Write-Host ('  OK: forest-return-android.apk (' + $mb + ' MB, signature checked)')"
+exit /b 0
+
+
+:sign_android
+REM A release export without a release keystore comes out of Godot unsigned. Such an APK is signed here with the
+REM debug key, the one earlier builds used, so it installs over them. An APK that is already signed is left alone.
+set "SDK_DIR=%LOCALAPPDATA%\Android\Sdk"
+if defined ANDROID_HOME if exist "%ANDROID_HOME%\build-tools" set "SDK_DIR=%ANDROID_HOME%"
+set "APKSIGNER="
+for /f "delims=" %%D in ('dir /b /ad /on "%SDK_DIR%\build-tools" 2^>nul') do (
+    if exist "%SDK_DIR%\build-tools\%%D\lib\apksigner.jar" set "APKSIGNER=%SDK_DIR%\build-tools\%%D\lib\apksigner.jar"
+)
+set "JAVA_EXE=%ProgramFiles%\Android\Android Studio\jbr\bin\java.exe"
+if not exist "%JAVA_EXE%" if defined JAVA_HOME set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
+set "DEBUG_KEYSTORE=%APPDATA%\Godot\keystores\debug.keystore"
+
+if not defined APKSIGNER (
+    echo   apksigner not found in "%SDK_DIR%\build-tools"
+    exit /b 1
+)
+if not exist "%JAVA_EXE%" (
+    echo   Java not found: "%JAVA_EXE%"
+    exit /b 1
+)
+
+"%JAVA_EXE%" -jar "%APKSIGNER%" verify "%APK_DST%" >nul 2>&1
+if not errorlevel 1 exit /b 0
+
+echo   The APK is not signed, signing it with the debug key
+if not exist "%DEBUG_KEYSTORE%" (
+    echo   Debug keystore not found: "%DEBUG_KEYSTORE%"
+    exit /b 1
+)
+"%JAVA_EXE%" -jar "%APKSIGNER%" sign --ks "%DEBUG_KEYSTORE%" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --v4-signing-enabled false "%APK_DST%"
+if errorlevel 1 exit /b 1
+"%JAVA_EXE%" -jar "%APKSIGNER%" verify "%APK_DST%" >nul 2>&1
+exit /b %ERRORLEVEL%

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PlayerAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+attack_name = &"combo2_sweep"
+animation_name = &"Combo2_Sweep"
+damage = 15.0
+poise_damage = 14.0
+knockback_force = 4.5
+hit_strength = 1
+hit_stop_duration = 0.03
+total_duration = 0.46
+hitbox_start_time = 0.12
+hitbox_end_time = 0.23
+combo_chain_window_start = 0.27
+dash_cancel_window_start = 0.26
+forward_lunge_speed = 4.5
+lunge_friction = 20.0
+hitbox_size = Vector3(4, 1.5, 2.6)

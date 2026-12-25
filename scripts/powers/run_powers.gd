@@ -24,7 +24,9 @@ static var scrap: int = 0
 static var seeds: int = 0
 
 
+## What is left of the last run goes home to the Mother Tree first.
 static func start_new_run() -> void:
+	HubGarden.end_run()
 	unclaimed.clear()
 	scrap = 0
 	seeds = 0

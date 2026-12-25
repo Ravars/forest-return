@@ -280,6 +280,18 @@ custom_minimum_size = Vector2(0, 58)
 size_flags_horizontal = 3
 unique_name_in_owner = true
 
+[node name="BtnIntro" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Intro (run 1)"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
+[node name="BtnRescue" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Intro (run 2 · the rescue)"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
 [node name="BtnTestArena" type="Button" parent="PlaytestPanel/Column/Grid"]
 text = "Enemy test arena"
 custom_minimum_size = Vector2(0, 58)

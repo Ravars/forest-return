@@ -4,8 +4,10 @@ extends Node3D
 
 signal hit_target(position: Vector3, hit_player: bool)
 
-const COLOR_BARK_WOOD := Color(0.42, 0.27, 0.16, 1.0)
+const SPIN_SPEED := 16.0
 const COLOR_AMBER_TIP := Color(1.0, 0.54902, 0.101961, 1.0)
+
+static var _streak_mesh: ArrayMesh
 
 var _direction: Vector3 = Vector3.FORWARD
 var _speed: float = 12.5
@@ -17,6 +19,7 @@ var _active: bool = false
 
 var _hitbox: Hitbox3D = null
 var _wall_detector: Area3D = null
+var _shard: MeshInstance3D = null
 
 
 static func spawn_splinter(
@@ -51,30 +54,41 @@ func _ready() -> void:
 
 
 func _build_mesh() -> void:
-	var bark_mat := StandardMaterial3D.new()
-	bark_mat.albedo_color = COLOR_BARK_WOOD
-	bark_mat.roughness = 0.85
+	_shard = MeshInstance3D.new()
+	_shard.mesh = BarkGolemDebris.splinter()
+	_shard.scale = Vector3(1.5, 1.5, 1.15)
+	_shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_shard)
 
-	var shaft := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.12, 0.09, 0.72)
-	box.material = bark_mat
-	shaft.mesh = box
-	shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(shaft)
+	# Flat amber streak: bright at the sliver, gone at its tail. Reads as speed from above.
+	if _streak_mesh == null:
+		_streak_mesh = _build_streak()
+	var streak := MeshInstance3D.new()
+	streak.mesh = _streak_mesh
+	streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(streak)
 
-	var tip_mat := StandardMaterial3D.new()
-	tip_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tip_mat.albedo_color = COLOR_AMBER_TIP
 
-	var tip := MeshInstance3D.new()
-	var tip_box := BoxMesh.new()
-	tip_box.size = Vector3(0.08, 0.07, 0.22)
-	tip_box.material = tip_mat
-	tip.mesh = tip_box
-	tip.position = Vector3(0.0, 0.0, -0.4)
-	tip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(tip)
+static func _build_streak() -> ArrayMesh:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tail := Color(COLOR_AMBER_TIP, 0.0)
+	var tip := [Vector3(0.0, 0.0, -0.85), Color(1.0, 0.93, 0.72, 1.0)]
+	var left := [Vector3(-0.17, 0.0, -0.15), Color(COLOR_AMBER_TIP, 0.85)]
+	var right := [Vector3(0.17, 0.0, -0.15), Color(COLOR_AMBER_TIP, 0.85)]
+	var end := [Vector3(0.0, 0.0, 1.5), tail]
+	for corner: Array in [tip, left, right, left, end, right]:
+		st.set_color(corner[1])
+		st.add_vertex(corner[0])
+	var mesh := st.commit()
+	mesh.surface_set_material(0, mat)
+	return mesh
 
 
 func _build_collisions() -> void:
@@ -119,6 +133,7 @@ func _physics_process(delta: float) -> void:
 
 	global_position += _direction * _speed * delta
 	_elapsed += delta
+	_shard.rotate_object_local(Vector3.FORWARD, delta * SPIN_SPEED)
 
 	# Proximity hit check against player Hurtbox3D at chest height
 	if _check_player_proximity():
@@ -162,4 +177,14 @@ func _finish(hit_player: bool) -> void:
 	if _hitbox != null:
 		_hitbox.deactivate()
 	hit_target.emit(global_position, hit_player)
+	_shatter()
 	queue_free()
+
+
+## Snaps into slivers where it stops.
+func _shatter() -> void:
+	var host := get_parent()
+	if host == null or not host.is_inside_tree():
+		return
+	BarkGolemDebris.throw(host, BarkGolemDebris.splinter(), global_position, global_position.y - 0.85, (Vector3.UP - _direction * 0.5).normalized(), 3, 3.6, 0.7, 0.26, 0.55)
+	CentipedeFx.burst(host, global_position, CentipedeFx.SPARK, COLOR_AMBER_TIP, 5, 5.0, 0.2, 0.15, 6.0)

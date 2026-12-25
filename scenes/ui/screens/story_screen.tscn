@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/story_screen.gd" id="r1"]
+[ext_resource type="Theme" path="res://resources/ui/forest_return_theme.tres" id="r2"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_ui_tree.svg" id="r3"]
+
+[sub_resource type="Gradient" id="s1"]
+offsets = PackedFloat32Array(0.2, 1)
+colors = PackedColorArray(0.03, 0.03, 0.02, 0.45, 0.03, 0.03, 0.02, 0.94)
+
+[sub_resource type="GradientTexture2D" id="s2"]
+gradient = SubResource("s1")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxEmpty" id="s3"]
+
+[node name="StoryScreen" type="CanvasLayer"]
+layer = 46
+process_mode = 3
+script = ExtResource("r1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("r2")
+
+[node name="Dimmer" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("s2")
+
+[node name="Box" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -680.0
+offset_top = -350.0
+offset_right = 680.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Root/Box"]
+theme_override_constants/separation = 26
+mouse_filter = 2
+
+[node name="Portrait" type="Panel" parent="Root/Box/Row"]
+theme_type_variation = &"PortraitFrame"
+mouse_filter = 2
+custom_minimum_size = Vector2(230, 230)
+size_flags_vertical = 4
+
+[node name="Image" type="TextureRect" parent="Root/Box/Row/Portrait"]
+texture = ExtResource("r3")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+
+[node name="Words" type="VBoxContainer" parent="Root/Box/Row"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Root/Box/Row/Words"]
+text = "The Mother Tree"
+theme_type_variation = &"HeadingLabel"
+
+[node name="Speech" type="PanelContainer" parent="Root/Box/Row/Words"]
+theme_type_variation = &"Parchment"
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Line" type="Label" parent="Root/Box/Row/Words/Speech"]
+text = ""
+theme_type_variation = &"BodyLabel"
+autowrap_mode = 3
+visible_characters_behavior = 1
+size_flags_vertical = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.165, 0.141, 0.094, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+
+[node name="Hint" type="Label" parent="Root/Box/Row/Words"]
+text = "CONTINUE"
+theme_type_variation = &"MicroLabel"
+horizontal_alignment = 2
+
+[node name="Next" type="Button" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+focus_neighbor_top = NodePath("../Skip")
+theme_override_styles/normal = SubResource("s3")
+theme_override_styles/hover = SubResource("s3")
+theme_override_styles/pressed = SubResource("s3")
+theme_override_styles/hover_pressed = SubResource("s3")
+theme_override_styles/focus = SubResource("s3")
+
+[node name="Skip" type="Button" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 36.0
+offset_right = -40.0
+offset_bottom = 104.0
+grow_horizontal = 0
+focus_neighbor_bottom = NodePath("../Next")
+text = "Skip"

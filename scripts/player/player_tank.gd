@@ -44,7 +44,13 @@ var _spared_remaining: float = 0.0
 var _shockwave_hitbox: Hitbox3D = null
 var _shockwave_hit: HitData = null
 var _shockwave_delay: float = 0.0
+var _ghosting: bool = false
+var _ghost_time: float = 0.0
 
+## What a body bumps into, and what is left of that while it slips past enemies.
+const BODY_MASK := 5
+const GHOST_MASK := 1
+const MAX_GHOST_TIME := 0.5
 const SHOCKWAVE_SIZE := Vector3(2.6, 1.4, 2.6)
 ## The maul lands first; the wave follows so close enemies always take the full hit.
 const SHOCKWAVE_DELAY := 0.05
@@ -127,6 +133,8 @@ func refresh_coop_indicator() -> void:
 func revive_at(pos: Vector3, hp_ratio: float = 0.5) -> void:
 	if health == null:
 		return
+	_ghosting = false
+	_ghost_time = 0.0
 	health.is_dead = false
 	health.current_health = clampf(health.max_health * hp_ratio, 1.0, health.max_health)
 	health.health_changed.emit(health.current_health, health.max_health)
@@ -160,6 +168,49 @@ func _physics_process(delta: float) -> void:
 	state_machine.physics_update(delta)
 	_update_shockwave(delta)
 	movement.step_physics(delta)
+	_update_ghosting(delta)
+
+
+## While ghosting, a form passes through enemies. Walls still stop it.
+func set_ghosting(enabled: bool) -> void:
+	_ghosting = enabled
+	if health.is_dead:
+		return
+	if enabled:
+		collision_mask = GHOST_MASK
+	else:
+		_ghost_time = MAX_GHOST_TIME
+
+
+func _update_ghosting(delta: float) -> void:
+	if _ghost_time <= 0.0 or _ghosting:
+		return
+	_ghost_time -= delta
+	if _ghost_time <= 0.0 or not _touches_enemy():
+		_ghost_time = 0.0
+		if not health.is_dead:
+			collision_mask = BODY_MASK
+
+
+func _touches_enemy() -> bool:
+	collision_mask = BODY_MASK & ~GHOST_MASK
+	var touching := test_move(global_transform, Vector3.ZERO)
+	collision_mask = GHOST_MASK
+	return touching
+
+
+## Gives the weapon the reach of `attack`, when that attack has its own.
+func fit_hitbox(attack: PlayerAttackData) -> void:
+	if attack.hitbox_size == Vector3.ZERO:
+		return
+	var shape := maul_hitbox.get_child(0) as CollisionShape3D
+	(shape.shape as BoxShape3D).size = attack.hitbox_size
+	shape.position = Vector3(0.0, 0.0, -attack.hitbox_size.z * 0.5)
+
+
+## How fast a swing carries the player forward.
+func lunge_speed(attack: PlayerAttackData, _direction: Vector3) -> float:
+	return attack.forward_lunge_speed
 
 
 ## What the player's own hits are multiplied by.
@@ -407,4 +458,8 @@ func _on_health_died(killing_hit: HitData) -> void:
 	collision_layer = 0
 	collision_mask = 1
 	state_machine.transition_to(&"Death_Collapse", {"hit_data": killing_hit}, true)
+	_announce_death()
+
+
+func _announce_death() -> void:
 	player_died.emit()

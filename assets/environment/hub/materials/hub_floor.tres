@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/environment/hub/materials/hub_floor.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/hub/T_Hub_Floor.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/environment/hub/T_Hub_FloorN.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/environment/hub/T_Hub_Moss.png" id="4"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/slabs = ExtResource("2")
+shader_parameter/slabs_normal = ExtResource("3")
+shader_parameter/moss = ExtResource("4")
+shader_parameter/area = Vector4(-34, -14, 68, 44)
