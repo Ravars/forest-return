@@ -44,6 +44,10 @@ func _ready() -> void:
 	_noise.frequency = 0.22
 	if not target_path.is_empty():
 		_target = get_node_or_null(target_path) as Node3D
+		if _target is PlayerSpawnMarker:
+			var marker := _target as PlayerSpawnMarker
+			if marker.spawned_player != null and is_instance_valid(marker.spawned_player):
+				_target = marker.spawned_player
 	if _target != null:
 		_smoothed_focus = _target.global_position
 		_has_focus = true
@@ -133,6 +137,17 @@ func fov_kick(delta_fov: float) -> void:
 
 
 func _compute_focus_and_zoom() -> Dictionary:
+	if _target is PlayerSpawnMarker:
+		var marker := _target as PlayerSpawnMarker
+		if marker.spawned_player != null and is_instance_valid(marker.spawned_player):
+			_target = marker.spawned_player
+		elif get_tree() != null:
+			var fallback_player := CoopPlayerSpawner.find_player_by_index(self, marker.player_index)
+			if fallback_player == null:
+				fallback_player = get_tree().get_first_node_in_group(&"player") as PlayerBase
+			if fallback_player != null and is_instance_valid(fallback_player):
+				_target = fallback_player
+
 	var tracked: Array[Node3D] = []
 	if enable_coop_framing and get_tree() != null:
 		var living: Array[Node3D] = []
@@ -143,14 +158,14 @@ func _compute_focus_and_zoom() -> Dictionary:
 			var n3 := node as Node3D
 			all_players.append(n3)
 			var is_dead := false
-			if n3 is PlayerTank and (n3 as PlayerTank).health != null:
-				is_dead = (n3 as PlayerTank).health.is_dead
+			if n3 is PlayerBase and (n3 as PlayerBase).health != null:
+				is_dead = (n3 as PlayerBase).health.is_dead
 			if not is_dead:
 				living.append(n3)
 		tracked = living if not living.is_empty() else all_players
 
 	if tracked.is_empty():
-		if _target != null and is_instance_valid(_target):
+		if _target != null and is_instance_valid(_target) and _target.is_inside_tree():
 			return {"valid": true, "focus": _target.global_position, "zoom": 1.0}
 		return {"valid": false, "focus": Vector3.ZERO, "zoom": 1.0}
 

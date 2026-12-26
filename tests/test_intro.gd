@@ -97,7 +97,7 @@ func _test_body() -> void:
 	_check(sprout.global_position.x > -10.0, "There is no way back")
 	await _close(run)
 	var hub := await _open(HUB)
-	var hero := hub.get_node(^"PlayerTank") as PlayerTank
+	var hero := PlayerForms.resolve_spawn(hub, ^"PlayerSpawn")
 	_check(hero.stats.form_id == PlayerForms.TANK and (hub.get_node(^"GameUI") as GameUIController).hud._heavy_slot.visible, "Other visits to the hub are unchanged")
 	await _close(hub)
 
@@ -175,7 +175,7 @@ func _test_arrival() -> void:
 	var done := [false]
 	arrival.finished.connect(func() -> void: done[0] = true)
 	await _until(func() -> bool: return arrival._camera != null, 600)
-	var hero := hub.get_node(^"PlayerTank") as PlayerTank
+	var hero := PlayerForms.resolve_spawn(hub, ^"PlayerSpawn")
 	_check(IntroState.arriving == IntroState.Arrival.NONE, "It happens once")
 	_check(hero is PlayerSprout, "The Sprout arrives, not the Tank")
 	_check(hero.global_position.y > 4.0 and not hero.is_physics_processing(), "It hangs above the compost, out of the player's hands")

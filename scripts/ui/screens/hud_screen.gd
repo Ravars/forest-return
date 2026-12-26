@@ -45,8 +45,8 @@ const P2_COLOR := Color("#4AC8D9")
 @onready var _p2_gauge: GlassGauge = $Root/Player2/Row/Column/Gauge
 @onready var _p2_label: Label = $Root/Player2/Row/Column/Label
 
-var _bound_player: PlayerTank = null
-var _bound_player2: PlayerTank = null
+var _bound_player: PlayerBase = null
+var _bound_player2: PlayerBase = null
 var _bound_boss_health: HealthComponent = null
 var _boss_phase_names: Array[String] = []
 var _boss_phase: int = 0
@@ -153,7 +153,7 @@ func _show_charms(player_index: int) -> void:
 			_revive_row.add_child(label)
 
 
-func bind_player(player: PlayerTank) -> void:
+func bind_player(player: PlayerBase) -> void:
 	_bound_player = player
 	if player == null or player.health == null:
 		return
@@ -186,7 +186,7 @@ func show_powers(owned: Array[Dictionary]) -> void:
 			socket.filled = false
 
 
-func bind_second_player(player2: PlayerTank) -> void:
+func bind_second_player(player2: PlayerBase) -> void:
 	_bound_player2 = player2
 	_p2_panel.visible = player2 != null and player2.health != null
 	if not _p2_panel.visible:

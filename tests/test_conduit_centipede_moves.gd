@@ -5,7 +5,7 @@ extends SceneTree
 var _failures: int = 0
 var arena: ConduitCentipedeArenaController
 var boss: ConduitCentipedeBoss
-var player: PlayerTank
+var player: PlayerBase
 
 
 func _init() -> void:
@@ -51,7 +51,7 @@ func _start(boss_at: Vector3, player_at: Vector3, phase: int = 1) -> void:
 	root.add_child(arena)
 	await _step(4)
 	boss = arena.boss
-	player = arena.player as PlayerTank
+	player = arena.player as PlayerBase
 	player.input_controller.use_simulated_input = true
 	player.health.initialize(5000.0)
 	boss.current_phase = phase

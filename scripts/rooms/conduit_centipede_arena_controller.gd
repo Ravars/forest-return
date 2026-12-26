@@ -1,21 +1,21 @@
 class_name ConduitCentipedeArenaController
 extends BossArenaController
 ## Orchestrates the Floor 2 Boss Fight inside `room_boss_centipede.tscn`.
-## Wires PlayerTank at EntryPoint, ConduitCentipedeBoss at EnemySpawn_01,
+## Wires player at EntryPoint, ConduitCentipedeBoss at EnemySpawn_01,
 ## and unlocks the Conservatory Lift exit once the Floor 2 Plant is liberated.
 
 signal lift_exit_entered
 
 @export var boss_scene: PackedScene
 @export var boss_room_path: NodePath = ^"F2RoomBossCentipede"
-@export var player_path: NodePath = ^"PlayerTank"
+@export var player_path: NodePath = ^"PlayerSpawn"
 @export var next_floor_scene_path: String = "res://scenes/rooms/floor3_run.tscn"
 @export var auto_change_scene_on_lift: bool = true
 ## The boss bursts out of the floor hatch when the fight starts.
 @export var play_intro: bool = true
 
 var boss_room: Node3D = null
-var player: Node3D = null
+var player: PlayerBase = null
 var boss: ConduitCentipedeBoss = null
 var lift_exit_door: RoomExitDoor = null
 var lift_unlocked: bool = false
@@ -23,9 +23,7 @@ var lift_unlocked: bool = false
 
 func _ready() -> void:
 	boss_room = get_node_or_null(boss_room_path) as Node3D
-	player = get_node_or_null(player_path) as Node3D
-	if player == null:
-		player = get_tree().get_first_node_in_group(&"player") as Node3D
+	player = _resolve_or_spawn_player(player_path)
 	call_deferred(&"_initialize_boss_fight")
 
 
@@ -34,11 +32,11 @@ func _initialize_boss_fight() -> void:
 		push_error("ConduitCentipedeArenaController: Boss room node not found.")
 		return
 
-	if player is PlayerTank:
-		CoopPlayerSpawner.ensure_coop_players(self, player as PlayerTank)
+	if player is PlayerBase:
+		CoopPlayerSpawner.ensure_coop_players(self, player)
 	var entry := boss_room.get_node_or_null(^"InteriorSlots/EntryPoint") as Marker3D
 	if player != null and entry != null:
-		if player is PlayerTank:
+		if player is PlayerBase:
 			CoopPlayerSpawner.place_players_at(self, entry.global_position, Vector3.FORWARD)
 		else:
 			player.global_position = entry.global_position

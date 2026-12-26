@@ -137,7 +137,7 @@ func _test_locks() -> void:
 func _test_hub() -> void:
 	var hub := await _open(HUB)
 	await _frames(10)
-	_check(hub.get_node(^"PlayerTank") is PlayerSprout, "Before the rescue the Sprout walks the hub")
+	_check(PlayerForms.resolve_spawn(hub, ^"PlayerSpawn") is PlayerSprout, "Before the rescue the Sprout walks the hub")
 	var tunnel := hub.get_node(^"SubterraneanExit") as BaseLevelExit
 	_check(tunnel.next_scene_path == IntroState.RESCUE, "The tunnel leads to the rescue")
 	_check(get_nodes_in_group(&"form_pedestals").all(func(p: FormPedestal) -> bool: return not p.visible), "No root rings yet")
@@ -145,15 +145,16 @@ func _test_hub() -> void:
 	IntroState.finish_rescue()
 	hub = await _open(HUB)
 	await _frames(10)
-	_check((hub.get_node(^"PlayerTank") as PlayerTank).stats.form_id == PlayerForms.STALKER, "Afterwards the Stalker does")
+	var hero := PlayerForms.resolve_spawn(hub, ^"PlayerSpawn")
+	_check(hero != null and hero.stats.form_id == PlayerForms.STALKER, "Afterwards the Stalker does")
 	_check((hub.get_node(^"SubterraneanExit") as BaseLevelExit).next_scene_path.ends_with("floor1_run.tscn"), "The tunnel leads to Floor 1")
 	for p: FormPedestal in get_nodes_in_group(&"form_pedestals"):
 		_check(p.visible and p.monitoring == (p.form_id == PlayerForms.STALKER), "Ring of %s: %s" % [p.form_id, "open" if p.monitoring else "asleep"])
 	for p: FormPedestal in get_nodes_in_group(&"form_pedestals"):
 		if p.form_id == PlayerForms.TANK:
-			(hub.get_node(^"PlayerTank") as Node3D).global_position = p.global_position
+			hero.global_position = p.global_position
 	await _frames(150)
-	_check((hub.get_node(^"PlayerTank") as PlayerTank).stats.form_id == PlayerForms.STALKER, "A sleeping ring grows nothing")
+	_check(PlayerForms.resolve_spawn(hub, ^"PlayerSpawn").stats.form_id == PlayerForms.STALKER, "A sleeping ring grows nothing")
 	await _close(hub)
 
 
@@ -240,14 +241,14 @@ func _test_grow() -> void:
 	var done := [false]
 	arrival.finished.connect(func() -> void: done[0] = true)
 	await _until(func() -> bool: return arrival._camera != null, 600)
-	_check(hub.get_node(^"PlayerTank") is PlayerSprout and arrival._seed != null, "The Sprout comes home with the seed")
+	_check(PlayerForms.resolve_spawn(hub, ^"PlayerSpawn") is PlayerSprout and arrival._seed != null, "The Sprout comes home with the seed")
 	_check(await _until(func() -> bool: return ui.story.is_open, 1200), "The Mother Tree speaks")
 	for i in 400:
 		if not ui.story.is_open:
 			break
 		await _press_enter()
 	_check(await _until(func() -> bool: return done[0], 1500), "The growing ends")
-	var hero := hub.get_node(^"PlayerTank") as PlayerTank
+	var hero := PlayerForms.resolve_spawn(hub, ^"PlayerSpawn")
 	_check(hero.stats.form_id == PlayerForms.STALKER and PlayerForms.get_selected(0) == PlayerForms.STALKER, "The Bamboo Stalker stands there")
 	_check(hero.is_physics_processing() and not paused and ui.hud.visible and ui.hud._heavy_slot.visible, "With control and all attacks")
 	hero.input_controller.set_simulated_move(Vector3.BACK)

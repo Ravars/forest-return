@@ -67,7 +67,7 @@ func _physics_process(_delta: float) -> void:
 	if is_broken:
 		return
 	for body in _touch.get_overlapping_bodies():
-		if body is PlayerTank and (body as PlayerTank).state_machine.get_current_state_name() in FAST_STATES:
+		if body is PlayerBase and (body as PlayerBase).state_machine.get_current_state_name() in FAST_STATES:
 			shatter(body)
 			return
 	# Charging enemies leave their collision layer, so the area cannot see them: measure instead.
@@ -231,13 +231,13 @@ func _blast(by: Node3D, radius: float, damage: float) -> void:
 		away.y = 0.0
 		if away.length() > radius:
 			continue
-		var hit := HitData.create(damage, HitData.HitStrength.MID, 7.0, away.normalized(), by if by is PlayerTank else null, 30.0, false)
+		var hit := HitData.create(damage, HitData.HitStrength.MID, 7.0, away.normalized(), by if by is PlayerBase else null, 30.0, false)
 		hit.hit_position = enemy.global_position
 		enemy.hurtbox.receive_hit(hit)
 
 
 func _heal_nearest(by: Node3D) -> void:
-	var player := by as PlayerTank
+	var player := by as PlayerBase
 	if player == null:
 		return
 	var gained := player.health.heal(heal_amount)

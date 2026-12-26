@@ -1,5 +1,5 @@
 class_name PlayerStalker
-extends PlayerTank
+extends PlayerBase
 ## Playable Form #3: The Bamboo Stalker ("Balanced Form" - spear, mid range).
 ## Rewards keeping the right distance: a hit with the outer part of the spear is stronger and lights a sap joint.
 ## Vault Strike and Grove Burst use the lit joints up.
@@ -31,6 +31,10 @@ var joints: int = 0
 var _joint_left: float = 0.0
 var _since_joint: float = 1.0
 var _grove: BambooGrove = null
+
+
+func _supports_shockwave() -> bool:
+	return true
 
 
 func _ready() -> void:

@@ -17,7 +17,7 @@ const FALL_TIME := 0.42
 
 var _curtain: IntroCurtain = null
 var _camera: Camera3D = null
-var _sprout: PlayerTank = null
+var _sprout: PlayerBase = null
 var _ui: GameUIController = null
 var _skipped: bool = false
 var _kind := IntroState.Arrival.NONE
@@ -35,16 +35,18 @@ func _ready() -> void:
 	add_child(_curtain)
 	_curtain.skip_pressed.connect(func() -> void: _skipped = true)
 	_ui = get_node(ui_path) as GameUIController
-	# The UI binds the player at the end of this frame, and a chosen form takes over then too.
+	var spawn := get_node_or_null(player_path) as PlayerSpawnMarker
+	if spawn != null:
+		spawn.override_form_id = PlayerForms.SPROUT
+	# Wait one frame so PlayerSpawnMarker's deferred spawn and UI binding run after parent setup finishes.
 	await get_tree().process_frame
+	_sprout = PlayerForms.resolve_spawn(self, player_path)
 	await get_tree().process_frame
 	while get_tree().root.get_node(^"PerformanceDirector").call(&"is_preparing_effects"):
 		await get_tree().process_frame
 	_ui.story.cancel()
 	_ui.hud.visible = false
 	_ui.mobile_controls.set_suppressed(true)
-	_sprout = PlayerForms.swap(get_node(player_path) as PlayerTank, PlayerForms.SPROUT)
-	await get_tree().process_frame
 	_show_pedestals(false)
 	_play()
 

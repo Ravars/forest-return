@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://ih4ntq0et5ac" path="res://scripts/rooms/harvester_boss_arena_controller.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/harvester/harvester_boss.tscn" id="2_boss"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_boss_harvester.tscn" id="3_room"]
-[ext_resource type="PackedScene" uid="uid://bg1xp8kbrhd4r" path="res://scenes/player/tank/player_tank.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/player/player_spawn_marker.gd" id="4_spawn"]
 [ext_resource type="Script" uid="uid://c0kg3r46362op" path="res://scripts/camera/isometric_follow_camera.gd" id="5_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="6_ui"]
 [ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="7_audio"]
@@ -48,16 +48,17 @@ environment = SubResource("Environment_boss")
 
 [node name="RoomBoss_Harvester" parent="." unique_id=1553433637 instance=ExtResource("3_room")]
 
-[node name="PlayerTank" parent="." unique_id=765094399 instance=ExtResource("4_player")]
+[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=765094399]
+script = ExtResource("4_spawn")
 
 [node name="IsometricCamera" type="Camera3D" parent="." unique_id=879073063]
 fov = 44.0
 script = ExtResource("5_cam")
-target_path = NodePath("../PlayerTank")
+target_path = NodePath("../PlayerSpawn")
 offset = Vector3(0, 14.5, 13.5)
 
 [node name="GameUI" parent="." unique_id=959589845 instance=ExtResource("6_ui")]
-player_path = NodePath("../PlayerTank")
+player_path = NodePath("../PlayerSpawn")
 boss_arena_path = NodePath("..")
 default_room_code = "FL-01 · BOSS"
 

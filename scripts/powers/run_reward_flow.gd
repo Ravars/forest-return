@@ -61,7 +61,7 @@ func _spawn_pod(reward: Dictionary) -> void:
 
 
 ## Beside the player, on solid floor, not behind a wall and not on top of another pod.
-func _find_free_spot(player: PlayerTank) -> Vector3:
+func _find_free_spot(player: PlayerBase) -> Vector3:
 	var space := player.get_world_3d().direct_space_state
 	var from := player.global_position + Vector3.UP * 0.6
 	var forward := player.movement.get_forward()
@@ -89,7 +89,7 @@ func _on_pod_claimed(pod: RewardPod) -> void:
 	open_reward(pod.reward)
 
 
-func _give(player: PlayerTank, reward: Dictionary) -> void:
+func _give(player: PlayerBase, reward: Dictionary) -> void:
 	var index := player.player_index
 	var id: StringName = reward["id"]
 	var info: Dictionary = RunRewards.INFO[id]
@@ -112,7 +112,7 @@ func _give(player: PlayerTank, reward: Dictionary) -> void:
 	_close_screen()
 
 
-func _give_heartwood(player: PlayerTank) -> void:
+func _give_heartwood(player: PlayerBase) -> void:
 	RunPowers.add_heartwood(player.player_index)
 	if player.health.is_dead:
 		return

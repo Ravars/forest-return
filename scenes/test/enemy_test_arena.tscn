@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/test/enemy_test_arena_controller.gd" id="1_ctrl"]
 [ext_resource type="Resource" path="res://resources/test/default_enemy_test_catalog.tres" id="2_catalog"]
-[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/player/player_spawn_marker.gd" id="3_spawn"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
 [ext_resource type="PackedScene" path="res://scenes/test/enemy_test_arena_ui.tscn" id="6_test_ui"]
@@ -163,8 +163,9 @@ shape = SubResource("Sh_pillar")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/PillarEast"]
 mesh = SubResource("Mesh_pillar")
 
-[node name="PlayerTank" parent="." instance=ExtResource("3_player")]
+[node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+script = ExtResource("3_spawn")
 
 [node name="EnemyContainer" type="Node3D" parent="."]
 
@@ -199,10 +200,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 10)
 [node name="IsometricCamera" type="Camera3D" parent="."]
 fov = 44.0
 script = ExtResource("4_cam")
-target_path = NodePath("../PlayerTank")
+target_path = NodePath("../PlayerSpawn")
 
 [node name="GameUI" parent="." instance=ExtResource("5_ui")]
-player_path = NodePath("../PlayerTank")
+player_path = NodePath("../PlayerSpawn")
 default_room_code = "TEST · ENEMY ARENA"
 play_again_scene_path = "res://scenes/test/enemy_test_arena.tscn"
 return_to_tree_scene_path = "res://scenes/test/enemy_test_arena.tscn"

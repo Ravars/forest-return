@@ -51,10 +51,10 @@ func get_ring_guests() -> Array[EnemyBase]:
 	return guests
 
 
-func get_players_in_ring() -> Array[PlayerTank]:
-	var inside: Array[PlayerTank] = []
+func get_players_in_ring() -> Array[PlayerBase]:
+	var inside: Array[PlayerBase] = []
 	for node in get_tree().get_nodes_in_group(&"player"):
-		var player := node as PlayerTank
+		var player := node as PlayerBase
 		if player != null and not player.health.is_dead and _flat_distance(player) <= get_ring_radius():
 			inside.append(player)
 	return inside

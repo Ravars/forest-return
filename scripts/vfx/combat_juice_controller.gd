@@ -41,7 +41,7 @@ const SLOW_MOTION_SCALE := 0.35
 ## Distance from the Tank to the maul head at the bottom of an overhead slam.
 const SLAM_REACH := 1.65
 
-var _player: PlayerTank = null
+var _player: PlayerBase = null
 var _hit_stop_until_msec: int = 0
 var _hit_stop_active: bool = false
 var _aura: TankAuraController = null
@@ -59,9 +59,9 @@ var _idle_creak_timer: float = 6.0
 
 func _ready() -> void:
 	if not player_path.is_empty():
-		_player = get_node_or_null(player_path) as PlayerTank
-	if _player == null and get_parent() is PlayerTank:
-		_player = get_parent() as PlayerTank
+		_player = get_node_or_null(player_path) as PlayerBase
+	if _player == null and get_parent() is PlayerBase:
+		_player = get_parent() as PlayerBase
 	if _player == null:
 		return
 

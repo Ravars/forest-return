@@ -119,7 +119,7 @@ func _physics_process(delta: float) -> void:
 
 func _strike_player() -> bool:
 	for node in get_tree().get_nodes_in_group(&"player"):
-		var player := node as PlayerTank
+		var player := node as PlayerBase
 		if player == null or player.health.is_dead or _flat_distance(player) > HIT_RADIUS or absf(player.global_position.y - global_position.y + 1.0) > 1.4:
 			continue
 		if player.hurtbox.invulnerable or player.hurtbox.ignores_hits:

@@ -7,6 +7,8 @@ const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
 const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 const FLOOR3_RUN_SCENE := "res://scenes/rooms/floor3_run.tscn"
 const FLOOR3_BOSS_SCENE := "res://scenes/rooms/floor3_boss_fight.tscn"
+const FLOOR4_RUN_SCENE := "res://scenes/rooms/floor4_run.tscn"
+const FLOOR4_BOSS_SCENE := "res://scenes/rooms/floor4_boss_fight.tscn"
 
 var _failures: int = 0
 
@@ -172,8 +174,12 @@ func _run_tests() -> void:
 	await _step_physics(3)
 
 	var throne := (load(FLOOR3_BOSS_SCENE) as PackedScene).instantiate() as SovereignGlasshouseArenaController
-	_assert(throne.next_scene_path == GameUIController.BASE_HUB_SCENE, "Floor 3 Boss exit leads to base_level.tscn")
+	_assert(throne.next_scene_path == FLOOR4_RUN_SCENE, "Floor 3 Boss exit leads to floor4_run.tscn")
 	throne.free()
+
+	var oasis := (load(FLOOR4_BOSS_SCENE) as PackedScene).instantiate() as OasisEngineArenaController
+	_assert(oasis.next_scene_path == GameUIController.BASE_HUB_SCENE, "Floor 4 Boss exit leads to base_level.tscn")
+	oasis.free()
 
 	if _failures > 0:
 		print("=== FLOOR PROGRESSION TESTS FAILED (%d failures) ===" % _failures)

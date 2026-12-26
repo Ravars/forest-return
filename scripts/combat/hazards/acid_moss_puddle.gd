@@ -131,7 +131,11 @@ func _process_enemies(delta: float) -> void:
 
 ## These keep their body on the floor while only their model flies, so height cannot tell.
 static func _flies_over(enemy: EnemyBase) -> bool:
-	return enemy is CrateDropperEnemy or enemy is GlasswingSkimmerEnemy
+	var script: Script = enemy.get_script() as Script
+	if script == null:
+		return false
+	var cname := script.get_global_name()
+	return cname == &"CrateDropperEnemy" or cname == &"GlasswingSkimmerEnemy"
 
 
 func _exit_tree() -> void:

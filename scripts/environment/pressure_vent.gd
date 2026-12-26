@@ -35,7 +35,7 @@ const SFX_BLAST := preload("res://assets/audio/shared/shared_maul_impact_heavy.w
 @onready var _right: Node3D = $Model.find_child("Hatch_R", true, false)
 
 var phase: Phase = Phase.IDLE
-var _by: PlayerTank = null
+var _by: PlayerBase = null
 var _timer: float = 0.0
 var _cooldown: float = 0.0
 var _marker: MeshInstance3D = null
@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 
 
 ## Set it off for a player; ignored while it is already going or cooling down.
-func strike(player: PlayerTank) -> bool:
+func strike(player: PlayerBase) -> bool:
 	if phase != Phase.IDLE or _cooldown > 0.0 or player == null:
 		return false
 	_play(SFX_CLANK, -4.0, 0.8)
@@ -91,7 +91,7 @@ func trigger(time: float) -> bool:
 
 
 ## A warning already running becomes the player's, and blows soon.
-func turn_over(player: PlayerTank) -> void:
+func turn_over(player: PlayerBase) -> void:
 	if phase != Phase.WARNING or _by != null or player == null:
 		return
 	if is_instance_valid(_marker):
@@ -104,10 +104,10 @@ func is_players_blast() -> bool:
 
 
 func _on_struck(hit: HitData) -> void:
-	strike(hit.source as PlayerTank if is_instance_valid(hit.source) else null)
+	strike(hit.source as PlayerBase if is_instance_valid(hit.source) else null)
 
 
-func _warn(time: float, by: PlayerTank) -> void:
+func _warn(time: float, by: PlayerBase) -> void:
 	phase = Phase.WARNING
 	_timer = time
 	_by = by
@@ -133,7 +133,7 @@ func _erupt() -> void:
 			_hit(enemy.hurtbox, enemy, struck_enemy_damage if _by != null else enemy_damage, HitData.HitStrength.HEAVY, by)
 	if _by == null:
 		for node in get_tree().get_nodes_in_group(&"player"):
-			var player := node as PlayerTank
+			var player := node as PlayerBase
 			if player != null and not player.health.is_dead and _covers(player.global_position):
 				_hit(player.hurtbox, player, player_damage, HitData.HitStrength.MID, null)
 	var at := global_position + Vector3.UP * 0.15
@@ -147,7 +147,7 @@ func _erupt() -> void:
 	erupted.emit(_by != null)
 
 
-func _hit(hurtbox: Hurtbox3D, body: Node3D, damage: float, strength: HitData.HitStrength, by: PlayerTank) -> void:
+func _hit(hurtbox: Hurtbox3D, body: Node3D, damage: float, strength: HitData.HitStrength, by: PlayerBase) -> void:
 	var out := body.global_position - global_position
 	out.y = 0.0
 	out = out.normalized() if out.length() > 0.05 else Vector3.BACK

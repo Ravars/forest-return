@@ -5,8 +5,8 @@ extends RefCounted
 ## room EntryPoints, and revives downed teammates on room clear.
 
 
-static func ensure_coop_players(scene_root: Node, p1: PlayerTank) -> Array[PlayerTank]:
-	var players: Array[PlayerTank] = []
+static func ensure_coop_players(scene_root: Node, p1: PlayerBase) -> Array[PlayerBase]:
+	var players: Array[PlayerBase] = []
 	if p1 == null or not is_instance_valid(p1):
 		return players
 	p1.player_index = 0
@@ -17,7 +17,7 @@ static func ensure_coop_players(scene_root: Node, p1: PlayerTank) -> Array[Playe
 		return players
 
 	# Check if Player 2 already exists in this scene tree
-	var existing_p2: PlayerTank = find_player_by_index(scene_root, 1)
+	var existing_p2: PlayerBase = find_player_by_index(scene_root, 1)
 	if existing_p2 != null:
 		players.append(existing_p2)
 		return players
@@ -26,10 +26,10 @@ static func ensure_coop_players(scene_root: Node, p1: PlayerTank) -> Array[Playe
 	if parent == null:
 		return players
 
-	var p2 := PlayerForms.get_scene(PlayerForms.get_selected(1)).instantiate() as PlayerTank
+	var p2 := PlayerForms.get_scene(PlayerForms.get_selected(1)).instantiate() as PlayerBase
 	if p2 == null:
 		return players
-	p2.name = "PlayerTankP2"
+	p2.name = "PlayerP2"
 	p2.player_index = 1
 	p2.start_with_rebirth = p1.start_with_rebirth
 	parent.add_child(p2)
@@ -40,25 +40,25 @@ static func ensure_coop_players(scene_root: Node, p1: PlayerTank) -> Array[Playe
 	return players
 
 
-static func find_player_by_index(context: Node, target_index: int) -> PlayerTank:
+static func find_player_by_index(context: Node, target_index: int) -> PlayerBase:
 	if context == null or context.get_tree() == null:
 		return null
 	for node in context.get_tree().get_nodes_in_group(&"player"):
-		if node is PlayerTank and is_instance_valid(node):
-			var pt := node as PlayerTank
-			if pt.player_index == target_index:
-				return pt
+		if node is PlayerBase and is_instance_valid(node):
+			var pb := node as PlayerBase
+			if pb.player_index == target_index:
+				return pb
 	return null
 
 
-static func get_all_players(context: Node) -> Array[PlayerTank]:
-	var list: Array[PlayerTank] = []
+static func get_all_players(context: Node) -> Array[PlayerBase]:
+	var list: Array[PlayerBase] = []
 	if context == null or context.get_tree() == null:
 		return list
 	for node in context.get_tree().get_nodes_in_group(&"player"):
-		if node is PlayerTank and is_instance_valid(node):
-			list.append(node as PlayerTank)
-	list.sort_custom(func(a: PlayerTank, b: PlayerTank) -> bool:
+		if node is PlayerBase and is_instance_valid(node):
+			list.append(node as PlayerBase)
+	list.sort_custom(func(a: PlayerBase, b: PlayerBase) -> bool:
 		return a.player_index < b.player_index)
 	return list
 

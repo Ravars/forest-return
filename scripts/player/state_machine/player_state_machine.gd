@@ -8,10 +8,10 @@ signal state_changed(from_state: StringName, to_state: StringName)
 
 var current_state: PlayerState = null
 var _states: Dictionary = {}
-var _player: PlayerTank = null
+var _player: PlayerBase = null
 
 
-func setup(p_player: PlayerTank) -> void:
+func setup(p_player: PlayerBase) -> void:
 	_player = p_player
 	_states.clear()
 

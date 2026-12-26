@@ -11,13 +11,13 @@ const LIGHT_FREE := Color("#FFE9B8")
 
 @export var boss_scene: PackedScene
 @export var boss_room_path: NodePath = ^"F4RoomBossPumphead"
-@export var player_path: NodePath = ^"PlayerTank"
+@export var player_path: NodePath = ^"PlayerSpawn"
 @export var next_scene_path: String = "res://scenes/rooms/base_level.tscn"
 @export var auto_change_scene_on_exit: bool = true
 @export var play_intro: bool = true
 
 var boss_room: Node3D = null
-var player: Node3D = null
+var player: PlayerBase = null
 var boss: OasisEngineBoss = null
 var exit_door: RoomExitDoor = null
 var is_exit_open: bool = false
@@ -28,7 +28,7 @@ var _sun: DirectionalLight3D = null
 
 func _ready() -> void:
 	boss_room = get_node_or_null(boss_room_path) as Node3D
-	player = get_node_or_null(player_path) as Node3D
+	player = _resolve_or_spawn_player(player_path)
 	_initialize_boss_fight.call_deferred()
 
 
@@ -36,8 +36,8 @@ func _initialize_boss_fight() -> void:
 	if boss_room == null or boss_scene == null:
 		push_error("OasisEngineArenaController: boss room or boss scene missing.")
 		return
-	if player is PlayerTank:
-		CoopPlayerSpawner.ensure_coop_players(self, player as PlayerTank)
+	if player is PlayerBase:
+		CoopPlayerSpawner.ensure_coop_players(self, player)
 		var entry := boss_room.get_node(^"InteriorSlots/EntryPoint") as Marker3D
 		CoopPlayerSpawner.place_players_at(self, entry.global_position, Vector3.FORWARD)
 	_light = boss_room.get_node_or_null(^"Lighting/Centre") as OmniLight3D

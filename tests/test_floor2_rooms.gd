@@ -212,7 +212,7 @@ func _test_gates() -> void:
 	_check(run.room_pool.room_scenes.size() == 6, "Floor 2 pool holds six combat rooms")
 	var room := run.current_room_instance as Floor2Room
 	_check(room != null and not room.is_gate_open(&"ExitDoor_A") and not room.is_gate_open(&"ExitDoor_B"), "Gates start shut")
-	room.rattle_chutes()
+	room.on_wave_started()
 	run.force_win_current_room()
 	await _frames(50)
 	_check(room.is_gate_open(&"ExitDoor_A") and room.is_gate_open(&"ExitDoor_B"), "Gates open once the room is cleared")

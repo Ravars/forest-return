@@ -30,9 +30,9 @@ func _run_tests() -> void:
 	await _step_physics(6)
 
 	var boss := arena.boss
-	var player := arena.player as PlayerTank
+	var player := arena.player as PlayerBase
 	_assert(boss != null, "ConduitCentipedeBoss spawned in arena")
-	_assert(player != null, "PlayerTank placed at EntryPoint")
+	_assert(player != null, "Player placed at EntryPoint")
 	_assert(arena.lift_exit_door != null and not arena.lift_unlocked, "Floor 3 Conservatory Lift starts locked")
 
 	# 1. Verify all 16 ConduitCentipede_* animation clips bound

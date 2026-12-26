@@ -7,7 +7,7 @@ const MIN_CHECKS := 50
 var _failures: int = 0
 var _checks: int = 0
 var run: RoomRunManager
-var tank: PlayerTank
+var tank: PlayerBase
 var ui: GameUIController
 var flow: RatServiceFlow
 
@@ -65,7 +65,7 @@ func _start_run() -> void:
 	run.room_pool = run.room_pool.duplicate() as FloorRoomPool
 	root.add_child(run)
 	await _frames(6)
-	tank = run.player as PlayerTank
+	tank = run.player as PlayerBase
 	if not is_instance_valid(tank):
 		tank = CoopPlayerSpawner.get_all_players(run)[0]
 	tank.input_controller.use_simulated_input = true
@@ -91,7 +91,7 @@ func _rat(service: RatNpc.Service) -> RatNpc:
 
 
 ## In front of the rat, then the attack button, as a player would.
-func _talk_to(service: RatNpc.Service, player: PlayerTank = tank) -> RatNpc:
+func _talk_to(service: RatNpc.Service, player: PlayerBase = tank) -> RatNpc:
 	var rat := _rat(service)
 	player.global_position = rat.global_position - rat.global_basis.z * 1.5
 	player.velocity = Vector3.ZERO
@@ -102,7 +102,7 @@ func _talk_to(service: RatNpc.Service, player: PlayerTank = tank) -> RatNpc:
 	return rat
 
 
-func _deal(rat: RatNpc, kind: RatDeal.Kind, player: PlayerTank = tank) -> int:
+func _deal(rat: RatNpc, kind: RatDeal.Kind, player: PlayerBase = tank) -> int:
 	var deals := flow.get_deals(rat, player)
 	for i in deals.size():
 		if deals[i].kind == kind:

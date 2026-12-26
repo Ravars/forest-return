@@ -70,7 +70,7 @@ func _start(boss: StringName) -> void:
 	current_scene = fight
 	await _frames(20)
 	ui = fight.get_node(^"GameUI") as GameUIController
-	(fight.get("player") as PlayerTank).hurtbox.invulnerable = true
+	(fight.get("player") as PlayerBase).hurtbox.invulnerable = true
 	await _read_story(40)
 	var hit := HitData.create(1.0e7, HitData.HitStrength.HEAVY, 0.0, Vector3.ZERO, fight.get("player"))
 	(fight.get("boss") as EnemyBase).health.apply_damage(hit)

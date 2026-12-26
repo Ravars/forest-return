@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/rooms/conduit_centipede_arena_controller.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/conduit_centipede/conduit_centipede_boss.tscn" id="2_boss"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_boss_centipede.tscn" id="3_room"]
-[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/player/player_spawn_marker.gd" id="4_spawn"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="5_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="6_ui"]
 [ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="7_audio"]
@@ -43,23 +43,24 @@ fog_height_density = 0.28
 script = ExtResource("1_ctrl")
 boss_scene = ExtResource("2_boss")
 boss_room_path = NodePath("F2RoomBossCentipede")
-player_path = NodePath("PlayerTank")
+player_path = NodePath("PlayerSpawn")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_f2boss")
 
 [node name="F2RoomBossCentipede" parent="." instance=ExtResource("3_room")]
 
-[node name="PlayerTank" parent="." instance=ExtResource("4_player")]
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+script = ExtResource("4_spawn")
 
 [node name="IsometricCamera" type="Camera3D" parent="."]
 fov = 44.0
 script = ExtResource("5_cam")
-target_path = NodePath("../PlayerTank")
+target_path = NodePath("../PlayerSpawn")
 offset = Vector3(0, 15.0, 14.0)
 
 [node name="GameUI" parent="." instance=ExtResource("6_ui")]
-player_path = NodePath("../PlayerTank")
+player_path = NodePath("../PlayerSpawn")
 boss_arena_path = NodePath("..")
 default_room_code = "FL-02 · BOSS"
 

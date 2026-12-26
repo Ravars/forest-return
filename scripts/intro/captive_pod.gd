@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 
 
 func _on_hit(hit: HitData) -> void:
-	if is_broken or hit == null or not hit.source is PlayerTank:
+	if is_broken or hit == null or not hit.source is PlayerBase:
 		return
 	_flash = 1.0
 	_shake()

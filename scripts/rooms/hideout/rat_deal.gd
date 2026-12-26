@@ -43,7 +43,7 @@ var charm: StringName = &""
 
 
 ## Null when this rat has nothing of that kind for this player. `others` are the deals beside it.
-static func make(p_kind: Kind, player: PlayerTank, others: Array[RatDeal] = []) -> RatDeal:
+static func make(p_kind: Kind, player: PlayerBase, others: Array[RatDeal] = []) -> RatDeal:
 	var deal := RatDeal.new()
 	deal.kind = p_kind
 	var index := player.player_index
@@ -117,7 +117,7 @@ func _give(offer: Dictionary) -> void:
 
 
 ## True when another deal changed the player so that this one makes no sense any more.
-func is_stale(player: PlayerTank) -> bool:
+func is_stale(player: PlayerBase) -> bool:
 	var index := player.player_index
 	if given != null:
 		if RunPowers.level_of(index, given.id) != given_level:
@@ -135,7 +135,7 @@ func is_stale(player: PlayerTank) -> bool:
 
 
 ## Why the player cannot take it right now, or empty.
-func blocked_reason(player: PlayerTank) -> String:
+func blocked_reason(player: PlayerBase) -> String:
 	if used:
 		return "DONE"
 	var health := player.health
@@ -157,7 +157,7 @@ func blocked_reason(player: PlayerTank) -> String:
 
 
 ## Pays and hands over. Returns false, changing nothing, when it cannot be done.
-func take(player: PlayerTank) -> bool:
+func take(player: PlayerBase) -> bool:
 	if is_stale(player) or blocked_reason(player) != "" or not RunPowers.spend_scrap(price):
 		return false
 	RunPowers.seeds -= seed_price
@@ -189,7 +189,7 @@ func take(player: PlayerTank) -> bool:
 	return true
 
 
-static func _change_max_health(player: PlayerTank, amount: float) -> void:
+static func _change_max_health(player: PlayerBase, amount: float) -> void:
 	RunPowers.add_bonus_health(player.player_index, amount)
 	player.health.max_health += amount
 	player.health.current_health = clampf(player.health.current_health + maxf(amount, 0.0), 1.0, player.health.max_health)
@@ -197,7 +197,7 @@ static func _change_max_health(player: PlayerTank, amount: float) -> void:
 
 
 ## For TradeOfferingCard.configure().
-func card(player: PlayerTank) -> Dictionary:
+func card(player: PlayerBase) -> Dictionary:
 	var data := _describe()
 	var why := blocked_reason(player)
 	data["scrap_cost"] = price

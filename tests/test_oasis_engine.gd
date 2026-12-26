@@ -7,7 +7,7 @@ const PARTS: Array[String] = ["setup", "leaves", "drill", "storm", "rain", "endi
 var _failures: int = 0
 var arena: OasisEngineArenaController
 var boss: OasisEngineBoss
-var player: PlayerTank
+var player: PlayerBase
 
 
 func _init() -> void:
@@ -46,7 +46,7 @@ func _open(intro: bool) -> void:
 	root.add_child(arena)
 	await _step(6)
 	boss = arena.boss
-	player = arena.player as PlayerTank
+	player = arena.player as PlayerBase
 	player.health.max_health = 99999.0
 	player.health.current_health = 99999.0
 	boss.noon.held = true
@@ -278,7 +278,7 @@ func _part_ending() -> void:
 	await _step(270)
 	_check(done[0] == 1 and arena.is_exit_open, "The plant is free and the way home opens")
 	_check(boss.vfx._meshes[&"Oasis_Bloom"].visible and boss.vfx.weather.has_node(^"Flowers"), "The desert blooms")
-	_check(await _until(func() -> bool: return arena.exit_door.is_unlocked and (arena.boss_room as Floor1Room).is_gate_open(&"ExitDoor_Return"), 300), "The gate is up")
+	_check(await _until(func() -> bool: return arena.exit_door.is_unlocked and (arena.boss_room as FloorRoomBase).is_gate_open(&"ExitDoor_Return"), 300), "The gate is up")
 	await _put(arena.exit_door.global_position)
 	await _step(20)
 	_check(done[1] == 1, "Walking through it goes home")

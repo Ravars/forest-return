@@ -55,7 +55,7 @@ func _physics_process(_delta: float) -> void:
 		prompt_changed.emit(shown)
 
 
-func _find_rat(player: PlayerTank, rats: Array[Node]) -> RatNpc:
+func _find_rat(player: PlayerBase, rats: Array[Node]) -> RatNpc:
 	if player.health.is_dead:
 		return null
 	var best: RatNpc = null
@@ -69,7 +69,7 @@ func _find_rat(player: PlayerTank, rats: Array[Node]) -> RatNpc:
 	return best
 
 
-func _on_interact(player: PlayerTank) -> void:
+func _on_interact(player: PlayerBase) -> void:
 	var rat := _at[player.player_index]
 	if not is_open and not get_tree().paused and is_instance_valid(rat):
 		open(rat, player)
@@ -81,7 +81,7 @@ func get_prompt() -> RatNpc:
 
 
 ## Replaces what stopped making sense, for example growth of a power that was traded away since.
-func get_deals(rat: RatNpc, player: PlayerTank) -> Array[RatDeal]:
+func get_deals(rat: RatNpc, player: PlayerBase) -> Array[RatDeal]:
 	var key := rat.get_instance_id() * 2 + player.player_index
 	var deals: Array[RatDeal] = []
 	if not _deals.has(key):
@@ -105,7 +105,7 @@ func get_deals(rat: RatNpc, player: PlayerTank) -> Array[RatDeal]:
 	return deals
 
 
-func open(rat: RatNpc, player: PlayerTank) -> void:
+func open(rat: RatNpc, player: PlayerBase) -> void:
 	is_open = true
 	var touch := player.input_controller.touch_controls_active # Before the screen hides the touch controls.
 	if screen == null:
@@ -158,7 +158,7 @@ func _close() -> void:
 	screen_toggled.emit(false)
 
 
-func _celebrate(rat: RatNpc, player: PlayerTank, taken: Array[RatDeal]) -> void:
+func _celebrate(rat: RatNpc, player: PlayerBase, taken: Array[RatDeal]) -> void:
 	if taken.is_empty():
 		return
 	if is_instance_valid(rat):

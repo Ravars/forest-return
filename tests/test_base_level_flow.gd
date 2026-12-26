@@ -39,11 +39,11 @@ func _run_tests() -> void:
 	await process_frame
 	await _step_physics(4)
 
-	var player := base_hub.get_node_or_null("PlayerTank") as PlayerTank
+	var player := PlayerForms.resolve_spawn(base_hub, ^"PlayerSpawn")
 	var exit_area := base_hub.get_node_or_null("SubterraneanExit") as BaseLevelExit
 	var game_ui := base_hub.get_node_or_null("GameUI") as GameUIController
 
-	_assert(player != null, "BaseLevel has PlayerTank")
+	_assert(player != null, "BaseLevel has Player")
 	_assert(exit_area != null, "BaseLevel has SubterraneanExit (BaseLevelExit)")
 	_assert(game_ui != null, "BaseLevel has GameUI")
 	_assert(exit_area.collision_mask == 2, "SubterraneanExit listens on Player physics layer (mask=2)")
@@ -67,9 +67,9 @@ func _run_tests() -> void:
 	await _step_physics(4)
 
 	var run_ui := run_root.get_node_or_null("GameUI") as GameUIController
-	var run_player := get_first_node_in_group(&"player") as PlayerTank
+	var run_player := get_first_node_in_group(&"player") as PlayerBase
 	_assert(run_ui != null, "Floor1Run has GameUI")
-	_assert(run_player != null, "Floor1Run has PlayerTank")
+	_assert(run_player != null, "Floor1Run has Player")
 	_assert(run_ui.return_to_tree_scene_path == "res://scenes/rooms/base_level.tscn", "GameUIController return_to_tree_scene_path defaults to base_level.tscn")
 
 	run_ui.reload_on_return_to_tree = false

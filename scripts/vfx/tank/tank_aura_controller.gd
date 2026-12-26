@@ -15,7 +15,7 @@ var charge_color := TankFx.CYAN
 var accent_color := TankFx.EMERALD
 var step_color := TankFx.LEAF
 
-var _player: PlayerTank = null
+var _player: PlayerBase = null
 var _materials: Dictionary = {}
 var _skeleton: Skeleton3D = null
 var _head: BoneAttachment3D = null
@@ -30,7 +30,7 @@ var _ready_left: float = 0.0
 var _last_step: int = -1
 
 
-func setup(player: PlayerTank) -> void:
+func setup(player: PlayerBase) -> void:
 	_player = player
 	var skeletons := player.visuals.find_children("*", "Skeleton3D", true, false)
 	if not skeletons.is_empty():

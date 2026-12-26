@@ -16,7 +16,7 @@ const PLAYER_SPAWN_POS := Vector3(0.0, 0.25, 0.0)
 @export var floor_pools: Array[FloorRoomPool] = []
 @export var auto_spawn_first_enemy: bool = true
 
-@onready var player: PlayerTank = $PlayerTank
+var player: PlayerBase = null
 @onready var enemy_container: Node3D = $EnemyContainer
 @onready var game_ui: GameUIController = $GameUI
 @onready var arena_ui: EnemyTestArenaUI = $EnemyTestArenaUI
@@ -33,6 +33,7 @@ var _active_encounter_config: RoomEncounterConfig = null
 
 
 func _ready() -> void:
+	player = PlayerForms.resolve_spawn(self, ^"PlayerSpawn")
 	if player != null:
 		player.global_position = PLAYER_SPAWN_POS
 		CoopPlayerSpawner.ensure_coop_players(self, player)
@@ -389,9 +390,13 @@ func _sync_boss_hud(entry: EnemyTestEntry, inst: EnemyBase) -> void:
 		if inst is HarvesterBoss:
 			game_ui.hud.bind_boss("THE HARVESTER · FURNACE-MECH", inst.health, [0.5], ["VACUUM"])
 		elif inst is ConduitCentipedeBoss:
-			game_ui.hud.bind_centipede(inst as ConduitCentipedeBoss)
+			var centipede := inst as ConduitCentipedeBoss
+			game_ui.hud.bind_boss("The Conduit-Centipede", centipede.health, [centipede.boss_data.phase2_hp_ratio, centipede.boss_data.frenzy_hp_ratio], ["Pipe ambush", "Frenzy"], "conduit_centipede")
+			game_ui.hud.bind_boss_guard(centipede, centipede.segment_broken, "ARMOUR %d/%d", centipede.get_intact_plate_count, ConduitCentipedeBoss.PLATES.size())
 		elif inst is SovereignGlasshouseBoss:
-			game_ui.hud.bind_sovereign(inst as SovereignGlasshouseBoss)
+			var sovereign := inst as SovereignGlasshouseBoss
+			game_ui.hud.bind_boss("The Sovereign Glasshouse", sovereign.health, [sovereign.boss_data.phase2_hp_ratio, sovereign.boss_data.phase3_hp_ratio], ["Dome cracks", "Overgrown"], "sovereign_glasshouse")
+			game_ui.hud.bind_boss_guard(sovereign, sovereign.shield_broken, "SHIELDS %d/%d", sovereign.get_intact_shield_count, SovereignGlasshouseBoss.SHIELD_COUNT)
 		else:
 			game_ui.hud.bind_boss(entry.display_name.to_upper(), inst.health, [0.5], ["P2"])
 	else:

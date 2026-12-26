@@ -23,7 +23,7 @@ const ROOM_CLEAR_SCRAP := 10
 
 @onready var room_container: Node3D = $RoomContainer
 
-var player: Node3D = null
+var player: PlayerBase = null
 var wave_director: RoomWaveDirector = null
 var current_room_index: int = 0
 var current_room_scene: PackedScene = null
@@ -45,12 +45,9 @@ var _transitioning: bool = false
 func _ready() -> void:
 	if (room_pool != null and room_pool.resets_run_state) or (room_pool == null and get_floor_code() == "FL-01"):
 		RunPowers.start_new_run()
-	if not player_path.is_empty():
-		player = get_node_or_null(player_path) as Node3D
-	if player == null:
-		player = get_tree().get_first_node_in_group(&"player") as Node3D
-	if player is PlayerTank:
-		CoopPlayerSpawner.ensure_coop_players(self, player as PlayerTank)
+	player = PlayerForms.resolve_spawn(self, player_path)
+	if player != null:
+		CoopPlayerSpawner.ensure_coop_players(self, player)
 
 	wave_director = RoomWaveDirector.new()
 	wave_director.name = "RoomWaveDirector"
@@ -251,7 +248,7 @@ func _place_player_at_entry() -> void:
 	var entry := current_room_instance.get_node_or_null(^"InteriorSlots/EntryPoint") as Marker3D
 	var spawn_pos := entry.global_position if entry != null else Vector3.ZERO
 	CoopPlayerSpawner.revive_downed_players(self, 0.5)
-	if player is PlayerTank:
+	if player is PlayerBase:
 		CoopPlayerSpawner.place_players_at(self, spawn_pos, Vector3.FORWARD)
 	else:
 		player.global_position = spawn_pos

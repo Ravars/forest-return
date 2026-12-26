@@ -1,7 +1,7 @@
 class_name SovereignGlasshouseArenaController
 extends BossArenaController
 ## Floor 3 boss fight in the Grand Rotunda. Seats the boss in its socket, gives it the floor hatches, changes the
-## room's light with the phases and opens the way back to the Mother Tree once the Seed is free.
+## room's light with the phases and opens the way to Floor 4 once the Seed is free.
 
 signal exit_entered
 
@@ -11,13 +11,13 @@ const LIGHT_FREE := Color("#D8FF9A")
 
 @export var boss_scene: PackedScene
 @export var boss_room_path: NodePath = ^"F3RoomBossRotunda"
-@export var player_path: NodePath = ^"PlayerTank"
-@export var next_scene_path: String = "res://scenes/rooms/base_level.tscn"
+@export var player_path: NodePath = ^"PlayerSpawn"
+@export var next_scene_path: String = "res://scenes/rooms/floor4_run.tscn"
 @export var auto_change_scene_on_exit: bool = true
 @export var play_intro: bool = true
 
 var boss_room: Node3D = null
-var player: Node3D = null
+var player: PlayerBase = null
 var boss: SovereignGlasshouseBoss = null
 var exit_door: RoomExitDoor = null
 var is_exit_open: bool = false
@@ -30,7 +30,7 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	boss_room = get_node_or_null(boss_room_path) as Node3D
-	player = get_node_or_null(player_path) as Node3D
+	player = _resolve_or_spawn_player(player_path)
 	_initialize_boss_fight.call_deferred()
 
 
@@ -44,8 +44,8 @@ func _initialize_boss_fight() -> void:
 	if boss_room == null or boss_scene == null:
 		push_error("SovereignGlasshouseArenaController: boss room or boss scene missing.")
 		return
-	if player is PlayerTank:
-		CoopPlayerSpawner.ensure_coop_players(self, player as PlayerTank)
+	if player is PlayerBase:
+		CoopPlayerSpawner.ensure_coop_players(self, player)
 		var entry := boss_room.get_node(^"InteriorSlots/EntryPoint") as Marker3D
 		CoopPlayerSpawner.place_players_at(self, entry.global_position, Vector3.FORWARD)
 	_light = boss_room.get_node_or_null(^"Lighting/Centre") as OmniLight3D
@@ -129,7 +129,7 @@ func get_boss_subtitle() -> String:
 
 
 func get_exit_prompt() -> String:
-	return "RETURN TO THE MOTHER TREE"
+	return "BOARD FALSE DESERT LIFT"
 
 
 func bind_hud(hud: HudScreen, boss_node: EnemyBase) -> void:

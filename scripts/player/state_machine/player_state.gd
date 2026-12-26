@@ -1,9 +1,9 @@
 class_name PlayerState
 extends Node
-## Base class for modular Player Tank combat and locomotion states.
+## Base class for modular Player combat and locomotion states.
 
 var state_machine: PlayerStateMachine
-var player: PlayerTank
+var player: PlayerBase
 
 
 func enter(_context: Dictionary = {}) -> void:

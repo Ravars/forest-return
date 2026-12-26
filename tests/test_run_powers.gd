@@ -187,7 +187,7 @@ func _test_reward_loop() -> void:
 	await _step(6)
 	pods = get_nodes_in_group(&"reward_pod")
 	_assert(run.current_room_index == 3 and pods.size() == 1 and pods[0].reward["id"] == RunRewards.HEARTWOOD, "A pod left behind follows into the next room")
-	var tank := run.player as PlayerTank
+	var tank := run.player as PlayerBase
 	var before := tank.health.max_health
 	(pods[0] as RewardPod).claim()
 	await _step(3)

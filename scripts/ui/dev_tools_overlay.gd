@@ -147,7 +147,7 @@ func lose_level() -> void:
 func heal_player() -> void:
 	var player := _find_player()
 	if player == null or player.health == null:
-		_set_status("No PlayerTank found")
+		_set_status("No Player found")
 		return
 	if player.health.is_dead:
 		_set_status("Player is dead — use Restart Level")
@@ -161,7 +161,7 @@ func heal_player() -> void:
 func kill_player() -> void:
 	var player := _find_player()
 	if player == null or player.health == null:
-		_set_status("No PlayerTank found")
+		_set_status("No Player found")
 		return
 	if player.health.is_dead:
 		_set_status("Player already dead")
@@ -271,10 +271,10 @@ func _set_status(msg: String) -> void:
 		_status_label.text = msg
 
 
-func _find_player() -> PlayerTank:
+func _find_player() -> PlayerBase:
 	if get_tree() == null:
 		return null
-	return get_tree().get_first_node_in_group(&"player") as PlayerTank
+	return get_tree().get_first_node_in_group(&"player") as PlayerBase
 
 
 func _find_boss() -> EnemyBase:

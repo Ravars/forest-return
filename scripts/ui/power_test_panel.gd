@@ -57,7 +57,7 @@ func reset_counts() -> void:
 		(_rows[id]["count"] as Label).text = ""
 
 
-func get_player() -> PlayerTank:
+func get_player() -> PlayerBase:
 	return CoopPlayerSpawner.find_player_by_index(self, _player_index)
 
 

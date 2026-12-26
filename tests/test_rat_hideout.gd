@@ -36,7 +36,7 @@ func _run_tests() -> void:
 	root.add_child(run)
 	await _step_physics(6)
 
-	var tank := run.player as PlayerTank
+	var tank := run.player as PlayerBase
 	var ui := run.get_node_or_null(^"GameUI") as GameUIController
 	_assert(run.current_room_index == 1, "Started on Floor 1 Room #1")
 

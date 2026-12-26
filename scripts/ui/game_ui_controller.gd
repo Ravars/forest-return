@@ -39,8 +39,8 @@ var story_panel: StoryPanel = null
 ## Opens the F2 power panel with the scene (the Power Test Arena does).
 @export var open_power_panel: bool = false
 
-var _player: PlayerTank = null
-var _player2: PlayerTank = null
+var _player: PlayerBase = null
+var _player2: PlayerBase = null
 var _room_manager: RoomRunManager = null
 var _boss_arena: BossArenaController = null
 var _last_attacker_name: String = "The Trashbin"
@@ -117,7 +117,7 @@ func _is_boss_scene() -> bool:
 
 
 func _bind_scene_systems() -> void:
-	_player = _resolve_node(player_path, &"player") as PlayerTank
+	_player = _resolve_node(player_path, &"player") as PlayerBase
 	if _player != null:
 		var all_players := CoopPlayerSpawner.ensure_coop_players(self, _player)
 		hud.bind_player(_player)
@@ -178,7 +178,7 @@ func _bind_scene_systems() -> void:
 
 
 ## Called when a player changes form mid-scene: drops the old body and binds the new one.
-func rebind_player(old_player: PlayerTank, new_player: PlayerTank) -> void:
+func rebind_player(old_player: PlayerBase, new_player: PlayerBase) -> void:
 	if old_player == null or (old_player != _player and old_player != _player2):
 		return
 	new_player.health.damaged.connect(_on_player_damaged)
@@ -196,9 +196,24 @@ func rebind_player(old_player: PlayerTank, new_player: PlayerTank) -> void:
 func _resolve_node(path: NodePath, fallback_group: StringName) -> Node:
 	if not path.is_empty():
 		var found := get_node_or_null(path)
+		if found is PlayerSpawnMarker:
+			var marker := found as PlayerSpawnMarker
+			var spawned := PlayerForms.spawn_at_marker(
+				marker,
+				marker.get_parent(),
+				marker.override_form_id,
+				marker.player_index,
+				marker.start_with_rebirth
+			)
+			return spawned if spawned != null else CoopPlayerSpawner.find_player_by_index(self, 0)
 		if found != null:
 			return found
-	return get_tree().get_first_node_in_group(fallback_group)
+	var group_node := get_tree().get_first_node_in_group(fallback_group)
+	if group_node != null:
+		return group_node
+	if fallback_group == &"player":
+		return CoopPlayerSpawner.find_player_by_index(self, 0)
+	return null
 
 
 func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: Node3D) -> void:

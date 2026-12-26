@@ -8,7 +8,7 @@ const FLOOR1 := preload("res://scenes/rooms/floor1_run.tscn")
 
 var _failures: int = 0
 var run: RoomRunManager
-var tank: PlayerTank
+var tank: PlayerBase
 var ui: GameUIController
 var flow: RatServiceFlow
 var pad: MobileControlsOverlay
@@ -86,7 +86,7 @@ func _run() -> void:
 	run.auto_change_scene_to_boss = false
 	root.add_child(run)
 	await _frames(6)
-	tank = run.player as PlayerTank
+	tank = run.player as PlayerBase
 	ui = run.get_node(^"GameUI") as GameUIController
 	flow = ui.rat_services
 	pad = ui.mobile_controls

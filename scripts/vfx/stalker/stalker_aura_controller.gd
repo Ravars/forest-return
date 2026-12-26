@@ -17,7 +17,7 @@ func _init() -> void:
 	step_color = StalkerFx.TEAL
 
 
-func setup(player: PlayerTank) -> void:
+func setup(player: PlayerBase) -> void:
 	super(player)
 	for i in PlayerStalker.MAX_JOINTS:
 		var fly := MeshInstance3D.new()

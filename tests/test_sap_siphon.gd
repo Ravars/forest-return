@@ -184,6 +184,9 @@ func _run_tests() -> void:
 	_assert(is_equal_approx(player_health.current_health, 80.0), "Healing Mist healed injured player (+20 HP -> %.1f)" % player_health.current_health)
 
 	# 7. Either end may be removed in the middle of a tether
+	# Park player out of aggro range and return ally to Idle so Compactor's own recovery multiplier (1.3x) doesn't interfere.
+	player.global_position = Vector3(0.0, 0.0, -30.0)
+	ally.state_machine.transition_to(&"Idle", {}, true)
 	ally.health.current_health = ally.health.max_health
 	var second := packed.instantiate() as SapSiphonEnemy
 	arena.add_child(second)
@@ -192,7 +195,7 @@ func _run_tests() -> void:
 	await _step_physics(10)
 	second.queue_free()
 	await _step_physics(40)
-	_assert(not ally.has_node("SapSiphonShieldAura") and is_equal_approx(ally.health.damage_multiplier, 1.0), "Removing the siphon clears its shield from the ally")
+	_assert(not ally.has_node("SapSiphonShieldAura") and is_equal_approx(ally.health.damage_multiplier, 1.0), "Removing the siphon clears its shield from the ally (aura=%s, mult=%.2f)" % [str(ally.has_node("SapSiphonShieldAura")), ally.health.damage_multiplier])
 	var third := packed.instantiate() as SapSiphonEnemy
 	arena.add_child(third)
 	third.global_position = Vector3(3.0, 0.0, 0.0)

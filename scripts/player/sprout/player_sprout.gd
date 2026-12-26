@@ -1,5 +1,5 @@
 class_name PlayerSprout
-extends PlayerTank
+extends PlayerBase
 ## The Sprout: who the player is before the Mother Tree has grown them a stronger body.
 ## Three weak punches and a tumble. No heavy attack, no special, and no shockwave behind the last punch.
 
@@ -7,10 +7,6 @@ extends PlayerTank
 signal fell
 
 @export var falls_quietly: bool = false
-
-
-func activate_shockwave(_attack: PlayerAttackData, _direction: Vector3, _damage_scale: float) -> void:
-	pass
 
 
 func _announce_death() -> void:

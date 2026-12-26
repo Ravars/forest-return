@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/rooms/room_run_manager.gd" id="1_manager"]
 [ext_resource type="Resource" path="res://resources/rooms/floor3_room_pool.tres" id="2_pool"]
-[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/player/player_spawn_marker.gd" id="3_spawn"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
 [ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="6_audio"]
@@ -41,22 +41,23 @@ fog_height_density = 0.11
 [node name="Floor3Run" type="Node3D"]
 script = ExtResource("1_manager")
 room_pool = ExtResource("2_pool")
-player_path = NodePath("PlayerTank")
+player_path = NodePath("PlayerSpawn")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_glasshouse")
 
 [node name="RoomContainer" type="Node3D" parent="."]
 
-[node name="PlayerTank" parent="." instance=ExtResource("3_player")]
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+script = ExtResource("3_spawn")
 
 [node name="IsometricCamera" type="Camera3D" parent="."]
 fov = 42.0
 script = ExtResource("4_cam")
-target_path = NodePath("../PlayerTank")
+target_path = NodePath("../PlayerSpawn")
 
 [node name="GameUI" parent="." instance=ExtResource("5_ui")]
-player_path = NodePath("../PlayerTank")
+player_path = NodePath("../PlayerSpawn")
 room_run_manager_path = NodePath("..")
 default_room_code = "FL-03 · RM 01"
 

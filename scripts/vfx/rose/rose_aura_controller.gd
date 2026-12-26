@@ -15,7 +15,7 @@ func _init() -> void:
 	step_color = RoseFx.PETAL
 
 
-func setup(player: PlayerTank) -> void:
+func setup(player: PlayerBase) -> void:
 	super(player)
 	_drift = CentipedeFx.make_particles(CentipedeFx.PETAL, RoseFx.PETAL, 10, 0.5, 1.0, 0.16, 0.9)
 	_drift.explosiveness = 0.0

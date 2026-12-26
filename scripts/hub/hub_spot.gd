@@ -59,7 +59,7 @@ func _ready() -> void:
 	_price.position = Vector3(0.24, 1.9, 0.0)
 	_sign.add_child(_price)
 	body_entered.connect(func(body: Node3D) -> void:
-		if body is PlayerTank:
+		if body is PlayerBase:
 			_visitors.append(body))
 	body_exited.connect(func(body: Node3D) -> void: _visitors.erase(body))
 	_show_price()

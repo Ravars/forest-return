@@ -153,9 +153,9 @@ func _has_player_started_moving() -> bool:
 		).length()
 		if flat_dist >= threshold:
 			return true
-		if p is PlayerTank:
-			var tank := p as PlayerTank
-			var st := tank.state_machine.get_current_state_name()
+		if p is PlayerBase:
+			var pb := p as PlayerBase
+			var st := pb.state_machine.get_current_state_name()
 			if st not in [&"Idle_Combat", &"Rebirth_Rise", &""]:
 				return true
 	return false

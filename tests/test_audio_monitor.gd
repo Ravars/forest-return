@@ -134,7 +134,7 @@ func _run() -> void:
 
 	# 7. Every form's charge loop can be heard (a loop with loop_end 0 is silent)
 	for form: String in ["tank", "rose", "stalker"]:
-		var player := (load("res://scenes/player/%s/player_%s.tscn" % [form, form]) as PackedScene).instantiate() as PlayerTank
+		var player := (load("res://scenes/player/%s/player_%s.tscn" % [form, form]) as PackedScene).instantiate() as PlayerBase
 		root.add_child(player)
 		await process_frame
 		var juice := player.find_children("*", "CombatJuiceController", true, false)[0] as CombatJuiceController

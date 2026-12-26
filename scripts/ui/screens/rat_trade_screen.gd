@@ -58,7 +58,7 @@ func present(heading: String, button_text: String, touch: bool, portrait_id: Str
 	tween.tween_property(_left_banner, ^"position:x", rest, 0.28).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 
 
-func show_deals(deals: Array[RatDeal], player: PlayerTank, line: String) -> void:
+func show_deals(deals: Array[RatDeal], player: PlayerBase, line: String) -> void:
 	var keep := _cards.find(_selected_card)
 	_line.text = line
 	_health.text = "%d / %d" % [ceili(player.health.current_health), roundi(player.health.max_health)]

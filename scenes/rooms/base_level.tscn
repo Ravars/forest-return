@@ -37,7 +37,7 @@
 [ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Tunnel.glb" id="35"]
 [ext_resource type="Script" path="res://scripts/rooms/base_level_exit.gd" id="36"]
 [ext_resource type="Script" path="res://scripts/rooms/form_pedestal.gd" id="37"]
-[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="38"]
+[ext_resource type="Script" path="res://scripts/player/player_spawn_marker.gd" id="38"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="39"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="40"]
 [ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="41"]
@@ -1622,16 +1622,17 @@ form_id = &"rose_fast"
 [node name="MotherTreeSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.150, 4.200)
 
-[node name="PlayerTank" parent="." instance=ExtResource("38")]
+[node name="PlayerSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.250, 4.200)
+script = ExtResource("38")
 
 [node name="IsometricCamera" type="Camera3D" parent="."]
 fov = 45.0
 script = ExtResource("39")
-target_path = NodePath("../PlayerTank")
+target_path = NodePath("../PlayerSpawn")
 
 [node name="GameUI" parent="." instance=ExtResource("40")]
-player_path = NodePath("../PlayerTank")
+player_path = NodePath("../PlayerSpawn")
 default_room_code = "HUB · MOTHER TREE"
 
 [node name="RoomAudioDirector" type="Node" parent="."]
@@ -1641,7 +1642,7 @@ ambience_volume_db = -3.0
 
 [node name="IntroArrival" type="Node3D" parent="."]
 script = ExtResource("43")
-player_path = NodePath("../PlayerTank")
+player_path = NodePath("../PlayerSpawn")
 ui_path = NodePath("../GameUI")
 
 [node name="HubLife" type="Node" parent="." groups=["hub_life"]]

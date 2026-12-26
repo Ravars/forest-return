@@ -37,6 +37,10 @@ func bind_hud(_hud: HudScreen, _boss_node: EnemyBase) -> void:
 	pass
 
 
+func _resolve_or_spawn_player(p_player_path: NodePath) -> PlayerBase:
+	return PlayerForms.resolve_spawn(self, p_player_path)
+
+
 ## Routes scene transitions through PerformanceDirector when present (threaded LoadingScreen + warmup),
 ## falling back to SceneTree.change_scene_to_file in headless tests.
 func _transition_to_scene(scene_path: String) -> void:

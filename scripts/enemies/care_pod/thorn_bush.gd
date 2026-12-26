@@ -70,6 +70,9 @@ func _ready() -> void:
 	CentipedeFx.burst(get_parent(), global_position + Vector3.UP * 0.3, CentipedeFx.PETAL, COLOR_LEAF, 8, 2.6, 0.7, 0.2, 3.0)
 
 
+const TRAMPLE_STATES: Array[StringName] = [&"Dash_RootStep", &"Heavy_ReleaseSlam", &"Charge_Run", &"Roll_AttackLoop", &"Spin_Attack"]
+
+
 func _physics_process(delta: float) -> void:
 	_age += delta
 	if _gone:
@@ -82,7 +85,7 @@ func _physics_process(delta: float) -> void:
 			var machine: Node = node.get(&"state_machine")
 			if machine == null or (node as Node3D).global_position.distance_to(global_position) > TRAMPLE_DISTANCE:
 				continue
-			if machine.call(&"get_current_state_name") in BreakableProp.FAST_STATES:
+			if machine.call(&"get_current_state_name") in TRAMPLE_STATES:
 				shatter()
 				return
 

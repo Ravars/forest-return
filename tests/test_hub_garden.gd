@@ -86,7 +86,7 @@ func _test_buried_hub() -> void:
 	print("Buried hub")
 	var hub := await _open()
 	var life := hub.get_node("HubLife") as HubLife
-	var player := hub.get_node("PlayerTank") as PlayerTank
+	var player := PlayerForms.resolve_spawn(hub, ^"PlayerSpawn")
 	_check(life.areas.size() == HubGarden.AREAS, "all areas are there")
 	var beds := life.open_beds().size()
 	for area in life.areas:
@@ -152,7 +152,7 @@ func _test_open_hub() -> void:
 		HubGarden.clear_area(area, 1)
 	var hub := await _open()
 	var life := hub.get_node("HubLife") as HubLife
-	var player := hub.get_node("PlayerTank") as PlayerTank
+	var player := PlayerForms.resolve_spawn(hub, ^"PlayerSpawn")
 	var walk := _walkable(hub, player)
 	_check(_stays_home(walk), "no way out of the hall")
 	for bed in life.open_beds():
@@ -178,7 +178,7 @@ func _test_new_game() -> void:
 
 
 ## Every spot, on a grid, that a player can walk to from where they stand at the start.
-func _walkable(hub: Node, player: PlayerTank) -> Dictionary:
+func _walkable(hub: Node, player: PlayerBase) -> Dictionary:
 	var query := PhysicsShapeQueryParameters3D.new()
 	var body := SphereShape3D.new()
 	body.radius = 0.42

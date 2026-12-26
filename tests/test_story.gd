@@ -48,7 +48,7 @@ func _close(scene: Node) -> void:
 
 
 func _kill_player(source: Node = null) -> void:
-	var player := get_first_node_in_group(&"player") as PlayerTank
+	var player := get_first_node_in_group(&"player") as PlayerBase
 	player.health.apply_damage(HitData.create(99999.0, HitData.HitStrength.HEAVY, 0.0, Vector3.ZERO, source))
 	await _frames(2)
 

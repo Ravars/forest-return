@@ -43,7 +43,7 @@ func has_open_sequence() -> bool:
 
 ## Hits during the sequence strain the wheel; enough of them, or a heavy one, throw it into reverse.
 func strain_wheel(hit_data: HitData) -> bool:
-	var by := hit_data.source as PlayerTank if is_instance_valid(hit_data.source) else null
+	var by := hit_data.source as PlayerBase if is_instance_valid(hit_data.source) else null
 	if by == null or not has_open_sequence() or vents.is_turned:
 		return false
 	_strain += hit_data.damage

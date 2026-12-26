@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 		_arrive(player)
 
 
-func _arrive(player: PlayerTank) -> void:
+func _arrive(player: PlayerBase) -> void:
 	set_process(false)
 	for bit in _bits:
 		bit.visible = false
@@ -101,8 +101,8 @@ func _arrive(player: PlayerTank) -> void:
 	sound.play()
 
 
-func _nearest_player() -> PlayerTank:
-	var best: PlayerTank = null
+func _nearest_player() -> PlayerBase:
+	var best: PlayerBase = null
 	for player in CoopPlayerSpawner.get_all_players(self):
 		if not player.health.is_dead and (best == null or player.global_position.distance_squared_to(global_position) < best.global_position.distance_squared_to(global_position)):
 			best = player

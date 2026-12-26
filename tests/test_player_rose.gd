@@ -197,7 +197,7 @@ func _run() -> void:
 	root.add_child(room)
 	await _frames(10)
 	var forms := {}
-	for p: PlayerTank in get_nodes_in_group(&"player"):
+	for p: PlayerBase in get_nodes_in_group(&"player"):
 		forms[p.player_index] = p.stats.form_id
 	_check(forms.get(0) == PlayerForms.TANK and forms.get(1) == PlayerForms.ROSE, "Co-op mixes forms %s" % [forms])
 	csm.reset_to_solo()

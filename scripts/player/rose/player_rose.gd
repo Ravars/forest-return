@@ -1,7 +1,7 @@
 class_name PlayerRose
-extends PlayerTank
+extends PlayerBase
 ## Playable Form #2: The Briar Rose ("Fast Form" - rapier duelist).
-## Shares the Tank's coordinator and adds two dash charges, rosebuds planted by every hit
+## Shares PlayerBase's coordinator and adds two dash charges, rosebuds planted by every hit
 ## and the blooms that set them off.
 
 @export_group("Briar Rose")
@@ -15,6 +15,10 @@ extends PlayerTank
 
 var _charges: int = 2
 var _recharge: float = 0.0
+
+
+func _supports_shockwave() -> bool:
+	return true
 
 
 func _ready() -> void:
@@ -101,7 +105,7 @@ func _apply_hit_rewards(target_hurtbox: Hurtbox3D) -> void:
 		else:
 			plant_buds(target_hurtbox, 1)
 		return
-	_special_cooldown_remaining = maxf(_special_cooldown_remaining - stats.special_refund_per_hit, 0.0)
+	super(target_hurtbox)
 	if state is RoseHeavyLanceState:
 		if not bloom(enemy, (state as RoseHeavyLanceState).bloom_scale()):
 			plant_buds(target_hurtbox, 1)

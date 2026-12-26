@@ -27,7 +27,7 @@ const TALK_CAPTION := "TALK"
 @onready var btn_special: TouchActionButton = $Root/RightZone/BtnSpecial
 @onready var btn_dev_tools: TouchActionButton = $Root/TopRightZone/BtnDevTools
 
-var _player: PlayerTank = null
+var _player: PlayerBase = null
 var _forced_visible: bool = false
 var _suppressed: bool = false
 var _attack_caption: String = ""
@@ -194,7 +194,7 @@ func set_suppressed(suppressed: bool) -> void:
 	_refresh_visibility()
 
 
-func bind_player(player: PlayerTank) -> void:
+func bind_player(player: PlayerBase) -> void:
 	_player = player
 	if player != null and is_node_ready():
 		var weapon_icon := player.stats.heavy_icon if player.stats.heavy_icon != null else HudScreen.ICON_HAMMER

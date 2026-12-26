@@ -1,13 +1,15 @@
 class_name Floor2Room
-extends Floor1Room
+extends FloorRoomBase
 ## Life of a Floor 2 room (visuals only): pumps, flywheel, agitators, the travelling grow rig,
-## a seedling line, and pipes that hiss when a wave drops. Doors work as on Floor 1.
+## a seedling line, and pipes that hiss when a wave drops. Doors work via FloorRoomBase.
 
 const COLOR_STEAM := Color(0.80, 0.95, 0.92, 0.55)
 const POT_SPAN := 3.4
 const PUMP_STROKE := 0.38
 ## Glass, light and scenery below the floor stay out of the shadow pass.
 const SHADOWLESS: Array[String] = ["Glass", "Fluid", "Glow", "Lamps", "Abyss", "Floor", "SapChannel", "Water"]
+
+@export var conveyor_speed: float = 0.7
 
 var _pistons: Array[Node3D] = []
 var _piston_rest: Array[float] = []
@@ -22,23 +24,22 @@ var _beat: float = 0.0
 func _ready() -> void:
 	gate_puff_color = COLOR_STEAM
 	super()
-	for child in get_node(^"Animated").get_children():
-		var id := String(child.name)
-		if id.begins_with("Piston"):
-			_pistons.append(child)
-			_piston_rest.append((child as Node3D).position.y)
-		elif id.begins_with("Agitator"):
-			_agitators.append(child)
-		elif id.begins_with("Pot"):
-			_pots.append(child)
-		elif id.begins_with("Flywheel"):
-			_flywheel = child
-		elif id.begins_with("Rig"):
-			_rig = child
-	for node in get_node(^"Shell").find_children("*", "MeshInstance3D", true, false):
-		for key in SHADOWLESS:
-			if String(node.name).begins_with(key):
-				(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var animated := get_node_or_null(^"Animated")
+	if animated != null:
+		for child in animated.get_children():
+			var id := String(child.name)
+			if id.begins_with("Piston"):
+				_pistons.append(child)
+				_piston_rest.append((child as Node3D).position.y)
+			elif id.begins_with("Agitator"):
+				_agitators.append(child)
+			elif id.begins_with("Pot"):
+				_pots.append(child)
+			elif id.begins_with("Flywheel"):
+				_flywheel = child
+			elif id.begins_with("Rig"):
+				_rig = child
+	_disable_shadowless_meshes(SHADOWLESS)
 
 
 func _process(delta: float) -> void:
@@ -58,7 +59,7 @@ func _process(delta: float) -> void:
 
 
 ## A wave is dropping: the machines race and steam bursts from the pipes over the north wall.
-func rattle_chutes() -> void:
+func on_wave_started() -> void:
 	_rush = 1.0
 	for gate: Dictionary in _gates.values():
 		var at := (gate["node"] as Node3D).global_position + Vector3(0.0, 4.3, 0.9)

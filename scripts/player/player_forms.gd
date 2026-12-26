@@ -1,7 +1,6 @@
 class_name PlayerForms
 extends RefCounted
-## Registry of playable forms, who picked which, and swapping one body for another.
-## Levels keep a Tank instance as the placeholder; the chosen form replaces it on load.
+## Registry of playable forms, who picked which, spawning at markers, and swapping one body for another.
 
 const TANK := &"tank_strong"
 const STALKER := &"stalker_mid"
@@ -91,23 +90,93 @@ static func get_scene(form_id: StringName) -> PackedScene:
 	return load(INFO[form_id]["scene"]) as PackedScene
 
 
-## Only the Tank acts as a placeholder: a form that was placed on purpose is left alone.
-static func replace_placeholder(player: PlayerTank) -> void:
-	if player.stats == null or player.stats.form_id != TANK or get_selected(player.player_index) == TANK:
-		return
-	_replace_later.call_deferred(player)
+## Spawns the selected (or overridden) PlayerBase subclass at `marker` without a placeholder swap.
+static func spawn_at_marker(
+	marker: Marker3D,
+	host: Node = null,
+	form_override: StringName = &"",
+	p_player_index: int = 0,
+	p_start_with_rebirth: bool = false
+) -> PlayerBase:
+	if marker == null:
+		return null
+	var psm := marker as PlayerSpawnMarker
+	if psm != null and psm.spawned_player != null and is_instance_valid(psm.spawned_player):
+		return psm.spawned_player
+
+	var resolved_index := p_player_index if p_player_index != 0 else (psm.player_index if psm != null else 0)
+	var resolved_rebirth := p_start_with_rebirth or (psm.start_with_rebirth if psm != null else false)
+	var resolved_form := form_override
+	if resolved_form == &"" and psm != null:
+		resolved_form = psm.override_form_id
+	if resolved_form == &"":
+		resolved_form = get_selected(resolved_index)
+
+	var target_host := host if host != null else marker.get_parent()
+	if target_host == null:
+		return null
+
+	var scene := get_scene(resolved_form)
+	if scene == null:
+		return null
+	var fresh := scene.instantiate() as PlayerBase
+	if fresh == null:
+		return null
+
+	fresh.name = &"Player" if resolved_index == 0 else StringName("PlayerP%d" % (resolved_index + 1))
+	fresh.player_index = resolved_index
+	fresh.start_with_rebirth = resolved_rebirth
+	fresh.transform = marker.transform
+
+	target_host.add_child(fresh)
+	if target_host == marker.get_parent():
+		target_host.move_child(fresh, marker.get_index() + 1)
+	elif marker.is_inside_tree() and fresh.is_inside_tree():
+		fresh.global_transform = marker.global_transform
+
+	if psm != null:
+		psm.spawned_player = fresh
+
+	var tree := fresh.get_tree()
+	if tree != null:
+		for camera in tree.get_nodes_in_group(&"main_camera"):
+			if camera is IsometricFollowCamera and (camera as IsometricFollowCamera)._target == marker:
+				(camera as IsometricFollowCamera).set_target(fresh)
+
+	return fresh
 
 
-static func _replace_later(player: PlayerTank) -> void:
-	if is_instance_valid(player) and player.is_inside_tree():
-		swap(player, get_selected(player.player_index))
+## Resolves an existing PlayerBase or spawns one from a PlayerSpawnMarker / Marker3D in `context`.
+static func resolve_spawn(context: Node, player_path: NodePath = NodePath()) -> PlayerBase:
+	if context == null:
+		return null
+	if not player_path.is_empty():
+		var target := context.get_node_or_null(player_path)
+		if target is PlayerBase:
+			return target as PlayerBase
+		if target is PlayerSpawnMarker:
+			var m := target as PlayerSpawnMarker
+			return spawn_at_marker(m, m.get_parent(), m.override_form_id, m.player_index, m.start_with_rebirth)
+		if target is Marker3D:
+			return spawn_at_marker(target as Marker3D, target.get_parent())
+
+	var default_spawn := context.get_node_or_null(^"PlayerSpawn")
+	if default_spawn is PlayerSpawnMarker:
+		var m := default_spawn as PlayerSpawnMarker
+		return spawn_at_marker(m, m.get_parent(), m.override_form_id, m.player_index, m.start_with_rebirth)
+	if default_spawn is Marker3D:
+		return spawn_at_marker(default_spawn as Marker3D, default_spawn.get_parent())
+
+	if context.get_tree() != null:
+		return context.get_tree().get_first_node_in_group(&"player") as PlayerBase
+	return null
 
 
 ## Puts `form_id` where `old` stands, under the same name, and rebinds everything that watched it.
-static func swap(old: PlayerTank, form_id: StringName) -> PlayerTank:
-	if old.stats.form_id == form_id:
+static func swap(old: PlayerBase, form_id: StringName) -> PlayerBase:
+	if old == null or (old.stats != null and old.stats.form_id == form_id):
 		return old
-	var fresh := get_scene(form_id).instantiate() as PlayerTank
+	var fresh := get_scene(form_id).instantiate() as PlayerBase
 	var parent := old.get_parent()
 	var index := old.get_index()
 	var ratio := old.health.current_health / maxf(old.health.max_health, 1.0)
@@ -123,12 +192,19 @@ static func swap(old: PlayerTank, form_id: StringName) -> PlayerTank:
 	fresh.hurtbox.invulnerable = fresh.hurtbox.invulnerable or (old.hurtbox.invulnerable and old.state_machine.get_current_state_name() == &"Idle_Combat")
 
 	var tree := fresh.get_tree()
-	for camera in tree.get_nodes_in_group(&"main_camera"):
-		if camera is IsometricFollowCamera and (camera as IsometricFollowCamera)._target == old:
-			(camera as IsometricFollowCamera).set_target(fresh)
-	for enemy in tree.get_nodes_in_group(&"enemies"):
-		if enemy is EnemyBase and (enemy as EnemyBase).sensor != null and (enemy as EnemyBase).sensor.target == old:
-			(enemy as EnemyBase).sensor.set_target(fresh, true)
+	if tree != null:
+		for marker in tree.get_nodes_in_group(&"player_spawn_markers"):
+			if marker is PlayerSpawnMarker and (marker as PlayerSpawnMarker).spawned_player == old:
+				(marker as PlayerSpawnMarker).spawned_player = fresh
+		for camera in tree.get_nodes_in_group(&"main_camera"):
+			if camera is IsometricFollowCamera and (camera as IsometricFollowCamera)._target == old:
+				(camera as IsometricFollowCamera).set_target(fresh)
+		for enemy in tree.get_nodes_in_group(&"enemies"):
+			if enemy is EnemyBase and (enemy as EnemyBase).sensor != null and (enemy as EnemyBase).sensor.target == old:
+				(enemy as EnemyBase).sensor.set_target(fresh, true)
+	for sibling in parent.get_children():
+		if sibling is PlayerSpawnMarker and (sibling as PlayerSpawnMarker).spawned_player == old:
+			(sibling as PlayerSpawnMarker).spawned_player = fresh
 	# Room and arena controllers cache the player in a `player` property.
 	var holder := parent
 	while holder != null:

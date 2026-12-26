@@ -1,8 +1,8 @@
 class_name Floor3Room
-extends Floor1Room
+extends FloorRoomBase
 ## Life of a Floor 3 room (visuals only): gimballed orrery, sun-sails over the domes below, lily
 ## chandeliers that chime and sway when a wave drops, drifting lotuses and falling petals.
-## Doors work as on Floor 1.
+## Doors work via FloorRoomBase.
 
 const COLOR_POLLEN := Color(1.0, 0.88, 0.58, 0.55)
 const COLOR_PETAL := Color("#F4E8E0")
@@ -20,21 +20,20 @@ var _turn: float = 0.0
 func _ready() -> void:
 	gate_puff_color = COLOR_POLLEN
 	super()
-	for child in get_node(^"Animated").get_children():
-		var id := String(child.name)
-		if id.begins_with("Orrery"):
-			for ring: String in ["Ring_A", "Ring_B", "Ring_C"]:
-				_rings.append(child.find_child(ring, true, false))
-		elif id.begins_with("Sail"):
-			_sails.append(child)
-		elif id.begins_with("Chandelier"):
-			_chandeliers.append(child)
-		elif id.begins_with("Lotus"):
-			_lotuses.append(child)
-	for node in get_node(^"Shell").find_children("*", "MeshInstance3D", true, false):
-		for key in SHADOWLESS:
-			if String(node.name).begins_with(key):
-				(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var animated := get_node_or_null(^"Animated")
+	if animated != null:
+		for child in animated.get_children():
+			var id := String(child.name)
+			if id.begins_with("Orrery"):
+				for ring: String in ["Ring_A", "Ring_B", "Ring_C"]:
+					_rings.append(child.find_child(ring, true, false))
+			elif id.begins_with("Sail"):
+				_sails.append(child)
+			elif id.begins_with("Chandelier"):
+				_chandeliers.append(child)
+			elif id.begins_with("Lotus"):
+				_lotuses.append(child)
+	_disable_shadowless_meshes(SHADOWLESS)
 	_add_petals()
 
 
@@ -59,7 +58,7 @@ func _process(delta: float) -> void:
 
 
 ## A wave is dropping: the lamps swing, the orrery races and petals shake loose over the doors.
-func rattle_chutes() -> void:
+func on_wave_started() -> void:
 	_rush = 1.0
 	for gate: Dictionary in _gates.values():
 		var at := (gate["node"] as Node3D).global_position + Vector3(0.0, 4.6, 0.9)

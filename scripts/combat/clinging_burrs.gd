@@ -19,7 +19,7 @@ static var _hints_shown: int = 0
 static func reset_hints() -> void:
 	_hints_shown = 0
 
-var player: PlayerTank
+var player: PlayerBase
 var _mesh: Mesh
 var _data: ChollaBurrData
 var _times: Array[float] = []
@@ -28,7 +28,7 @@ var _tick := 0.0
 var _source: Node = null
 
 
-static func stick(p_player: PlayerTank, mesh: Mesh, data: ChollaBurrData, source: Node) -> ClingingBurrs:
+static func stick(p_player: PlayerBase, mesh: Mesh, data: ChollaBurrData, source: Node) -> ClingingBurrs:
 	var cling := p_player.get_node_or_null(^"ClingingBurrs") as ClingingBurrs
 	if cling == null or cling.is_queued_for_deletion():
 		cling = ClingingBurrs.new()

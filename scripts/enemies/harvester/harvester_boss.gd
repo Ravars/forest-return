@@ -303,7 +303,7 @@ func _get_arena_center() -> Vector3:
 func get_living_players() -> Array[Node3D]:
 	var players: Array[Node3D] = []
 	for node in get_tree().get_nodes_in_group(&"player"):
-		if node is Node3D and not (node is PlayerTank and (node as PlayerTank).health.is_dead):
+		if node is Node3D and not (node is PlayerBase and (node as PlayerBase).health.is_dead):
 			players.append(node as Node3D)
 	return players
 
@@ -324,10 +324,10 @@ func push_players_away(force: float, radius: float) -> void:
 	for target in get_living_players():
 		var diff := target.global_position - global_position
 		diff.y = 0.0
-		if diff.length() > radius or not target is PlayerTank:
+		if diff.length() > radius or not target is PlayerBase:
 			continue
 		var push_dir := diff.normalized() if diff.length_squared() > 0.0001 else movement.get_forward()
-		(target as PlayerTank).movement.apply_impulse(push_dir * force, 0.0, 14.0)
+		(target as PlayerBase).movement.apply_impulse(push_dir * force, 0.0, 14.0)
 
 
 ## Drags every player towards the furnace. Super armour resists, walls and pillars block.
@@ -338,8 +338,8 @@ func apply_vacuum_pull(delta: float) -> void:
 		to_boss.y = 0.0
 		if to_boss.length_squared() < 0.04 or not target is CharacterBody3D:
 			continue
-		if target is PlayerTank:
-			var st := (target as PlayerTank).state_machine.current_state
+		if target is PlayerBase:
+			var st := (target as PlayerBase).state_machine.current_state
 			if st != null and st.has_super_armor():
 				continue
 		(target as CharacterBody3D).move_and_collide(to_boss.normalized() * strength * delta)

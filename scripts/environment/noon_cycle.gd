@@ -17,8 +17,8 @@ const HEAT_WARNING := Color(1.0, 0.72, 0.25, 0.16)
 const HEAT_FLARE := Color(1.0, 0.50, 0.12, 0.42)
 const COLOR_WATER := Color("#A8ECF0")
 const COLOR_EMBER := Color("#FFC46A")
-const SFX_WARNING := preload("res://assets/audio/enemies_f3/bio_vat/biovat_laser_charge.wav")
-const SFX_FLARE := preload("res://assets/audio/bosses/glasshouse/glasshouse_p1_beam_sweep.wav")
+const SFX_WARNING := preload("res://assets/audio/shared/noon_warning.wav")
+const SFX_FLARE := preload("res://assets/audio/shared/noon_flare.wav")
 
 ## Calm before the first Noon of a room.
 @export var start_delay: float = 8.0
@@ -126,7 +126,7 @@ func _warn() -> void:
 		# The lamp stands where its real shadows match the strips.
 		var down := Vector3(toward.x * ShadeCover.SHADE_PER_METRE, -1.0, toward.z * ShadeCover.SHADE_PER_METRE).normalized()
 		_tween.parallel().tween_property(_light, ^"global_basis", Basis.looking_at(down, Vector3.UP), 0.8)
-	_play(SFX_WARNING, -5.0, 0.7)
+	_play(SFX_WARNING, -3.5, 1.0)
 	for player in _players():
 		FloatingDamageNumber3D.spawn_text(get_parent(), player.global_position + Vector3.UP * 2.6, "NOON", COLOR_EMBER, 1.3)
 	warned.emit(toward)
@@ -138,7 +138,7 @@ func _flare() -> void:
 	_burn_timer = 0.0
 	_embers.emitting = true
 	_shift(HEAT_FLARE, LIGHT_NOON, _calm_energy * 1.7, 0.15)
-	_play(SFX_FLARE, -4.0, 0.8)
+	_play(SFX_FLARE, -3.0, 1.0)
 	flared.emit(toward)
 
 
@@ -176,10 +176,10 @@ func _scorch(body: Node3D) -> void:
 	SharedFx.burst(get_parent(), body.global_position + Vector3.UP * 0.9, SharedFx.GLOW, COLOR_EMBER, 4, 1.4, 0.5, 0.26, -2.0)
 
 
-func _players() -> Array[PlayerTank]:
-	var found: Array[PlayerTank] = []
+func _players() -> Array[PlayerBase]:
+	var found: Array[PlayerBase] = []
 	for node in get_tree().get_nodes_in_group(&"player"):
-		var player := node as PlayerTank
+		var player := node as PlayerBase
 		if player != null and not player.health.is_dead:
 			found.append(player)
 	return found

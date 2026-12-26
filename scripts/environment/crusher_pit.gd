@@ -42,8 +42,8 @@ func _physics_process(delta: float) -> void:
 		if enemy != null and enemy.is_physics_processing() and not enemy.health.is_dead:
 			_check_enemy(enemy, delta)
 	for node in get_tree().get_nodes_in_group(&"player"):
-		if node is PlayerTank:
-			_check_player(node as PlayerTank, delta)
+		if node is PlayerBase:
+			_check_player(node as PlayerBase, delta)
 
 
 func _check_enemy(enemy: EnemyBase, delta: float) -> void:
@@ -101,7 +101,7 @@ func _crush(enemy: EnemyBase) -> void:
 	enemy_crushed.emit(enemy)
 
 
-func _check_player(player: PlayerTank, delta: float) -> void:
+func _check_player(player: PlayerBase, delta: float) -> void:
 	var grace: float = maxf(float(_player_grace.get(player, 0.0)) - delta, 0.0)
 	_player_grace[player] = grace
 	var local := to_local(player.global_position)

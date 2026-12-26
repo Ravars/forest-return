@@ -161,7 +161,7 @@ func set_damage_override(multiplier: float) -> void:
 func get_living_players() -> Array[Node3D]:
 	var players: Array[Node3D] = []
 	for node in get_tree().get_nodes_in_group(&"player"):
-		if node is Node3D and not (node is PlayerTank and (node as PlayerTank).health.is_dead):
+		if node is Node3D and not (node is PlayerBase and (node as PlayerBase).health.is_dead):
 			players.append(node as Node3D)
 	return players
 

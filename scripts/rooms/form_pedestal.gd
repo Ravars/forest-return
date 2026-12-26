@@ -3,7 +3,7 @@ extends Area3D
 ## Root ring in the hub where a player can be reborn as another form: stand in it until the ring closes.
 ## Works the same on keyboard, gamepad and touch because it needs no button.
 
-signal form_taken(player: PlayerTank)
+signal form_taken(player: PlayerBase)
 
 const RING_SHADER := preload("res://assets/vfx/tank/shaders/fx_charge_ring.gdshader")
 const MODELS := {
@@ -16,7 +16,7 @@ const MODELS := {
 @export_range(0.2, 3.0, 0.1) var hold_time: float = 0.9
 @export var radius: float = 1.0
 
-var _visitor: PlayerTank = null
+var _visitor: PlayerBase = null
 var _progress: float = 0.0
 var _ring_material: ShaderMaterial = null
 
@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 		_give_form(_visitor)
 
 
-func _give_form(player: PlayerTank) -> void:
+func _give_form(player: PlayerBase) -> void:
 	_visitor = null
 	_progress = 0.0
 	PlayerForms.select(player.player_index, form_id)
@@ -58,7 +58,7 @@ func _give_form(player: PlayerTank) -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	var player := body as PlayerTank
+	var player := body as PlayerBase
 	if player != null and player.stats.form_id != form_id:
 		_visitor = player
 

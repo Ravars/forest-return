@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/rooms/sovereign_glasshouse_arena_controller.gd" id="1_manager"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sovereign_glasshouse/sovereign_glasshouse_boss.tscn" id="2_boss"]
-[ext_resource type="PackedScene" path="res://scenes/player/tank/player_tank.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/player/player_spawn_marker.gd" id="3_spawn"]
 [ext_resource type="Script" path="res://scripts/camera/isometric_follow_camera.gd" id="4_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
 [ext_resource type="Script" path="res://scripts/audio/room_audio_director.gd" id="6_audio"]
@@ -43,23 +43,24 @@ fog_height_density = 0.11
 script = ExtResource("1_manager")
 boss_scene = ExtResource("2_boss")
 boss_room_path = NodePath("F3RoomBossRotunda")
-player_path = NodePath("PlayerTank")
+player_path = NodePath("PlayerSpawn")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_glasshouse")
 
 [node name="F3RoomBossRotunda" parent="." instance=ExtResource("9_room")]
 
-[node name="PlayerTank" parent="." instance=ExtResource("3_player")]
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+script = ExtResource("3_spawn")
 
 [node name="IsometricCamera" type="Camera3D" parent="."]
 fov = 44.0
 script = ExtResource("4_cam")
-target_path = NodePath("../PlayerTank")
+target_path = NodePath("../PlayerSpawn")
 offset = Vector3(0, 16.5, 15.0)
 
 [node name="GameUI" parent="." instance=ExtResource("5_ui")]
-player_path = NodePath("../PlayerTank")
+player_path = NodePath("../PlayerSpawn")
 boss_arena_path = NodePath("..")
 default_room_code = "FL-03 · BOSS"
 

@@ -21,7 +21,7 @@ const ROSE_BIND_BASE := 0.5
 const SCAN_INTERVAL := 0.1
 const SLUDGE: MulchSpitterAttackData = preload("res://resources/powers/slick_step_puddle.tres")
 
-var player: PlayerTank
+var player: PlayerBase
 var _watched: Dictionary = {} # EnemyBase instance id -> true
 var _launched: Dictionary = {} # EnemyBase instance id -> seconds left to reach a wall
 var _scan: float = 0.0
@@ -32,7 +32,7 @@ var _clock: float = 0.0
 var _charms_revision: int = -1
 
 
-static func of(p: PlayerTank) -> PlayerPowers:
+static func of(p: PlayerBase) -> PlayerPowers:
 	return p.get_node_or_null(NODE_NAME) as PlayerPowers
 
 
@@ -41,7 +41,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	player = get_parent() as PlayerTank
+	player = get_parent() as PlayerBase
 	player.attack_landed.connect(_on_attack_landed)
 	player.combat_vfx_event.connect(_on_player_event)
 	player.perfect_dodge_performed.connect(_on_perfect_dodge)
@@ -76,7 +76,7 @@ func _physics_process(delta: float) -> void:
 		_update_weakness(enemy)
 
 
-## Whetstones work through PlayerTank.damage_bonus(), Phoenix Seeds through its death.
+## Whetstones work through PlayerBase.damage_bonus(), Phoenix Seeds through its death.
 func _wear_charms() -> void:
 	player.movement.speed_bonus = RunPowers.charm_bonus(player.player_index, RunCharms.OILED_ROOTS)
 	player.health.set_damage_modifier(self, &"charm", 1.0 - RunPowers.charm_bonus(player.player_index, RunCharms.TAR_BARK))
@@ -176,7 +176,7 @@ func _on_enemy_killed(hit: HitData, enemy: EnemyBase) -> void:
 	_watched.erase(enemy.get_instance_id())
 	if not is_instance_valid(player) or not player.is_inside_tree() or player.health.is_dead:
 		return
-	if hit != null and hit.source is PlayerTank and hit.source != player:
+	if hit != null and hit.source is PlayerBase and hit.source != player:
 		return
 	if level(&"sap_harvest") > 0:
 		_heal(value(&"sap_harvest"))

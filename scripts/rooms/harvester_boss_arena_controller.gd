@@ -1,7 +1,7 @@
 class_name HarvesterBossArenaController
 extends BossArenaController
 ## Orchestrates the Floor 1 Boss Fight inside `room_boss_harvester.tscn`.
-## Wires PlayerTank at EntryPoint, HarvesterBoss at BossSpawn, Phase 2 HeatedGrateHazards,
+## Wires player at EntryPoint, HarvesterBoss at BossSpawn, Phase 2 HeatedGrateHazards,
 ## and opens the Floor 2 Elevator gate once the Harvester's Plant Liberation completes.
 
 signal phase2_hazards_activated
@@ -9,12 +9,12 @@ signal elevator_exit_entered
 
 @export var boss_scene: PackedScene
 @export var boss_room_path: NodePath = ^"RoomBoss_Harvester"
-@export var player_path: NodePath = ^"PlayerTank"
+@export var player_path: NodePath = ^"PlayerSpawn"
 @export var next_floor_scene_path: String = "res://scenes/rooms/floor2_run.tscn"
 @export var auto_change_scene_on_elevator: bool = true
 
 var boss_room: Node3D = null
-var player: Node3D = null
+var player: PlayerBase = null
 var boss: HarvesterBoss = null
 var heated_grates: Array[HeatedGrateHazard] = []
 var elevator_exit_door: RoomExitDoor = null
@@ -23,9 +23,7 @@ var elevator_unlocked: bool = false
 
 func _ready() -> void:
 	boss_room = get_node_or_null(boss_room_path) as Node3D
-	player = get_node_or_null(player_path) as Node3D
-	if player == null:
-		player = get_tree().get_first_node_in_group(&"player") as Node3D
+	player = _resolve_or_spawn_player(player_path)
 
 	call_deferred(&"_initialize_boss_fight")
 
@@ -36,11 +34,11 @@ func _initialize_boss_fight() -> void:
 		return
 
 	# Place player(s) at BossMarkers/EntryPoint facing the boss.
-	if player is PlayerTank:
-		CoopPlayerSpawner.ensure_coop_players(self, player as PlayerTank)
+	if player is PlayerBase:
+		CoopPlayerSpawner.ensure_coop_players(self, player)
 	var entry := boss_room.get_node_or_null(^"BossMarkers/EntryPoint") as Marker3D
 	if player != null and entry != null:
-		if player is PlayerTank:
+		if player is PlayerBase:
 			CoopPlayerSpawner.place_players_at(self, entry.global_position, Vector3.FORWARD)
 		else:
 			player.global_position = entry.global_position

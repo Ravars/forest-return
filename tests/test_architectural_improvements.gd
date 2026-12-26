@@ -11,6 +11,10 @@ extends SceneTree
 
 const TANK_SCENE := preload("res://scenes/player/tank/player_tank.tscn")
 const ROSE_SCENE := preload("res://scenes/player/rose/player_rose.tscn")
+const SPROUT_SCENE := preload("res://scenes/player/sprout/player_sprout.tscn")
+const STALKER_SCENE := preload("res://scenes/player/stalker/player_stalker.tscn")
+const BASE_LEVEL_PATH := "res://scenes/rooms/base_level.tscn"
+const FLOOR1_RUN_PATH := "res://scenes/rooms/floor1_run.tscn"
 
 var _failed: bool = false
 var _root_arena: Node3D = null
@@ -66,6 +70,10 @@ func _run_tests() -> void:
 	_test_pack_pacing_reset()
 	_test_boss_arena_polymorphism()
 	_test_phase2_contracts()
+	await _test_player_base_hierarchy()
+	await _test_player_spawn_marker_direct_spawning()
+	await _test_floor_room_base_hierarchy()
+	_test_legacy_arenas_removed()
 
 	_root_arena.queue_free()
 	await _step(2)
@@ -214,3 +222,176 @@ func _test_phase2_contracts() -> void:
 	wav.data = PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0])
 	AudioUtil.ensure_wav_loop(wav)
 	_assert(wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and wav.loop_end > 0, "AudioUtil.ensure_wav_loop configures LOOP_FORWARD with non-zero loop_end")
+
+
+func _test_player_base_hierarchy() -> void:
+	var tank := TANK_SCENE.instantiate()
+	var sprout := SPROUT_SCENE.instantiate()
+	var rose := ROSE_SCENE.instantiate()
+	var stalker := STALKER_SCENE.instantiate()
+	for body: Node in [tank, sprout, rose, stalker]:
+		_root_arena.add_child(body)
+	await _step(2)
+
+	_assert(tank is PlayerBase and tank is PlayerTank, "PlayerTank inherits PlayerBase")
+	_assert(sprout is PlayerBase and not (sprout is PlayerTank), "PlayerSprout inherits PlayerBase and does not inherit PlayerTank")
+	_assert(rose is PlayerBase and not (rose is PlayerTank), "PlayerRose inherits PlayerBase and does not inherit PlayerTank")
+	_assert(stalker is PlayerBase and not (stalker is PlayerTank), "PlayerStalker inherits PlayerBase and does not inherit PlayerTank")
+	_assert((sprout as PlayerSprout)._shockwave_hitbox == null, "PlayerSprout does not allocate ShockwaveHitbox3D (_shockwave_hitbox == null)")
+	_assert((tank as PlayerTank)._shockwave_hitbox != null and (rose as PlayerRose)._shockwave_hitbox != null and (stalker as PlayerStalker)._shockwave_hitbox != null, "Tank, Rose, and Stalker allocate ShockwaveHitbox3D")
+
+	for body: Node in [tank, sprout, rose, stalker]:
+		body.queue_free()
+	await _step(2)
+
+
+func _test_player_spawn_marker_direct_spawning() -> void:
+	var prev_locks := PlayerForms.story_locks
+	var prev_arriving := IntroState.arriving
+	var prev_p0 := PlayerForms.get_selected(0)
+	var prev_p1 := PlayerForms.get_selected(1)
+	var csm := root.get_node_or_null("CoopSessionManager")
+	if csm != null and csm.has_method(&"reset_to_solo"):
+		csm.call(&"reset_to_solo")
+	PlayerForms.story_locks = false
+	IntroState.arriving = IntroState.Arrival.NONE
+
+	var cases := [
+		[FLOOR1_RUN_PATH, PlayerForms.ROSE, PlayerRose],
+		[FLOOR1_RUN_PATH, PlayerForms.STALKER, PlayerStalker],
+		[BASE_LEVEL_PATH, PlayerForms.ROSE, PlayerRose],
+		[BASE_LEVEL_PATH, PlayerForms.STALKER, PlayerStalker],
+	]
+	for entry: Array in cases:
+		var scene_path: String = entry[0]
+		var form_id: StringName = entry[1]
+		var expected_class: Variant = entry[2]
+		PlayerForms.select(0, form_id)
+		var scene := (load(scene_path) as PackedScene).instantiate()
+		root.add_child(scene)
+		await process_frame
+		await physics_frame
+
+		var marker := scene.get_node_or_null(^"PlayerSpawn") as PlayerSpawnMarker
+		var legacy_tank_node := scene.get_node_or_null(^"PlayerTank")
+		var ui := scene.get_node_or_null(^"GameUI") as GameUIController
+		var cam := scene.get_node_or_null(^"IsometricCamera") as IsometricFollowCamera
+		var p1 := marker.spawned_player if marker != null else null
+		_assert(marker != null and legacy_tank_node == null, "%s (%s) uses PlayerSpawnMarker with no PlayerTank placeholder" % [scene_path.get_file(), form_id])
+		_assert(p1 != null and is_instance_of(p1, expected_class) and not (p1 is PlayerTank), "%s spawns %s directly on frame 1" % [scene_path.get_file(), form_id])
+		_assert(ui != null and ui._player == p1 and ui.hud._bound_player == p1, "%s binds spawned %s to GameUIController.hud" % [scene_path.get_file(), form_id])
+		_assert(cam != null and cam._target == p1, "%s binds spawned %s to IsometricFollowCamera" % [scene_path.get_file(), form_id])
+
+		scene.queue_free()
+		await _step(2)
+
+	# 2P co-op with mixed non-Tank forms
+	if csm != null and csm.has_method(&"assign_slot"):
+		csm.call(&"assign_slot", 1, csm.DeviceType.JOYPAD, 0, "Sim Joypad 0")
+		PlayerForms.select(0, PlayerForms.ROSE)
+		PlayerForms.select(1, PlayerForms.STALKER)
+		var coop_run := (load(FLOOR1_RUN_PATH) as PackedScene).instantiate()
+		root.add_child(coop_run)
+		await process_frame
+		await physics_frame
+		var players := CoopPlayerSpawner.get_all_players(coop_run)
+		var coop_ui := coop_run.get_node_or_null(^"GameUI") as GameUIController
+		var coop_cam := coop_run.get_node_or_null(^"IsometricCamera") as IsometricFollowCamera
+		_assert(players.size() == 2 and players[0] is PlayerRose and players[1] is PlayerStalker, "2P co-op spawns mixed Rose (P1) and Stalker (P2) via PlayerSpawnMarker + CoopPlayerSpawner")
+		_assert(coop_ui != null and coop_ui._player == players[0] and coop_ui._player2 == players[1] and coop_ui.hud._bound_player == players[0] and coop_ui.hud._bound_player2 == players[1], "2P co-op binds both players to GameUIController.hud")
+		_assert(coop_cam != null and coop_cam._target == players[0], "2P co-op binds P1 to IsometricFollowCamera")
+		coop_run.queue_free()
+		await _step(2)
+		csm.call(&"reset_to_solo")
+
+	# IntroArrival LESSON & RESCUED spawn PlayerSprout directly via PlayerSpawnMarker override and grow into PlayerStalker
+	for arrival_kind: IntroState.Arrival in [IntroState.Arrival.LESSON, IntroState.Arrival.RESCUED]:
+		PlayerForms.select(0, PlayerForms.ROSE)
+		IntroState.arriving = arrival_kind
+		var hub := (load(BASE_LEVEL_PATH) as PackedScene).instantiate()
+		root.add_child(hub)
+		await process_frame
+		await physics_frame
+		var spawn := hub.get_node_or_null(^"PlayerSpawn") as PlayerSpawnMarker
+		var arrival := hub.get_node_or_null(^"IntroArrival") as IntroArrival
+		var hub_ui := hub.get_node_or_null(^"GameUI") as GameUIController
+		_assert(spawn != null and spawn.override_form_id == PlayerForms.SPROUT, "IntroArrival (%d) sets PlayerSpawnMarker.override_form_id to SPROUT" % arrival_kind)
+		_assert(spawn != null and spawn.spawned_player is PlayerSprout and not (spawn.spawned_player is PlayerTank), "IntroArrival (%d) spawns PlayerSprout directly without Tank placeholder" % arrival_kind)
+		_assert(arrival != null and arrival._sprout == spawn.spawned_player and hub_ui != null and hub_ui._player == arrival._sprout, "IntroArrival (%d) binds PlayerSprout cleanly to IntroArrival and GameUI" % arrival_kind)
+		if arrival_kind == IntroState.Arrival.RESCUED and arrival != null and arrival._sprout != null:
+			var grown := PlayerForms.swap(arrival._sprout, PlayerForms.STALKER)
+			_assert(grown is PlayerStalker and not (grown is PlayerTank), "IntroArrival RESCUED grows PlayerSprout into PlayerStalker via PlayerForms.swap()")
+			_assert(spawn.spawned_player == grown and hub_ui._player == grown and hub_ui.hud._bound_player == grown, "PlayerForms.swap() updates PlayerSpawnMarker and GameUI bindings")
+		hub.queue_free()
+		await _step(2)
+
+	PlayerForms.story_locks = prev_locks
+	IntroState.arriving = prev_arriving
+	PlayerForms.select(0, prev_p0 if prev_p0 != &"" else PlayerForms.TANK)
+	PlayerForms.select(1, prev_p1 if prev_p1 != &"" else PlayerForms.TANK)
+	if csm != null and csm.has_method(&"reset_to_solo"):
+		csm.call(&"reset_to_solo")
+
+
+func _test_floor_room_base_hierarchy() -> void:
+	var room_paths := [
+		"res://scenes/rooms/floor1/room_01_square.tscn",
+		"res://scenes/rooms/floor2/room_01_lab_square.tscn",
+		"res://scenes/rooms/floor3/room_01_orangery_court.tscn",
+		"res://scenes/rooms/floor4/room_01_saguaro_court.tscn",
+	]
+	var rooms: Array[Node] = []
+	for path: String in room_paths:
+		var r := (load(path) as PackedScene).instantiate()
+		_root_arena.add_child(r)
+		rooms.append(r)
+	await _step(2)
+
+	var f1 := rooms[0]
+	var f2 := rooms[1]
+	var f3 := rooms[2]
+	var f4 := rooms[3]
+	_assert(f1 is Floor1Room and f1 is FloorRoomBase, "Floor1Room inherits FloorRoomBase")
+	_assert(f2 is Floor2Room and f2 is FloorRoomBase and not (f2 is Floor1Room), "Floor2Room inherits FloorRoomBase and not Floor1Room")
+	_assert(f3 is Floor3Room and f3 is FloorRoomBase and not (f3 is Floor1Room), "Floor3Room inherits FloorRoomBase and not Floor1Room")
+	_assert(f4 is Floor4Room and f4 is FloorRoomBase and not (f4 is Floor1Room), "Floor4Room inherits FloorRoomBase and not Floor1Room")
+
+	for r in rooms:
+		_assert(r.has_method(&"on_wave_started") and r.has_method(&"is_gate_open"), "%s exposes on_wave_started() and is_gate_open()" % r.get_script().get_global_name())
+		r.call(&"on_wave_started")
+		_assert(not bool(r.call(&"is_gate_open", &"ExitDoor_A")), "%s gates start closed" % r.get_script().get_global_name())
+
+	for r in [f2, f3, f4]:
+		var has_f1_fields: bool = (&"_fans" in r) or (&"_bales" in r) or (&"_flaps" in r) or (&"_claw" in r)
+		_assert(not has_f1_fields, "%s does not inherit Floor 1 _fans/_bales/_flaps/_claw fields" % r.get_script().get_global_name())
+
+	for r in rooms:
+		r.queue_free()
+	await _step(2)
+
+
+func _test_legacy_arenas_removed() -> void:
+	var deleted_arenas := [
+		"res://scenes/test/care_pod_test_arena.tscn",
+		"res://scenes/test/compactor_test_arena.tscn",
+		"res://scenes/test/mulch_spitter_test_arena.tscn",
+		"res://scenes/test/scrap_isopod_test_arena.tscn",
+		"res://scenes/test/weed_wacker_test_arena.tscn",
+		"res://scenes/test/combat_playground.tscn",
+	]
+	for path: String in deleted_arenas:
+		_assert(not ResourceLoader.exists(path), "Deleted legacy arena absent: %s" % path.get_file())
+
+	var kept_scenes := [
+		"res://scenes/test/enemy_test_arena.tscn",
+		"res://scenes/test/power_test_arena.tscn",
+		"res://scenes/test/audio_test_lab.tscn",
+		"res://scenes/test/enemy_test_arena_ui.tscn",
+	]
+	for path: String in kept_scenes:
+		_assert(ResourceLoader.exists(path), "Active test scene exists: %s" % path.get_file())
+		var packed := load(path) as PackedScene
+		var inst := packed.instantiate() if packed != null else null
+		_assert(inst != null, "Active test scene instantiates cleanly: %s" % path.get_file())
+		if inst != null:
+			inst.free()

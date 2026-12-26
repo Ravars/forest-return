@@ -25,7 +25,7 @@ func _run_tests() -> void:
 	_assert(dev.is_open and dev._panel.visible, "toggle() opens DevTools panel")
 
 	# Heal Player
-	var tank := run_root.player as PlayerTank
+	var tank := run_root.player as PlayerBase
 	tank.hurtbox.receive_hit(HitData.create(50.0, HitData.HitStrength.MID, 3.0, Vector3.BACK, run_root))
 	await _step_physics(1)
 	_assert(tank.health.current_health < tank.health.max_health, "Player took damage before Heal test")

@@ -6,7 +6,7 @@ const SCENE := "res://scenes/rooms/floor3_boss_fight.tscn"
 var _failures: int = 0
 var arena: SovereignGlasshouseArenaController
 var boss: SovereignGlasshouseBoss
-var player: PlayerTank
+var player: PlayerBase
 
 
 func _init() -> void:
@@ -45,7 +45,7 @@ func _open(intro: bool) -> void:
 	root.add_child(arena)
 	await _step(6)
 	boss = arena.boss
-	player = arena.player as PlayerTank
+	player = arena.player as PlayerBase
 	player.health.max_health = 9999.0
 	player.health.current_health = 9999.0
 	_hush()
@@ -246,7 +246,7 @@ func _part_ending() -> void:
 	_assert(not arena.is_exit_open, "The exit waits for the seed")
 	await _step(160)
 	var ui := arena.get_node("GameUI") as GameUIController
-	_assert(done[0] == 1 and arena.exit_door.is_unlocked and ui.hud._context_pill.action_text.contains("MOTHER TREE"), "The way home opens")
+	_assert(done[0] == 1 and arena.exit_door.is_unlocked and ui.hud._context_pill.action_text.contains("FALSE DESERT"), "The way to Floor 4 opens")
 	var left: Array[int] = [0]
 	arena.exit_entered.connect(func() -> void: left[0] += 1)
 	_put(0.0, -9.4)

@@ -109,8 +109,8 @@ func alert_nearby_allies() -> void:
 func _is_target_dead(node: Node3D) -> bool:
 	if node == null or not is_instance_valid(node):
 		return true
-	if node is PlayerTank and (node as PlayerTank).health != null:
-		return (node as PlayerTank).health.is_dead
+	if node is PlayerBase and (node as PlayerBase).health != null:
+		return (node as PlayerBase).health.is_dead
 	return false
 
 

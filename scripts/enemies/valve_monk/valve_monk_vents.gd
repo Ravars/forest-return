@@ -143,7 +143,7 @@ func _blast(i: int) -> void:
 		enemy.hurtbox.receive_hit(hit)
 	if not is_turned:
 		for node in get_tree().get_nodes_in_group(&"player"):
-			var player := node as PlayerTank
+			var player := node as PlayerBase
 			if player == null or player.health.is_dead or not _covers(at, player.global_position):
 				continue
 			var hit := _make_hit(at, player, _data.player_damage, HitData.HitStrength.MID)

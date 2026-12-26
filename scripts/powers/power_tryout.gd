@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 
 
 ## Gives the power (and whatever it depends on) and triggers it.
-func try_power(player: PlayerTank, id: StringName) -> void:
+func try_power(player: PlayerBase, id: StringName) -> void:
 	if player == null or player.health.is_dead:
 		return
 	# The last dummies must be gone before the power is given, or they could still set it off.
@@ -76,7 +76,7 @@ func try_power(player: PlayerTank, id: StringName) -> void:
 			_do(player, &"Combo_Attack", {"combo_index": 0})
 
 
-static func equip(player: PlayerTank, id: StringName) -> void:
+static func equip(player: PlayerBase, id: StringName) -> void:
 	var index := player.player_index
 	var power := PowerCatalog.find(id)
 	if RunPowers.level_of(index, id) == 0:
@@ -94,17 +94,17 @@ func clear_dummies() -> void:
 	_dummies.clear()
 
 
-func _do(player: PlayerTank, state: StringName, context: Dictionary = {}) -> void:
+func _do(player: PlayerBase, state: StringName, context: Dictionary = {}) -> void:
 	player.state_machine.transition_to(state, context, true)
 
 
 ## Room to show a heal.
-func _wound(player: PlayerTank) -> void:
+func _wound(player: PlayerBase) -> void:
 	player.health.current_health = minf(player.health.current_health, player.health.max_health - 30.0)
 	player.health.health_changed.emit(player.health.current_health, player.health.max_health)
 
 
-func _add_dummy(player: PlayerTank, dir: Vector3, distance: float, weight: float = 0.75) -> void:
+func _add_dummy(player: PlayerBase, dir: Vector3, distance: float, weight: float = 0.75) -> void:
 	var dummy := DUMMY_SCENE.instantiate() as EnemyBase
 	# They stand still and, unless a wall is part of the test, stay on screen when hit.
 	dummy.stats = dummy.stats.duplicate() as EnemyStats
@@ -120,7 +120,7 @@ func _add_dummy(player: PlayerTank, dir: Vector3, distance: float, weight: float
 
 
 ## Moves the player so that a dummy in front of them stands just before a wall.
-func _face_nearest_wall(player: PlayerTank) -> Vector3:
+func _face_nearest_wall(player: PlayerBase) -> Vector3:
 	var space := player.get_world_3d().direct_space_state
 	var from := player.global_position + Vector3.UP * 0.6
 	var best_dir := player.movement.get_forward()

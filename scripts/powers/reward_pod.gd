@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	if _done or _age < ARM_DELAY:
 		return
 	for body in get_overlapping_bodies():
-		if body is PlayerTank and not (body as PlayerTank).health.is_dead:
+		if body is PlayerBase and not (body as PlayerBase).health.is_dead:
 			claim()
 			return
 

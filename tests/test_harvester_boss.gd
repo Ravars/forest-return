@@ -32,7 +32,7 @@ func _run_tests() -> void:
 	var boss := arena.boss
 	var player := arena.player
 	_assert(boss != null, "HarvesterBoss spawned at BossSpawn")
-	_assert(player != null, "PlayerTank found and placed at EntryPoint")
+	_assert(player != null, "Player found and placed at EntryPoint")
 	_assert_eq(arena.heated_grates.size(), 4, "Wired all 4 Phase2HeatedGrates hazards")
 	_assert(not arena.heated_grates[0].enabled, "Heated grates start disabled in Phase 1")
 	_assert(not arena.elevator_unlocked, "Floor 2 elevator starts locked")

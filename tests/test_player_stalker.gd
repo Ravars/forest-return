@@ -176,10 +176,10 @@ func _test_vault() -> void:
 	await _frames(3)
 	near = _dummy(1.8)
 	await _frames(16)
-	_check(_hero.hurtbox.invulnerable and _hero.collision_mask == PlayerTank.GHOST_MASK, "Untouchable in the air")
+	_check(_hero.hurtbox.invulnerable and _hero.collision_mask == PlayerBase.GHOST_MASK, "Untouchable in the air")
 	await _frames(60)
 	_check(absf(_hero.global_position.z + 6.4) < 0.7, "Full charge vaults about 6.4 m, over the enemy (z %.2f)" % _hero.global_position.z)
-	_check(not _hero.hurtbox.invulnerable and _hero.collision_mask == PlayerTank.BODY_MASK, "Hurtbox and collision restored")
+	_check(not _hero.hurtbox.invulnerable and _hero.collision_mask == PlayerBase.BODY_MASK, "Hurtbox and collision restored")
 
 	# Joints are spent: more damage, and bamboo with all three.
 	await _reset()
@@ -197,7 +197,7 @@ func _test_vault() -> void:
 	await _frames(14)
 	_hero.state_machine.transition_to(&"Idle_Combat", {}, true)
 	await _frames(45)
-	_check(not _hero.hurtbox.invulnerable and _hero.collision_mask == PlayerTank.BODY_MASK, "Leaving mid-air restores everything")
+	_check(not _hero.hurtbox.invulnerable and _hero.collision_mask == PlayerBase.BODY_MASK, "Leaving mid-air restores everything")
 
 	# Real button: hold and release.
 	await _reset()
@@ -253,7 +253,7 @@ func _test_survival() -> void:
 	_check(dead[0] and _hero.health.is_dead, "The Stalker can die")
 	_hero.revive_at(Vector3(2, 0.05, 2), 0.5)
 	await _frames(120)
-	_check(not _hero.health.is_dead and _hero.joints == 0 and _hero.collision_mask == PlayerTank.BODY_MASK and _hero.state_machine.get_current_state_name() == &"Idle_Combat", "Revives ready to fight")
+	_check(not _hero.health.is_dead and _hero.joints == 0 and _hero.collision_mask == PlayerBase.BODY_MASK and _hero.state_machine.get_current_state_name() == &"Idle_Combat", "Revives ready to fight")
 
 
 func _test_bosses() -> void:
@@ -281,7 +281,7 @@ func _test_hub() -> void:
 	root.add_child(room)
 	await _frames(10)
 	var forms := {}
-	for p: PlayerTank in get_nodes_in_group(&"player"):
+	for p: PlayerBase in get_nodes_in_group(&"player"):
 		forms[p.player_index] = p.stats.form_id
 	_check(forms.get(0) == PlayerForms.STALKER and forms.get(1) == PlayerForms.ROSE, "Co-op mixes forms %s" % [forms])
 	_check(room.find_children("*Stalker*", "FormPedestal", true, false).size() == 1, "The Stalker has a pedestal")

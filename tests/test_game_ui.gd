@@ -26,7 +26,7 @@ func _run_tests() -> void:
 	_assert(not ui.death_screen.visible, "Death screen hidden while alive")
 
 	# Player HP live binding
-	var tank := run_root.player as PlayerTank
+	var tank := run_root.player as PlayerBase
 	_assert(is_equal_approx(ui.hud._hp_gauge.current_value, tank.health.max_health), "Player HP gauge initialized to max_health")
 	tank.hurtbox.receive_hit(HitData.create(35.0, HitData.HitStrength.MID, 4.0, Vector3.BACK, run_root))
 	await _step_physics(1)
