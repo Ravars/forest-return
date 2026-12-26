@@ -67,6 +67,9 @@ func _ready() -> void:
 	_paint()
 	_plant_grass()
 	_ui.hud.show_home_money.call_deferred()
+	var perf := get_tree().root.get_node_or_null("PerformanceDirector")
+	if perf != null and perf.has_method(&"preload_scene"):
+		perf.call_deferred(&"preload_scene", "res://scenes/rooms/floor1_run.tscn")
 	if older:
 		# The beds were built before this node, at last visit's age: let the player see them grow.
 		await _pause(1.2)

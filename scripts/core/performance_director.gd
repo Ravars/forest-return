@@ -78,6 +78,16 @@ func set_perf_monitor_mode(mode_val: int) -> void:
 		_perf_monitor.set_mode(mode_val)
 
 
+## Starts loading a scene on a background thread so a subsequent change_scene() is near-instant.
+func preload_scene(scene_path: String) -> void:
+	if scene_path.is_empty() or DisplayServer.get_name() == "headless" or not ResourceLoader.exists(scene_path):
+		return
+	var status := ResourceLoader.load_threaded_get_status(scene_path)
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS or status == ResourceLoader.THREAD_LOAD_LOADED:
+		return
+	ResourceLoader.load_threaded_request(scene_path, "PackedScene")
+
+
 ## Loads target scene asynchronously using ResourceLoader.load_threaded_request
 ## with a loading screen (falls back to immediate change in headless mode).
 func change_scene(scene_path: String) -> void:
@@ -90,6 +100,15 @@ func change_scene(scene_path: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		get_tree().change_scene_to_file(scene_path)
 		return
+
+	# Fast path: if already preloaded in the background, switch immediately.
+	if ResourceLoader.load_threaded_get_status(scene_path) == ResourceLoader.THREAD_LOAD_LOADED:
+		var ready_packed := ResourceLoader.load_threaded_get(scene_path) as PackedScene
+		if ready_packed != null:
+			scene_load_started.emit(scene_path)
+			get_tree().change_scene_to_packed(ready_packed)
+			scene_load_finished.emit(scene_path)
+			return
 
 	var err := ResourceLoader.load_threaded_request(scene_path, "PackedScene")
 	if err != OK:

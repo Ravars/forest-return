@@ -2,12 +2,6 @@
 
 [ext_resource type="Script" uid="uid://c4s3m85k27tb6" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_4ru12"]
 [ext_resource type="Script" uid="uid://q6tlkf2fad51" path="res://scripts/rooms/floor_room_pool.gd" id="1_pool"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_01_lab_square.tscn" id="2_r1"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_02_grow_hall.tscn" id="3_r2"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_03_l_conduit.tscn" id="4_r3"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_04_cross_atrium.tscn" id="5_r4"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_05_t_incubator.tscn" id="6_r5"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor2/room_06_pressure_hall.tscn" id="21_r6"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="7_pruner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="8_siphon"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/bark_golem/bark_golem.tscn" id="9_golem"]
@@ -27,16 +21,13 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/mirror_lily/mirror_lily.tscn" id="24_n19"]
 [ext_resource type="Resource" path="res://resources/rooms/encounters/f2_encounter_trick_shot.tres" id="25_enc7"]
 
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_01_cozy_camp.tscn" id="26_rh1"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_02_supply_alley.tscn" id="27_rh2"]
-
 [resource]
 script = ExtResource("1_pool")
 floor_code = "FL-02"
 floor_name = "HYDROPONICS LABS"
 boss_scene_path = "res://scenes/rooms/floor2_boss_fight.tscn"
-room_scenes = Array[PackedScene]([ExtResource("2_r1"), ExtResource("3_r2"), ExtResource("4_r3"), ExtResource("5_r4"), ExtResource("6_r5"), ExtResource("21_r6")])
-hideout_room_scenes = Array[PackedScene]([ExtResource("26_rh1"), ExtResource("27_rh2")])
+room_scene_paths = Array[String](["res://scenes/rooms/floor2/room_01_lab_square.tscn", "res://scenes/rooms/floor2/room_02_grow_hall.tscn", "res://scenes/rooms/floor2/room_03_l_conduit.tscn", "res://scenes/rooms/floor2/room_04_cross_atrium.tscn", "res://scenes/rooms/floor2/room_05_t_incubator.tscn", "res://scenes/rooms/floor2/room_06_pressure_hall.tscn"])
+hideout_room_scene_paths = Array[String](["res://scenes/rooms/floor1/room_hideout_01_cozy_camp.tscn", "res://scenes/rooms/floor1/room_hideout_02_supply_alley.tscn"])
 hideout_door_chance = 0.4
 encounter_pool = Array[ExtResource("1_4ru12")]([ExtResource("14_enc1"), ExtResource("15_enc2"), ExtResource("16_enc3"), ExtResource("19_enc4"), ExtResource("20_enc5"), ExtResource("23_enc6"), ExtResource("25_enc7")])
 enemy_pool = Array[PackedScene]([ExtResource("7_pruner"), ExtResource("8_siphon"), ExtResource("9_golem"), ExtResource("10_hauler"), ExtResource("11_mortar"), ExtResource("12_hopper"), ExtResource("13_skimmer"), ExtResource("17_n10"), ExtResource("18_n11"), ExtResource("22_n17"), ExtResource("24_n19")])

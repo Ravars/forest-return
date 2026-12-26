@@ -1,12 +1,6 @@
 [gd_resource type="Resource" script_class="FloorRoomPool" format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/floor_room_pool.gd" id="pool"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor3/room_01_orangery_court.tscn" id="r0"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor3/room_02_lotus_gallery.tscn" id="r1"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor3/room_03_prism_walk.tscn" id="r2"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor3/room_04_sun_cross.tscn" id="r3"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor3/room_05_flytrap_vivarium.tscn" id="r4"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor3/room_06_heart_nave.tscn" id="r5"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pollen_gyro/pollen_gyro.tscn" id="e0"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mirror_lily/mirror_lily.tscn" id="e1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/thorn_rifleman/thorn_rifleman.tscn" id="e2"]
@@ -22,8 +16,6 @@
 [ext_resource type="Resource" path="res://resources/rooms/encounters/f3_encounter_pollen_season.tres" id="n3"]
 [ext_resource type="Resource" path="res://resources/rooms/encounters/f3_encounter_hall_of_mirrors.tres" id="n4"]
 [ext_resource type="Resource" path="res://resources/rooms/encounters/f3_encounter_locked_greenhouse.tres" id="n5"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_01_cozy_camp.tscn" id="h1"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_02_supply_alley.tscn" id="h2"]
 [ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="enc"]
 
 [resource]
@@ -33,9 +25,9 @@ floor_name = "SOVEREIGN CONSERVATORY"
 rooms_before_boss = 5
 boss_scene_path = "res://scenes/rooms/floor3_boss_fight.tscn"
 final_exit_prompt = "ENTER THE GRAND ROTUNDA"
-room_scenes = Array[PackedScene]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5")])
+room_scene_paths = Array[String](["res://scenes/rooms/floor3/room_01_orangery_court.tscn", "res://scenes/rooms/floor3/room_02_lotus_gallery.tscn", "res://scenes/rooms/floor3/room_03_prism_walk.tscn", "res://scenes/rooms/floor3/room_04_sun_cross.tscn", "res://scenes/rooms/floor3/room_05_flytrap_vivarium.tscn", "res://scenes/rooms/floor3/room_06_heart_nave.tscn"])
 enemy_pool = Array[PackedScene]([ExtResource("e0"), ExtResource("e1"), ExtResource("e2"), ExtResource("e3"), ExtResource("e4"), ExtResource("e5"), ExtResource("e6"), ExtResource("e7"), ExtResource("e8")])
 max_enemies_per_room = 5
-hideout_room_scenes = Array[PackedScene]([ExtResource("h1"), ExtResource("h2")])
+hideout_room_scene_paths = Array[String](["res://scenes/rooms/floor1/room_hideout_01_cozy_camp.tscn", "res://scenes/rooms/floor1/room_hideout_02_supply_alley.tscn"])
 hideout_door_chance = 0.4
 encounter_pool = Array[ExtResource("enc")]([ExtResource("n0"), ExtResource("n1"), ExtResource("n2"), ExtResource("n3"), ExtResource("n4"), ExtResource("n5")])

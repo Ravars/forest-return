@@ -40,6 +40,7 @@ var _next_reward: StringName = &""
 
 var _is_room_cleared: bool = false
 var _transitioning: bool = false
+var _preloaded_next_room_path: String = ""
 
 
 func _ready() -> void:
@@ -66,7 +67,12 @@ func load_next_random_room() -> void:
 		push_error("RoomRunManager: No FloorRoomPool assigned.")
 		return
 
-	var next_scene := room_pool.pick_random_room(current_room_scene)
+	var next_scene: PackedScene = null
+	if not _preloaded_next_room_path.is_empty() and (current_room_scene == null or _preloaded_next_room_path != current_room_scene.resource_path):
+		next_scene = FloorRoomPool.load_scene_path(_preloaded_next_room_path)
+		_preloaded_next_room_path = ""
+	if next_scene == null:
+		next_scene = room_pool.pick_random_room(current_room_scene)
 	if next_scene == null:
 		push_error("RoomRunManager: FloorRoomPool has no valid room scenes.")
 		return
@@ -132,6 +138,7 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	current_encounter = room_pool.pick_random_encounter(current_encounter) if room_pool != null else null
 	_transitioning = false
 	room_loaded.emit(current_room_index, current_room_scene, current_room_instance)
+	_preload_upcoming_scene()
 
 	# Configure multi-wave encounter (waits for player movement before Wave 1 drops from ceiling).
 	wave_director.configure_room(current_room_instance, player, current_encounter, room_pool)
@@ -170,7 +177,7 @@ func load_hideout_room(override_scene: PackedScene = null) -> void:
 func can_offer_hideout_door() -> bool:
 	if is_in_hideout or room_pool == null or is_final_room_before_boss():
 		return false
-	if room_pool.hideout_room_scenes.is_empty():
+	if not room_pool.has_hideout_rooms():
 		return false
 	if hideout_visits_this_floor >= room_pool.max_hideouts_per_floor:
 		return false
@@ -385,3 +392,19 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 
 	door_selected.emit(door, current_room_index + 1)
 	call_deferred(&"load_next_random_room")
+
+
+## Preloads the next room or boss arena on a background thread while the player fights in the current room.
+func _preload_upcoming_scene() -> void:
+	if room_pool == null or DisplayServer.get_name() == "headless":
+		return
+	var perf := get_tree().root.get_node_or_null("PerformanceDirector") if get_tree() != null else null
+	if is_final_room_before_boss():
+		if not room_pool.boss_scene_path.is_empty() and perf != null and perf.has_method(&"preload_scene"):
+			perf.call(&"preload_scene", room_pool.boss_scene_path)
+		return
+	if not room_pool.room_scene_paths.is_empty():
+		var cur_path := current_room_scene.resource_path if current_room_scene != null else ""
+		_preloaded_next_room_path = room_pool.pick_random_room_path(cur_path)
+		if not _preloaded_next_room_path.is_empty() and perf != null and perf.has_method(&"preload_scene"):
+			perf.call(&"preload_scene", _preloaded_next_room_path)

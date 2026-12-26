@@ -118,7 +118,7 @@ func _run_tests() -> void:
 	await _step_physics(6)
 
 	_assert(f2.get_floor_code() == "FL-02", "Floor 2 floor_code is FL-02")
-	_assert(f2.room_pool.room_scenes.size() == 6, "Floor 2 pool includes all 6 Floor 2 rooms")
+	_assert(f2.room_pool.get_room_count() == 6, "Floor 2 pool includes all 6 Floor 2 rooms")
 	_assert(f2.room_pool.encounter_pool.size() >= 6, "Floor 2 pool has at least 6 multi-wave encounter presets")
 	_assert(f2.current_room_index == 1, "Floor 2 started on Room #1")
 	_assert(f2.active_doors.size() >= 1, "Floor 2 Room #1 has interactive Airlock exit door")
@@ -160,7 +160,7 @@ func _run_tests() -> void:
 	f3.boss_transition_requested.connect(func(path: String) -> void: f3_requests.append(path))
 	var f3_ui := f3.get_node("GameUI") as GameUIController
 	_assert(f3_ui.hud._room_label.text == "FL-03 · RM 01", "Floor 3 HUD displays FL-03 · RM 01 (got=%s)" % f3_ui.hud._room_label.text)
-	_assert(f3.room_pool.room_scenes.size() == 6 and f3.room_pool.encounter_pool.size() >= 6, "Floor 3 has 6 rooms and at least 6 encounters")
+	_assert(f3.room_pool.get_room_count() == 6 and f3.room_pool.encounter_pool.size() >= 6, "Floor 3 has 6 rooms and at least 6 encounters")
 	for expected_room in range(1, 6):
 		_assert(f3.current_room_index == expected_room and f3.current_encounter != null, "On Floor 3 Room #%d (%s)" % [expected_room, f3.current_encounter.encounter_name])
 		f3.force_win_current_room()

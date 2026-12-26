@@ -17,12 +17,30 @@ extends Resource
 @export var room_code: String = ""
 
 @export_group("Rooms")
-@export var room_scenes: Array[PackedScene] = []
+@export var room_scenes: Array[PackedScene] = []:
+	get:
+		if not Engine.is_editor_hint() and room_scenes.is_empty() and not room_scene_paths.is_empty():
+			for p in room_scene_paths:
+				var s := load_scene_path(p)
+				if s != null:
+					room_scenes.append(s)
+		return room_scenes
+## Lazy-loaded room paths (preferred over room_scenes so entering a floor only loads one room at a time).
+@export var room_scene_paths: Array[String] = []
 @export var avoid_repeating_last_room: bool = true
 
 @export_group("Rat Village Hideout")
 ## Safe sanctuary hideout rooms (e.g. Cozy Camp, Supply Alley) to buy, rest and trade in. They do not count toward the boss room count.
-@export var hideout_room_scenes: Array[PackedScene] = []
+@export var hideout_room_scenes: Array[PackedScene] = []:
+	get:
+		if not Engine.is_editor_hint() and hideout_room_scenes.is_empty() and not hideout_room_scene_paths.is_empty():
+			for p in hideout_room_scene_paths:
+				var s := load_scene_path(p)
+				if s != null:
+					hideout_room_scenes.append(s)
+		return hideout_room_scenes
+## Lazy-loaded hideout room paths.
+@export var hideout_room_scene_paths: Array[String] = []
 ## Chance per cleared room. If none was visited by the last room before the boss room, a door is certain there.
 @export_range(0.0, 1.0, 0.05) var hideout_door_chance: float = 0.0
 @export_range(0, 5, 1) var max_hideouts_per_floor: int = 1
@@ -55,7 +73,55 @@ func pick_random_encounter(exclude_encounter: RoomEncounterConfig = null) -> Roo
 	return candidates[randi() % candidates.size()]
 
 
+func get_room_count() -> int:
+	return room_scene_paths.size() if not room_scene_paths.is_empty() else room_scenes.size()
+
+
+func get_hideout_room_count() -> int:
+	return hideout_room_scene_paths.size() if not hideout_room_scene_paths.is_empty() else hideout_room_scenes.size()
+
+
+func has_hideout_rooms() -> bool:
+	return not hideout_room_scenes.is_empty() or not hideout_room_scene_paths.is_empty()
+
+
+func pick_random_room_path(exclude_path: String = "") -> String:
+	if room_scene_paths.is_empty():
+		return ""
+	if room_scene_paths.size() == 1:
+		return room_scene_paths[0]
+	var candidates: Array[String] = []
+	for p in room_scene_paths:
+		if p.is_empty():
+			continue
+		if avoid_repeating_last_room and not exclude_path.is_empty() and p == exclude_path:
+			continue
+		candidates.append(p)
+	if candidates.is_empty():
+		return room_scene_paths[randi() % room_scene_paths.size()]
+	return candidates[randi() % candidates.size()]
+
+
+func pick_random_hideout_path() -> String:
+	if hideout_room_scene_paths.is_empty():
+		return ""
+	return hideout_room_scene_paths[randi() % hideout_room_scene_paths.size()]
+
+
+static func load_scene_path(path: String) -> PackedScene:
+	if path.is_empty():
+		return null
+	if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_LOADED:
+		var preloaded := ResourceLoader.load_threaded_get(path) as PackedScene
+		if preloaded != null:
+			return preloaded
+	return load(path) as PackedScene
+
+
 func pick_random_room(exclude_scene: PackedScene = null) -> PackedScene:
+	if not room_scene_paths.is_empty():
+		var exclude_path := exclude_scene.resource_path if exclude_scene != null else ""
+		return load_scene_path(pick_random_room_path(exclude_path))
 	if room_scenes.is_empty():
 		return null
 	if room_scenes.size() == 1:
@@ -75,6 +141,8 @@ func pick_random_room(exclude_scene: PackedScene = null) -> PackedScene:
 
 
 func pick_random_hideout_room() -> PackedScene:
+	if not hideout_room_scene_paths.is_empty():
+		return load_scene_path(pick_random_hideout_path())
 	if hideout_room_scenes.is_empty():
 		return null
 	return hideout_room_scenes[randi() % hideout_room_scenes.size()]

@@ -7,10 +7,12 @@ extends Node3D
 const SET_PATH := "res://resources/vfx/shader_warmup_set.tres"
 ## Out of reach of the level's own lamps.
 const FAR_AWAY := Vector3(0.0, -3000.0, 0.0)
-const MATERIALS_PER_FRAME := 2
+const MATERIALS_PER_FRAME_DESKTOP := 12
+const MATERIALS_PER_FRAME_MOBILE := 2
 
 ## Kept for the whole session: a shader nobody uses any more is thrown away, and compiled again at its next use.
 static var _set: ShaderWarmupSet
+static var _shared_quad: QuadMesh
 
 
 ## Calls on_progress with 0..1 along the way.
@@ -39,6 +41,7 @@ func run(on_progress: Callable) -> void:
 		jobs.append(_mesh.bind(material))
 	for material in _set.instanced_materials:
 		jobs.append(_instanced.bind(material))
+	var per_frame := MATERIALS_PER_FRAME_MOBILE if (OS.has_feature("mobile") or OS.has_feature("web")) else MATERIALS_PER_FRAME_DESKTOP
 	var drawn: Array[Node] = []
 	for i in jobs.size():
 		for x: float in [-2.5, 2.5]:
@@ -46,7 +49,7 @@ func run(on_progress: Callable) -> void:
 			node.position = Vector3(x, 0.0, 0.0)
 			add_child(node)
 			drawn.append(node)
-		if i % MATERIALS_PER_FRAME == MATERIALS_PER_FRAME - 1 or i == jobs.size() - 1:
+		if i % per_frame == per_frame - 1 or i == jobs.size() - 1:
 			await RenderingServer.frame_post_draw
 			on_progress.call(float(i + 1) / jobs.size())
 			for node in drawn:
@@ -90,6 +93,7 @@ func _text() -> Node3D:
 
 
 func _quad() -> Mesh:
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.3, 0.3)
-	return quad
+	if _shared_quad == null:
+		_shared_quad = QuadMesh.new()
+		_shared_quad.size = Vector2(0.3, 0.3)
+	return _shared_quad

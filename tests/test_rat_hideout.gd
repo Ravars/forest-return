@@ -29,7 +29,7 @@ func _run_tests() -> void:
 	run.auto_change_scene_to_boss = false
 	# Duplicate pool so test can force 100% hideout door chance without mutating .tres
 	run.room_pool = run.room_pool.duplicate() as FloorRoomPool
-	_assert(run.room_pool.hideout_room_scenes.size() == 2, "Floor 1 pool has both Rat Hideout rooms (count=%d)" % run.room_pool.hideout_room_scenes.size())
+	_assert(run.room_pool.get_hideout_room_count() == 2, "Floor 1 pool has both Rat Hideout rooms (count=%d)" % run.room_pool.get_hideout_room_count())
 	_assert(run.room_pool.hideout_door_chance > 0.0, "Floor 1 pool has positive hideout_door_chance (%.2f)" % run.room_pool.hideout_door_chance)
 	run.room_pool.hideout_door_chance = 1.0
 
