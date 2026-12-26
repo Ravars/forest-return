@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FloorRoomPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/floor_room_pool.gd" id="pool"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor4/room_01_saguaro_court.tscn" id="r0"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor4/room_02_dune_gallery.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor4/room_03_dry_aquifer.tscn" id="r2"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor4/room_04_lamp_works.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor4/room_05_cactus_nursery.tscn" id="r4"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor4/room_06_mirage_oasis.tscn" id="r5"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_01_cozy_camp.tscn" id="h1"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor1/room_hideout_02_supply_alley.tscn" id="h2"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="enc"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f4_encounter_high_sun.tres" id="n0"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f4_encounter_no_shade.tres" id="n1"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f4_encounter_sticky_feet.tres" id="n2"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f4_encounter_bowling_lane.tres" id="n3"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f4_encounter_night_garden.tres" id="n4"]
+
+[resource]
+script = ExtResource("pool")
+floor_code = "FL-04"
+floor_name = "THE FALSE DESERT"
+rooms_before_boss = 5
+room_scenes = Array[PackedScene]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5")])
+max_enemies_per_room = 5
+hideout_room_scenes = Array[PackedScene]([ExtResource("h1"), ExtResource("h2")])
+hideout_door_chance = 0.4
+encounter_pool = Array[ExtResource("enc")]([ExtResource("n0"), ExtResource("n1"), ExtResource("n2"), ExtResource("n3"), ExtResource("n4")])

@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3]
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3 uid="uid://bi3ieejecdsg1"]
 
-[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
-[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
-[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="Script" uid="uid://c4s3m85k27tb6" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" uid="uid://dh6u00j7bdhhc" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://cmre0kpsabp4o" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/thorn_rifleman/thorn_rifleman.tscn" id="4_thorn_rifleman"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/aegis_canister/aegis_canister.tscn" id="5_aegis_canister"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="6_pruner"]
@@ -10,8 +10,6 @@
 [sub_resource type="Resource" id="Entry_w1_1"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("4_thorn_rifleman")
-min_count = 1
-max_count = 1
 stagger_delay = 0.3
 telegraph_duration = 0.6
 drop_height = 11.5
@@ -26,8 +24,6 @@ delay_before_wave = 0.2
 [sub_resource type="Resource" id="Entry_w2_1"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("5_aegis_canister")
-min_count = 1
-max_count = 1
 stagger_delay = 0.3
 telegraph_duration = 0.6
 drop_height = 11.5
@@ -36,8 +32,6 @@ drop_duration = 0.28
 [sub_resource type="Resource" id="Entry_w2_2"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("4_thorn_rifleman")
-min_count = 1
-max_count = 1
 stagger_delay = 0.35
 telegraph_duration = 0.6
 drop_height = 11.5
@@ -52,8 +46,6 @@ delay_before_wave = 0.6
 [sub_resource type="Resource" id="Entry_w3_1"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("4_thorn_rifleman")
-min_count = 1
-max_count = 1
 stagger_delay = 0.3
 telegraph_duration = 0.6
 drop_height = 11.5
@@ -62,8 +54,6 @@ drop_duration = 0.28
 [sub_resource type="Resource" id="Entry_w3_2"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("6_pruner")
-min_count = 1
-max_count = 1
 stagger_delay = 0.35
 telegraph_duration = 0.6
 drop_height = 11.5

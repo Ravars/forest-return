@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/night_cereus_enemy.gd" id="enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/night_cereus/night_cereus_stats.tres" id="stats"]
+[ext_resource type="Resource" path="res://resources/enemies/night_cereus/night_cereus_data.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/enemies/night_cereus/22_TheNightCereus.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_idle_closed_state.gd" id="s_idle_closed"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_walk_state.gd" id="s_walk"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_open_state.gd" id="s_open"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_aim_state.gd" id="s_aim"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_fire_state.gd" id="s_fire"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_idle_open_state.gd" id="s_idle_open"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_close_state.gd" id="s_close"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_wilt_state.gd" id="s_wilt"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_hit_react_state.gd" id="s_hit_react"]
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/states/night_cereus_death_state.gd" id="s_death"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.48
+height = 1.7
+
+[sub_resource type="BoxShape3D" id="hurt"]
+size = Vector3(1.2, 1.9, 1.2)
+
+[node name="NightCereus" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("enemy")
+cereus_data = ExtResource("data")
+stats = ExtResource("stats")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("hurt")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("anim")
+clip_prefix = "NightCereus_"
+looping_clips = Array[StringName]([&"Idle_Closed", &"Walk", &"Idle_Open", &"Wilt"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Idle_Closed")
+
+[node name="Idle_Closed" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_idle_closed")
+
+[node name="Walk" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_walk")
+
+[node name="Open" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_open")
+
+[node name="Aim" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_aim")
+
+[node name="Fire" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_fire")
+
+[node name="Idle_Open" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_idle_open")
+
+[node name="Close" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_close")
+
+[node name="Wilt" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_wilt")
+
+[node name="Hit_React" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_hit_react")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_death")

@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/floor4/kit/T_F4_Adobe.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/environment/floor4/kit/T_F4_AdobeN.png" id="2"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.92, 0.90, 0.88, 1)
+albedo_texture = ExtResource("1")
+roughness = 0.86
+metallic_specular = 0.25
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("2")

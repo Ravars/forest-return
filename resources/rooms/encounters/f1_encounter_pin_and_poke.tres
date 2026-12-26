@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://c4s3m85k27tb6" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
 [ext_resource type="Script" uid="uid://dh6u00j7bdhhc" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
 [ext_resource type="Script" uid="uid://cmre0kpsabp4o" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/sprinkler_spire/sprinkler_spire.tscn" id="4_spire"]
+[ext_resource type="PackedScene" uid="uid://c3t4qltd8fyjw" path="res://scenes/enemies/sprinkler_spire/sprinkler_spire.tscn" id="4_spire"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/compactor/compactor.tscn" id="5_comp"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/weed_wacker/weed_wacker.tscn" id="6_ww"]
 

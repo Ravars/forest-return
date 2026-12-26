@@ -113,6 +113,7 @@ func _run_tests() -> void:
 	_assert(menu._btn_play_floor2.text.contains("Floor 2"), "BtnPlayFloor2 labeled for Floor 2")
 	_assert(PlaytestMainMenu.FLOOR2_RUN_SCENE == "res://scenes/rooms/floor2_run.tscn", "FLOOR2_RUN_SCENE points to floor2_run.tscn")
 	_assert(menu._btn_play_floor3.text.contains("Floor 3") and ResourceLoader.exists(PlaytestMainMenu.FLOOR3_RUN_SCENE), "BtnPlayFloor3 leads to Floor 3")
+	_assert((menu.get_node("%BtnPlayFloor4") as Button).text.contains("Floor 4") and ResourceLoader.exists(PlaytestMainMenu.FLOOR4_RUN_SCENE), "BtnPlayFloor4 leads to Floor 4")
 	menu.queue_free()
 
 	if _failures.is_empty():

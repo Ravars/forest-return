@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"f4_saguaro_bruiser"
+display_name = "The Saguaro-Bruiser"
+max_health = 150.0
+move_speed = 2.0
+acceleration = 18.0
+friction = 18.0
+turn_speed = 4.5
+detection_range = 20.0
+leash_range = 26.0
+separation_radius = 2.4
+separation_weight = 1.4
+knockback_resistance = 0.95
+hit_react_duration = 0.26
+death_duration = 1.6
+state_transition_delay = 0.2

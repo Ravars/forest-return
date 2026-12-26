@@ -5,7 +5,8 @@ extends CanvasLayer
 const PLACES := {
 	"floor1_run": "The Trashbin", "floor1_boss_fight": "The Harvester", "floor2_run": "Hydroponics Labs",
 	"floor2_boss_fight": "The Conduit-Centipede", "floor3_run": "The Conservatory",
-	"floor3_boss_fight": "The Sovereign Glasshouse", "base_level": "The Mother Tree",
+	"floor3_boss_fight": "The Sovereign Glasshouse", "floor4_run": "The False Desert",
+	"floor4_boss_fight": "The Oasis Engine", "base_level": "The Mother Tree",
 }
 const TIPS: Array[String] = [
 	"The sign on a door shows the reward behind it.",

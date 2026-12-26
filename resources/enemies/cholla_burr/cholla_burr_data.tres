@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ChollaBurrData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/cholla_burr/cholla_burr_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+throw_range = 7.5
+near_distance = 3.2
+far_distance = 5.8
+windup_duration = 0.55
+burr_speed = 8.5
+burr_lifetime = 1.1
+throw_cooldown = 1.7
+throw_stagger = 0.5
+cling_damage = 3.0
+cling_time = 4.0
+shake_damage = 12.0
+shake_range = 6.0
+burr_count = 3
+regrow_duration = 1.8
+regrow_damage_multiplier = 1.4

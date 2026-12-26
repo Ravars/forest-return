@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/shade_cover.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor4/kit/F4P_GiantSaguaro.glb" id="2"]
+
+[sub_resource type="CylinderShape3D" id="S1"]
+height = 3.200
+radius = 1.320
+
+[node name="GiantSaguaro" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1")
+radius = 1.35
+height = 4.4
+breakable = false
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Solid" type="CollisionShape3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.600, 0.000)
+shape = SubResource("S1")

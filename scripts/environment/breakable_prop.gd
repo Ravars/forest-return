@@ -5,7 +5,7 @@ extends StaticBody3D
 
 signal broken(by: Node3D)
 
-enum Kind { CRATE, BARREL, TERRARIUM, PILE, FLASK_CRATE, SAP_CANISTER, SEED_POD, HERB_SHELF, TEST_POT, SPROUT_GARDEN, GRAFT_RIG }
+enum Kind { CRATE, BARREL, TERRARIUM, PILE, FLASK_CRATE, SAP_CANISTER, SEED_POD, HERB_SHELF, TEST_POT, SPROUT_GARDEN, GRAFT_RIG, CLAY_POT, DRY_SHRUB, WATER_BARREL, PRICKLY_PEAR }
 
 const FAST_STATES: Array[StringName] = [&"Dash_RootStep", &"Heavy_ReleaseSlam", &"Charge_Run", &"Roll_AttackLoop", &"Spin_Attack"]
 ## Centre to centre; a little more than a Weed-Wacker and a crate touching.
@@ -16,11 +16,12 @@ const SFX_GLASS := preload("res://assets/audio/shared/shared_glass_shatter.wav")
 ## Seeds that come out of what the robots locked in glass and pots. RunPowers.seeds counts them.
 const SEEDS := {
 	Kind.TERRARIUM: 1, Kind.SEED_POD: 1, Kind.HERB_SHELF: 2,
-	Kind.TEST_POT: 2, Kind.GRAFT_RIG: 3, Kind.SPROUT_GARDEN: 4,
+	Kind.PRICKLY_PEAR: 1, Kind.TEST_POT: 2, Kind.GRAFT_RIG: 3, Kind.SPROUT_GARDEN: 4,
 }
 const COLOR_SAP := Color("#7CF5D0")
 ## The canister's spill: the sludge puddle in its gold, player-friendly form. It never hurts players.
 const SPILL_PATH := "res://resources/enemies/mulch_spitter/mulch_spitter_lob.tres"
+const COLOR_WATER := Color("#A8ECF0")
 const COLOR_DUST := Color(0.55, 0.48, 0.40, 0.8)
 const COLOR_SMOKE := Color(0.10, 0.09, 0.08, 0.9)
 
@@ -34,6 +35,9 @@ const COLOR_SMOKE := Color(0.10, 0.09, 0.08, 0.9)
 @export var spill_radius: float = 2.3
 @export var spill_duration: float = 4.5
 @export var spill_burst_damage: float = 10.0
+@export_group("Water Barrel")
+@export var splash_radius: float = 2.5
+@export var splash_damage: float = 10.0
 
 @onready var _hurtbox: Hurtbox3D = $Hurtbox3D
 @onready var _touch: Area3D = $Touch
@@ -94,7 +98,10 @@ func shatter(by: Node3D = null) -> void:
 		Kind.SAP_CANISTER:
 			_blast(by, spill_radius, spill_burst_damage)
 			AcidMossPuddle.spawn(get_parent(), global_position, load(SPILL_PATH) as MulchSpitterAttackData, spill_radius, spill_duration, true)
-		Kind.TERRARIUM, Kind.SEED_POD:
+		Kind.WATER_BARREL:
+			_blast(by, splash_radius, splash_damage)
+			_soak()
+		Kind.TERRARIUM, Kind.SEED_POD, Kind.PRICKLY_PEAR:
 			_heal_nearest(by)
 	broken.emit(by)
 	CentipedeFx.free_after(self, 1.6)
@@ -181,11 +188,38 @@ func _effects() -> void:
 			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#F0A8D0"), 14, 2.6, 1.4, 0.26, -0.8)
 			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
 			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.6, COLOR_DUST, 7, 2.2)
+		Kind.CLAY_POT:
+			_play(SFX_GLASS, -6.0, 0.7)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#C98C60"), 14, 5.0, 0.55, 0.24, 14.0)
+			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.5, COLOR_DUST, 7, 2.2)
+		Kind.DRY_SHRUB:
+			_play(SFX_WOOD, -8.0, 1.6)
+			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#B89464"), 14, 4.0, 0.7, 0.16, 8.0)
+			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.4, COLOR_DUST, 5, 1.8)
+		Kind.WATER_BARREL:
+			_play(SFX_METAL, -2.0, 1.2)
+			CentipedeFx.burst(host, at, CentipedeFx.DROP, COLOR_WATER, 22, 6.5, 0.7, 0.28, 13.0)
+			CentipedeFx.burst(host, at, CentipedeFx.PUFF, Color(COLOR_WATER, 0.5), 8, 3.0, 0.7, 0.9, -0.6)
+			CentipedeFx.shockwave(host, global_position + Vector3.UP * 0.07, splash_radius, COLOR_WATER, 0.28, 0.14)
+		Kind.PRICKLY_PEAR:
+			_play(SFX_WOOD, -4.0, 0.9)
+			CentipedeFx.burst(host, at, CentipedeFx.DROP, Color("#FF5FA2"), 12, 4.5, 0.6, 0.22, 12.0)
+			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#86BC68"), 12, 2.6, 1.2, 0.26, 1.0)
+			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
 		Kind.HERB_SHELF:
 			_play(SFX_METAL, -6.0, 1.3)
 			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#A87858"), 12, 5.0, 0.55, 0.22, 14.0)
 			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#6FB04E"), 14, 3.0, 1.0, 0.26, 3.0)
 			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.6, COLOR_DUST, 7, 2.2)
+
+
+## Wet bodies, on either side, shrug off the next Noon.
+func _soak() -> void:
+	for body in get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"player"):
+		var offset := (body as Node3D).global_position - global_position
+		offset.y = 0.0
+		if offset.length() <= splash_radius:
+			get_tree().call_group(NoonCycle.GROUP, &"soak", body)
 
 
 func _blast(by: Node3D, radius: float, damage: float) -> void:

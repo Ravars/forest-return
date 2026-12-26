@@ -1,6 +1,7 @@
 class_name CyanNeedleProjectile
 extends Node3D
 ## High-speed electric-cyan (#00E5FF) needle bolt fired in a 3-shot volley by 12 — The Glasswing Skimmer.
+## In another colour it is also the petal of 22 — The Night-Cereus.
 
 const COLOR_CYAN_NEEDLE := Color(0.0, 0.898039, 1.0, 1.0) # #00E5FF
 const TRAIL_LENGTH := 2.1
@@ -30,7 +31,8 @@ static func spawn_needle(
 	speed: float,
 	lifetime: float,
 	hit_data: HitData,
-	owner_entity: Node
+	owner_entity: Node,
+	color: Color = COLOR_CYAN_NEEDLE
 ) -> CyanNeedleProjectile:
 	var bolt := CyanNeedleProjectile.new()
 	bolt.name = "CyanNeedleProjectile"
@@ -45,6 +47,7 @@ static func spawn_needle(
 	parent.add_child(bolt)
 	bolt.global_position = origin
 	bolt.rotation.y = atan2(-bolt._direction.x, -bolt._direction.z)
+	bolt._material.albedo_color = color
 	bolt._activate()
 	return bolt
 

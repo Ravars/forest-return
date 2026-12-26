@@ -60,7 +60,7 @@ func _run() -> void:
 				var hit := HitData.new()
 				hit.damage = 99999.0
 				enemy.health.apply_damage(hit)
-				await _frames(90)
+				await _frames(120)
 			print("  %s: %s (%d + %d shaders)" % [form, _arena.get_selected_entry().display_name, _meshes.size(), _instanced.size()])
 		_arena.queue_free()
 		await _frames(5)

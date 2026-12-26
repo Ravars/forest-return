@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3]
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3 uid="uid://cjh2pq2oassfq"]
 
 [ext_resource type="Script" uid="uid://c4s3m85k27tb6" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
 [ext_resource type="Script" uid="uid://dh6u00j7bdhhc" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
@@ -7,13 +7,6 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/compactor/compactor.tscn" id="5_comp"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/crate_dropper/crate_dropper.tscn" id="6_drop"]
 
-[sub_resource type="Resource" id="Entry_w2_hermit"]
-script = ExtResource("3_entry")
-enemy_scene = ExtResource("4_hermit")
-telegraph_duration = 0.65
-drop_height = 11.5
-drop_duration = 0.28
-
 [sub_resource type="Resource" id="Entry_w1_hermit"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("4_hermit")
@@ -21,7 +14,6 @@ min_count = 2
 max_count = 2
 stagger_delay = 0.35
 telegraph_duration = 0.6
-drop_height = 11.0
 drop_duration = 0.28
 
 [sub_resource type="Resource" id="Entry_w1_comp"]
@@ -34,6 +26,19 @@ telegraph_duration = 0.5
 drop_height = 10.5
 drop_duration = 0.24
 
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("2_wave")
+wave_name = "Wave 1 - Which One Blinked"
+entries = Array[ExtResource("3_entry")]([SubResource("Entry_w1_hermit"), SubResource("Entry_w1_comp")])
+delay_before_wave = 0.2
+
+[sub_resource type="Resource" id="Entry_w2_hermit"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("4_hermit")
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.28
+
 [sub_resource type="Resource" id="Entry_w1_drop"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("6_drop")
@@ -41,12 +46,6 @@ stagger_delay = 0.3
 telegraph_duration = 0.65
 drop_height = 11.5
 drop_duration = 0.28
-
-[sub_resource type="Resource" id="Wave_1"]
-script = ExtResource("2_wave")
-wave_name = "Wave 1 - Which One Blinked"
-entries = Array[ExtResource("3_entry")]([SubResource("Entry_w1_hermit"), SubResource("Entry_w1_comp")])
-delay_before_wave = 0.2
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("2_wave")

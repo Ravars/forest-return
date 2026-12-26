@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"B4_oasis_engine"
+display_name = "The Oasis Engine"
+max_health = 2600.0
+move_speed = 0.0
+detection_range = 40.0
+leash_range = 60.0
+pack_aggro_radius = 0.0
+separation_radius = 0.0
+separation_weight = 0.0
+knockback_resistance = 1.0
+light_hit_knockback_scale = 0.0
+heavy_stagger_knockback_scale = 0.0
+poise_threshold = 240.0
+state_transition_delay = 0.5

@@ -47,12 +47,15 @@ static func _is_light_projectile(node: Node) -> bool:
 		or node is ToxicDropletProjectile
 		or node is PollenSeedOrbProjectile
 		or node is SludgeGlobProjectile
+		or node is ChollaBurrProjectile
 	)
 
 
 static func _reflect(node: Node3D, player: Node3D, origin: Vector3) -> bool:
 	if node is SludgeGlobProjectile:
 		return (node as SludgeGlobProjectile).send_back(player, node.global_position - origin)
+	if node is ChollaBurrProjectile:
+		return (node as ChollaBurrProjectile).send_back(player, node.global_position - origin)
 	var shooter: Node3D = null
 	var hitbox: Hitbox3D = null
 	if node is Area3D:

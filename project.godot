@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 PerformanceDirector="*res://scripts/core/performance_director.gd"
 CoopSessionManager="*res://scripts/core/coop_session_manager.gd"
+AudioMonitor="*res://scripts/audio/audio_monitor.gd"
 
 [display]
 

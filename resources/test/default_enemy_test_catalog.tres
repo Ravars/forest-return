@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/mulch_spitter/mulch_spitter.tscn" id="5_e03"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/scrap_isopod/scrap_isopod.tscn" id="6_e04"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/care_pod/care_pod.tscn" id="7_e05"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/sprinkler_spire/sprinkler_spire.tscn" id="8_n1"]
+[ext_resource type="PackedScene" uid="uid://c3t4qltd8fyjw" path="res://scenes/enemies/sprinkler_spire/sprinkler_spire.tscn" id="8_n1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/magnet_wench/magnet_wench.tscn" id="9_n3"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="10_e06"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="11_e07"]
@@ -18,7 +18,6 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/glasswing_skimmer/glasswing_skimmer.tscn" id="16_e12"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/harvester/harvester_boss.tscn" id="17_b1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/conduit_centipede/conduit_centipede_boss.tscn" id="18_b2"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/sovereign_glasshouse/sovereign_glasshouse_boss.tscn" id="b3_boss"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pollen_gyro/pollen_gyro.tscn" id="19_n2"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/thorn_rifleman/thorn_rifleman.tscn" id="20_n10"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/aegis_canister/aegis_canister.tscn" id="21_n11"]
@@ -28,9 +27,15 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/scrap_magpie/scrap_magpie.tscn" id="25_n13"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/valve_monk/valve_monk.tscn" id="26_n17"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mirror_lily/mirror_lily.tscn" id="27_n19"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sovereign_glasshouse/sovereign_glasshouse_boss.tscn" id="b3_boss"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/oasis_engine/oasis_engine_boss.tscn" id="b4_boss"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/lotus_tender/lotus_tender.tscn" id="f3_13"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/bio_vat_sentinel/bio_vat_sentinel.tscn" id="f3_14"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/prism_scarab/prism_scarab.tscn" id="f3_15"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/cholla_burr/cholla_burr.tscn" id="f4_19"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/tumble_drone/tumble_drone.tscn" id="f4_20"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/saguaro_bruiser/saguaro_bruiser.tscn" id="f4_21"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/night_cereus/night_cereus.tscn" id="f4_22"]
 
 [sub_resource type="Resource" id="Entry_01"]
 script = ExtResource("2_entry")
@@ -74,14 +79,12 @@ spawn_distance = 9.0
 [sub_resource type="Resource" id="Entry_N6"]
 script = ExtResource("2_entry")
 display_name = "F1 · N6 Crate-Dropper"
-category = "Floor 1"
 enemy_scene = ExtResource("22_n6")
 spawn_distance = 7.0
 
 [sub_resource type="Resource" id="Entry_N8"]
 script = ExtResource("2_entry")
 display_name = "F1 · N8 Thumper-Pylon"
-category = "Floor 1"
 enemy_scene = ExtResource("23_n8")
 spawn_distance = 7.0
 
@@ -94,7 +97,6 @@ spawn_distance = 6.5
 [sub_resource type="Resource" id="Entry_N13"]
 script = ExtResource("2_entry")
 display_name = "F1 · N13 Scrap-Magpie"
-category = "Floor 1"
 enemy_scene = ExtResource("25_n13")
 spawn_distance = 7.0
 
@@ -158,14 +160,12 @@ script = ExtResource("2_entry")
 display_name = "F2 · N11 Aegis-Canister"
 category = "Floor 2"
 enemy_scene = ExtResource("21_n11")
-spawn_distance = 8.0
 
 [sub_resource type="Resource" id="Entry_N17"]
 script = ExtResource("2_entry")
 display_name = "F2 · N17 Valve-Monk"
 category = "Floor 2"
 enemy_scene = ExtResource("26_n17")
-spawn_distance = 8.0
 
 [sub_resource type="Resource" id="Entry_N19"]
 script = ExtResource("2_entry")
@@ -193,7 +193,6 @@ script = ExtResource("2_entry")
 display_name = "F3 · 14 Bio-Vat Sentinel"
 category = "Floor 3"
 enemy_scene = ExtResource("f3_14")
-spawn_distance = 8.0
 
 [sub_resource type="Resource" id="Entry_15"]
 script = ExtResource("2_entry")
@@ -201,6 +200,34 @@ display_name = "F3 · 15 Prism-Scarab"
 category = "Floor 3"
 enemy_scene = ExtResource("f3_15")
 spawn_distance = 6.0
+
+[sub_resource type="Resource" id="Entry_19"]
+script = ExtResource("2_entry")
+display_name = "F4 · 19 Cholla-Burr"
+category = "Floor 4"
+enemy_scene = ExtResource("f4_19")
+spawn_distance = 7.0
+
+[sub_resource type="Resource" id="Entry_20"]
+script = ExtResource("2_entry")
+display_name = "F4 · 20 Tumble-Drone"
+category = "Floor 4"
+enemy_scene = ExtResource("f4_20")
+spawn_distance = 7.0
+
+[sub_resource type="Resource" id="Entry_21"]
+script = ExtResource("2_entry")
+display_name = "F4 · 21 Saguaro-Bruiser"
+category = "Floor 4"
+enemy_scene = ExtResource("f4_21")
+spawn_distance = 7.0
+
+[sub_resource type="Resource" id="Entry_22"]
+script = ExtResource("2_entry")
+display_name = "F4 · 22 Night-Cereus"
+category = "Floor 4"
+enemy_scene = ExtResource("f4_22")
+spawn_distance = 7.0
 
 [sub_resource type="Resource" id="Entry_B1"]
 script = ExtResource("2_entry")
@@ -218,6 +245,14 @@ enemy_scene = ExtResource("18_b2")
 spawn_distance = 10.5
 is_boss = true
 
+[sub_resource type="Resource" id="Entry_B4"]
+script = ExtResource("2_entry")
+display_name = "BOSS · B4 Oasis Engine"
+category = "Boss"
+enemy_scene = ExtResource("b4_boss")
+spawn_distance = 9.0
+is_boss = true
+
 [sub_resource type="Resource" id="Entry_B3"]
 script = ExtResource("2_entry")
 display_name = "BOSS · B3 Sovereign Glasshouse"
@@ -228,4 +263,4 @@ is_boss = true
 
 [resource]
 script = ExtResource("1_cat")
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_N1"), SubResource("Entry_N3"), SubResource("Entry_N6"), SubResource("Entry_N8"), SubResource("Entry_N15"), SubResource("Entry_N13"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_N10"), SubResource("Entry_N11"), SubResource("Entry_N17"), SubResource("Entry_N19"), SubResource("Entry_N2"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_B1"), SubResource("Entry_B2"), SubResource("Entry_B3")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_N1"), SubResource("Entry_N3"), SubResource("Entry_N6"), SubResource("Entry_N8"), SubResource("Entry_N15"), SubResource("Entry_N13"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_N10"), SubResource("Entry_N11"), SubResource("Entry_N17"), SubResource("Entry_N19"), SubResource("Entry_N2"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_19"), SubResource("Entry_20"), SubResource("Entry_21"), SubResource("Entry_22"), SubResource("Entry_B1"), SubResource("Entry_B2"), SubResource("Entry_B3"), SubResource("Entry_B4")])

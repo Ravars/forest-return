@@ -8,6 +8,8 @@ const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
 const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
 const FLOOR3_RUN_SCENE := "res://scenes/rooms/floor3_run.tscn"
 const FLOOR3_BOSS_SCENE := "res://scenes/rooms/floor3_boss_fight.tscn"
+const FLOOR4_RUN_SCENE := "res://scenes/rooms/floor4_run.tscn"
+const FLOOR4_BOSS_SCENE := "res://scenes/rooms/floor4_boss_fight.tscn"
 const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 const ENEMY_TEST_ARENA_SCENE := "res://scenes/test/enemy_test_arena.tscn"
 const POWER_TEST_ARENA_SCENE := "res://scenes/test/power_test_arena.tscn"
@@ -47,6 +49,7 @@ func _ready() -> void:
 		[%BtnPlay, FLOOR1_RUN_SCENE], [_btn_play_floor2, FLOOR2_RUN_SCENE], [_btn_play_floor3, FLOOR3_RUN_SCENE],
 		[%BtnBoss, FLOOR1_BOSS_SCENE], [%BtnBossFloor2, FLOOR2_BOSS_SCENE], [%BtnBossFloor3, FLOOR3_BOSS_SCENE],
 		[%BtnTestArena, ENEMY_TEST_ARENA_SCENE], [%BtnPowerArena, POWER_TEST_ARENA_SCENE], [%BtnAudioLab, AUDIO_TEST_LAB_SCENE],
+		[%BtnPlayFloor4, FLOOR4_RUN_SCENE], [%BtnBossFloor4, FLOOR4_BOSS_SCENE],
 	]:
 		(entry[0] as Button).pressed.connect(_playtest.bind(entry[1]))
 	(%BtnIntro as Button).pressed.connect(_replay.bind(IntroState.SCENE))

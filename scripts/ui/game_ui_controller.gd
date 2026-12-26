@@ -45,6 +45,7 @@ var _room_manager: RoomRunManager = null
 var _boss_arena: HarvesterBossArenaController = null
 var _centipede_arena: ConduitCentipedeArenaController = null
 var _sovereign_arena: SovereignGlasshouseArenaController = null
+var _oasis_arena: OasisEngineArenaController = null
 var _last_attacker_name: String = "The Trashbin"
 var _last_attacker_id: String = ""
 var _damage_by_source: Dictionary = {}
@@ -115,7 +116,7 @@ func _process(delta: float) -> void:
 
 
 func _is_boss_scene() -> bool:
-	return _boss_arena != null or _centipede_arena != null or _sovereign_arena != null
+	return _boss_arena != null or _centipede_arena != null or _sovereign_arena != null or _oasis_arena != null
 
 
 func _bind_scene_systems() -> void:
@@ -161,6 +162,7 @@ func _bind_scene_systems() -> void:
 		_boss_arena = arena_node as HarvesterBossArenaController
 		_centipede_arena = arena_node as ConduitCentipedeArenaController
 		_sovereign_arena = arena_node as SovereignGlasshouseArenaController
+		_oasis_arena = arena_node as OasisEngineArenaController
 	elif get_parent() is HarvesterBossArenaController:
 		_boss_arena = get_parent() as HarvesterBossArenaController
 	elif get_parent() is ConduitCentipedeArenaController:
@@ -195,6 +197,14 @@ func _bind_scene_systems() -> void:
 			_sovereign_arena.boss_fight_completed.connect(_on_sovereign_boss_completed)
 		if _sovereign_arena.boss != null:
 			_on_sovereign_boss_started(_sovereign_arena.boss)
+	elif _oasis_arena != null:
+		hud.set_room_code("FL-04 · BOSS")
+		if not _oasis_arena.boss_fight_started.is_connected(_on_oasis_boss_started):
+			_oasis_arena.boss_fight_started.connect(_on_oasis_boss_started)
+		if not _oasis_arena.boss_fight_completed.is_connected(_on_oasis_boss_completed):
+			_oasis_arena.boss_fight_completed.connect(_on_oasis_boss_completed)
+		if _oasis_arena.boss != null:
+			_on_oasis_boss_started(_oasis_arena.boss)
 	elif get_parent().scene_file_path == BASE_HUB_SCENE:
 		story.on_hub_entered()
 
@@ -390,6 +400,20 @@ func _on_sovereign_boss_started(boss: SovereignGlasshouseBoss) -> void:
 
 
 func _on_sovereign_boss_completed(boss: SovereignGlasshouseBoss) -> void:
+	_give_boss_scrap(boss)
+	hud.set_context_prompt("MOVE", "RETURN TO THE MOTHER TREE", true)
+
+
+func _on_oasis_boss_started(boss: OasisEngineBoss) -> void:
+	if boss == null:
+		return
+	hud.bind_oasis(boss)
+	hud.banner.announce("The Oasis Engine", "It drank the desert dry", UITokens.ACCENT_LANTERN_GLOW)
+	hud.set_context_prompt("", "", false)
+	story.on_boss_met(boss)
+
+
+func _on_oasis_boss_completed(boss: OasisEngineBoss) -> void:
 	_give_boss_scrap(boss)
 	hud.set_context_prompt("MOVE", "RETURN TO THE MOTHER TREE", true)
 

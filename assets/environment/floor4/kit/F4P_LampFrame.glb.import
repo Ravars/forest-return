@@ -1,0 +1,92 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://gfibl7r83eqh"
+path="res://.godot/imported/F4P_LampFrame.glb-387b873bffc83c59eebe45335f307df8.scn"
+
+[deps]
+
+source_file="res://assets/environment/floor4/kit/F4P_LampFrame.glb"
+dest_files=["res://.godot/imported/F4P_LampFrame.glb-387b873bffc83c59eebe45335f307df8.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"Mat_F4_Adobe": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor4/kit/materials/f4_adobe.tres",
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_adobe.tres"
+},
+"Mat_F4_Glass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_glass.tres"
+},
+"Mat_F4_Glow": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_glow.tres"
+},
+"Mat_F4_Ink": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor4/kit/materials/f4_ink.tres",
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_ink.tres"
+},
+"Mat_F4_Lamp": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor4/kit/materials/f4_lamp.tres",
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_lamp.tres"
+},
+"Mat_F4_Leaf": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_leaf.tres"
+},
+"Mat_F4_Mirror": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_mirror.tres"
+},
+"Mat_F4_Signal": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_signal.tres"
+},
+"Mat_F4_Sky": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_sky.tres"
+},
+"Mat_F4_Steel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/environment/floor4/kit/materials/f4_steel.tres",
+"use_external/path": "res://assets/environment/floor4/kit/materials/f4_steel.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

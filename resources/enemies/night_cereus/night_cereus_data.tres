@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NightCereusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/night_cereus/night_cereus_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+closed_damage_multiplier = 0.25
+seek_timeout = 6.0
+fire_range = 12.0
+open_duration = 0.5
+aim_duration = 0.75
+rest_duration = 1.5
+petal_count = 5
+fan_degrees = 60.0
+petal_damage = 10.0
+petal_speed = 9.0
+petal_lifetime = 1.3
+wilt_duration = 2.5
+wilt_damage_multiplier = 1.6

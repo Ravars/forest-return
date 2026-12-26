@@ -280,6 +280,18 @@ custom_minimum_size = Vector2(0, 58)
 size_flags_horizontal = 3
 unique_name_in_owner = true
 
+[node name="BtnPlayFloor4" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Floor 4 · The False Desert"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
+[node name="BtnBossFloor4" type="Button" parent="PlaytestPanel/Column/Grid"]
+text = "Boss · The Oasis Engine"
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+unique_name_in_owner = true
+
 [node name="BtnIntro" type="Button" parent="PlaytestPanel/Column/Grid"]
 text = "Intro (run 1)"
 custom_minimum_size = Vector2(0, 58)

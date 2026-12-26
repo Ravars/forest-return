@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://cmre0kpsabp4o" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/magnet_wench/magnet_wench.tscn" id="4_winch"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/compactor/compactor.tscn" id="5_comp"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/sprinkler_spire/sprinkler_spire.tscn" id="6_spire"]
+[ext_resource type="PackedScene" uid="uid://c3t4qltd8fyjw" path="res://scenes/enemies/sprinkler_spire/sprinkler_spire.tscn" id="6_spire"]
 
 [sub_resource type="Resource" id="Entry_w1_winch"]
 script = ExtResource("3_entry")

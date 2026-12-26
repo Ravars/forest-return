@@ -8,7 +8,7 @@ signal pause_pressed
 const ICON_HAMMER := preload("res://assets/ui/icon_hammer.svg")
 const ICON_SLAM := preload("res://assets/ui/icon_move_slam.svg")
 const SOCKET := preload("res://scenes/ui/components/boon_socket.tscn")
-const FLOOR_NAMES := {"FL-01": "The Trashbin", "FL-02": "Hydroponics Labs", "FL-03": "The Conservatory", "BASE": "The Mother Tree"}
+const FLOOR_NAMES := {"FL-01": "The Trashbin", "FL-02": "Hydroponics Labs", "FL-03": "The Conservatory", "FL-04": "The False Desert", "BASE": "The Mother Tree"}
 const P2_COLOR := Color("#4AC8D9")
 
 ## A plain colour behind the HUD, to look at the scene on its own.
@@ -230,6 +230,10 @@ func bind_centipede(boss: ConduitCentipedeBoss) -> void:
 func bind_sovereign(boss: SovereignGlasshouseBoss) -> void:
 	bind_boss("The Sovereign Glasshouse", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.phase3_hp_ratio], ["Dome cracks", "Overgrown"], "sovereign_glasshouse")
 	_count_guard(boss, boss.shield_broken, "SHIELDS %d/%d", boss.get_intact_shield_count, SovereignGlasshouseBoss.SHIELD_COUNT)
+
+
+func bind_oasis(boss: OasisEngineBoss) -> void:
+	bind_boss("The Oasis Engine", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.phase3_hp_ratio], ["Sandstorm", "Rain"], "oasis_engine")
 
 
 func _count_guard(boss: Node, broken: Signal, line: String, left: Callable, total: int) -> void:

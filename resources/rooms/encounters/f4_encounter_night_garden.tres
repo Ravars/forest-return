@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/night_cereus/night_cereus.tscn" id="night_cereus"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/cholla_burr/cholla_burr.tscn" id="cholla_burr"]
+
+[sub_resource type="Resource" id="W1_night_cereus"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("night_cereus")
+min_count = 2
+max_count = 2
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("2_wave")
+wave_name = "Wave 1 - First Bloom"
+entries = Array[ExtResource("3_entry")]([SubResource("W1_night_cereus")])
+delay_before_wave = 0.5
+
+[sub_resource type="Resource" id="W2_night_cereus"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("night_cereus")
+min_count = 2
+max_count = 2
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="W2_cholla_burr"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("cholla_burr")
+min_count = 3
+max_count = 3
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 11.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("2_wave")
+wave_name = "Wave 2 - Crowded Shade"
+entries = Array[ExtResource("3_entry")]([SubResource("W2_night_cereus"), SubResource("W2_cholla_burr")])
+delay_before_wave = 0.5
+
+[resource]
+script = ExtResource("1_enc")
+encounter_name = "Night Garden"
+waves = Array[ExtResource("2_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])

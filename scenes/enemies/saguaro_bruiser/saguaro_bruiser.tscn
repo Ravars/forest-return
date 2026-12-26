@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/saguaro_bruiser/saguaro_bruiser_enemy.gd" id="enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/saguaro_bruiser/saguaro_bruiser_stats.tres" id="stats"]
+[ext_resource type="Resource" path="res://resources/enemies/saguaro_bruiser/saguaro_bruiser_data.tres" id="data"]
+[ext_resource type="PackedScene" path="res://assets/enemies/saguaro_bruiser/21_TheSaguaroBruiser.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="anim"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Script" path="res://scripts/enemies/saguaro_bruiser/states/saguaro_bruiser_idle_state.gd" id="s_idle"]
+[ext_resource type="Script" path="res://scripts/enemies/saguaro_bruiser/states/saguaro_bruiser_walk_state.gd" id="s_walk"]
+[ext_resource type="Script" path="res://scripts/enemies/saguaro_bruiser/states/saguaro_bruiser_windup_state.gd" id="s_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/saguaro_bruiser/states/saguaro_bruiser_strike_state.gd" id="s_strike"]
+[ext_resource type="Script" path="res://scripts/enemies/saguaro_bruiser/states/saguaro_bruiser_recover_state.gd" id="s_recover"]
+[ext_resource type="Script" path="res://scripts/enemies/saguaro_bruiser/states/saguaro_bruiser_arm_break_state.gd" id="s_arm_break"]
+[ext_resource type="Script" path="res://scripts/enemies/saguaro_bruiser/states/saguaro_bruiser_death_state.gd" id="s_death"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.62
+height = 2.2
+
+[sub_resource type="BoxShape3D" id="hurt"]
+size = Vector3(1.7, 2.3, 1.4)
+
+[node name="SaguaroBruiser" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("enemy")
+bruiser_data = ExtResource("data")
+stats = ExtResource("stats")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-1.0, 0, 0, 0, 1.0, 0, 0, 0, -1.0, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("hurt")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("anim")
+clip_prefix = "SaguaroBruiser_"
+looping_clips = Array[StringName]([&"Idle", &"Walk"])
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_idle")
+
+[node name="Walk" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_walk")
+
+[node name="Hook_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_windup")
+attack = &"Hook"
+
+[node name="Hook" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_strike")
+attack = &"Hook"
+
+[node name="Slam_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_windup")
+attack = &"Slam"
+
+[node name="Slam" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_strike")
+attack = &"Slam"
+
+[node name="Clap_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_windup")
+attack = &"Clap"
+
+[node name="Clap" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_strike")
+attack = &"Clap"
+
+[node name="Recover" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_recover")
+
+[node name="Arm_Break" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_arm_break")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s_death")

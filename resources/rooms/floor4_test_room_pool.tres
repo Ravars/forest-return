@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FloorRoomPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/floor_room_pool.gd" id="pool"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/floor4/room_test_noon.tscn" id="r0"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="enc"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f4_encounter_high_sun.tres" id="n0"]
+[ext_resource type="Resource" path="res://resources/rooms/encounters/f4_encounter_no_shade.tres" id="n1"]
+
+[resource]
+script = ExtResource("pool")
+floor_code = "FL-04"
+floor_name = "THE FALSE DESERT"
+room_code = "FL-04 · NOON TEST"
+room_scenes = Array[PackedScene]([ExtResource("r0")])
+encounter_pool = Array[ExtResource("enc")]([ExtResource("n0"), ExtResource("n1")])

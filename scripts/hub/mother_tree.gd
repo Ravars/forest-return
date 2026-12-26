@@ -38,9 +38,9 @@ func _setup_hub_spatial_audio() -> void:
 func _spawn_hub_loop(stream: AudioStream, local_pos: Vector3, vol_db: float, max_dist: float) -> void:
 	if stream == null:
 		return
-	var s := stream.duplicate() as AudioStream
-	if s is AudioStreamWAV:
-		var wav := s as AudioStreamWAV
+	# Not duplicated: a copy loses its resource_path, and AudioMonitor (F4) could not count it.
+	if stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
 		var total_samples := int(round(wav.get_length() * float(wav.mix_rate)))
 		if total_samples > 0:
 			wav.loop_begin = 0
@@ -48,7 +48,7 @@ func _spawn_hub_loop(stream: AudioStream, local_pos: Vector3, vol_db: float, max
 				wav.loop_end = total_samples
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	var p := AudioStreamPlayer3D.new()
-	p.stream = s
+	p.stream = stream
 	p.position = local_pos
 	p.volume_db = vol_db
 	p.unit_size = 9.0

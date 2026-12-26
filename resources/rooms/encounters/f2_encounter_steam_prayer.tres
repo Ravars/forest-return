@@ -1,17 +1,15 @@
-[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3]
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3 uid="uid://brbg76txuoo7p"]
 
-[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
-[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
-[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="Script" uid="uid://c4s3m85k27tb6" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" uid="uid://dh6u00j7bdhhc" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://cmre0kpsabp4o" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/valve_monk/valve_monk.tscn" id="4_monk"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/pruner/pruner.tscn" id="5_pruner"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/bark_golem/bark_golem.tscn" id="6_golem"]
+[ext_resource type="PackedScene" uid="uid://32y1jgwooyor" path="res://scenes/enemies/bark_golem/bark_golem.tscn" id="6_golem"]
 
 [sub_resource type="Resource" id="E11"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("4_monk")
-min_count = 1
-max_count = 1
 stagger_delay = 0.3
 telegraph_duration = 0.6
 drop_height = 11.5
@@ -20,7 +18,6 @@ drop_duration = 0.28
 [sub_resource type="Resource" id="E12"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("5_pruner")
-min_count = 1
 max_count = 2
 stagger_delay = 0.3
 telegraph_duration = 0.6
@@ -36,8 +33,6 @@ delay_before_wave = 0.2
 [sub_resource type="Resource" id="E21"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("4_monk")
-min_count = 1
-max_count = 1
 stagger_delay = 0.3
 telegraph_duration = 0.6
 drop_height = 11.5
@@ -46,8 +41,6 @@ drop_duration = 0.28
 [sub_resource type="Resource" id="E22"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("6_golem")
-min_count = 1
-max_count = 1
 stagger_delay = 0.35
 telegraph_duration = 0.6
 drop_height = 11.5
@@ -56,7 +49,6 @@ drop_duration = 0.28
 [sub_resource type="Resource" id="E23"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("5_pruner")
-min_count = 1
 max_count = 2
 stagger_delay = 0.3
 telegraph_duration = 0.6

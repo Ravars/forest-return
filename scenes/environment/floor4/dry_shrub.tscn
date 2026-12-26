@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/breakable_prop.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor4/kit/F4P_DryShrub.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="3"]
+
+[sub_resource type="CylinderShape3D" id="S1"]
+height = 0.900
+radius = 0.360
+
+[sub_resource type="CylinderShape3D" id="S2"]
+height = 1.200
+radius = 0.750
+
+[sub_resource type="CylinderShape3D" id="S3"]
+height = 1.200
+radius = 0.900
+
+[node name="DryShrub" type="StaticBody3D" groups=["cover", "breakable"]]
+collision_mask = 0
+script = ExtResource("1")
+kind = 12
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Solid" type="CollisionShape3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.450, 0.000)
+shape = SubResource("S1")
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("3")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.600, 0.000)
+shape = SubResource("S2")
+
+[node name="Touch" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Touch"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.600, 0.000)
+shape = SubResource("S3")

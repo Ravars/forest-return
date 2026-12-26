@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/shade_cover.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor4/kit/F4P_Saguaro.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="3"]
+
+[sub_resource type="CylinderShape3D" id="S1"]
+height = 3.200
+radius = 0.720
+
+[sub_resource type="CylinderShape3D" id="S2"]
+height = 2.000
+radius = 0.920
+
+[node name="Saguaro" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1")
+radius = 0.95
+height = 3.2
+breakable = true
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Solid" type="CollisionShape3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.600, 0.000)
+shape = SubResource("S1")
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("3")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.000, 0.000)
+shape = SubResource("S2")

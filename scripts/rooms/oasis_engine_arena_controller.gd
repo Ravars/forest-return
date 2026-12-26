@@ -1,0 +1,111 @@
+class_name OasisEngineArenaController
+extends Node3D
+## Floor 4 boss fight at the Pumphead. Plants the boss in the middle, changes the light with the weather, and
+## opens the way back to the Mother Tree once the desert blooms. The run ends here.
+
+signal boss_fight_started(boss: OasisEngineBoss)
+signal boss_fight_completed(boss: OasisEngineBoss)
+signal exit_entered
+
+const LIGHT_STORM := Color("#FFB066")
+const LIGHT_RAIN := Color("#8FC6E8")
+const LIGHT_FREE := Color("#FFE9B8")
+
+@export var boss_scene: PackedScene
+@export var boss_room_path: NodePath = ^"F4RoomBossPumphead"
+@export var player_path: NodePath = ^"PlayerTank"
+@export var next_scene_path: String = "res://scenes/rooms/base_level.tscn"
+@export var auto_change_scene_on_exit: bool = true
+@export var play_intro: bool = true
+
+var boss_room: Node3D = null
+var player: Node3D = null
+var boss: OasisEngineBoss = null
+var exit_door: RoomExitDoor = null
+var is_exit_open: bool = false
+
+var _light: OmniLight3D = null
+var _sun: DirectionalLight3D = null
+
+
+func _ready() -> void:
+	boss_room = get_node_or_null(boss_room_path) as Node3D
+	player = get_node_or_null(player_path) as Node3D
+	_initialize_boss_fight.call_deferred()
+
+
+func _initialize_boss_fight() -> void:
+	if boss_room == null or boss_scene == null:
+		push_error("OasisEngineArenaController: boss room or boss scene missing.")
+		return
+	if player is PlayerTank:
+		CoopPlayerSpawner.ensure_coop_players(self, player as PlayerTank)
+		var entry := boss_room.get_node(^"InteriorSlots/EntryPoint") as Marker3D
+		CoopPlayerSpawner.place_players_at(self, entry.global_position, Vector3.FORWARD)
+	_light = boss_room.get_node_or_null(^"Lighting/Centre") as OmniLight3D
+	_sun = boss_room.get_node_or_null(^"DirectionalLight3D") as DirectionalLight3D
+
+	boss = boss_scene.instantiate() as OasisEngineBoss
+	boss.position = (boss_room.get_node(^"InteriorSlots/BossSpawn") as Marker3D).position
+	# Faces the way in.
+	boss.rotation.y = PI
+	boss_room.add_child(boss)
+	if player != null:
+		boss.sensor.set_target(player, true)
+	boss.phase_changed.connect(_on_phase_changed)
+	boss.plant_liberated.connect(_on_plant_liberated)
+	if play_intro:
+		boss.state_machine.transition_to(&"Intro_Awaken")
+	_frame_boss(boss)
+	_setup_exit()
+	boss_fight_started.emit(boss)
+
+
+func _setup_exit() -> void:
+	exit_door = RoomExitDoor.new()
+	exit_door.name = "MotherTreeReturn"
+	exit_door.door_id = &"ExitDoor_Return"
+	exit_door.trigger_size = Vector3(4.0, 3.0, 2.4)
+	exit_door.position = (boss_room.get_node(^"Doors/ExitDoor_Return_Marker") as Marker3D).position
+	boss_room.get_node(^"Doors").add_child(exit_door)
+	exit_door.set_unlocked(false)
+	exit_door.door_chosen.connect(_on_exit_chosen)
+
+
+## The pump is taller than anything else in the game; the camera leans towards it while it stands.
+func _frame_boss(anchor: Node3D) -> void:
+	var camera := get_tree().get_first_node_in_group(&"main_camera") as IsometricFollowCamera
+	if camera != null:
+		camera.anchor = anchor
+		camera.anchor_pull = 0.45
+
+
+func _on_phase_changed(phase: int) -> void:
+	if phase >= 3:
+		_tint_light(LIGHT_RAIN, 1.0, 0.75)
+	else:
+		_tint_light(LIGHT_STORM, 0.8, 0.8)
+
+
+func _tint_light(color: Color, energy: float, sun_energy: float) -> void:
+	var tween := create_tween().set_parallel()
+	if _light != null:
+		tween.tween_property(_light, ^"light_color", color, 1.6)
+		tween.tween_property(_light, ^"light_energy", energy, 1.6)
+	if _sun != null:
+		tween.tween_property(_sun, ^"light_energy", sun_energy, 1.6)
+		tween.tween_property(_sun, ^"light_color", color.lerp(Color.WHITE, 0.4), 1.6)
+
+
+func _on_plant_liberated(defeated: OasisEngineBoss) -> void:
+	_tint_light(LIGHT_FREE, 1.0, 1.15)
+	is_exit_open = true
+	_frame_boss(null)
+	exit_door.set_unlocked(true)
+	boss_fight_completed.emit(defeated)
+
+
+func _on_exit_chosen(_door: RoomExitDoor) -> void:
+	exit_entered.emit()
+	if auto_change_scene_on_exit and not next_scene_path.is_empty():
+		get_tree().change_scene_to_file.call_deferred(next_scene_path)

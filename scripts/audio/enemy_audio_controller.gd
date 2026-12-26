@@ -4,9 +4,9 @@ extends Node3D
 ## Auto-attaches via EnemyBase and reacts to state_machine.state_changed,
 ## hurtbox.hit_deflected, health.damaged, and health.died.
 
-const MAX_DISTANCE := 45.0
+const MAX_DISTANCE := 55.0
 const BOSS_MAX_DISTANCE := 65.0
-const DEFAULT_UNIT_SIZE := 11.0
+const DEFAULT_UNIT_SIZE := 18.0
 const BOSS_UNIT_SIZE := 20.0
 const DEFAULT_POOL_SIZE := 4
 
@@ -17,7 +17,19 @@ const SFX_SHARED_SPAWN := preload("res://assets/audio/shared/shared_enemy_spawn.
 const SFX_SHARED_GLASS_CRACK := preload("res://assets/audio/shared/shared_glass_crack.wav")
 const SFX_SHARED_GLASS_SHATTER := preload("res://assets/audio/shared/shared_glass_shatter.wav")
 const SFX_SPRINKLER_ARM_REVERSE := preload("res://assets/audio/enemies_f1/sprinkler_spire/sprinkler_arm_reverse.wav")
+const SFX_SPRINKLER_HIT := preload("res://assets/audio/enemies_f1/sprinkler_spire/sprinkler_hit.wav")
 const SFX_MAGNET_CHAIN_SNAP := preload("res://assets/audio/enemies_f1/magnet_wench/magnetwench_chain_snap.wav")
+
+# Hit cues for enemies that take hits without ever entering a Hit_React state.
+const HIT_CUES := {
+	"weed_wacker": preload("res://assets/audio/enemies_f1/weed_wacker/weedwacker_hit.wav"),
+	"magnet_wench": preload("res://assets/audio/enemies_f1/magnet_wench/magnetwench_hit.wav"),
+	"pollen_gyro": preload("res://assets/audio/enemies_f3/pollen_gyro/pollengyro_hit.wav"),
+	"cholla_burr": preload("res://assets/audio/enemies_f4/cholla_burr/cholla_hit.wav"),
+	"tumble_drone": preload("res://assets/audio/enemies_f4/tumble_drone/tumble_hit.wav"),
+	"saguaro_bruiser": preload("res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_hit.wav"),
+	"night_cereus": preload("res://assets/audio/enemies_f4/night_cereus/cereus_hit.wav"),
+}
 
 # Exact state -> audio cue maps per archetype.
 # Prefix "loop:" plays on the dedicated looping AudioStreamPlayer3D until state exits.
@@ -65,7 +77,6 @@ const ARCHETYPE_MAP := {
 		&"Orbit_Contract": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_orbit_contract.wav",
 		&"Orbit_BurstRing": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_orbit_burst_ring.wav",
 		&"PodBreak_Recoil": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_pod_break.wav",
-		&"Hit_React": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_hit.wav",
 		&"Death": "res://assets/audio/enemies_f3/pollen_gyro/pollengyro_death.wav",
 	},
 	"prism_scarab": {
@@ -118,6 +129,41 @@ const ARCHETYPE_MAP := {
 		&"Hit_React": "res://assets/audio/enemies_f1/junk_hermit/hermit_shell_off.wav",
 		&"Death": "res://assets/audio/enemies_f1/junk_hermit/hermit_death.wav",
 	},
+	"cholla_burr": {
+		&"Scuttle": "loop:res://assets/audio/enemies_f4/cholla_burr/cholla_scuttle_loop.wav",
+		&"Throw_Windup": "res://assets/audio/enemies_f4/cholla_burr/cholla_throw_windup.wav",
+		&"Throw": "res://assets/audio/enemies_f4/cholla_burr/cholla_throw.wav",
+		&"Regrow": "res://assets/audio/enemies_f4/cholla_burr/cholla_regrow.wav",
+		&"Death": "res://assets/audio/enemies_f4/cholla_burr/cholla_death.wav",
+	},
+	"tumble_drone": {
+		&"Drift": "loop:res://assets/audio/enemies_f4/tumble_drone/tumble_drift_loop.wav",
+		&"Roll_Windup": "res://assets/audio/enemies_f4/tumble_drone/tumble_roll_windup.wav",
+		&"Roll_AttackLoop": "loop:res://assets/audio/enemies_f4/tumble_drone/tumble_roll_loop.wav",
+		&"Roll_Stop": "res://assets/audio/enemies_f4/tumble_drone/tumble_stop.wav",
+		&"Dizzy": "loop:res://assets/audio/enemies_f4/tumble_drone/tumble_dizzy_loop.wav",
+		&"Death": "res://assets/audio/enemies_f4/tumble_drone/tumble_death.wav",
+	},
+	"saguaro_bruiser": {
+		&"Walk": "loop:res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_stomp_loop.wav",
+		&"Hook_Windup": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_hook_windup.wav",
+		&"Hook": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_hook_swing.wav",
+		&"Slam_Windup": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_slam_windup.wav",
+		&"Slam": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_slam_impact.wav",
+		&"Clap_Windup": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_slam_windup.wav",
+		&"Clap": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_clap.wav",
+		&"Arm_Break": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_arm_break.wav",
+		&"Death": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_death.wav",
+	},
+	"night_cereus": {
+		&"Walk": "loop:res://assets/audio/enemies_f4/night_cereus/cereus_glide_loop.wav",
+		&"Open": "res://assets/audio/enemies_f4/night_cereus/cereus_open.wav",
+		&"Aim": "res://assets/audio/enemies_f4/night_cereus/cereus_aim.wav",
+		&"Fire": "res://assets/audio/enemies_f4/night_cereus/cereus_fire.wav",
+		&"Close": "res://assets/audio/enemies_f4/night_cereus/cereus_close.wav",
+		&"Wilt": "res://assets/audio/enemies_f4/night_cereus/cereus_wilt.wav",
+		&"Death": "res://assets/audio/enemies_f4/night_cereus/cereus_death.wav",
+	},
 	"weed_wacker": {
 		&"Charge_Windup": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_windup.wav",
 		&"Charge_Run": "loop:res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_loop.wav",
@@ -127,7 +173,6 @@ const ARCHETYPE_MAP := {
 		&"Spin_Windup": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_windup.wav",
 		&"Spin_Attack": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_brake.wav",
 		&"WallCrash_StunLoop": "loop:res://assets/audio/enemies_f1/weed_wacker/weedwacker_stun_loop.wav",
-		&"Hit_React": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_hit.wav",
 		&"Death": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_death.wav",
 	},
 	"sprinkler_spire": {
@@ -141,7 +186,6 @@ const ARCHETYPE_MAP := {
 		&"Hook_Windup": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_hook_windup.wav",
 		&"Hook_LaunchAndPull": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_hook_launch.wav",
 		&"Hook_MissStuck": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_hook_stuck.wav",
-		&"Hit_React": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_hit.wav",
 		&"Death": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_death.wav",
 	},
 	"mulch_spitter": {
@@ -298,6 +342,17 @@ const ARCHETYPE_MAP := {
 		&"Dome_Shatter": "res://assets/audio/bosses/glasshouse/glasshouse_p3_dome_shatter.wav",
 		&"Death_Liberation": "res://assets/audio/bosses/glasshouse/glasshouse_death_liberation.wav",
 	},
+	"oasis_engine": {
+		&"Idle": "loop:res://assets/audio/bosses/oasis/oasis_pump_loop.wav",
+		&"Intro_Awaken": "res://assets/audio/bosses/oasis/oasis_intro.wav",
+		&"Spout": "res://assets/audio/bosses/oasis/oasis_p3_spout.wav",
+		&"Storm_Call": "res://assets/audio/bosses/oasis/oasis_p2_storm_call.wav",
+		&"Storm_Hunt": "loop:res://assets/audio/bosses/oasis/oasis_p2_storm_loop.wav",
+		&"Flushed_Out": "res://assets/audio/bosses/oasis/oasis_p2_flushed_out.wav",
+		&"Rain_Break": "res://assets/audio/bosses/oasis/oasis_p3_tanks_crack.wav",
+		&"Stagger": "res://assets/audio/bosses/oasis/oasis_stagger.wav",
+		&"Death_Liberation": "res://assets/audio/bosses/oasis/oasis_death_liberation.wav",
+	},
 	"centipede": {
 		&"Move_SlitherWave": "loop:res://assets/audio/bosses/centipede/centipede_slither_loop.wav",
 		&"Mandible_SnapLunge": "res://assets/audio/bosses/centipede/centipede_mandible_snap.wav",
@@ -340,7 +395,7 @@ func setup(enemy: EnemyBase) -> void:
 		enemy.health.died.connect(_on_died)
 
 	# Play spawn cue for regular enemies (Harvester uses its own Intro_Awaken state).
-	if _archetype_key != "harvester" and _archetype_key != "centipede" and _archetype_key != "glasshouse":
+	if not _is_boss_archetype():
 		call_deferred("_play_spawn_sfx")
 
 
@@ -363,12 +418,12 @@ func _build_players() -> void:
 		add_child(p)
 		_players.append(p)
 	_loop_player = _make_player3d(is_boss)
-	_loop_player.volume_db = -1.0 if is_boss else -4.0
+	_loop_player.volume_db = -1.0 if is_boss else -1.5
 	add_child(_loop_player)
 
 
 func _is_boss_archetype() -> bool:
-	return _archetype_key in ["harvester", "centipede", "glasshouse"]
+	return _archetype_key in ["harvester", "centipede", "glasshouse", "oasis_engine"]
 
 
 func _make_player3d(is_boss: bool = false) -> AudioStreamPlayer3D:
@@ -389,7 +444,7 @@ func _on_state_changed(_from_state: StringName, to_state: StringName) -> void:
 		_start_loop(entry.substr(5))
 	else:
 		_stop_loop()
-		var vol := 2.0 if _is_boss_archetype() else -1.5
+		var vol := 2.0 if _is_boss_archetype() else 0.5
 		_play_path(entry, vol, randf_range(0.93, 1.07))
 
 
@@ -397,14 +452,22 @@ func _on_hit_deflected(_hit_data: HitData) -> void:
 	_play_stream(SFX_SHARED_DEFLECT, -1.5, randf_range(0.94, 1.06), &"Impacts")
 
 
-func _on_damaged(_amount: float, _hit_data: HitData) -> void:
+func _on_damaged(_amount: float, hit_data: HitData) -> void:
 	if _enemy == null or _enemy.state_machine == null:
 		return
+	if hit_data != null and hit_data.poise_damage <= 0.0:
+		return # Heat, not a blow.
 	var cur := _enemy.state_machine.get_current_state_name()
-	if _archetype_key == "sprinkler_spire" and cur == &"Spin_FireLoop":
-		_play_stream(SFX_SPRINKLER_ARM_REVERSE, -1.5, randf_range(0.94, 1.06), &"Impacts")
+	if _archetype_key == "sprinkler_spire":
+		if cur == &"Spin_FireLoop":
+			_play_stream(SFX_SPRINKLER_ARM_REVERSE, 0.5, randf_range(0.94, 1.06), &"Impacts")
+		else:
+			_play_stream(SFX_SPRINKLER_HIT, 0.0, randf_range(0.94, 1.06), &"Impacts")
 	elif _archetype_key == "magnet_wench" and cur == &"Hook_LaunchAndPull":
 		_play_stream(SFX_MAGNET_CHAIN_SNAP, -1.5, randf_range(0.94, 1.06), &"Impacts")
+	elif HIT_CUES.has(_archetype_key):
+		if _enemy.health.current_health > 0.0: # The killing hit has its own Death cue.
+			_play_stream(HIT_CUES[_archetype_key], 0.0, randf_range(0.94, 1.06), &"Impacts")
 	elif _archetype_key in ["mulch_spitter", "sap_siphon", "bio_vat_sentinel", "mirror_lily", "lotus_tender"]:
 		_play_stream(SFX_SHARED_GLASS_CRACK, -5.0, randf_range(0.92, 1.08), &"Impacts")
 
@@ -414,6 +477,11 @@ func _on_died(_killing_hit: HitData) -> void:
 	# Only use shared fallback when this enemy archetype has no custom Death cue.
 	if not _state_map.has(&"Death") and not _state_map.has(&"Death_PlantLiberation") and not _state_map.has(&"Death_Liberation"):
 		_play_stream(SFX_SHARED_ROBOT_DEATH, -2.0, randf_range(0.93, 1.07), &"Impacts")
+
+
+## For moments inside a state that need a sound of their own.
+func play_cue(res_path: String, volume_db: float = 0.5) -> void:
+	_play_path(res_path, volume_db, randf_range(0.94, 1.06))
 
 
 func _play_path(res_path: String, volume_db: float, pitch: float) -> void:

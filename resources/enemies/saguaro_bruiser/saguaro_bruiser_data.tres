@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SaguaroBruiserData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/saguaro_bruiser/saguaro_bruiser_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+trigger_range = 2.9
+attack_cooldown = 1.0
+hook_damage = 18.0
+hook_windup = 0.65
+hook_reach = 2.7
+hook_half_angle = 80.0
+slam_damage = 22.0
+slam_windup = 0.85
+slam_radius = 1.7
+slam_ahead = 1.7
+clap_damage = 26.0
+clap_windup = 1.0
+clap_radius = 2.6
+clap_ahead = 1.5
+recover_duration = 1.1
+recover_damage_multiplier = 1.2
+arm_health = 40.0
+arm_break_duration = 1.2
+armless_damage_multiplier = 1.4
