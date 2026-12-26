@@ -245,13 +245,17 @@ func shatter_dome() -> void:
 	CentipedeFx.shockwave(host, _boss.global_position + Vector3(0.0, 0.1, 0.0), 11.0, GOLD, 0.7, 0.15)
 	_shake(0.85)
 	if DisplayServer.get_name() != "headless":
-		Engine.time_scale = SLOW_MOTION_SCALE
+		TimeScaleCoordinator.request(_slow_motion_key(), SLOW_MOTION_SCALE, 50)
 		_slow_until = Time.get_ticks_msec() + int(SLOW_MOTION_SECONDS * 1000.0)
+
+
+func _slow_motion_key() -> StringName:
+	return StringName("sovereign_slow_%d" % get_instance_id())
 
 
 func _end_slow_motion() -> void:
 	_slow_until = 0
-	Engine.time_scale = 1.0
+	TimeScaleCoordinator.release(_slow_motion_key())
 
 
 ## The liberation: moss and lotuses over the machine, petals over the room, light on the freed seed.

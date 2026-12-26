@@ -38,6 +38,10 @@ const PART_MESHES: Dictionary[StringName, String] = {
 const PART_ANCHORS: Dictionary[StringName, Vector3] = {
 	PART_POD: Vector3(1.2, 2.4, -0.45), PART_CRANE: Vector3(-1.2, 2.0, -0.45), PART_BOILER: Vector3(0.0, 1.5, 1.2),
 }
+
+
+func is_boss() -> bool:
+	return true
 const PART_LABELS: Dictionary[StringName, String] = {
 	PART_POD: "POD BROKEN", PART_CRANE: "CRANE BROKEN", PART_BOILER: "BOILER BROKEN",
 }

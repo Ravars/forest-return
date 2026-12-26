@@ -18,8 +18,8 @@ func _init() -> void:
 func paint(stretches: Array[GlassLight.Stretch], floor_y: float, color: Color, half_width: float, progress: float, lock: float) -> void:
 	visible = true
 	while _beams.size() < stretches.size():
-		_beams.append(_make_strip(true, ThornRailSight.BEAM_SHADER))
-		_floors.append(_make_strip(false, ThornRailSight.FLOOR_SHADER))
+		_beams.append(_make_strip(true, BeamFx.BEAM_SHADER))
+		_floors.append(_make_strip(false, BeamFx.FLOOR_SHADER))
 	for i in _beams.size():
 		var used := i < stretches.size() and stretches[i].length > 0.15
 		_beams[i].visible = used
@@ -48,7 +48,7 @@ func clear() -> void:
 
 func _make_strip(crossed: bool, shader: Shader) -> MeshInstance3D:
 	var strip := MeshInstance3D.new()
-	strip.mesh = ThornRailSight._strip_mesh(crossed)
+	strip.mesh = BeamFx.strip_mesh(crossed)
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	strip.material_override = mat

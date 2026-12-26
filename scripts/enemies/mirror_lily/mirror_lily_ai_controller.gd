@@ -12,8 +12,7 @@ var lily: MirrorLilyEnemy
 ## No corner in reach links it to the sniper, so it fights with its own light for now.
 var is_alone: bool = false
 
-## Physics frame on which any lily last began a glare; keeps them from firing together.
-static var _last_glare_frame: int = -100000
+const PACING_KEY := &"mirror_lily_glare"
 
 
 func setup(p_lily: MirrorLilyEnemy) -> void:
@@ -115,12 +114,11 @@ func should_start_glare() -> bool:
 		return false
 	if lily.sensor.get_distance_to_target() > lily.lily_data.glare_range - 1.0:
 		return false
-	var since := float(Engine.get_physics_frames() - _last_glare_frame) / float(Engine.physics_ticks_per_second)
-	return since >= lily.lily_data.glare_windup and _sees(lily.global_position, lily.sensor.target.global_position)
+	return PackPacing.is_ready(PACING_KEY, lily.lily_data.glare_windup) and _sees(lily.global_position, lily.sensor.target.global_position)
 
 
 func note_glare_started() -> void:
-	_last_glare_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 
 
 func route_hit_reaction(hit_data: HitData) -> void:

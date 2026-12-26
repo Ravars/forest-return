@@ -28,6 +28,7 @@ var _travelled: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(ProjectileReflector.REFLECTABLE_GROUP)
 	if hitbox != null and not hitbox.hit_landed.is_connected(_on_hit_landed):
 		hitbox.hit_landed.connect(_on_hit_landed)
 	if wall_detector != null and not wall_detector.body_entered.is_connected(_on_wall_body_entered):
@@ -110,6 +111,26 @@ func _try_sprout() -> bool:
 		_despawn(true)
 		return true
 	return false
+
+
+func reflect_from_slam(player: Node3D, origin: Vector3) -> bool:
+	if hitbox == null or hitbox.owner_entity == player:
+		return false
+	var shooter := hitbox.owner_entity as Node3D
+	var dir := ProjectileReflector.compute_return_direction(self, shooter, origin)
+	var hit := hitbox._current_hit_data
+	if hit != null:
+		hit = hit.duplicate() as HitData
+		hit.knockback_direction = dir
+	_direction = dir
+	_speed *= 1.3
+	hitbox.owner_entity = player
+	hitbox.collision_mask = ProjectileReflector.ENEMY_HURTBOX_LAYER
+	hitbox.activate(hit)
+	rotation.y = atan2(-dir.x, -dir.z)
+	ProjectileReflector.lift_toward_shooter(self, shooter)
+	_elapsed = minf(_elapsed, 0.0) - ProjectileReflector.REFLECTED_LIFETIME_BONUS
+	return true
 
 
 func _on_hit_landed(hurtbox: Hurtbox3D, _hit_data: HitData) -> void:

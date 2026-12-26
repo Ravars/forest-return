@@ -3,8 +3,8 @@ extends Node3D
 ## Visuals of the railshot: tracking laser, floor strip and impact glow. Points along local -Z.
 
 const COLOR := Color("#FF2442")
-const BEAM_SHADER := preload("res://assets/vfx/enemies/shaders/fx_rail_beam.gdshader")
-const FLOOR_SHADER := preload("res://assets/vfx/enemies/shaders/fx_rail_floor.gdshader")
+const BEAM_SHADER := BeamFx.BEAM_SHADER
+const FLOOR_SHADER := BeamFx.FLOOR_SHADER
 const BEAM_WIDTH := 0.34
 
 var _beam: MeshInstance3D
@@ -121,13 +121,4 @@ func _make_mesh(mesh: Mesh, mat: ShaderMaterial) -> MeshInstance3D:
 
 ## Unit strip from z 0 to -1; `crossed` adds an upright copy so the beam reads from any angle.
 static func _strip_mesh(crossed: bool) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for side: Vector3 in ([Vector3(0.5, 0.0, 0.0), Vector3(0.0, 0.5, 0.0)] if crossed else [Vector3(0.5, 0.0, 0.0)]):
-		var corners: Array[Vector3] = [-side, side, side + Vector3.FORWARD, -side + Vector3.FORWARD]
-		var uvs: Array[Vector2] = [Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0)]
-		for i: int in [0, 1, 2, 0, 2, 3]:
-			st.set_normal(Vector3.UP)
-			st.set_uv(uvs[i])
-			st.add_vertex(corners[i])
-	return st.commit()
+	return BeamFx.strip_mesh(crossed)

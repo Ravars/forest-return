@@ -179,9 +179,9 @@ func kill_all_enemies() -> int:
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		if not (node is EnemyBase):
 			continue
-		if node is HarvesterBoss or node is ConduitCentipedeBoss or node is SovereignGlasshouseBoss:
-			continue
 		var enemy := node as EnemyBase
+		if enemy.is_boss():
+			continue
 		if enemy.health != null and not enemy.health.is_dead:
 			enemy.hurtbox.invulnerable = false
 			enemy.hurtbox.deflects_light_frontal = false
@@ -229,36 +229,41 @@ func load_new_random_room() -> void:
 		return
 	_set_status("Switching to Floor 1 Run...")
 	action_executed.emit(&"load_new_random_room")
-	if get_tree() != null:
-		get_tree().change_scene_to_file(FLOOR1_RUN_SCENE)
+	_transition_to_scene(FLOOR1_RUN_SCENE)
 
 
 func load_boss_scene() -> void:
 	_set_status("Switching to Floor 1 Boss Fight...")
 	action_executed.emit(&"load_boss_scene")
-	if get_tree() != null:
-		get_tree().change_scene_to_file(FLOOR1_BOSS_SCENE)
+	_transition_to_scene(FLOOR1_BOSS_SCENE)
 
 
 func load_floor2_scene() -> void:
 	_set_status("Switching to Floor 2 Run...")
 	action_executed.emit(&"load_floor2_scene")
-	if get_tree() != null:
-		get_tree().change_scene_to_file(FLOOR2_RUN_SCENE)
+	_transition_to_scene(FLOOR2_RUN_SCENE)
 
 
 func load_floor3_scene() -> void:
 	_set_status("Switching to Floor 3 Run...")
 	action_executed.emit(&"load_floor3_scene")
-	if get_tree() != null:
-		get_tree().change_scene_to_file(FLOOR3_RUN_SCENE)
+	_transition_to_scene(FLOOR3_RUN_SCENE)
 
 
 func load_floor3_boss() -> void:
 	_set_status("Switching to Floor 3 Boss...")
 	action_executed.emit(&"load_floor3_boss")
-	if get_tree() != null:
-		get_tree().change_scene_to_file(FLOOR3_BOSS_SCENE)
+	_transition_to_scene(FLOOR3_BOSS_SCENE)
+
+
+func _transition_to_scene(scene_path: String) -> void:
+	if get_tree() == null or scene_path.is_empty():
+		return
+	var perf := get_tree().root.get_node_or_null("PerformanceDirector")
+	if perf != null and perf.has_method(&"change_scene"):
+		perf.call(&"change_scene", scene_path)
+	else:
+		get_tree().change_scene_to_file(scene_path)
 
 
 func _set_status(msg: String) -> void:
@@ -276,7 +281,7 @@ func _find_boss() -> EnemyBase:
 	if get_tree() == null:
 		return null
 	for node in get_tree().get_nodes_in_group(&"enemies"):
-		if node is HarvesterBoss or node is ConduitCentipedeBoss or node is SovereignGlasshouseBoss:
+		if node is EnemyBase and (node as EnemyBase).is_boss():
 			return node as EnemyBase
 	return null
 

@@ -8,8 +8,7 @@ var hermit: JunkHermitEnemy
 ## The prop it is running for.
 var wanted: BreakableProp = null
 
-## Physics frame on which any hermit last began a slam.
-static var _last_slam_frame: int = -100000
+const PACING_KEY := &"junk_hermit_slam"
 
 
 func setup(p_hermit: JunkHermitEnemy) -> void:
@@ -25,12 +24,11 @@ func should_slam() -> bool:
 		return false
 	if hermit.sensor.get_distance_to_target() > hermit.hermit_data.trigger_range:
 		return false
-	var gap := float(Engine.get_physics_frames() - _last_slam_frame) / float(Engine.physics_ticks_per_second)
-	return gap >= hermit.hermit_data.slam_stagger
+	return PackPacing.is_ready(PACING_KEY, hermit.hermit_data.slam_stagger)
 
 
 func note_slam_started() -> void:
-	_last_slam_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 
 
 ## A dent wakes one that is only pretending.

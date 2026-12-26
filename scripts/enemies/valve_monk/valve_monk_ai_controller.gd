@@ -8,8 +8,7 @@ var monk: ValveMonkEnemy
 var _side: float = 1.0
 var _casts: int = 0
 
-## Physics frame on which any monk last began a sequence.
-static var _last_cast_frame: int = -100000
+const PACING_KEY := &"valve_monk_cast"
 
 
 func setup(p_monk: ValveMonkEnemy) -> void:
@@ -26,12 +25,11 @@ func should_cast() -> bool:
 		return false
 	if monk.sensor.get_distance_to_target() > monk.monk_data.cast_range:
 		return false
-	var gap := float(Engine.get_physics_frames() - _last_cast_frame) / float(Engine.physics_ticks_per_second)
-	return gap >= monk.monk_data.cast_stagger
+	return PackPacing.is_ready(PACING_KEY, monk.monk_data.cast_stagger)
 
 
 func note_cast_started() -> void:
-	_last_cast_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 
 
 ## Backs off when crowded, closes when far, otherwise paces sideways.

@@ -1,10 +1,8 @@
 class_name OasisEngineArenaController
-extends Node3D
+extends BossArenaController
 ## Floor 4 boss fight at the Pumphead. Plants the boss in the middle, changes the light with the weather, and
 ## opens the way back to the Mother Tree once the desert blooms. The run ends here.
 
-signal boss_fight_started(boss: OasisEngineBoss)
-signal boss_fight_completed(boss: OasisEngineBoss)
 signal exit_entered
 
 const LIGHT_STORM := Color("#FFB066")
@@ -105,7 +103,33 @@ func _on_plant_liberated(defeated: OasisEngineBoss) -> void:
 	boss_fight_completed.emit(defeated)
 
 
+func get_boss_node() -> EnemyBase:
+	return boss
+
+
+func get_floor_room_code() -> String:
+	return "FL-04 · BOSS"
+
+
+func get_boss_title() -> String:
+	return "The Oasis Engine"
+
+
+func get_boss_subtitle() -> String:
+	return "It drank the desert dry"
+
+
+func get_exit_prompt() -> String:
+	return "RETURN TO THE MOTHER TREE"
+
+
+func bind_hud(hud: HudScreen, boss_node: EnemyBase) -> void:
+	var oasis := boss_node as OasisEngineBoss
+	if oasis != null:
+		hud.bind_oasis(oasis)
+
+
 func _on_exit_chosen(_door: RoomExitDoor) -> void:
 	exit_entered.emit()
-	if auto_change_scene_on_exit and not next_scene_path.is_empty():
-		get_tree().change_scene_to_file.call_deferred(next_scene_path)
+	if auto_change_scene_on_exit:
+		_transition_to_scene(next_scene_path)

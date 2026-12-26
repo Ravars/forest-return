@@ -276,8 +276,12 @@ func _walk_audio_dir(dir_path: String, rel_prefix: String, group_set: Dictionary
 			var rel := fname if rel_prefix.is_empty() else (rel_prefix + "/" + fname)
 			if dir.current_is_dir():
 				_walk_audio_dir(full, rel, group_set)
-			elif fname.to_lower().ends_with(".wav"):
-				catalog.append(rel)
-				group_set[get_group_of(rel)] = true
+			else:
+				var lower := fname.to_lower()
+				if lower.ends_with(".wav") or lower.ends_with(".wav.import"):
+					var wav_rel := rel.trim_suffix(".import") if lower.ends_with(".import") else rel
+					if not catalog.has(wav_rel):
+						catalog.append(wav_rel)
+					group_set[get_group_of(wav_rel)] = true
 		fname = dir.get_next()
 	dir.list_dir_end()

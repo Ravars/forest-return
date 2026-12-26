@@ -42,6 +42,7 @@ static func spawn_droplet(
 
 
 func _ready() -> void:
+	add_to_group(ProjectileReflector.REFLECTABLE_GROUP)
 	collision_layer = 32 # EnemyHitbox
 	collision_mask = 17 # World (1) + PlayerHurtbox (16)
 	monitoring = true
@@ -84,6 +85,19 @@ func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	if _elapsed >= lifetime:
 		_consume()
+
+
+func reflect_from_slam(player: Node3D, origin: Vector3) -> bool:
+	if source_enemy == player:
+		return false
+	var shooter := source_enemy
+	var dir := ProjectileReflector.compute_return_direction(self, shooter, origin)
+	velocity = dir * maxf(velocity.length(), 6.0) * 1.3
+	source_enemy = player
+	collision_mask = 1 | ProjectileReflector.ENEMY_HURTBOX_LAYER
+	ProjectileReflector.lift_toward_shooter(self, shooter)
+	_elapsed = minf(_elapsed, 0.0) - ProjectileReflector.REFLECTED_LIFETIME_BONUS
+	return true
 
 
 func _on_area_entered(area: Area3D) -> void:

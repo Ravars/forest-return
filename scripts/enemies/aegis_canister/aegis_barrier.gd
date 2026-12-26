@@ -145,18 +145,21 @@ func covers(from: Vector3, to: Vector3) -> bool:
 	return absf(x) <= _width * 0.5
 
 
-## Called by Hitbox3D before a player's hit is delivered. True means the wall swallowed it.
-static func intercepts(tree: SceneTree, attacker: Node3D, hurtbox: Hurtbox3D, hit_data: HitData) -> bool:
+## Barrier interceptor protocol called by CombatDelivery / Hitbox3D. True means this wall swallowed the hit.
+func intercepts_hit(attacker: Node3D, hurtbox: Hurtbox3D, hit_data: HitData) -> bool:
 	if hurtbox is BarrierHurtbox or hit_data.is_heavy():
 		return false
-	for node in tree.get_nodes_in_group(GROUP):
-		var barrier := node as AegisBarrier
-		if barrier == null or barrier.owner_enemy == hurtbox.owner_entity:
-			continue
-		if barrier.covers(attacker.global_position, hurtbox.global_position):
-			barrier.strike(hit_data)
-			return true
+	if owner_enemy == hurtbox.owner_entity:
+		return false
+	if covers(attacker.global_position, hurtbox.global_position):
+		strike(hit_data)
+		return true
 	return false
+
+
+## Called by Hitbox3D before a player's hit is delivered. True means the wall swallowed it.
+static func intercepts(tree: SceneTree, attacker: Node3D, hurtbox: Hurtbox3D, hit_data: HitData) -> bool:
+	return CombatDelivery.is_stopped_by_barrier(tree, attacker, hurtbox, hit_data)
 
 
 func _striker_position(hit_data: HitData) -> Vector3:

@@ -42,6 +42,7 @@ var _next_drop: float = 0.0
 
 ## `small` globs are the panic splashes of a spitter with a broken dome.
 func launch(p_start: Vector3, p_target: Vector3, p_attack: MulchSpitterAttackData, p_owner: Node, small: bool = false) -> void:
+	add_to_group(ProjectileReflector.REFLECTABLE_GROUP)
 	_attack = p_attack
 	_is_small = small
 	_start_position = p_start

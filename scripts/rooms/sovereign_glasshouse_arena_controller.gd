@@ -1,10 +1,8 @@
 class_name SovereignGlasshouseArenaController
-extends Node3D
+extends BossArenaController
 ## Floor 3 boss fight in the Grand Rotunda. Seats the boss in its socket, gives it the floor hatches, changes the
 ## room's light with the phases and opens the way back to the Mother Tree once the Seed is free.
 
-signal boss_fight_started(boss: SovereignGlasshouseBoss)
-signal boss_fight_completed(boss: SovereignGlasshouseBoss)
 signal exit_entered
 
 const LIGHT_PHASE_2 := Color("#9CFFD0")
@@ -114,7 +112,33 @@ func _on_plant_liberated(defeated: SovereignGlasshouseBoss) -> void:
 	boss_fight_completed.emit(defeated)
 
 
+func get_boss_node() -> EnemyBase:
+	return boss
+
+
+func get_floor_room_code() -> String:
+	return "FL-03 · BOSS"
+
+
+func get_boss_title() -> String:
+	return "The Sovereign Glasshouse"
+
+
+func get_boss_subtitle() -> String:
+	return "Keeper of every caged flower"
+
+
+func get_exit_prompt() -> String:
+	return "RETURN TO THE MOTHER TREE"
+
+
+func bind_hud(hud: HudScreen, boss_node: EnemyBase) -> void:
+	var sovereign := boss_node as SovereignGlasshouseBoss
+	if sovereign != null:
+		hud.bind_sovereign(sovereign)
+
+
 func _on_exit_chosen(_door: RoomExitDoor) -> void:
 	exit_entered.emit()
-	if auto_change_scene_on_exit and not next_scene_path.is_empty():
-		get_tree().change_scene_to_file.call_deferred(next_scene_path)
+	if auto_change_scene_on_exit:
+		_transition_to_scene(next_scene_path)

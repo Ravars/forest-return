@@ -100,6 +100,14 @@ func is_attack_ready() -> bool:
 	return _attack_cooldown_remaining <= 0.0 and _state_delay_remaining <= 0.0
 
 
+func is_boss() -> bool:
+	return stats != null and stats.is_boss
+
+
+func is_immune_to_root_bind() -> bool:
+	return is_boss() or (stats != null and stats.immune_to_root_bind)
+
+
 func alert_pack(target: Node3D) -> void:
 	if health.is_dead or target == null:
 		return

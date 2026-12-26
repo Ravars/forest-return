@@ -15,6 +15,10 @@ const HINTS := 3
 
 static var _hints_shown: int = 0
 
+
+static func reset_hints() -> void:
+	_hints_shown = 0
+
 var player: PlayerTank
 var _mesh: Mesh
 var _data: ChollaBurrData

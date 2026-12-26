@@ -46,7 +46,7 @@ func get_ring_radius() -> float:
 func get_ring_guests() -> Array[EnemyBase]:
 	var guests: Array[EnemyBase] = []
 	for other in find_allies_within(get_ring_radius()):
-		if not (other is LotusTenderEnemy) and not (other is HarvesterBoss) and not (other is ConduitCentipedeBoss) and not (other is SovereignGlasshouseBoss):
+		if not (other is LotusTenderEnemy) and not other.is_boss():
 			guests.append(other)
 	return guests
 

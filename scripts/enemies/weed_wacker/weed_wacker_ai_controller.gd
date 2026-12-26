@@ -7,8 +7,7 @@ extends Node
 
 var weed_wacker: WeedWackerEnemy
 
-## Physics frame on which any Weed-Wacker last began a charge; two never start together.
-static var _last_charge_frame: int = -100000
+const PACING_KEY := &"weed_wacker_charge"
 
 
 func setup(p_weed_wacker: WeedWackerEnemy) -> void:
@@ -36,12 +35,11 @@ func should_start_spin() -> bool:
 
 
 func note_charge_started() -> void:
-	_last_charge_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 
 
 func _has_charge_turn() -> bool:
-	var gap := float(Engine.get_physics_frames() - _last_charge_frame) / float(Engine.physics_ticks_per_second)
-	return gap >= weed_wacker.charge_attack.charge_stagger
+	return PackPacing.is_ready(PACING_KEY, weed_wacker.charge_attack.charge_stagger)
 
 
 func has_line_of_sight_to_target() -> bool:

@@ -1,5 +1,6 @@
 """Writes assets/ui/fonts/ui_symbols.ttf: the few arrows and shapes the UI uses that Godot's built-in font lacks.
 Desktop borrows them from the system, a browser cannot. To add one, add it to GLYPHS and run: python tools/make_symbol_font.py"""
+import math
 import os
 import struct
 
@@ -20,7 +21,15 @@ def down(points):
     return [(x, top - y) for x, y in reversed(points)]
 
 
-# Clockwise outlines, y up.
+def circle(cx, cy, r, steps=16, ccw=False):
+    pts = []
+    for i in range(steps):
+        a = (2.0 * math.pi * i / steps) if ccw else (-2.0 * math.pi * i / steps)
+        pts.append((round(cx + r * math.cos(a)), round(cy + r * math.sin(a))))
+    return pts
+
+
+# Clockwise outlines, y up. Multi-contour glyphs use a list of contours (inner holes counter-clockwise).
 ARROW = [(70, 385), (560, 385), (560, 560), (900, 350), (560, 140), (560, 315), (70, 315)]
 BIG = [(90, 700), (760, 350), (90, 0)]
 SMALL = [(90, 560), (480, 350), (90, 140)]
@@ -34,13 +43,31 @@ GLYPHS = {
     0x25B6: (850, BIG), 0x25C0: (850, flip(BIG)),
     0x25B8: (570, SMALL), 0x25C2: (570, flip(SMALL)),
     0x25C6: (780, [(390, 700), (740, 350), (390, 0), (40, 350)]),
+    0x25CB: (780, [circle(390, 350, 310, 16, False), circle(390, 350, 210, 16, True)]),
+    0x25CF: (780, circle(390, 350, 310, 16, False)),
 }
 
 
-def glyph(points):
-    xs, ys = [p[0] for p in points], [p[1] for p in points]
-    data = struct.pack(">hhhhh", 1, min(xs), min(ys), max(xs), max(ys)) + struct.pack(">HH", len(points) - 1, 0)
-    data += bytes([1] * len(points))
+def contours_of(shape):
+    return shape if shape and isinstance(shape[0], list) else [shape]
+
+
+def all_points(shape):
+    return [p for c in contours_of(shape) for p in c]
+
+
+def glyph(shape):
+    contours = contours_of(shape)
+    pts = all_points(shape)
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    ends = []
+    idx = -1
+    for c in contours:
+        idx += len(c)
+        ends.append(idx)
+    data = struct.pack(">hhhhh", len(contours), min(xs), min(ys), max(xs), max(ys))
+    data += b"".join(struct.pack(">H", e) for e in ends) + struct.pack(">H", 0)
+    data += bytes([1] * len(pts))
     for axis in (xs, ys):
         last = 0
         for value in axis:
@@ -57,7 +84,7 @@ def build():
         glyf += glyph(points)
         loca.append(len(glyf))
     count = len(shapes)
-    everything = [p for _, points in shapes for p in points]
+    everything = [p for _, shape in shapes for p in all_points(shape)]
     box = (min(p[0] for p in everything), min(p[1] for p in everything), max(p[0] for p in everything), max(p[1] for p in everything))
     widest = max(w for w, _ in shapes)
 
@@ -87,9 +114,9 @@ def build():
         b"glyf": glyf,
         b"head": struct.pack(">IIIIHHQQhhhhHHhhh", 0x10000, 0x10000, 0, 0x5F0F3CF5, 3, UNITS, 0, 0, *box, 0, 8, 2, 1, 0),
         b"hhea": struct.pack(">IhhhHhhhhhhhhhhhH", 0x10000, 800, -200, 90, widest, 0, 0, box[2], 1, 0, 0, 0, 0, 0, 0, 0, count),
-        b"hmtx": b"".join(struct.pack(">Hh", w, min(p[0] for p in points)) for w, points in shapes),
+        b"hmtx": b"".join(struct.pack(">Hh", w, min(p[0] for p in all_points(shape))) for w, shape in shapes),
         b"loca": b"".join(struct.pack(">I", at) for at in loca),
-        b"maxp": struct.pack(">IHHHHHHHHHHHHHH", 0x10000, count, max(len(p) for _, p in shapes), 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0),
+        b"maxp": struct.pack(">IHHHHHHHHHHHHHH", 0x10000, count, max(len(all_points(s)) for _, s in shapes), max(len(contours_of(s)) for _, s in shapes), 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0),
         b"name": struct.pack(">HHH", 0, len(texts), 6 + len(records)) + records + strings,
         b"post": struct.pack(">IIhhIIIII", 0x30000, 0, -75, 50, 0, 0, 0, 0, 0),
     }

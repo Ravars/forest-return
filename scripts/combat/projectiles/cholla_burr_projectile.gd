@@ -50,6 +50,7 @@ static func _make(mesh: Mesh, data: ChollaBurrData, host: Node, at: Vector3) -> 
 	trail.local_coords = false
 	burr.add_child(trail)
 	host.add_child(burr)
+	burr.add_to_group(ProjectileReflector.REFLECTABLE_GROUP)
 	burr.global_position = at
 	trail.emitting = true
 	return burr

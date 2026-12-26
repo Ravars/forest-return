@@ -43,7 +43,7 @@ var _transitioning: bool = false
 
 
 func _ready() -> void:
-	if get_floor_code() == "FL-01":
+	if (room_pool != null and room_pool.resets_run_state) or (room_pool == null and get_floor_code() == "FL-01"):
 		RunPowers.start_new_run()
 	if not player_path.is_empty():
 		player = get_node_or_null(player_path) as Node3D
@@ -114,6 +114,7 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 
 	_transitioning = true
 	is_in_hideout = false
+	PackPacing.reset()
 	_clear_current_room()
 	if _next_reward != &"":
 		room_reward = _next_reward
@@ -278,8 +279,8 @@ func _setup_exit_doors() -> void:
 
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
-	if current_room_instance is Floor1Room:
-		(current_room_instance as Floor1Room).rattle_chutes()
+	if current_room_instance != null and current_room_instance.has_method(&"on_wave_started"):
+		current_room_instance.call(&"on_wave_started")
 	wave_started.emit(wave_index, total_waves)
 
 
@@ -378,7 +379,11 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 		door_selected.emit(door, current_room_index + 1)
 		boss_transition_requested.emit(boss_path)
 		if auto_change_scene_to_boss and get_tree() != null:
-			get_tree().call_deferred(&"change_scene_to_file", boss_path)
+			var perf := get_tree().root.get_node_or_null("PerformanceDirector")
+			if perf != null and perf.has_method(&"change_scene"):
+				perf.call_deferred(&"change_scene", boss_path)
+			else:
+				get_tree().call_deferred(&"change_scene_to_file", boss_path)
 		return
 
 	door_selected.emit(door, current_room_index + 1)

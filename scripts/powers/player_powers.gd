@@ -19,7 +19,7 @@ const PUDDLE_RADIUS := 1.8
 const WALL_WATCH_TIME := 0.6
 const ROSE_BIND_BASE := 0.5
 const SCAN_INTERVAL := 0.1
-const SLUDGE: MulchSpitterAttackData = preload("res://resources/enemies/mulch_spitter/mulch_spitter_lob.tres")
+const SLUDGE: MulchSpitterAttackData = preload("res://resources/powers/slick_step_puddle.tres")
 
 var player: PlayerTank
 var _watched: Dictionary = {} # EnemyBase instance id -> true
@@ -156,7 +156,7 @@ func _on_attack_landed(hurtbox: Hurtbox3D, hit: HitData) -> void:
 func _on_perfect_dodge() -> void:
 	if level(&"sweet_escape") > 0:
 		_heal(value(&"sweet_escape"))
-		CentipedeFx.shockwave(player.get_parent(), player.global_position, 1.4, Color("#8CFF7A"), 0.35)
+		SharedFx.shockwave(player.get_parent(), player.global_position, 1.4, Color("#8CFF7A"), 0.35)
 		power_triggered.emit(&"sweet_escape")
 
 
@@ -181,8 +181,7 @@ func _on_enemy_killed(hit: HitData, enemy: EnemyBase) -> void:
 	if level(&"sap_harvest") > 0:
 		_heal(value(&"sap_harvest"))
 		power_triggered.emit(&"sap_harvest")
-	if level(&"quick_growth") > 0 and player._special_cooldown_remaining > 0.0:
-		player._special_cooldown_remaining = maxf(player._special_cooldown_remaining - value(&"quick_growth"), 0.0)
+	if level(&"quick_growth") > 0 and player.refund_special_cooldown(value(&"quick_growth")):
 		power_triggered.emit(&"quick_growth")
 	if level(&"last_breath") > 0:
 		# A short wait lets a chain of bursts be seen one by one.
@@ -226,8 +225,8 @@ func _grow_bramble_later(enemy: EnemyBase) -> void:
 
 func _thorn_burst(radius: float) -> void:
 	var at := player.global_position
-	CentipedeFx.shockwave(player.get_parent(), at, radius, COLOR_GOLD, 0.3)
-	CentipedeFx.burst(player.get_parent(), at + Vector3.UP * 0.4, CentipedeFx.SHARD, BramblePatch.COLOR_THORN, 14, 7.0, 0.35, 0.2, 6.0)
+	SharedFx.shockwave(player.get_parent(), at, radius, COLOR_GOLD, 0.3)
+	SharedFx.burst(player.get_parent(), at + Vector3.UP * 0.4, SharedFx.SHARD, BramblePatch.COLOR_THORN, 14, 7.0, 0.35, 0.2, 6.0)
 
 
 func _slick_step() -> void:
@@ -241,8 +240,8 @@ func _slick_step() -> void:
 
 func _spore_burst(at: Vector3, damage: float, skip: EnemyBase, id: StringName) -> void:
 	var host := _host()
-	CentipedeFx.shockwave(host, at, SPORE_RADIUS, COLOR_GOLD, 0.35)
-	CentipedeFx.burst(host, at + Vector3.UP * 0.7, CentipedeFx.PETAL, COLOR_GOLD, 16, 5.0, 0.6, 0.2, 2.0)
+	SharedFx.shockwave(host, at, SPORE_RADIUS, COLOR_GOLD, 0.35)
+	SharedFx.burst(host, at + Vector3.UP * 0.7, SharedFx.PETAL, COLOR_GOLD, 16, 5.0, 0.6, 0.2, 2.0)
 	for enemy in enemies_near(at, SPORE_RADIUS, skip):
 		if level(&"rooting_spores") > 0 and RootBindEffect.apply(enemy, value(&"rooting_spores")) != null:
 			power_triggered.emit(&"rooting_spores")

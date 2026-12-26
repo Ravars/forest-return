@@ -404,6 +404,10 @@ func _play_spawn_sfx() -> void:
 
 
 func _detect_archetype(enemy: EnemyBase) -> String:
+	if enemy.stats != null and not enemy.stats.audio_archetype_id.is_empty():
+		var explicit := String(enemy.stats.audio_archetype_id).to_lower()
+		if ARCHETYPE_MAP.has(explicit):
+			return explicit
 	var src := (enemy.scene_file_path + " " + enemy.name).to_lower()
 	for key in ARCHETYPE_MAP.keys():
 		if src.contains(String(key)):
@@ -423,7 +427,7 @@ func _build_players() -> void:
 
 
 func _is_boss_archetype() -> bool:
-	return _archetype_key in ["harvester", "centipede", "glasshouse", "oasis_engine"]
+	return (_enemy != null and _enemy.is_boss()) or (_archetype_key in ["harvester", "centipede", "glasshouse", "oasis_engine"])
 
 
 func _make_player3d(is_boss: bool = false) -> AudioStreamPlayer3D:

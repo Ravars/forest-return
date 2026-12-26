@@ -16,7 +16,7 @@ var is_hit_back: bool = false
 var _credit: Node = null
 var _already_hit: Array[Node] = []
 
-static var _last_roll_frame: int = -100000
+const PACING_KEY := &"tumble_roll"
 
 
 func _on_enemy_ready() -> void:
@@ -30,12 +30,12 @@ func _on_enemy_ready() -> void:
 func should_roll() -> bool:
 	return sensor.is_aggroed and sensor.has_valid_target() and is_attack_ready() \
 			and sensor.get_distance_to_target() <= drone_data.trigger_range \
-			and GroundStrike.gap_since(_last_roll_frame) >= drone_data.roll_stagger
+			and PackPacing.is_ready(PACING_KEY, drone_data.roll_stagger)
 
 
 ## The way is fixed from here on: what is drawn is what it rolls.
 func aim_roll() -> void:
-	_last_roll_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 	is_hit_back = false
 	roll_direction = sensor.get_direction_to_target()
 	if roll_direction == Vector3.ZERO:

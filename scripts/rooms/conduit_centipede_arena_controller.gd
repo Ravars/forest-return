@@ -1,11 +1,9 @@
 class_name ConduitCentipedeArenaController
-extends Node3D
+extends BossArenaController
 ## Orchestrates the Floor 2 Boss Fight inside `room_boss_centipede.tscn`.
 ## Wires PlayerTank at EntryPoint, ConduitCentipedeBoss at EnemySpawn_01,
 ## and unlocks the Conservatory Lift exit once the Floor 2 Plant is liberated.
 
-signal boss_fight_started(boss: ConduitCentipedeBoss)
-signal boss_fight_completed(boss: ConduitCentipedeBoss)
 signal lift_exit_entered
 
 @export var boss_scene: PackedScene
@@ -82,7 +80,33 @@ func _on_boss_plant_liberated(defeated_boss: ConduitCentipedeBoss) -> void:
 	boss_fight_completed.emit(defeated_boss)
 
 
+func get_boss_node() -> EnemyBase:
+	return boss
+
+
+func get_floor_room_code() -> String:
+	return "FL-02 · BOSS"
+
+
+func get_boss_title() -> String:
+	return "The Conduit-Centipede"
+
+
+func get_boss_subtitle() -> String:
+	return "It lives in the pipes"
+
+
+func get_exit_prompt() -> String:
+	return "BOARD CONSERVATORY LIFT"
+
+
+func bind_hud(hud: HudScreen, boss_node: EnemyBase) -> void:
+	var centipede := boss_node as ConduitCentipedeBoss
+	if centipede != null:
+		hud.bind_centipede(centipede)
+
+
 func _on_lift_door_chosen(_door: RoomExitDoor) -> void:
 	lift_exit_entered.emit()
-	if auto_change_scene_on_lift and not next_floor_scene_path.is_empty() and get_tree() != null:
-		get_tree().call_deferred(&"change_scene_to_file", next_floor_scene_path)
+	if auto_change_scene_on_lift:
+		_transition_to_scene(next_floor_scene_path)

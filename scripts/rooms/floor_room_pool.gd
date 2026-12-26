@@ -5,6 +5,8 @@ extends Resource
 @export_group("Floor Progression")
 @export var floor_code: String = "FL-01"
 @export var floor_name: String = "THE TRASHBIN"
+## If true, entering a RoomRunManager with this pool starts a fresh run (resets RunPowers/RunStats).
+@export var resets_run_state: bool = false
 ## Number of combat rooms the player must clear on this floor before an exit door leads to the Boss.
 @export_range(1, 20, 1) var rooms_before_boss: int = 5
 ## Scene path for this floor's Boss Fight (empty = endless room loop on this floor).

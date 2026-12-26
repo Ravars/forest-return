@@ -21,6 +21,10 @@ const UNSTAGGERABLE_STATES: Array[StringName] = [
 	&"Intro_Awaken", &"Storm_Call", &"Storm_Hunt", &"Flushed_Out", &"Rain_Break", &"Leaf_Stuck", &"Stagger", &"Death_Liberation",
 ]
 
+
+func is_boss() -> bool:
+	return true
+
 @export var boss_data: OasisEngineData
 
 @onready var ai: OasisEngineAIController = $OasisEngineAIController

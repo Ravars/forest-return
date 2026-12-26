@@ -80,6 +80,7 @@ func _ready() -> void:
 	hurtbox.owner_entity = self
 	maul_hitbox.owner_entity = self
 	radial_slam_hitbox.owner_entity = self
+	_ensure_local_maul_shape()
 	_build_shockwave_hitbox()
 	maul_hitbox.deactivate()
 	radial_slam_hitbox.deactivate()
@@ -208,6 +209,14 @@ func fit_hitbox(attack: PlayerAttackData) -> void:
 	shape.position = Vector3(0.0, 0.0, -attack.hitbox_size.z * 0.5)
 
 
+func _ensure_local_maul_shape() -> void:
+	if maul_hitbox == null or maul_hitbox.get_child_count() == 0:
+		return
+	var col := maul_hitbox.get_child(0) as CollisionShape3D
+	if col != null and col.shape is BoxShape3D:
+		col.shape = col.shape.duplicate()
+
+
 ## How fast a swing carries the player forward.
 func lunge_speed(attack: PlayerAttackData, _direction: Vector3) -> float:
 	return attack.forward_lunge_speed
@@ -238,6 +247,13 @@ func can_use_special() -> bool:
 
 func start_special_cooldown() -> void:
 	_special_cooldown_remaining = stats.special_cooldown
+
+
+func refund_special_cooldown(seconds: float) -> bool:
+	if seconds <= 0.0 or _special_cooldown_remaining <= 0.0:
+		return false
+	_special_cooldown_remaining = maxf(_special_cooldown_remaining - seconds, 0.0)
+	return true
 
 
 func apply_slow(slow_multiplier: float, source: Object) -> void:
@@ -441,9 +457,7 @@ func _use_second_life() -> void:
 	deactivate_all_hitboxes()
 	revive_at(global_position, SECOND_LIFE_HEALTH)
 	var color: Color = RunCharms.INFO[RunCharms.SECOND_LIFE]["color"]
-	CentipedeFx.shockwave(get_parent(), global_position, 3.2, color, 0.6)
-	CentipedeFx.burst(get_parent(), global_position + Vector3.UP, CentipedeFx.PETAL, color, 22, 6.0, 0.9, 0.24, 2.0)
-	FloatingDamageNumber3D.spawn_text(get_parent(), global_position + Vector3.UP * 2.4, "SECOND LIFE", color, 1.4)
+	emit_vfx_event(&"second_life_revive", {"color": color})
 
 
 func _on_health_died(killing_hit: HitData) -> void:

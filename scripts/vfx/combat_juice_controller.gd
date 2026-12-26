@@ -121,8 +121,12 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	if _hit_stop_active:
-		Engine.time_scale = 1.0
+		TimeScaleCoordinator.release(_time_scale_key())
 		_hit_stop_active = false
+
+
+func _time_scale_key() -> StringName:
+	return StringName("combat_juice_%d" % get_instance_id())
 
 
 func _get_camera() -> IsometricFollowCamera:
@@ -147,7 +151,7 @@ func _on_hit_stop_requested(duration: float) -> void:
 	var now := Time.get_ticks_msec()
 	var target := now + int(clampf(duration, 0.015, 0.14) * 1000.0)
 	_hit_stop_until_msec = maxi(_hit_stop_until_msec, target)
-	Engine.time_scale = hit_stop_time_scale
+	TimeScaleCoordinator.request(_time_scale_key(), hit_stop_time_scale, 20)
 	if _hit_stop_active:
 		return
 	_hit_stop_active = true
@@ -159,14 +163,14 @@ func _slow_motion(duration: float) -> void:
 		return
 	_hit_stop_until_msec = Time.get_ticks_msec() + int(duration * 1000.0)
 	_hit_stop_active = true
-	Engine.time_scale = SLOW_MOTION_SCALE
+	TimeScaleCoordinator.request(_time_scale_key(), SLOW_MOTION_SCALE, 10)
 	_wait_hit_stop_end()
 
 
 func _wait_hit_stop_end() -> void:
 	while is_inside_tree() and Time.get_ticks_msec() < _hit_stop_until_msec:
 		await get_tree().process_frame
-	Engine.time_scale = 1.0
+	TimeScaleCoordinator.release(_time_scale_key())
 	_hit_stop_active = false
 
 
@@ -228,6 +232,8 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 			_fx_death(origin)
 		&"player_rebirth_rise":
 			_fx_rebirth(origin)
+		&"second_life_revive":
+			_fx_second_life(origin, payload.get("color", TankFx.GOLD))
 
 
 func _host() -> Node:
@@ -449,6 +455,13 @@ func _fx_rebirth(origin: Vector3) -> void:
 		CentipedeFx.shockwave(host, origin + Vector3.UP * 0.06, 3.0, TankFx.CYAN, 0.4, 0.16)
 		TankFx.leaves(host, origin + Vector3.UP * 1.4, 18, 6.0, Vector3.UP, 140.0, 1.2)
 	)
+
+
+func _fx_second_life(origin: Vector3, color: Color) -> void:
+	var host := _host()
+	CentipedeFx.shockwave(host, origin, 3.2, color, 0.6)
+	CentipedeFx.burst(host, origin + Vector3.UP, CentipedeFx.PETAL, color, 22, 6.0, 0.9, 0.24, 2.0)
+	FloatingDamageNumber3D.spawn_text(host, origin + Vector3.UP * 2.4, "SECOND LIFE", color, 1.4)
 
 
 func _shake(trauma: float, dir: Vector3, punch_strength: float, fov_delta: float) -> void:

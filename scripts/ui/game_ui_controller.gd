@@ -42,10 +42,7 @@ var story_panel: StoryPanel = null
 var _player: PlayerTank = null
 var _player2: PlayerTank = null
 var _room_manager: RoomRunManager = null
-var _boss_arena: HarvesterBossArenaController = null
-var _centipede_arena: ConduitCentipedeArenaController = null
-var _sovereign_arena: SovereignGlasshouseArenaController = null
-var _oasis_arena: OasisEngineArenaController = null
+var _boss_arena: BossArenaController = null
 var _last_attacker_name: String = "The Trashbin"
 var _last_attacker_id: String = ""
 var _damage_by_source: Dictionary = {}
@@ -116,7 +113,7 @@ func _process(delta: float) -> void:
 
 
 func _is_boss_scene() -> bool:
-	return _boss_arena != null or _centipede_arena != null or _sovereign_arena != null or _oasis_arena != null
+	return _boss_arena != null
 
 
 func _bind_scene_systems() -> void:
@@ -158,15 +155,9 @@ func _bind_scene_systems() -> void:
 			_on_room_loaded(_room_manager.current_room_index, _room_manager.current_room_scene, _room_manager.current_room_instance)
 
 	if not boss_arena_path.is_empty():
-		var arena_node := get_node_or_null(boss_arena_path)
-		_boss_arena = arena_node as HarvesterBossArenaController
-		_centipede_arena = arena_node as ConduitCentipedeArenaController
-		_sovereign_arena = arena_node as SovereignGlasshouseArenaController
-		_oasis_arena = arena_node as OasisEngineArenaController
-	elif get_parent() is HarvesterBossArenaController:
-		_boss_arena = get_parent() as HarvesterBossArenaController
-	elif get_parent() is ConduitCentipedeArenaController:
-		_centipede_arena = get_parent() as ConduitCentipedeArenaController
+		_boss_arena = get_node_or_null(boss_arena_path) as BossArenaController
+	elif get_parent() is BossArenaController:
+		_boss_arena = get_parent() as BossArenaController
 
 	if _room_manager == null:
 		rewards.respawn_unclaimed()
@@ -174,37 +165,14 @@ func _bind_scene_systems() -> void:
 	pause_menu.show_leave(_room_manager != null or _is_boss_scene())
 
 	if _boss_arena != null:
-		hud.set_room_code("FL-01 · BOSS")
+		hud.set_room_code(_boss_arena.get_floor_room_code())
 		if not _boss_arena.boss_fight_started.is_connected(_on_boss_fight_started):
 			_boss_arena.boss_fight_started.connect(_on_boss_fight_started)
 		if not _boss_arena.boss_fight_completed.is_connected(_on_boss_fight_completed):
 			_boss_arena.boss_fight_completed.connect(_on_boss_fight_completed)
-		if _boss_arena.boss != null:
-			_on_boss_fight_started(_boss_arena.boss)
-	elif _centipede_arena != null:
-		hud.set_room_code("FL-02 · BOSS")
-		if not _centipede_arena.boss_fight_started.is_connected(_on_centipede_boss_started):
-			_centipede_arena.boss_fight_started.connect(_on_centipede_boss_started)
-		if not _centipede_arena.boss_fight_completed.is_connected(_on_centipede_boss_completed):
-			_centipede_arena.boss_fight_completed.connect(_on_centipede_boss_completed)
-		if _centipede_arena.boss != null:
-			_on_centipede_boss_started(_centipede_arena.boss)
-	elif _sovereign_arena != null:
-		hud.set_room_code("FL-03 · BOSS")
-		if not _sovereign_arena.boss_fight_started.is_connected(_on_sovereign_boss_started):
-			_sovereign_arena.boss_fight_started.connect(_on_sovereign_boss_started)
-		if not _sovereign_arena.boss_fight_completed.is_connected(_on_sovereign_boss_completed):
-			_sovereign_arena.boss_fight_completed.connect(_on_sovereign_boss_completed)
-		if _sovereign_arena.boss != null:
-			_on_sovereign_boss_started(_sovereign_arena.boss)
-	elif _oasis_arena != null:
-		hud.set_room_code("FL-04 · BOSS")
-		if not _oasis_arena.boss_fight_started.is_connected(_on_oasis_boss_started):
-			_oasis_arena.boss_fight_started.connect(_on_oasis_boss_started)
-		if not _oasis_arena.boss_fight_completed.is_connected(_on_oasis_boss_completed):
-			_oasis_arena.boss_fight_completed.connect(_on_oasis_boss_completed)
-		if _oasis_arena.boss != null:
-			_on_oasis_boss_started(_oasis_arena.boss)
+		var active_boss := _boss_arena.get_boss_node()
+		if active_boss != null:
+			_on_boss_fight_started(active_boss)
 	elif get_parent().scene_file_path == BASE_HUB_SCENE:
 		story.on_hub_entered()
 
@@ -316,35 +284,25 @@ func _on_cost_previewed(scrap: int, seeds: int) -> void:
 	hud.preview_trade_cost(scrap, seeds)
 
 
-func _on_boss_fight_started(boss: HarvesterBoss) -> void:
-	if boss == null:
+func _on_boss_fight_started(boss: EnemyBase) -> void:
+	if boss == null or _boss_arena == null:
 		return
-	hud.set_room_code("FL-01 · BOSS")
-	hud.bind_boss("The Harvester", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.frenzy_hp_ratio], ["Furnace open", "Meltdown"], "harvester")
-	hud.banner.announce("The Harvester", "Furnace-mech of the Trashbin", UITokens.ACCENT_LANTERN_GLOW)
+	hud.set_room_code(_boss_arena.get_floor_room_code())
+	_boss_arena.bind_hud(hud, boss)
+	hud.banner.announce(_boss_arena.get_boss_title(), _boss_arena.get_boss_subtitle(), UITokens.ACCENT_LANTERN_GLOW)
 	hud.set_context_prompt("", "", false)
 	story.on_boss_met(boss)
 	if SeedFilm.form_inside(StoryDirector.id_of(boss)) != &"":
 		SeedFilm.prepare()
 
 
-func _on_boss_fight_completed(_boss: HarvesterBoss) -> void:
-	hud.set_context_prompt("MOVE", "BOARD FLOOR 2 ELEVATOR", true)
-	# The freed plant never gives a level 1 power.
-	rewards.add_reward(RunRewards.random_family(), 2)
-	_give_boss_scrap(_boss)
-
-
-func _on_centipede_boss_started(boss: ConduitCentipedeBoss) -> void:
-	if boss == null:
-		return
-	hud.set_room_code("FL-02 · BOSS")
-	hud.bind_centipede(boss)
-	hud.banner.announce("The Conduit-Centipede", "It lives in the pipes", UITokens.ACCENT_LANTERN_GLOW)
-	hud.set_context_prompt("", "", false)
-	story.on_boss_met(boss)
-	if SeedFilm.form_inside(StoryDirector.id_of(boss)) != &"":
-		SeedFilm.prepare()
+func _on_boss_fight_completed(boss: EnemyBase) -> void:
+	if _boss_arena != null:
+		hud.set_context_prompt("MOVE", _boss_arena.get_exit_prompt(), true)
+		if _boss_arena.grants_post_boss_reward():
+			# The freed plant never gives a level 1 power.
+			rewards.add_reward(RunRewards.random_family(), 2)
+	_give_boss_scrap(boss)
 
 
 ## Every boss ends here.
@@ -383,39 +341,6 @@ func play_seed_film(form: StringName, boss: EnemyBase = null) -> void:
 	if plant == null or not plant.visible:
 		plant = _player
 	await SeedFilm.play(self, form, plant.global_position)
-
-
-func _on_centipede_boss_completed(_boss: ConduitCentipedeBoss) -> void:
-	_give_boss_scrap(_boss)
-	hud.set_context_prompt("MOVE", "BOARD CONSERVATORY LIFT", true)
-
-
-func _on_sovereign_boss_started(boss: SovereignGlasshouseBoss) -> void:
-	if boss == null:
-		return
-	hud.bind_sovereign(boss)
-	hud.banner.announce("The Sovereign Glasshouse", "Keeper of every caged flower", UITokens.ACCENT_LANTERN_GLOW)
-	hud.set_context_prompt("", "", false)
-	story.on_boss_met(boss)
-
-
-func _on_sovereign_boss_completed(boss: SovereignGlasshouseBoss) -> void:
-	_give_boss_scrap(boss)
-	hud.set_context_prompt("MOVE", "RETURN TO THE MOTHER TREE", true)
-
-
-func _on_oasis_boss_started(boss: OasisEngineBoss) -> void:
-	if boss == null:
-		return
-	hud.bind_oasis(boss)
-	hud.banner.announce("The Oasis Engine", "It drank the desert dry", UITokens.ACCENT_LANTERN_GLOW)
-	hud.set_context_prompt("", "", false)
-	story.on_boss_met(boss)
-
-
-func _on_oasis_boss_completed(boss: OasisEngineBoss) -> void:
-	_give_boss_scrap(boss)
-	hud.set_context_prompt("MOVE", "RETURN TO THE MOTHER TREE", true)
 
 
 func _on_player_damaged(amount: float, hit_data: HitData) -> void:

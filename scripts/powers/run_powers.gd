@@ -31,6 +31,8 @@ static func start_new_run() -> void:
 	scrap = 0
 	seeds = 0
 	RunStats.clear()
+	PackPacing.reset()
+	ClingingBurrs.reset_hints()
 	if not keep_between_runs:
 		clear_all()
 

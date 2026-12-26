@@ -9,8 +9,7 @@ extends Node
 var compactor: CompactorEnemy
 var _flank_angle_rad: float = 0.0
 
-## Physics frame on which any Compactor last began an attack; keeps the pack from biting in unison.
-static var _last_pack_attack_frame: int = -100000
+const PACING_KEY := &"compactor_attack"
 
 const ATTACK_STATES: Array[StringName] = [&"Attack_Telegraph", &"Attack_LeapBite", &"Scrap_Spit"]
 
@@ -42,8 +41,7 @@ func should_start_spit() -> bool:
 
 ## A pack takes turns: few attackers at once, never two starting on the same beat.
 func _has_attack_turn() -> bool:
-	var gap := float(Engine.get_physics_frames() - _last_pack_attack_frame) / float(Engine.physics_ticks_per_second)
-	if gap < compactor.pack_data.attack_stagger:
+	if not PackPacing.is_ready(PACING_KEY, compactor.pack_data.attack_stagger):
 		return false
 	var attackers := 0
 	for node in get_tree().get_nodes_in_group(&"enemies"):
@@ -54,7 +52,7 @@ func _has_attack_turn() -> bool:
 
 
 func note_attack_started() -> void:
-	_last_pack_attack_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 
 
 ## Nearest free scrap pile worth a detour, or null. One already claimed by this Compactor stays valid.

@@ -53,6 +53,11 @@ func _process(delta: float) -> void:
 		_claw.rotation = Vector3(sin(_time * 0.9) * 0.06, _time * 0.12, sin(_time * 1.3) * 0.05)
 
 
+## Hook called by RoomRunManager whenever a wave begins in this room.
+func on_wave_started() -> void:
+	rattle_chutes()
+
+
 ## Chute covers clatter as scrap (and enemies) tumble down.
 func rattle_chutes() -> void:
 	for flap in _flaps:

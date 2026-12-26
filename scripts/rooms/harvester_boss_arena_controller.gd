@@ -1,12 +1,10 @@
 class_name HarvesterBossArenaController
-extends Node3D
+extends BossArenaController
 ## Orchestrates the Floor 1 Boss Fight inside `room_boss_harvester.tscn`.
 ## Wires PlayerTank at EntryPoint, HarvesterBoss at BossSpawn, Phase 2 HeatedGrateHazards,
 ## and opens the Floor 2 Elevator gate once the Harvester's Plant Liberation completes.
 
-signal boss_fight_started(boss: HarvesterBoss)
 signal phase2_hazards_activated
-signal boss_fight_completed(boss: HarvesterBoss)
 signal elevator_exit_entered
 
 @export var boss_scene: PackedScene
@@ -131,7 +129,38 @@ func _on_boss_plant_liberated(defeated_boss: HarvesterBoss) -> void:
 	boss_fight_completed.emit(defeated_boss)
 
 
+func get_boss_node() -> EnemyBase:
+	return boss
+
+
+func get_floor_room_code() -> String:
+	return "FL-01 · BOSS"
+
+
+func get_boss_title() -> String:
+	return "The Harvester"
+
+
+func get_boss_subtitle() -> String:
+	return "Furnace-mech of the Trashbin"
+
+
+func get_exit_prompt() -> String:
+	return "BOARD FLOOR 2 ELEVATOR"
+
+
+func grants_post_boss_reward() -> bool:
+	return true
+
+
+func bind_hud(hud: HudScreen, boss_node: EnemyBase) -> void:
+	var harvester := boss_node as HarvesterBoss
+	if harvester == null:
+		return
+	hud.bind_boss("The Harvester", harvester.health, [harvester.boss_data.phase2_hp_ratio, harvester.boss_data.frenzy_hp_ratio], ["Furnace open", "Meltdown"], "harvester")
+
+
 func _on_elevator_door_chosen(_door: RoomExitDoor) -> void:
 	elevator_exit_entered.emit()
-	if auto_change_scene_on_elevator and not next_floor_scene_path.is_empty() and get_tree() != null:
-		get_tree().call_deferred(&"change_scene_to_file", next_floor_scene_path)
+	if auto_change_scene_on_elevator:
+		_transition_to_scene(next_floor_scene_path)

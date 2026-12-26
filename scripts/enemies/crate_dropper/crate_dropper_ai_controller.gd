@@ -5,8 +5,7 @@ extends Node
 var dropper: CrateDropperEnemy
 var _side: float = 1.0
 
-## Physics frame on which any drone last began a drop; keeps them from burying the player together.
-static var _last_drop_frame: int = -100000
+const PACING_KEY := &"crate_drop"
 
 
 func setup(p_dropper: CrateDropperEnemy) -> void:
@@ -23,12 +22,11 @@ func should_start_drop() -> bool:
 		return false
 	if dropper.sensor.get_distance_to_target() > dropper.drop_data.trigger_range:
 		return false
-	var gap := float(Engine.get_physics_frames() - _last_drop_frame) / float(Engine.physics_ticks_per_second)
-	return gap >= dropper.drop_data.drop_stagger
+	return PackPacing.is_ready(PACING_KEY, dropper.drop_data.drop_stagger)
 
 
 func note_drop_started() -> void:
-	_last_drop_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 
 
 ## Lazy circle around the player at `keep_distance`.

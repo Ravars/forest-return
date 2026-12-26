@@ -6,6 +6,12 @@ extends Resource
 @export_group("Identity")
 @export var enemy_id: StringName = &"enemy_base"
 @export var display_name: String = "Enemy"
+## Explicit audio archetype key for EnemyAudioController (optional; falls back to scene/node name).
+@export var audio_archetype_id: StringName = &""
+
+@export_group("Capabilities")
+@export var is_boss: bool = false
+@export var immune_to_root_bind: bool = false
 
 @export_group("Vitals")
 @export_range(1.0, 5000.0, 1.0) var max_health: float = 40.0

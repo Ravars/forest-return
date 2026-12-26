@@ -16,7 +16,7 @@ var vfx: ChollaBurrVfx = null
 var burrs: int = 3
 var _load_nodes: Array[MeshInstance3D] = []
 
-static var _last_throw_frame: int = -100000
+const PACING_KEY := &"cholla_throw"
 
 
 func _on_enemy_ready() -> void:
@@ -45,11 +45,11 @@ func should_throw() -> bool:
 	if burrs <= 0 or not sensor.is_aggroed or not sensor.has_valid_target() or not is_attack_ready():
 		return false
 	return sensor.get_distance_to_target() <= burr_data.throw_range \
-			and GroundStrike.gap_since(_last_throw_frame) >= burr_data.throw_stagger and _sees_target()
+			and PackPacing.is_ready(PACING_KEY, burr_data.throw_stagger) and _sees_target()
 
 
 func note_throw_started() -> void:
-	_last_throw_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 
 
 func throw_burr() -> void:

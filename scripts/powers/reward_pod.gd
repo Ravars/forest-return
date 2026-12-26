@@ -43,8 +43,8 @@ func claim() -> void:
 		return
 	_done = true
 	var info: Dictionary = RunRewards.INFO[reward["id"]]
-	CentipedeFx.shockwave(get_parent(), global_position, 2.0, info["color"], 0.4)
-	CentipedeFx.burst(get_parent(), global_position + Vector3.UP, CentipedeFx.PETAL, info["color"], 14, 4.5, 0.6, 0.2, 3.0)
+	SharedFx.shockwave(get_parent(), global_position, 2.0, info["color"], 0.4)
+	SharedFx.burst(get_parent(), global_position + Vector3.UP, SharedFx.PETAL, info["color"], 14, 4.5, 0.6, 0.2, 3.0)
 	claimed.emit(self)
 	queue_free()
 

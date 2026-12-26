@@ -11,8 +11,7 @@ var _bomb_next: bool = false
 var _careful_until: float = 0.0
 var _clock: float = 0.0
 
-## Physics frame on which any magpie last began a bomb; keeps them from throwing together.
-static var _last_bomb_frame: int = -100000
+const PACING_KEY := &"scrap_magpie_bomb"
 
 
 func setup(p_magpie: ScrapMagpieEnemy) -> void:
@@ -73,12 +72,12 @@ func should_start_bomb() -> bool:
 		return false
 	if magpie.sensor.get_distance_to_target() > magpie.magpie_data.bomb_range:
 		return false
-	return float(Engine.get_physics_frames() - _last_bomb_frame) / float(Engine.physics_ticks_per_second) >= magpie.magpie_data.bomb_stagger
+	return PackPacing.is_ready(PACING_KEY, magpie.magpie_data.bomb_stagger)
 
 
 func note_bomb_started() -> void:
 	_bomb_next = false
-	_last_bomb_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 
 
 ## Lazy circle around the player.

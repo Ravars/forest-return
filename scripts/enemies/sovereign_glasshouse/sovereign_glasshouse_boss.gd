@@ -19,6 +19,11 @@ signal poise_broken
 signal plant_liberated(boss: SovereignGlasshouseBoss)
 
 const TENDRIL_SCENE := "res://scenes/enemies/sovereign_glasshouse/sovereign_tendril.tscn"
+const TENDRIL_PACKED := preload("res://scenes/enemies/sovereign_glasshouse/sovereign_tendril.tscn")
+
+
+func is_boss() -> bool:
+	return true
 const SHIELD_COUNT := 3
 const LIGHT_HEIGHT := 0.95
 ## Light leaves the throne from here, outside its own body.
@@ -247,7 +252,7 @@ func call_tendrils() -> int:
 	free.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(near) < b.distance_squared_to(near))
 	var called := 0
 	for i in mini(wanted, free.size()):
-		var tendril := (load(TENDRIL_SCENE) as PackedScene).instantiate() as SovereignTendril
+		var tendril := TENDRIL_PACKED.instantiate() as SovereignTendril
 		tendril.boss = self
 		tendril.boss_data = boss_data
 		tendril.position = (get_parent() as Node3D).to_local(free[i])

@@ -83,4 +83,4 @@ func _build() -> void:
 	tw.tween_property(model, ^"scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(maxf(_life - 0.45, 0.0))
 	tw.tween_property(model, ^"scale", Vector3(1.0, 0.05, 1.0), 0.25)
-	CentipedeFx.shockwave(get_parent(), global_position, _radius, COLOR_GLOW, 0.3)
+	SharedFx.shockwave(get_parent(), global_position, _radius, COLOR_GLOW, 0.3)

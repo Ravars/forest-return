@@ -36,6 +36,10 @@ const ARENA_HALF_EXTENT := 9.0
 const UNSTAGGERABLE_STATES: Array[StringName] = [
 	&"PipeDive_Submerge", &"Pipe_Hunt", &"Intro_Emerge", &"Stagger_Overheat", &"Death_Liberation",
 ]
+
+
+func is_boss() -> bool:
+	return true
 ## Losing a plate does not interrupt these.
 const UNINTERRUPTIBLE_STATES: Array[StringName] = [
 	&"PipeDive_Submerge", &"Pipe_Hunt", &"Intro_Emerge", &"Stagger_Overheat", &"Death_Liberation",

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MulchSpitterAttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/mulch_spitter/mulch_spitter_attack_data.gd" id="1_attack"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hazards/acid_moss_puddle.tscn" id="2_puddle"]
+
+[resource]
+script = ExtResource("1_attack")
+attack_name = &"slick_step_puddle"
+damage = 0.0
+poise_damage = 0.0
+knockback_force = 0.0
+hit_strength = 0
+puddle_radius = 1.8
+puddle_duration = 4.0
+puddle_slow_multiplier = 0.55
+puddle_scene = ExtResource("2_puddle")
+friendly_tick_damage = 4.0
+drip_radius = 0.8
+drip_duration = 3.5
+drip_spacing = 1.1
+isopod_drips = 5
+skid_speed = 10.0
+skid_friction = 10.0

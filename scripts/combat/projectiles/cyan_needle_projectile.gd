@@ -53,6 +53,7 @@ static func spawn_needle(
 
 
 func _ready() -> void:
+	add_to_group(ProjectileReflector.REFLECTABLE_GROUP)
 	_build_look()
 
 	_hitbox = Hitbox3D.new()
@@ -145,6 +146,28 @@ func _check_player_proximity() -> bool:
 				_finish(true)
 				return true
 	return false
+
+
+func reflect_from_slam(player: Node3D, origin: Vector3) -> bool:
+	if _hitbox == null or _hitbox.owner_entity == player:
+		return false
+	var shooter := _hitbox.owner_entity as Node3D
+	var dir := ProjectileReflector.compute_return_direction(self, shooter, origin)
+	var hit := _hitbox._current_hit_data
+	if hit != null:
+		hit = hit.duplicate() as HitData
+		hit.knockback_direction = dir
+	_direction = dir
+	_speed *= 1.3
+	_owner_entity = player
+	_hit_data = null
+	_hitbox.owner_entity = player
+	_hitbox.collision_mask = ProjectileReflector.ENEMY_HURTBOX_LAYER
+	_hitbox.activate(hit)
+	rotation.y = atan2(-dir.x, -dir.z)
+	ProjectileReflector.lift_toward_shooter(self, shooter)
+	_elapsed = minf(_elapsed, 0.0) - ProjectileReflector.REFLECTED_LIFETIME_BONUS
+	return true
 
 
 ## `struck` is false when the needle merely runs out of range.

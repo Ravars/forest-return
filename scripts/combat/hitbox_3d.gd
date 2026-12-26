@@ -92,12 +92,12 @@ func _try_hit_area(area: Area3D) -> void:
 		hit_landed.emit(hurtbox, delivered)
 
 
-## Player swings cannot reach through an Aegis-Canister's raised wall.
+## Player swings cannot reach through a raised attack barrier (e.g., Aegis-Canister wall).
 func _is_stopped_by_barrier(hurtbox: Hurtbox3D, hit_data: HitData) -> bool:
 	var attacker := owner_entity as Node3D
 	if attacker == null or not attacker.is_in_group(&"player"):
 		return false
-	return AegisBarrier.intercepts(get_tree(), attacker, hurtbox, hit_data)
+	return CombatDelivery.is_stopped_by_barrier(get_tree(), attacker, hurtbox, hit_data)
 
 
 func _compute_hit_direction(hurtbox: Hurtbox3D) -> Vector3:

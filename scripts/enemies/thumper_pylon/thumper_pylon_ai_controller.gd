@@ -4,9 +4,7 @@ extends Node
 
 var pylon: ThumperPylonEnemy
 
-## Last hoist of any pylon, so two of them alternate instead of overlapping.
-static var _last_hoist_frame: int = -100000
-static var _last_hoist_by: int = 0
+const PACING_KEY := &"thumper_hoist"
 
 
 func setup(p_pylon: ThumperPylonEnemy) -> void:
@@ -23,15 +21,13 @@ func is_in_reach(planted: bool) -> bool:
 
 
 func is_our_turn() -> bool:
-	if _last_hoist_by == pylon.get_instance_id():
+	if PackPacing.last_actor_id(PACING_KEY) == pylon.get_instance_id():
 		return true
-	var gap := float(Engine.get_physics_frames() - _last_hoist_frame) / float(Engine.physics_ticks_per_second)
-	return gap >= pylon.beat_data.beat_stagger
+	return PackPacing.is_ready(PACING_KEY, pylon.beat_data.beat_stagger)
 
 
 func note_hoist() -> void:
-	_last_hoist_frame = Engine.get_physics_frames()
-	_last_hoist_by = pylon.get_instance_id()
+	PackPacing.mark(PACING_KEY, pylon)
 
 
 func compute_walk_direction() -> Vector3:

@@ -150,12 +150,12 @@ func _on_scene_changed() -> void:
 	# Nothing may happen in the level meanwhile: pausing stops the nodes, the time scale stops the timers.
 	var was_paused := tree.paused
 	tree.paused = true
-	Engine.time_scale = 0.0
+	TimeScaleCoordinator.request(&"shader_warmup", 0.0, 100)
 	var warmup := ShaderWarmup.new()
 	add_child(warmup)
 	await warmup.run(func(done: float) -> void: _loading_screen.progress = done * 100.0)
 	warmup.queue_free()
-	Engine.time_scale = 1.0
+	TimeScaleCoordinator.release(&"shader_warmup")
 	tree.paused = was_paused
 	_warming = false
 	_loading_screen.visible = false

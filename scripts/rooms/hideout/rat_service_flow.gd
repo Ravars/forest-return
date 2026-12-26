@@ -45,8 +45,9 @@ func _physics_process(_delta: float) -> void:
 		var rat := _find_rat(player, rats)
 		_at[player.player_index] = rat
 		player.input_controller.interact_ready = rat != null
-		if not player.input_controller.interact_pressed.is_connected(_on_interact):
-			player.input_controller.interact_pressed.connect(_on_interact.bind(player))
+		var cb := _on_interact.bind(player)
+		if not player.input_controller.interact_pressed.is_connected(cb):
+			player.input_controller.interact_pressed.connect(cb)
 		if shown == null:
 			shown = rat
 	if shown != _prompt:
@@ -162,8 +163,8 @@ func _celebrate(rat: RatNpc, player: PlayerTank, taken: Array[RatDeal]) -> void:
 		return
 	if is_instance_valid(rat):
 		rat.thank()
-	CentipedeFx.shockwave(player.get_parent(), player.global_position, 1.8, UITokens.ACCENT_LANTERN_GLOW, 0.45)
-	CentipedeFx.burst(player.get_parent(), player.global_position + Vector3.UP, CentipedeFx.PETAL, UITokens.ACCENT_LANTERN_GLOW, 12, 3.5, 0.8, 0.18, 1.5)
+	SharedFx.shockwave(player.get_parent(), player.global_position, 1.8, UITokens.ACCENT_LANTERN_GLOW, 0.45)
+	SharedFx.burst(player.get_parent(), player.global_position + Vector3.UP, SharedFx.PETAL, UITokens.ACCENT_LANTERN_GLOW, 12, 3.5, 0.8, 0.18, 1.5)
 	for i in taken.size():
 		FloatingDamageNumber3D.spawn_text(player.get_parent(), player.global_position + Vector3.UP * (2.2 + 0.45 * i), taken[i].thanks(), UITokens.ACCENT_LANTERN_GLOW, 1.1)
 

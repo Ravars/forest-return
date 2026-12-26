@@ -18,7 +18,7 @@ var is_broken: bool = false
 ## +1: the beam starts on the sentinel's left and swings right. -1: the other way.
 var sweep_side: float = 1.0
 
-static var _last_charge_frame: int = -100000
+const PACING_KEY := &"bio_vat_charge"
 
 
 func _on_enemy_ready() -> void:
@@ -63,12 +63,11 @@ func can_see_target() -> bool:
 
 
 func can_charge() -> bool:
-	var since := float(Engine.get_physics_frames() - _last_charge_frame) / float(Engine.physics_ticks_per_second)
-	return is_engaged() and is_attack_ready() and since >= sentinel_data.shared_gap and sensor.get_distance_to_target() <= sentinel_data.fire_distance and can_see_target()
+	return is_engaged() and is_attack_ready() and PackPacing.is_ready(PACING_KEY, sentinel_data.shared_gap) and sensor.get_distance_to_target() <= sentinel_data.fire_distance and can_see_target()
 
 
 func note_charge() -> void:
-	_last_charge_frame = Engine.get_physics_frames()
+	PackPacing.mark(PACING_KEY)
 
 
 func turn_towards(direction: Vector3, max_radians: float) -> void:
