@@ -6,11 +6,11 @@ extends EditorExportPlugin
 
 ## Largest side in pixels, per platform.
 const LIMITS := {
-	"Web": {"color": 1280, "normal": 640},
+	"Web": {"color": 512, "normal": 256},
 	"Android": {"color": 1280, "normal": 640},
 }
 ## Raise this after changing how textures are made smaller, so that Godot does not reuse its cached results.
-const VERSION := 1
+const VERSION := 2
 const BLOCK_BYTES := {
 	Image.FORMAT_DXT1: 8, Image.FORMAT_DXT5: 16, Image.FORMAT_RGTC_R: 8, Image.FORMAT_RGTC_RG: 16, Image.FORMAT_BPTC_RGBA: 16,
 	Image.FORMAT_ETC2_R11: 8, Image.FORMAT_ETC2_RG11: 16, Image.FORMAT_ETC2_RGB8: 8, Image.FORMAT_ETC2_RGBA8: 16,

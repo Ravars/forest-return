@@ -73,6 +73,27 @@ func _ready() -> void:
 		story_panel_requested.emit())
 	_btn_restart.get_parent().add_child(btn_story)
 	_btn_restart.get_parent().move_child(btn_story, 1)
+	var btn_perf := Button.new()
+	btn_perf.name = "BtnPerfMonitor"
+	_update_perf_button_label(btn_perf)
+	btn_perf.pressed.connect(func() -> void:
+		var perf := get_tree().root.get_node_or_null("PerformanceDirector")
+		if perf != null and perf.has_method(&"cycle_perf_monitor"):
+			perf.call(&"cycle_perf_monitor")
+		_update_perf_button_label(btn_perf))
+	_btn_restart.get_parent().add_child(btn_perf)
+	_btn_restart.get_parent().move_child(btn_perf, 2)
+	var perf_dir := get_tree().root.get_node_or_null("PerformanceDirector")
+	if perf_dir != null and perf_dir.has_method(&"get_perf_monitor"):
+		var mon: PerformanceMonitorOverlay = perf_dir.call(&"get_perf_monitor")
+		if mon != null:
+			mon.mode_changed.connect(func(_m: int) -> void:
+				if is_instance_valid(btn_perf):
+					_update_perf_button_label(btn_perf))
+	if DemoMode.is_web_demo():
+		_btn_floor2_scene.visible = false
+		_btn_floor3_scene.visible = false
+		_btn_floor3_boss.visible = false
 	if _btn_close != null:
 		_btn_close.pressed.connect(func() -> void: set_open(false))
 	if mobile_toggle_button != null:
@@ -239,18 +260,27 @@ func load_boss_scene() -> void:
 
 
 func load_floor2_scene() -> void:
+	if DemoMode.is_web_demo():
+		_set_status("Floor 2 is not included in the Web Demo.")
+		return
 	_set_status("Switching to Floor 2 Run...")
 	action_executed.emit(&"load_floor2_scene")
 	_transition_to_scene(FLOOR2_RUN_SCENE)
 
 
 func load_floor3_scene() -> void:
+	if DemoMode.is_web_demo():
+		_set_status("Floor 3 is not included in the Web Demo.")
+		return
 	_set_status("Switching to Floor 3 Run...")
 	action_executed.emit(&"load_floor3_scene")
 	_transition_to_scene(FLOOR3_RUN_SCENE)
 
 
 func load_floor3_boss() -> void:
+	if DemoMode.is_web_demo():
+		_set_status("Floor 3 Boss is not included in the Web Demo.")
+		return
 	_set_status("Switching to Floor 3 Boss...")
 	action_executed.emit(&"load_floor3_boss")
 	_transition_to_scene(FLOOR3_BOSS_SCENE)
@@ -269,6 +299,16 @@ func _transition_to_scene(scene_path: String) -> void:
 func _set_status(msg: String) -> void:
 	if _status_label != null:
 		_status_label.text = msg
+
+
+func _update_perf_button_label(btn: Button) -> void:
+	var mode_val := GameSettings.perf_monitor_mode
+	var perf := get_tree().root.get_node_or_null("PerformanceDirector") if get_tree() != null else null
+	if perf != null and perf.has_method(&"get_perf_monitor"):
+		var mon: PerformanceMonitorOverlay = perf.call(&"get_perf_monitor")
+		if mon != null:
+			mode_val = int(mon.get_mode())
+	btn.text = "Perf Monitor: %s  [F9]" % PerformanceMonitorOverlay.get_mode_name(mode_val)
 
 
 func _find_player() -> PlayerBase:

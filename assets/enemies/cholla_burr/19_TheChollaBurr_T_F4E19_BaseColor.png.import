@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://w0nplc2q7wtd"
-path="res://.godot/imported/19_TheChollaBurr_T_F4E19_BaseColor.png-2d0784f915ef2fb49b0d0b95a8c52e5e.ctex"
+path.s3tc="res://.godot/imported/19_TheChollaBurr_T_F4E19_BaseColor.png-2d0784f915ef2fb49b0d0b95a8c52e5e.s3tc.ctex"
+path.etc2="res://.godot/imported/19_TheChollaBurr_T_F4E19_BaseColor.png-2d0784f915ef2fb49b0d0b95a8c52e5e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6dcc28b9fe085ed4bc39ebd8762a2bd7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/enemies/cholla_burr/19_TheChollaBurr_T_F4E19_BaseColor.png"
-dest_files=["res://.godot/imported/19_TheChollaBurr_T_F4E19_BaseColor.png-2d0784f915ef2fb49b0d0b95a8c52e5e.ctex"]
+dest_files=["res://.godot/imported/19_TheChollaBurr_T_F4E19_BaseColor.png-2d0784f915ef2fb49b0d0b95a8c52e5e.s3tc.ctex", "res://.godot/imported/19_TheChollaBurr_T_F4E19_BaseColor.png-2d0784f915ef2fb49b0d0b95a8c52e5e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

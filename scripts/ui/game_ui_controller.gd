@@ -36,6 +36,7 @@ var rat_services: RatServiceFlow = null
 var power_panel: PowerTestPanel = null
 var story: StoryDirector = null
 var story_panel: StoryPanel = null
+var demo_complete_screen: DemoCompleteScreen = null
 ## Opens the F2 power panel with the scene (the Power Test Arena does).
 @export var open_power_panel: bool = false
 
@@ -92,13 +93,19 @@ func _ready() -> void:
 		death_screen.return_to_tree_pressed.connect(_on_return_to_tree_pressed)
 	if not death_screen.main_menu_pressed.is_connected(_on_main_menu_pressed):
 		death_screen.main_menu_pressed.connect(_on_main_menu_pressed)
+	demo_complete_screen = DemoCompleteScreen.new()
+	demo_complete_screen.name = "DemoCompleteScreen"
+	add_child(demo_complete_screen)
+	demo_complete_screen.play_again_pressed.connect(_on_play_again_pressed)
+	demo_complete_screen.return_to_tree_pressed.connect(_on_return_to_tree_pressed)
+	demo_complete_screen.main_menu_pressed.connect(_on_main_menu_pressed)
 	if mobile_controls != null:
 		hud.set_mobile_layout(mobile_controls.uses_touch())
 		mobile_controls.touch_mode_changed.connect(_on_touch_mode_changed)
 		if dev_tools != null and not mobile_controls.dev_tools_toggled.is_connected(dev_tools.toggle):
 			mobile_controls.dev_tools_toggled.connect(dev_tools.toggle)
 	pause_menu.settings.bind_touch_controls(mobile_controls)
-	pause_menu.may_open = func() -> bool: return not death_screen.visible
+	pause_menu.may_open = func() -> bool: return not death_screen.visible and not (demo_complete_screen != null and demo_complete_screen.visible)
 	pause_menu.leave_requested.connect(_on_return_to_tree_pressed)
 	pause_menu.main_menu_requested.connect(_on_main_menu_pressed)
 	hud.pause_pressed.connect(pause_menu.toggle_menu)
@@ -108,7 +115,7 @@ func _ready() -> void:
 
 ## Time in the hub or in a menu is not part of the run.
 func _process(delta: float) -> void:
-	if (_room_manager != null or _is_boss_scene()) and not death_screen.visible:
+	if (_room_manager != null or _is_boss_scene()) and not death_screen.visible and not (demo_complete_screen != null and demo_complete_screen.visible):
 		RunStats.seconds += delta
 
 
@@ -170,6 +177,8 @@ func _bind_scene_systems() -> void:
 			_boss_arena.boss_fight_started.connect(_on_boss_fight_started)
 		if not _boss_arena.boss_fight_completed.is_connected(_on_boss_fight_completed):
 			_boss_arena.boss_fight_completed.connect(_on_boss_fight_completed)
+		if not _boss_arena.demo_exit_reached.is_connected(_on_demo_exit_reached):
+			_boss_arena.demo_exit_reached.connect(_on_demo_exit_reached)
 		var active_boss := _boss_arena.get_boss_node()
 		if active_boss != null:
 			_on_boss_fight_started(active_boss)
@@ -386,6 +395,15 @@ func _on_player_died() -> void:
 	death_screen.set_nemesis(_last_attacker_name, nemesis_dmg, _last_attacker_id)
 	hud.visible = false
 	death_screen.visible = true
+
+
+func _on_demo_exit_reached() -> void:
+	if demo_complete_screen == null:
+		return
+	if mobile_controls != null:
+		mobile_controls.set_suppressed(true)
+	hud.visible = false
+	demo_complete_screen.visible = true
 
 
 func _are_all_players_dead() -> bool:

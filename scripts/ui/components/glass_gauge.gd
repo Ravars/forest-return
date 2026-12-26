@@ -13,6 +13,7 @@ extends Control
 		if clamped < current_value and trail:
 			_ghost_hold = 0.35
 			_flash = 1.0
+			set_process(true)
 		else:
 			_ghost = clamped
 		current_value = clamped
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_material = _tube.material.duplicate() as ShaderMaterial
 	_tube.material = _material
 	_ghost = current_value
+	set_process(false)
 	resized.connect(_refresh)
 	_rebuild_ticks()
 	_refresh()
@@ -63,6 +65,8 @@ func _process(delta: float) -> void:
 		_flash = maxf(_flash - delta * 5.0, 0.0)
 		_material.set_shader_parameter(&"flash", _flash)
 	if _ghost <= current_value:
+		if _flash <= 0.0:
+			set_process(false)
 		return
 	if _ghost_hold > 0.0:
 		_ghost_hold -= delta

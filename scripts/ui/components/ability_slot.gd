@@ -18,15 +18,20 @@ extends Control
 @export var cooldown_total: float = 0.0
 @export var cooldown_remaining: float = 0.0:
 	set(v):
+		var next := maxf(v, 0.0)
+		if is_equal_approx(next, cooldown_remaining):
+			return
 		var was_ready := is_ready_now()
-		cooldown_remaining = maxf(v, 0.0)
+		cooldown_remaining = next
 		cooldown_total = maxf(cooldown_total, cooldown_remaining)
 		if is_ready_now() != was_ready:
 			_refresh()
 			if is_ready_now():
 				_celebrate()
 		if is_node_ready():
-			_timer.text = "" if is_ready_now() else ("%.1f" % cooldown_remaining if cooldown_remaining < 1.0 else str(ceili(cooldown_remaining)))
+			var next_text := "" if is_ready_now() else ("%.1f" % cooldown_remaining if cooldown_remaining < 1.0 else str(ceili(cooldown_remaining)))
+			if _timer.text != next_text:
+				_timer.text = next_text
 			_shade.queue_redraw()
 @export var charges: int = 0:
 	set(v):

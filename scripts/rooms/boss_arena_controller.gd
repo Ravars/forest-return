@@ -7,6 +7,7 @@ extends Node3D
 
 signal boss_fight_started(boss: EnemyBase)
 signal boss_fight_completed(boss: EnemyBase)
+signal demo_exit_reached
 
 
 func get_boss_node() -> EnemyBase:

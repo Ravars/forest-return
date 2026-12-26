@@ -60,6 +60,7 @@ func _ready() -> void:
 	add_child(_grass)
 	for part in get_node(^"../Hall").find_children("*", "MeshInstance3D", true, false):
 		(part as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_batch_static_old_trash()
 	_measure()
 	_moss = _goal_moss.duplicate()
 	_earth = _goal_earth.duplicate()
@@ -76,6 +77,42 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	FOLIAGE.set_shader_parameter(&"player_spot", Vector3(0.0, -50.0, 0.0))
+
+
+## Collapses the dozens of identical static perimeter trash-heap MeshInstance3Ds under OldTrash
+## into one MultiMeshInstance3D per unique mesh (cutting hundreds of draw calls & shadow tris).
+func _batch_static_old_trash() -> void:
+	var old_trash := get_node_or_null(^"../OldTrash") as Node3D
+	if old_trash == null:
+		return
+	var groups: Dictionary = {} # Mesh -> Array[MeshInstance3D]
+	for node in old_trash.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null or not mi.visible:
+			continue
+		if not groups.has(mi.mesh):
+			groups[mi.mesh] = []
+		(groups[mi.mesh] as Array).append(mi)
+	var batch_root := Node3D.new()
+	batch_root.name = "OldTrashBatches"
+	old_trash.add_child(batch_root)
+	var inv_root := old_trash.global_transform.affine_inverse()
+	for mesh_res: Mesh in groups.keys():
+		var list: Array = groups[mesh_res]
+		if list.size() < 2:
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh_res
+		mm.instance_count = list.size()
+		for i in list.size():
+			var mi := list[i] as MeshInstance3D
+			mm.set_instance_transform(i, inv_root * mi.global_transform)
+			mi.visible = false
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		batch_root.add_child(mmi)
 
 
 ## All beds that can be reached.

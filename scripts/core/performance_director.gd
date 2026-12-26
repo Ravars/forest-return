@@ -16,10 +16,15 @@ const LOADING_SCREEN := "res://scenes/ui/screens/loading_screen.tscn"
 
 var _loading_path: String = ""
 var _loading_screen: LoadingScreen = null
+var _perf_monitor: PerformanceMonitorOverlay = null
 var _warming: bool = false
 var _quiet: bool = false
 ## Scenes whose effects are ready.
 var _warmed: Dictionary[String, bool] = {}
+
+
+## Below-floor / pit / abyss meshes never cast visible shadows onto the playfield.
+const NO_SHADOW_MESH_NAMES: Array[String] = ["Abyss", "Arena_Pit", "Arena_Grates"]
 
 
 func _ready() -> void:
@@ -28,6 +33,11 @@ func _ready() -> void:
 	ThemeDB.get_default_theme().default_font = ThemeDB.fallback_font  # Label3D reads this one.
 	_loading_screen = (load(LOADING_SCREEN) as PackedScene).instantiate() as LoadingScreen
 	add_child(_loading_screen)
+	GameSettings.load_once()
+	_perf_monitor = PerformanceMonitorOverlay.new()
+	_perf_monitor.name = "PerformanceMonitorOverlay"
+	add_child(_perf_monitor)
+	_perf_monitor.set_mode(GameSettings.perf_monitor_mode, false)
 
 	if is_android_platform():
 		get_tree().node_added.connect(_on_node_added_android)
@@ -35,6 +45,8 @@ func _ready() -> void:
 
 	if DisplayServer.get_name() != "headless":
 		get_tree().scene_changed.connect(_on_scene_changed)
+	get_tree().node_added.connect(_on_node_added_optimize_shadows)
+	call_deferred(&"_optimize_existing_shadows")
 
 
 func is_android_platform() -> bool:
@@ -48,6 +60,22 @@ func is_preparing_effects() -> bool:
 
 func is_loading() -> bool:
 	return not _loading_path.is_empty()
+
+
+func get_perf_monitor() -> PerformanceMonitorOverlay:
+	return _perf_monitor
+
+
+func cycle_perf_monitor() -> int:
+	if _perf_monitor == null:
+		return 0
+	_perf_monitor.cycle_mode()
+	return int(_perf_monitor.get_mode())
+
+
+func set_perf_monitor_mode(mode_val: int) -> void:
+	if _perf_monitor != null:
+		_perf_monitor.set_mode(mode_val)
 
 
 ## Loads target scene asynchronously using ResourceLoader.load_threaded_request
@@ -110,6 +138,20 @@ func _tune_existing_tree_for_android() -> void:
 	if get_tree() == null or get_tree().root == null:
 		return
 	_tune_subtree_for_android(get_tree().root)
+
+
+func _optimize_existing_shadows() -> void:
+	if get_tree() == null or get_tree().root == null:
+		return
+	for node in get_tree().root.find_children("*", "MeshInstance3D", true, false):
+		_on_node_added_optimize_shadows(node)
+
+
+func _on_node_added_optimize_shadows(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and String(mi.name) in NO_SHADOW_MESH_NAMES:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _tune_subtree_for_android(node: Node) -> void:

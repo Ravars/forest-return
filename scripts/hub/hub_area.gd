@@ -23,6 +23,8 @@ const COLOR_DUST := Color(0.42, 0.38, 0.32, 0.85)
 @onready var _block: StaticBody3D = $Block
 
 var _spot: HubSpot = null
+var _heap_batches: Node3D = null
+var _batched_meshes: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -39,6 +41,7 @@ func _ready() -> void:
 		_revealed.visible = false
 		for bed in beds():
 			bed.refresh(false)
+		_batch_heaps()
 	refresh()
 
 
@@ -74,6 +77,7 @@ func buy() -> void:
 
 
 func _bring_down() -> void:
+	_unbatch_heaps()
 	var from := _spot.global_position
 	var heaps := _heaps.get_children()
 	heaps.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(from) < b.global_position.distance_squared_to(from))
@@ -119,3 +123,50 @@ func _sound(stream: AudioStream, at: Vector3) -> void:
 	player.global_position = at
 	player.finished.connect(player.queue_free)
 	player.play()
+
+
+## Batches idle trash heaps into one MultiMeshInstance3D per unique mesh until the area is cleared.
+func _batch_heaps() -> void:
+	if _heaps == null or _heap_batches != null:
+		return
+	var groups: Dictionary = {} # Mesh -> Array[MeshInstance3D]
+	for node in _heaps.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null or not mi.visible:
+			continue
+		if not groups.has(mi.mesh):
+			groups[mi.mesh] = []
+		(groups[mi.mesh] as Array).append(mi)
+	_heap_batches = Node3D.new()
+	_heap_batches.name = "HeapBatches"
+	add_child(_heap_batches)
+	var inv_root := global_transform.affine_inverse()
+	for mesh_res: Mesh in groups.keys():
+		var list: Array = groups[mesh_res]
+		if list.size() < 2:
+			(list[0] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh_res
+		mm.instance_count = list.size()
+		for i in list.size():
+			var mi := list[i] as MeshInstance3D
+			mm.set_instance_transform(i, inv_root * mi.global_transform)
+			mi.visible = false
+			_batched_meshes.append(mi)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_heap_batches.add_child(mmi)
+
+
+## Restores individual heap meshes right before playing the collapse animation.
+func _unbatch_heaps() -> void:
+	if _heap_batches != null:
+		_heap_batches.queue_free()
+		_heap_batches = null
+	for mi in _batched_meshes:
+		if is_instance_valid(mi):
+			mi.visible = true
+	_batched_meshes.clear()

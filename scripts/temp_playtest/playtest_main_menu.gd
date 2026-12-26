@@ -64,6 +64,9 @@ func _ready() -> void:
 		_btn_settings.grab_focus())
 	_btn_quit.visible = not OS.has_feature("web")
 	_btn_quit.pressed.connect(func() -> void: get_tree().quit())
+	if DemoMode.is_web_demo():
+		_btn_playtest.visible = false
+		_playtest_panel.visible = false
 	_btn_form.form_changed.connect(_show_controls)
 	_show_controls(PlayerForms.get_selected(0))
 	_refresh_coop_mode_label()

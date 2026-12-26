@@ -67,6 +67,8 @@ func _ready() -> void:
 	_dash_pips.draw.connect(_draw_dash_pips)
 	_room_buds.draw.connect(_draw_room_buds)
 	_danger_edge.modulate.a = 0.0
+	_danger_edge.visible = false
+	_dash_pips.visible = false
 	_boss_container.visible = false
 	_p2_panel.visible = false
 	banner.visible = false
@@ -110,13 +112,19 @@ func _process(delta: float) -> void:
 		_dash_slot.charges = pips.x
 		_dash_pips.queue_redraw()
 	# The pips under the player's feet only matter while a dash is missing.
-	_pips_shown = move_toward(_pips_shown, 1.0 if pips.x < pips.y else 0.0, delta * (8.0 if pips.x < pips.y else 2.5))
-	_dash_pips.modulate.a = _pips_shown
-	var camera := get_viewport().get_camera_3d()
-	if _pips_shown > 0.0 and camera != null:
-		_dash_pips.position = camera.unproject_position(_bound_player.global_position) + Vector2(-_dash_pips.size.x * 0.5, 22.0)
+	var target_pips := 1.0 if pips.x < pips.y else 0.0
+	if not is_equal_approx(_pips_shown, target_pips):
+		_pips_shown = move_toward(_pips_shown, target_pips, delta * (8.0 if target_pips > 0.0 else 2.5))
+		_dash_pips.modulate.a = _pips_shown
+		_dash_pips.visible = _pips_shown > 0.001
+	if _pips_shown > 0.001:
+		var camera := get_viewport().get_camera_3d()
+		if camera != null:
+			_dash_pips.position = camera.unproject_position(_bound_player.global_position) + Vector2(-_dash_pips.size.x * 0.5, 22.0)
 	var edge := 0.55 + 0.25 * sin(Time.get_ticks_msec() * 0.006) if _hp_gauge.is_in_danger() else 0.0
-	_danger_edge.modulate.a = move_toward(_danger_edge.modulate.a, edge, delta * 2.0)
+	if not is_equal_approx(_danger_edge.modulate.a, edge):
+		_danger_edge.modulate.a = move_toward(_danger_edge.modulate.a, edge, delta * 2.0)
+		_danger_edge.visible = _danger_edge.modulate.a > 0.001
 
 
 func _count_money(delta: float) -> void:

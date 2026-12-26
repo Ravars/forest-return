@@ -20,6 +20,9 @@ const STEP := 0.10
 @onready var _btn_close: Button = $Column/Close
 
 var _touch_controls: MobileControlsOverlay = null
+var _vsync: CheckButton = null
+var _btn_max_fps: Button = null
+var _btn_perf_monitor: Button = null
 
 
 func _ready() -> void:
@@ -40,6 +43,28 @@ func _ready() -> void:
 		GameSettings.set_screen_shake(on)
 		UIAudioHelper.play(self, UIAudioHelper.SFX_TAB, -3.5))
 	_fullscreen.toggled.connect(func(on: bool) -> void: GameSettings.set_fullscreen(on))
+	var switches := _fullscreen.get_parent()
+	_vsync = CheckButton.new()
+	_vsync.name = "VSync"
+	_vsync.text = "VSync (caps FPS to monitor)"
+	_vsync.custom_minimum_size = Vector2(0, 54)
+	_vsync.set_pressed_no_signal(GameSettings.vsync)
+	_vsync.visible = GameSettings.can_toggle_vsync()
+	_vsync.toggled.connect(func(on: bool) -> void:
+		GameSettings.set_vsync(on)
+		UIAudioHelper.play(self, UIAudioHelper.SFX_TAB, -3.5)
+		_refresh())
+	switches.add_child(_vsync)
+	_btn_max_fps = Button.new()
+	_btn_max_fps.name = "MaxFPS"
+	_btn_max_fps.custom_minimum_size = Vector2(0, 54)
+	_btn_max_fps.pressed.connect(_cycle_max_fps)
+	switches.add_child(_btn_max_fps)
+	_btn_perf_monitor = Button.new()
+	_btn_perf_monitor.name = "PerfMonitor"
+	_btn_perf_monitor.custom_minimum_size = Vector2(0, 54)
+	_btn_perf_monitor.pressed.connect(_cycle_perf_monitor)
+	switches.add_child(_btn_perf_monitor)
 	_btn_smaller.pressed.connect(func() -> void: _resize(-STEP))
 	_btn_bigger.pressed.connect(func() -> void: _resize(STEP))
 	_btn_preview.pressed.connect(_toggle_preview)
@@ -78,11 +103,43 @@ func _toggle_preview() -> void:
 	_refresh()
 
 
+func _cycle_max_fps() -> void:
+	UIAudioHelper.play(self, UIAudioHelper.SFX_TAB, -3.5)
+	var limit := GameSettings.cycle_max_fps()
+	# If the player explicitly picks Unlimited or > 60 FPS while VSync is on, disable VSync
+	# so the unlocked frame rate takes effect immediately on 60 Hz displays.
+	if GameSettings.vsync and GameSettings.can_toggle_vsync() and (limit == 0 or limit > 60):
+		GameSettings.set_vsync(false)
+	_refresh()
+
+
+func _cycle_perf_monitor() -> void:
+	UIAudioHelper.play(self, UIAudioHelper.SFX_TAB, -3.5)
+	var perf := get_tree().root.get_node_or_null("PerformanceDirector") if get_tree() != null else null
+	if perf != null and perf.has_method(&"cycle_perf_monitor"):
+		perf.call(&"cycle_perf_monitor")
+	else:
+		GameSettings.set_perf_monitor_mode((GameSettings.perf_monitor_mode + 1) % 3)
+	_refresh()
+
+
 func _refresh() -> void:
 	if not is_node_ready():
 		return
 	_music_value.text = "%d%%" % roundi(_music.value * 100.0)
 	_sound_value.text = "%d%%" % roundi(_sound.value * 100.0)
+	if _vsync != null:
+		_vsync.set_pressed_no_signal(GameSettings.vsync)
+	if _btn_max_fps != null:
+		_btn_max_fps.text = "Max FPS: %s" % GameSettings.get_max_fps_label(GameSettings.max_fps)
+	if _btn_perf_monitor != null:
+		var mode_val := GameSettings.perf_monitor_mode
+		var perf := get_tree().root.get_node_or_null("PerformanceDirector") if get_tree() != null else null
+		if perf != null and perf.has_method(&"get_perf_monitor"):
+			var mon: PerformanceMonitorOverlay = perf.call(&"get_perf_monitor")
+			if mon != null:
+				mode_val = int(mon.get_mode())
+		_btn_perf_monitor.text = "Performance stats [F9]: %s" % PerformanceMonitorOverlay.get_mode_name(mode_val)
 	_touch_section.visible = _touch_controls != null
 	if _touch_controls == null:
 		return

@@ -144,7 +144,7 @@ func get_boss_subtitle() -> String:
 
 
 func get_exit_prompt() -> String:
-	return "BOARD FLOOR 2 ELEVATOR"
+	return "BOARD ELEVATOR · FINISH DEMO" if DemoMode.is_web_demo() else "BOARD FLOOR 2 ELEVATOR"
 
 
 func grants_post_boss_reward() -> bool:
@@ -160,5 +160,8 @@ func bind_hud(hud: HudScreen, boss_node: EnemyBase) -> void:
 
 func _on_elevator_door_chosen(_door: RoomExitDoor) -> void:
 	elevator_exit_entered.emit()
+	if DemoMode.is_web_demo():
+		demo_exit_reached.emit()
+		return
 	if auto_change_scene_on_elevator:
 		_transition_to_scene(next_floor_scene_path)
