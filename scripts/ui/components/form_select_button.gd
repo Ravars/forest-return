@@ -4,7 +4,7 @@ extends Button
 
 signal form_changed(form_id: StringName)
 
-const PORTRAITS := {PlayerForms.TANK: "tank", PlayerForms.STALKER: "stalker", PlayerForms.ROSE: "rose", PlayerForms.SPROUT: "sprout"}
+const PORTRAITS := PlayerForms.PORTRAITS
 
 @export_range(0, 1, 1) var player_index: int = 0
 

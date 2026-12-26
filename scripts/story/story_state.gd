@@ -31,7 +31,7 @@ static var _loaded: bool = false
 
 ## False in tests and tools started with `godot -s`: they neither show beats nor save, unless they set `path`.
 static func is_on() -> bool:
-	return path != DEFAULT_PATH or Engine.get_main_loop().get_script() == null
+	return SafeConfig.is_persistent(path, DEFAULT_PATH)
 
 
 static func record(fact: StringName, about: StringName = &"") -> void:
@@ -100,12 +100,10 @@ static func load_once() -> void:
 static func load_save() -> void:
 	_loaded = true
 	_clear()
-	if not is_on() or not FileAccess.file_exists(path):
+	if not is_on():
 		return
-	var file := ConfigFile.new()
-	if file.load(path) != OK:
-		push_warning("StoryState: %s cannot be read. It was kept as .broken and the story starts over." % path)
-		DirAccess.rename_absolute(path, path + ".broken")
+	var file := SafeConfig.load_or_quarantine(path, "StoryState")
+	if file == null:
 		return
 	_ever = file.get_value("story", "ever", {})
 	_this_run = file.get_value("story", "this_run", {})
@@ -122,12 +120,7 @@ static func save() -> void:
 	file.set_value("story", "this_run", _this_run)
 	file.set_value("story", "told", _told)
 	file.set_value("story", "last_killer", last_killer)
-	# Written beside it first, so a crash halfway never costs the story.
-	var error := file.save(path + ".tmp")
-	if error == OK:
-		error = DirAccess.rename_absolute(path + ".tmp", path)
-	if error != OK:
-		push_warning("StoryState: could not save %s (%s)" % [path, error_string(error)])
+	SafeConfig.save_atomic(file, path, "StoryState")
 
 
 static func _clear() -> void:

@@ -126,7 +126,7 @@ func get_exit_prompt() -> String:
 func bind_hud(hud: HudScreen, boss_node: EnemyBase) -> void:
 	var oasis := boss_node as OasisEngineBoss
 	if oasis != null:
-		hud.bind_oasis(oasis)
+		hud.bind_boss("The Oasis Engine", oasis.health, [oasis.boss_data.phase2_hp_ratio, oasis.boss_data.phase3_hp_ratio], ["Sandstorm", "Rain"], "oasis_engine")
 
 
 func _on_exit_chosen(_door: RoomExitDoor) -> void:

@@ -65,6 +65,7 @@ func _run_tests() -> void:
 	_test_shared_fx_and_beam_fx()
 	_test_pack_pacing_reset()
 	_test_boss_arena_polymorphism()
+	_test_phase2_contracts()
 
 	_root_arena.queue_free()
 	await _step(2)
@@ -196,3 +197,14 @@ func _test_boss_arena_polymorphism() -> void:
 		_assert(arena is BossArenaController, "%s extends BossArenaController" % arena.get_script().get_global_name())
 		_assert(not arena.get_floor_room_code().is_empty() and not arena.get_boss_title().is_empty(), "%s exposes floor code and title" % arena.get_script().get_global_name())
 		arena.free()
+
+
+func _test_phase2_contracts() -> void:
+	_assert(PlayerForms.portrait_id(PlayerForms.STALKER) == "stalker", "PlayerForms.portrait_id resolves form portraits centrally")
+	_assert(StoryCast.has(&"oasis_engine"), "StoryCast includes Floor 4 boss oasis_engine")
+	_assert(UITokens.get_floor_accent(UITokens.FloorTheme.FLOOR_4_FALSE_DESERT) != UITokens.ACCENT_BRASS, "UITokens.FloorTheme supports FLOOR_4_FALSE_DESERT")
+	var lbl := WorldSign3D.make_label("TEST", Color.WHITE)
+	_assert(lbl is Label3D and lbl.text == "TEST", "WorldSign3D.make_label creates shared 3D billboard label")
+	lbl.free()
+	_assert(not SafeConfig.is_persistent("user://garden.cfg", "user://garden.cfg"), "SafeConfig isolates default paths in headless script tests")
+	_assert(SafeConfig.is_persistent("user://custom_test.cfg", "user://garden.cfg"), "SafeConfig allows custom test paths")

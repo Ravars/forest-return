@@ -41,7 +41,8 @@ func watch_rooms(manager: RoomRunManager) -> void:
 
 func on_room_loaded(room_index: int) -> void:
 	cancel()
-	if _room_manager != null and room_index == 1 and not _run_begun and _room_manager.get_floor_code() == "FL-01":
+	var starts_run := _room_manager != null and ((_room_manager.room_pool != null and _room_manager.room_pool.resets_run_state) or _room_manager.get_floor_code() == "FL-01")
+	if starts_run and room_index == 1 and not _run_begun:
 		_run_begun = true
 		StoryState.begin_run()
 

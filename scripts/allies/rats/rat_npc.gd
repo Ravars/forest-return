@@ -74,10 +74,10 @@ func _apply() -> void:
 
 func _hang_sign() -> void:
 	var info: Dictionary = SERVICE_SIGNS[service]
-	var icon := RewardPod.make_icon(info["icon"], 0.55)
+	var icon := WorldSign3D.make_icon(info["icon"], 0.55)
 	icon.position.y = 2.75
 	add_child(icon)
-	var label := RewardPod.make_label(info["title"], UITokens.ACCENT_LANTERN_GLOW)
+	var label := WorldSign3D.make_label(info["title"], UITokens.ACCENT_LANTERN_GLOW)
 	label.position.y = 2.25
 	add_child(label)
 	var bob := create_tween().set_loops()

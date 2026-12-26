@@ -42,6 +42,7 @@ enum FloorTheme {
 	FLOOR_1_TRASHBIN,
 	FLOOR_2_HYDROPONICS,
 	FLOOR_3_CONSERVATORY,
+	FLOOR_4_FALSE_DESERT,
 }
 
 # Boon / Upgrade Rarity Tiers
@@ -102,6 +103,8 @@ static func get_floor_accent(floor_theme: int) -> Color:
 			return Color("#29D9E8")
 		FloorTheme.FLOOR_3_CONSERVATORY:
 			return ACCENT_SEED
+		FloorTheme.FLOOR_4_FALSE_DESERT:
+			return Color("#F2A84B")
 		_:
 			return ACCENT_BRASS
 

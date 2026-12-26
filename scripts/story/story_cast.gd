@@ -16,6 +16,7 @@ const INFO := {
 	&"harvester": {"name": "The Harvester", "portrait": "harvester"},
 	&"conduit_centipede": {"name": "The Conduit-Centipede", "portrait": "conduit_centipede"},
 	&"sovereign_glasshouse": {"name": "The Sovereign Glasshouse", "portrait": "sovereign_glasshouse"},
+	&"oasis_engine": {"name": "The Oasis Engine", "portrait": "oasis_engine"},
 }
 
 
@@ -34,6 +35,6 @@ static func picture_of(speaker: StringName) -> Texture2D:
 	if speaker == NARRATOR:
 		return null
 	if speaker == PLAYER:
-		return UITokens.portrait(FormSelectButton.PORTRAITS[PlayerForms.get_selected(0)])
+		return UITokens.portrait(PlayerForms.portrait_id(PlayerForms.get_selected(0)))
 	var picture := UITokens.portrait(INFO[speaker]["portrait"])
 	return picture if picture != null else TREE_ICON

@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 		show_powers(RunPowers.get_owned(_bound_player.player_index))
 		if _shows_run:
 			_show_charms(_bound_player.player_index)
-	_special_slot.cooldown_remaining = _bound_player._special_cooldown_remaining
+	_special_slot.cooldown_remaining = _bound_player.get_special_cooldown_remaining()
 	var pips := _bound_player.get_dash_pips()
 	if pips != _pips:
 		_pips = pips
@@ -160,7 +160,7 @@ func bind_player(player: PlayerTank) -> void:
 	if not player.health.health_changed.is_connected(_on_player_health_changed):
 		player.health.health_changed.connect(_on_player_health_changed)
 	_on_player_health_changed(player.health.current_health, player.health.max_health)
-	_portrait.texture = UITokens.portrait(FormSelectButton.PORTRAITS.get(player.stats.form_id, "tank"))
+	_portrait.texture = UITokens.portrait(PlayerForms.portrait_id(player.stats.form_id))
 	_heavy_slot.icon_texture = player.stats.heavy_icon if player.stats.heavy_icon != null else ICON_HAMMER
 	_special_slot.icon_texture = player.stats.special_icon if player.stats.special_icon != null else ICON_SLAM
 	_special_slot.cooldown_total = 0.0
@@ -191,7 +191,7 @@ func bind_second_player(player2: PlayerTank) -> void:
 	_p2_panel.visible = player2 != null and player2.health != null
 	if not _p2_panel.visible:
 		return
-	_p2_portrait.texture = UITokens.portrait(FormSelectButton.PORTRAITS.get(player2.stats.form_id, "tank"))
+	_p2_portrait.texture = UITokens.portrait(PlayerForms.portrait_id(player2.stats.form_id))
 	if not player2.health.health_changed.is_connected(_on_player2_health_changed):
 		player2.health.health_changed.connect(_on_player2_health_changed)
 	_on_player2_health_changed(player2.health.current_health, player2.health.max_health)
@@ -220,23 +220,8 @@ func bind_boss(boss_name: String, boss_health: HealthComponent, phase_ticks: Arr
 		_on_boss_health_changed(boss_health.current_health, boss_health.max_health)
 
 
-## Floor 2 boss: also counts the armour plates that still hold.
-func bind_centipede(boss: ConduitCentipedeBoss) -> void:
-	bind_boss("The Conduit-Centipede", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.frenzy_hp_ratio], ["Pipe ambush", "Frenzy"], "conduit_centipede")
-	_count_guard(boss, boss.segment_broken, "ARMOUR %d/%d", boss.get_intact_plate_count, ConduitCentipedeBoss.PLATES.size())
-
-
-## Floor 3 boss: also counts its shields.
-func bind_sovereign(boss: SovereignGlasshouseBoss) -> void:
-	bind_boss("The Sovereign Glasshouse", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.phase3_hp_ratio], ["Dome cracks", "Overgrown"], "sovereign_glasshouse")
-	_count_guard(boss, boss.shield_broken, "SHIELDS %d/%d", boss.get_intact_shield_count, SovereignGlasshouseBoss.SHIELD_COUNT)
-
-
-func bind_oasis(boss: OasisEngineBoss) -> void:
-	bind_boss("The Oasis Engine", boss.health, [boss.boss_data.phase2_hp_ratio, boss.boss_data.phase3_hp_ratio], ["Sandstorm", "Rain"], "oasis_engine")
-
-
-func _count_guard(boss: Node, broken: Signal, line: String, left: Callable, total: int) -> void:
+## Attaches a live boss guard counter (e.g., armour plates or shields) without importing concrete boss classes.
+func bind_boss_guard(boss: Node, broken: Signal, line: String, left: Callable, total: int) -> void:
 	_boss_note.text = line % [left.call(), total]
 	broken.connect(func(_which: int) -> void:
 		if is_instance_valid(boss) and _boss_container.visible:

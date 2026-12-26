@@ -46,16 +46,16 @@ func _ready() -> void:
 	shape.shape = cylinder
 	shape.position.y = 1.0
 	add_child(shape)
-	_ring = CentipedeFx.ground_quad(self, global_position + Vector3.UP * 0.05, radius * 1.25, RING_SHADER).material_override as ShaderMaterial
+	_ring = SharedFx.ground_quad(self, global_position + Vector3.UP * 0.05, radius * 1.25, RING_SHADER).material_override as ShaderMaterial
 	_sign = Node3D.new()
 	add_child(_sign)
-	_title = RewardPod.make_label(title, Color.WHITE)
+	_title = WorldSign3D.make_label(title, Color.WHITE)
 	_title.position.y = 2.6
 	_sign.add_child(_title)
-	_icon = RewardPod.make_icon(ICONS[money], 0.42)
+	_icon = WorldSign3D.make_icon(ICONS[money], 0.42)
 	_icon.position = Vector3(-0.34, 1.9, 0.0)
 	_sign.add_child(_icon)
-	_price = RewardPod.make_label(str(price), COLORS[money])
+	_price = WorldSign3D.make_label(str(price), COLORS[money])
 	_price.position = Vector3(0.24, 1.9, 0.0)
 	_sign.add_child(_price)
 	body_entered.connect(func(body: Node3D) -> void:

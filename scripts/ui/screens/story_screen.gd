@@ -78,9 +78,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		skip()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"attack_light") or event.is_action_pressed(&"p1_attack_light") or event.is_action_pressed(&"p2_attack_light"):
 		advance()
-	get_viewport().set_input_as_handled()
+		get_viewport().set_input_as_handled()
 
 
 func _is_writing() -> bool:

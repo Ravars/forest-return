@@ -40,12 +40,18 @@ func fall(pipe: IntroPipe, curtain: IntroCurtain, body: Node3D, rust: float, roo
 func go(arrival: IntroState.Arrival) -> void:
 	IntroState.arriving = arrival
 	PlayerForms.story_locks = true
-	Engine.time_scale = 1.0
-	var director := get_tree().root.get_node(^"PerformanceDirector")
-	if _hub != null:
-		director.call(&"change_scene_quietly", _hub)
-	else:
-		director.call(&"change_scene", IntroState.HUB)
+	TimeScaleCoordinator.clear_all()
+	var director := get_tree().root.get_node_or_null(^"PerformanceDirector") if get_tree() != null else null
+	if director != null:
+		if _hub != null:
+			director.call(&"change_scene_quietly", _hub)
+		else:
+			director.call(&"change_scene", IntroState.HUB)
+	elif get_tree() != null:
+		if _hub != null:
+			get_tree().change_scene_to_packed(_hub)
+		else:
+			get_tree().change_scene_to_file(IntroState.HUB)
 
 
 ## Stops with the pause menu, and ends quietly with the scene.

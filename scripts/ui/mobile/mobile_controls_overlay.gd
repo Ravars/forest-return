@@ -67,7 +67,7 @@ func _notification(what: int) -> void:
 func _process(_delta: float) -> void:
 	if not visible or not is_instance_valid(_player) or _player.input_controller == null:
 		return
-	var left := _player._special_cooldown_remaining
+	var left := _player.get_special_cooldown_remaining()
 	_special_total = maxf(_special_total, left) if left > 0.0 else 0.0
 	btn_special.waiting = left / _special_total if left > 0.0 else 0.0
 	btn_dash.waiting = 1.0 if _player.get_dash_pips().x == 0 else 0.0
@@ -158,17 +158,12 @@ func _apply_controls_scale() -> void:
 
 
 func _load_saved_scale() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(CONFIG_PATH) == OK:
-		var saved := float(cfg.get_value("mobile_controls", "button_scale", DEFAULT_CONTROLS_SCALE))
-		_controls_scale = snappedf(clampf(saved, MIN_CONTROLS_SCALE, MAX_CONTROLS_SCALE), 0.05)
+	GameSettings.load_once()
+	_controls_scale = snappedf(clampf(GameSettings.mobile_controls_scale, MIN_CONTROLS_SCALE, MAX_CONTROLS_SCALE), 0.05)
 
 
 func _save_scale() -> void:
-	var cfg := ConfigFile.new()
-	cfg.load(CONFIG_PATH)
-	cfg.set_value("mobile_controls", "button_scale", _controls_scale)
-	cfg.save(CONFIG_PATH)
+	GameSettings.set_mobile_controls_scale(_controls_scale)
 
 
 func is_android_platform() -> bool:
@@ -202,7 +197,9 @@ func set_suppressed(suppressed: bool) -> void:
 func bind_player(player: PlayerTank) -> void:
 	_player = player
 	if player != null and is_node_ready():
-		btn_attack.set_icon(player.stats.heavy_icon if player.stats.heavy_icon != null else HudScreen.ICON_HAMMER)
+		var weapon_icon := player.stats.heavy_icon if player.stats.heavy_icon != null else HudScreen.ICON_HAMMER
+		btn_attack.set_icon(weapon_icon)
+		btn_heavy.set_icon(weapon_icon)
 		btn_special.set_icon(player.stats.special_icon if player.stats.special_icon != null else HudScreen.ICON_SLAM)
 		btn_heavy.visible = player.heavy_attack != null
 		btn_special.visible = player.special_attack != null

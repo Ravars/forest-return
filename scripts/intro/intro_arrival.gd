@@ -221,6 +221,7 @@ func _sound(stream: AudioStream, volume_db: float, pitch: float) -> void:
 	sound.pitch_scale = pitch
 	sound.bus = &"SFX"
 	add_child(sound)
+	sound.finished.connect(sound.queue_free)
 	sound.play()
 
 

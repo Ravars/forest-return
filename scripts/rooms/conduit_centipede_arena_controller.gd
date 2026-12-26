@@ -102,8 +102,10 @@ func get_exit_prompt() -> String:
 
 func bind_hud(hud: HudScreen, boss_node: EnemyBase) -> void:
 	var centipede := boss_node as ConduitCentipedeBoss
-	if centipede != null:
-		hud.bind_centipede(centipede)
+	if centipede == null:
+		return
+	hud.bind_boss("The Conduit-Centipede", centipede.health, [centipede.boss_data.phase2_hp_ratio, centipede.boss_data.frenzy_hp_ratio], ["Pipe ambush", "Frenzy"], "conduit_centipede")
+	hud.bind_boss_guard(centipede, centipede.segment_broken, "ARMOUR %d/%d", centipede.get_intact_plate_count, ConduitCentipedeBoss.PLATES.size())
 
 
 func _on_lift_door_chosen(_door: RoomExitDoor) -> void:

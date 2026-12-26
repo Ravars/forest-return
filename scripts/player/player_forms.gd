@@ -9,6 +9,11 @@ const ROSE := &"rose_fast"
 ## The player before the first real form. Only the intro uses it, so it is not in ORDER and nobody can pick it.
 const SPROUT := &"sprout"
 const ORDER: Array[StringName] = [TANK, STALKER, ROSE]
+const PORTRAITS := {TANK: "tank", STALKER: "stalker", ROSE: "rose", SPROUT: "sprout"}
+
+
+static func portrait_id(form: StringName) -> String:
+	return String(PORTRAITS.get(form, "tank"))
 const INFO := {
 	TANK: {"scene": "res://scenes/player/tank/player_tank.tscn", "title": "THE TANK", "role": "STRONG FORM", "color": Color("#62E882"),
 		"controls": "• [W A S D] or [Arrow Keys]  —  Move\n• [Left Click] or [J]  —  Hammer: three swings, the last one shakes the ground\n• [Right Click] or [K]  —  Hold to charge a blow that breaks armor and glass. Nothing staggers you while you charge\n• [Space] or [Shift]  —  Dash through danger. Attack while dashing for an uppercut\n• [Q] or [E]  —  Root Slam: spikes hit everything around you"},

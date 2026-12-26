@@ -23,7 +23,7 @@ static var _loaded: bool = false
 
 ## False in tests and tools started with `godot -s`: the garden works, but is not saved, unless they set `path`.
 static func is_saved() -> bool:
-	return path != DEFAULT_PATH or Engine.get_main_loop().get_script() == null
+	return SafeConfig.is_persistent(path, DEFAULT_PATH)
 
 
 ## What a run did not spend goes home, however the run ended.
@@ -139,12 +139,10 @@ static func load_once() -> void:
 static func load_save() -> void:
 	_loaded = true
 	_clear()
-	if not is_saved() or not FileAccess.file_exists(path):
+	if not is_saved():
 		return
-	var file := ConfigFile.new()
-	if file.load(path) != OK:
-		push_warning("HubGarden: %s cannot be read. It was kept as .broken and the garden starts over." % path)
-		DirAccess.rename_absolute(path, path + ".broken")
+	var file := SafeConfig.load_or_quarantine(path, "HubGarden")
+	if file == null:
 		return
 	scrap = file.get_value("garden", "scrap", 0)
 	seeds = file.get_value("garden", "seeds", 0)
@@ -163,12 +161,7 @@ static func save() -> void:
 	file.set_value("garden", "cleared", _cleared)
 	file.set_value("garden", "trees", _trees)
 	file.set_value("garden", "was_away", _was_away)
-	# Written beside it first, so a crash halfway never costs the garden.
-	var error := file.save(path + ".tmp")
-	if error == OK:
-		error = DirAccess.rename_absolute(path + ".tmp", path)
-	if error != OK:
-		push_warning("HubGarden: could not save %s (%s)" % [path, error_string(error)])
+	SafeConfig.save_atomic(file, path, "HubGarden")
 
 
 static func _clear() -> void:

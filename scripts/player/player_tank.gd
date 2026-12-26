@@ -245,6 +245,10 @@ func can_use_special() -> bool:
 	return _special_cooldown_remaining <= 0.0 and special_attack != null
 
 
+func get_special_cooldown_remaining() -> float:
+	return _special_cooldown_remaining
+
+
 func start_special_cooldown() -> void:
 	_special_cooldown_remaining = stats.special_cooldown
 

@@ -274,6 +274,7 @@ func _clunk() -> void:
 	sound.volume_db = -5.0
 	sound.pitch_scale = 1.4
 	add_child(sound)
+	sound.finished.connect(sound.queue_free)
 	sound.play()
 
 

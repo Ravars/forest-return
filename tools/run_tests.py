@@ -132,8 +132,10 @@ def main() -> int:
     godot_bin = find_godot(args.godot)
     test_files = sorted(tests_dir.glob("test_*.gd"))
     if args.filter:
-        needle = args.filter.lower()
-        test_files = [p for p in test_files if needle in p.name.lower()]
+        needles = [n.strip().lower() for n in args.filter.split(",") if n.strip()]
+        test_files = [
+            p for p in test_files if any(n in p.name.lower() for n in needles)
+        ]
 
     if not test_files:
         print("No matching test files found.")

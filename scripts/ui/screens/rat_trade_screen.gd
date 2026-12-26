@@ -74,6 +74,11 @@ func show_deals(deals: Array[RatDeal], player: PlayerTank, line: String) -> void
 		_cards[i].visible = i < deals.size()
 		if i < deals.size():
 			_cards[i].configure(deals[i].card(player), RunPowers.scrap, RunPowers.seeds)
+	if deals.is_empty():
+		_selected_card = null
+		_buy_button.disabled = true
+		cost_previewed.emit(0, 0)
+		return
 	keep = clampi(keep, 0, deals.size() - 1)
 	_on_card_hovered(_cards[keep])
 	_cards[keep].grab_focus()

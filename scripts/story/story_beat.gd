@@ -13,7 +13,7 @@ enum Moment {
 
 @export var moment: Moment = Moment.DEATH
 ## Only when the moment is about this one. Empty: always.
-@export_custom(PROPERTY_HINT_ENUM_SUGGESTION, "harvester,conduit_centipede,sovereign_glasshouse,FL-01,FL-02,FL-03") var about: String = ""
+@export_custom(PROPERTY_HINT_ENUM_SUGGESTION, "harvester,conduit_centipede,sovereign_glasshouse,oasis_engine,FL-01,FL-02,FL-03,FL-04") var about: String = ""
 ## All of them must be true.
 @export var conditions: Array[StoryCondition] = []
 ## Beats (file names without .tres) that must have been told before this one.

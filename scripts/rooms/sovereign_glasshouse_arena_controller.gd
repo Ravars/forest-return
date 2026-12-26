@@ -134,8 +134,10 @@ func get_exit_prompt() -> String:
 
 func bind_hud(hud: HudScreen, boss_node: EnemyBase) -> void:
 	var sovereign := boss_node as SovereignGlasshouseBoss
-	if sovereign != null:
-		hud.bind_sovereign(sovereign)
+	if sovereign == null:
+		return
+	hud.bind_boss("The Sovereign Glasshouse", sovereign.health, [sovereign.boss_data.phase2_hp_ratio, sovereign.boss_data.phase3_hp_ratio], ["Dome cracks", "Overgrown"], "sovereign_glasshouse")
+	hud.bind_boss_guard(sovereign, sovereign.shield_broken, "SHIELDS %d/%d", sovereign.get_intact_shield_count, SovereignGlasshouseBoss.SHIELD_COUNT)
 
 
 func _on_exit_chosen(_door: RoomExitDoor) -> void:
