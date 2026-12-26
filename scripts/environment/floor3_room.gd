@@ -63,12 +63,12 @@ func rattle_chutes() -> void:
 	_rush = 1.0
 	for gate: Dictionary in _gates.values():
 		var at := (gate["node"] as Node3D).global_position + Vector3(0.0, 4.6, 0.9)
-		CentipedeFx.burst(self, at, CentipedeFx.PETAL, COLOR_PETAL, 12, 3.0, 1.4, 0.26, 2.4, Vector3(0.0, -0.4, 1.0), 60.0)
-		CentipedeFx.burst(self, at, CentipedeFx.PUFF, COLOR_POLLEN, 6, 1.6, 0.9, 0.8, -0.2)
+		SharedFx.burst(self, at, SharedFx.PETAL, COLOR_PETAL, 12, 3.0, 1.4, 0.26, 2.4, Vector3(0.0, -0.4, 1.0), 60.0)
+		SharedFx.burst(self, at, SharedFx.PUFF, COLOR_POLLEN, 6, 1.6, 0.9, 0.8, -0.2)
 
 
 func _add_petals() -> void:
-	var petals := CentipedeFx.make_particles(CentipedeFx.PETAL, COLOR_PETAL, 14, 0.35, 8.0, 0.17, 0.35)
+	var petals := SharedFx.make_particles(SharedFx.PETAL, COLOR_PETAL, 14, 0.35, 8.0, 0.17, 0.35)
 	petals.explosiveness = 0.0
 	petals.one_shot = false
 	petals.preprocess = 8.0

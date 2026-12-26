@@ -208,3 +208,9 @@ func _test_phase2_contracts() -> void:
 	lbl.free()
 	_assert(not SafeConfig.is_persistent("user://garden.cfg", "user://garden.cfg"), "SafeConfig isolates default paths in headless script tests")
 	_assert(SafeConfig.is_persistent("user://custom_test.cfg", "user://garden.cfg"), "SafeConfig allows custom test paths")
+	_assert(BreakableProp.SPILL_DATA != null, "BreakableProp preloads SPILL_DATA instead of runtime load()")
+	var wav := AudioStreamWAV.new()
+	wav.mix_rate = 44100
+	wav.data = PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0])
+	AudioUtil.ensure_wav_loop(wav)
+	_assert(wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and wav.loop_end > 0, "AudioUtil.ensure_wav_loop configures LOOP_FORWARD with non-zero loop_end")

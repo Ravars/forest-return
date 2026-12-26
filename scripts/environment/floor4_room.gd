@@ -38,8 +38,8 @@ func rattle_chutes() -> void:
 	_rush = 1.0
 	for gate: Dictionary in _gates.values():
 		var at := (gate["node"] as Node3D).global_position + Vector3(0.0, 4.6, 0.9)
-		CentipedeFx.burst(self, at, CentipedeFx.SHARD, COLOR_GRAIN, 16, 2.4, 1.0, 0.10, 12.0, Vector3(0.0, -0.4, 1.0), 60.0)
-		CentipedeFx.burst(self, at, CentipedeFx.PUFF, COLOR_SAND, 7, 1.6, 1.0, 0.9, 1.2)
+		SharedFx.burst(self, at, SharedFx.SHARD, COLOR_GRAIN, 16, 2.4, 1.0, 0.10, 12.0, Vector3(0.0, -0.4, 1.0), 60.0)
+		SharedFx.burst(self, at, SharedFx.PUFF, COLOR_SAND, 7, 1.6, 1.0, 0.9, 1.2)
 
 
 func _clutter_shadows(on: bool) -> void:
@@ -54,7 +54,7 @@ func _cast_shadows(branch: Node, on: bool) -> void:
 
 
 func _add_blown_sand() -> void:
-	var sand := CentipedeFx.make_particles(CentipedeFx.GLOW, Color(1.0, 0.88, 0.62, 0.55), 30, 0.5, 1.6, 0.07, 0.0)
+	var sand := SharedFx.make_particles(SharedFx.GLOW, Color(1.0, 0.88, 0.62, 0.55), 30, 0.5, 1.6, 0.07, 0.0)
 	sand.explosiveness = 0.0
 	sand.one_shot = false
 	sand.preprocess = 1.6

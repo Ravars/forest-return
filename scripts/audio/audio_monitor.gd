@@ -26,6 +26,9 @@ var last_source: Dictionary = {}
 ## Recent play entries: [{"path": String, "bus": StringName, "source": String, "count": int}]
 var recent_log: Array[Dictionary] = []
 
+## Active in editor, debug exports, and headless tests; disabled in release exports to avoid per-frame tree polling.
+@export var enabled: bool = true
+
 var panel: AudioAuditPanel = null
 
 ## Tracked players: instance_id -> {"node": Node, "last_pb": int}
@@ -35,6 +38,11 @@ var _total_plays: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if not OS.is_debug_build() and not OS.has_feature("editor") and DisplayServer.get_name() != "headless":
+		enabled = false
+	if not enabled:
+		set_process(false)
+		return
 	rescan_catalog()
 	var tree := get_tree()
 	if tree != null:

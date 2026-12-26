@@ -63,4 +63,4 @@ func rattle_chutes() -> void:
 	for gate: Dictionary in _gates.values():
 		var at := (gate["node"] as Node3D).global_position + Vector3(0.0, 4.3, 0.9)
 		for side: float in [-1.6, 1.6]:
-			CentipedeFx.burst(self, at + Vector3(side, 0.0, 0.0), CentipedeFx.PUFF, COLOR_STEAM, 7, 3.2, 0.8, 0.8, -0.6, Vector3(side * 0.3, -0.5, 1.0), 22.0)
+			SharedFx.burst(self, at + Vector3(side, 0.0, 0.0), SharedFx.PUFF, COLOR_STEAM, 7, 3.2, 0.8, 0.8, -0.6, Vector3(side * 0.3, -0.5, 1.0), 22.0)

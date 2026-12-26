@@ -140,11 +140,11 @@ func shatter() -> void:
 	($Hurtbox3D as Hurtbox3D).set_active(false)
 	var host := get_parent()
 	for level: float in [0.4, 1.4, 2.4]:
-		CentipedeFx.burst(host, global_position + Vector3.UP * level, CentipedeFx.SHARD, chunk_color, 9, 5.0, 0.7, 0.32, 13.0)
-	CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, radius, Color(0.86, 0.76, 0.60, 0.8), 10, 2.6)
+		SharedFx.burst(host, global_position + Vector3.UP * level, SharedFx.SHARD, chunk_color, 9, 5.0, 0.7, 0.32, 13.0)
+	SharedFx.dust_ring(host, global_position + Vector3.UP * 0.1, radius, Color(0.86, 0.76, 0.60, 0.8), 10, 2.6)
 	_play(SFX_BREAK, 0.0, 0.85)
 	broken.emit()
-	CentipedeFx.free_after(self, 1.6)
+	SharedFx.free_after(self, 1.6)
 
 
 func _leave_stump() -> void:
@@ -162,7 +162,7 @@ func _on_hit(hit: HitData) -> void:
 		shatter()
 		return
 	_play(SFX_CRACK, -6.0, 0.9)
-	CentipedeFx.burst(get_parent(), global_position + Vector3.UP * 1.1, CentipedeFx.SHARD, chunk_color, 6, 4.0, 0.5, 0.2, 13.0)
+	SharedFx.burst(get_parent(), global_position + Vector3.UP * 1.1, SharedFx.SHARD, chunk_color, 6, 4.0, 0.5, 0.2, 13.0)
 	var push := hit.knockback_direction
 	var tw := create_tween()
 	tw.tween_property(_model, ^"rotation", Vector3(push.z, 0.0, -push.x) * 0.10, 0.06)

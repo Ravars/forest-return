@@ -173,7 +173,7 @@ func _burn() -> void:
 
 
 func _scorch(body: Node3D) -> void:
-	CentipedeFx.burst(get_parent(), body.global_position + Vector3.UP * 0.9, CentipedeFx.GLOW, COLOR_EMBER, 4, 1.4, 0.5, 0.26, -2.0)
+	SharedFx.burst(get_parent(), body.global_position + Vector3.UP * 0.9, SharedFx.GLOW, COLOR_EMBER, 4, 1.4, 0.5, 0.26, -2.0)
 
 
 func _players() -> Array[PlayerTank]:
@@ -215,7 +215,7 @@ func _build_heat() -> void:
 	sand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sand.position.y = 0.03
 	add_child(sand)
-	_embers = CentipedeFx.make_particles(CentipedeFx.GLOW, COLOR_EMBER, 40, 1.4, 1.4, 0.14, -1.6)
+	_embers = SharedFx.make_particles(SharedFx.GLOW, COLOR_EMBER, 40, 1.4, 1.4, 0.14, -1.6)
 	_embers.name = "Embers"
 	_embers.explosiveness = 0.0
 	_embers.one_shot = false

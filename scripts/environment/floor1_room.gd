@@ -64,8 +64,8 @@ func rattle_chutes() -> void:
 		var tw := flap.create_tween()
 		for angle: float in [0.9, 0.15, 0.55, 0.05, 0.25, 0.0]:
 			tw.tween_property(flap, ^"rotation:x", -angle, 0.09).set_trans(Tween.TRANS_SINE)
-		CentipedeFx.burst(self, flap.global_position + Vector3(0.0, -1.2, 0.7), CentipedeFx.SHARD, Color("#8A6A50"), 8, 4.0, 0.7, 0.24, 14.0)
-		CentipedeFx.burst(self, flap.global_position + Vector3(0.0, -1.4, 0.8), CentipedeFx.PUFF, Color(0.5, 0.44, 0.36, 0.7), 5, 1.4, 0.9, 0.8, -0.4)
+		SharedFx.burst(self, flap.global_position + Vector3(0.0, -1.2, 0.7), SharedFx.SHARD, Color("#8A6A50"), 8, 4.0, 0.7, 0.24, 14.0)
+		SharedFx.burst(self, flap.global_position + Vector3(0.0, -1.4, 0.8), SharedFx.PUFF, Color(0.5, 0.44, 0.36, 0.7), 5, 1.4, 0.9, 0.8, -0.4)
 
 
 func is_gate_open(door_id: StringName) -> bool:
@@ -93,11 +93,11 @@ func _on_door_look(unlocked: bool, color: Color, id: String) -> void:
 	tw.tween_property(upper, ^"position:y", 1.85 if unlocked else 0.0, GATE_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(lower, ^"position:y", -1.62 if unlocked else 0.0, GATE_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if is_inside_tree():
-		CentipedeFx.burst(self, root.global_position + Vector3(0.0, 0.3, 0.4), CentipedeFx.PUFF, gate_puff_color, 6, 1.6, 0.8, 0.8, -0.2)
+		SharedFx.burst(self, root.global_position + Vector3(0.0, 0.3, 0.4), SharedFx.PUFF, gate_puff_color, 6, 1.6, 0.8, 0.8, -0.2)
 
 
 func _add_dust() -> void:
-	var dust := CentipedeFx.make_particles(CentipedeFx.GLOW, dust_color, 22, 0.25, 6.0, 0.09, -0.04)
+	var dust := SharedFx.make_particles(SharedFx.GLOW, dust_color, 22, 0.25, 6.0, 0.09, -0.04)
 	dust.explosiveness = 0.0
 	dust.one_shot = false
 	dust.preprocess = 6.0

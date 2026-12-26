@@ -113,7 +113,7 @@ func _warn(time: float, by: PlayerTank) -> void:
 	_by = by
 	_hurtbox.set_active(false)
 	var color := COLOR_PLAYER if by != null else COLOR_WARNING
-	_marker = CentipedeFx.telegraph(self, global_position + Vector3.UP * 0.07, radius, time, color)
+	_marker = SharedFx.telegraph(self, global_position + Vector3.UP * 0.07, radius, time, color)
 	_glow.light_color = color
 	var tw := create_tween().set_parallel()
 	tw.tween_property(_heat, ^"albedo_color", color, time)
@@ -138,11 +138,11 @@ func _erupt() -> void:
 				_hit(player.hurtbox, player, player_damage, HitData.HitStrength.MID, null)
 	var at := global_position + Vector3.UP * 0.15
 	var tint := COLOR_PLAYER if _by != null else COLOR_WARNING
-	CentipedeFx.burst(self, at, CentipedeFx.PUFF, COLOR_STEAM, 22, 8.5, 0.75, 1.5, -1.0, Vector3.UP, 9.0)
-	CentipedeFx.burst(self, at, CentipedeFx.PUFF, COLOR_STEAM.lerp(tint, 0.35), 12, 4.5, 0.9, 1.3, -1.0, Vector3.UP, 26.0)
-	CentipedeFx.dust_ring(self, at, radius * 0.6, COLOR_STEAM, 10, 3.2, 1.0, 0.7)
-	CentipedeFx.burst(self, at, CentipedeFx.DROP, tint, 8, 7.0, 0.7, 0.2, 14.0, Vector3.UP, 35.0)
-	CentipedeFx.shockwave(self, global_position + Vector3.UP * 0.07, radius, tint, 0.3, 0.16)
+	SharedFx.burst(self, at, SharedFx.PUFF, COLOR_STEAM, 22, 8.5, 0.75, 1.5, -1.0, Vector3.UP, 9.0)
+	SharedFx.burst(self, at, SharedFx.PUFF, COLOR_STEAM.lerp(tint, 0.35), 12, 4.5, 0.9, 1.3, -1.0, Vector3.UP, 26.0)
+	SharedFx.dust_ring(self, at, radius * 0.6, COLOR_STEAM, 10, 3.2, 1.0, 0.7)
+	SharedFx.burst(self, at, SharedFx.DROP, tint, 8, 7.0, 0.7, 0.2, 14.0, Vector3.UP, 35.0)
+	SharedFx.shockwave(self, global_position + Vector3.UP * 0.07, radius, tint, 0.3, 0.16)
 	_play(SFX_BLAST, -3.0, 1.35)
 	erupted.emit(_by != null)
 
@@ -165,7 +165,9 @@ func _settle() -> void:
 	tw.tween_method(_open, 1.25, 0.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_heat, ^"albedo_color", COLOR_REST, 0.8)
 	tw.tween_property(_glow, ^"light_energy", 0.0, 0.8)
-	get_tree().create_timer(struck_cooldown, false).timeout.connect(func() -> void: _hurtbox.set_active(true))
+	var rearm_tw := create_tween()
+	rearm_tw.tween_interval(struck_cooldown)
+	rearm_tw.tween_callback(func() -> void: _hurtbox.set_active(true))
 
 
 ## Leaves hinge on their outer edges.

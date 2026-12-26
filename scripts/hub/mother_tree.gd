@@ -39,14 +39,7 @@ func _spawn_hub_loop(stream: AudioStream, local_pos: Vector3, vol_db: float, max
 	if stream == null:
 		return
 	# Not duplicated: a copy loses its resource_path, and AudioMonitor (F4) could not count it.
-	if stream is AudioStreamWAV:
-		var wav := stream as AudioStreamWAV
-		var total_samples := int(round(wav.get_length() * float(wav.mix_rate)))
-		if total_samples > 0:
-			wav.loop_begin = 0
-			if wav.loop_end <= wav.loop_begin:
-				wav.loop_end = total_samples
-			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	AudioUtil.ensure_wav_loop(stream)
 	var p := AudioStreamPlayer3D.new()
 	p.stream = stream
 	p.position = local_pos

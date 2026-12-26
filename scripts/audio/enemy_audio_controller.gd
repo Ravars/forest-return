@@ -514,15 +514,7 @@ func _start_loop(res_path: String) -> void:
 	var stream := _load_cached(res_path)
 	if stream == null:
 		return
-	if stream is AudioStreamWAV:
-		var wav := stream as AudioStreamWAV
-		# CRITICAL: In Godot 4, setting LOOP_FORWARD while loop_end == 0 loops 0 samples (total silence!).
-		var total_samples := int(round(wav.get_length() * float(wav.mix_rate)))
-		if total_samples > 0:
-			wav.loop_begin = 0
-			if wav.loop_end <= wav.loop_begin:
-				wav.loop_end = total_samples
-			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	AudioUtil.ensure_wav_loop(stream)
 	_current_loop_path = res_path
 	_loop_player.stream = stream
 	_loop_player.play()

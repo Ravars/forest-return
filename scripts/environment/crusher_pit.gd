@@ -86,13 +86,15 @@ func _crush(enemy: EnemyBase) -> void:
 	enemy.hurtbox.deflects_light_frontal = false
 	enemy.hurtbox.receive_hit(hit)
 	var at := global_position + Vector3.UP * 0.1
-	CentipedeFx.burst(get_parent(), at, CentipedeFx.SPARK, Color("#FFD9A0"), 18, 9.0, 0.45, 0.34, 9.0)
-	CentipedeFx.burst(get_parent(), at, CentipedeFx.SHARD, Color("#8A6A50"), 16, 7.0, 0.8, 0.32, 15.0)
-	CentipedeFx.burst(get_parent(), at, CentipedeFx.PUFF, Color(0.12, 0.11, 0.10, 0.85), 8, 2.4, 0.9, 1.0, -0.8)
+	SharedFx.burst(get_parent(), at, SharedFx.SPARK, Color("#FFD9A0"), 18, 9.0, 0.45, 0.34, 9.0)
+	SharedFx.burst(get_parent(), at, SharedFx.SHARD, Color("#8A6A50"), 16, 7.0, 0.8, 0.32, 15.0)
+	SharedFx.burst(get_parent(), at, SharedFx.PUFF, Color(0.12, 0.11, 0.10, 0.85), 8, 2.4, 0.9, 1.0, -0.8)
 	_play_crush()
 	if heavy:
 		enemy.movement.apply_impulse(_way_out(to_local(enemy.global_position)) * 9.0, 6.0, 9.0)
-		get_tree().create_timer(1.0, false).timeout.connect(func() -> void: _swallowed.erase(enemy))
+		var release_tw := create_tween()
+		release_tw.tween_interval(1.0)
+		release_tw.tween_callback(func() -> void: _swallowed.erase(enemy))
 	else:
 		FloatingDamageNumber3D.spawn_text(get_parent(), global_position + Vector3.UP * 1.8, "CRUSHED", Color("#FFD36B"), 1.15)
 		create_tween().tween_property(enemy, ^"global_position:y", global_position.y - 2.2, 0.5).set_ease(Tween.EASE_IN)
@@ -114,7 +116,7 @@ func _check_player(player: PlayerTank, delta: float) -> void:
 	hit.hit_position = player.global_position
 	player.hurtbox.receive_hit(hit)
 	player.movement.apply_impulse(out * 12.0, 5.0, 16.0)
-	CentipedeFx.burst(get_parent(), player.global_position, CentipedeFx.SPARK, Color("#FFD9A0"), 12, 7.0, 0.4, 0.3, 9.0)
+	SharedFx.burst(get_parent(), player.global_position, SharedFx.SPARK, Color("#FFD9A0"), 12, 7.0, 0.4, 0.3, 9.0)
 	_play_crush()
 
 

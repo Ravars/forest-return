@@ -85,13 +85,4 @@ func _on_music_finished() -> void:
 
 
 func _ensure_loop(stream: AudioStream) -> void:
-	if stream is AudioStreamWAV:
-		var wav := stream as AudioStreamWAV
-		# CRITICAL: In Godot 4, setting loop_mode = LOOP_FORWARD while loop_end == 0
-		# causes a 0-sample loop (total silence!). Always ensure loop_end covers the full clip.
-		var total_samples := int(round(wav.get_length() * float(wav.mix_rate)))
-		if total_samples > 0:
-			wav.loop_begin = 0
-			if wav.loop_end <= wav.loop_begin:
-				wav.loop_end = total_samples
-			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	AudioUtil.ensure_wav_loop(stream)

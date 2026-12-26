@@ -20,7 +20,7 @@ const SEEDS := {
 }
 const COLOR_SAP := Color("#7CF5D0")
 ## The canister's spill: the sludge puddle in its gold, player-friendly form. It never hurts players.
-const SPILL_PATH := "res://resources/enemies/mulch_spitter/mulch_spitter_lob.tres"
+const SPILL_DATA: MulchSpitterAttackData = preload("res://resources/powers/slick_step_puddle.tres")
 const COLOR_WATER := Color("#A8ECF0")
 const COLOR_DUST := Color(0.55, 0.48, 0.40, 0.8)
 const COLOR_SMOKE := Color(0.10, 0.09, 0.08, 0.9)
@@ -97,14 +97,14 @@ func shatter(by: Node3D = null) -> void:
 			_blast(by, blast_radius, blast_damage)
 		Kind.SAP_CANISTER:
 			_blast(by, spill_radius, spill_burst_damage)
-			AcidMossPuddle.spawn(get_parent(), global_position, load(SPILL_PATH) as MulchSpitterAttackData, spill_radius, spill_duration, true)
+			AcidMossPuddle.spawn(get_parent(), global_position, SPILL_DATA, spill_radius, spill_duration, true)
 		Kind.WATER_BARREL:
 			_blast(by, splash_radius, splash_damage)
 			_soak()
 		Kind.TERRARIUM, Kind.SEED_POD, Kind.PRICKLY_PEAR:
 			_heal_nearest(by)
 	broken.emit(by)
-	CentipedeFx.free_after(self, 1.6)
+	SharedFx.free_after(self, 1.6)
 
 
 ## Broken, the plant is free: its seeds go with the players, and a sprout takes root where it stood.
@@ -152,65 +152,65 @@ func _effects() -> void:
 	match kind:
 		Kind.CRATE:
 			_play(SFX_WOOD, -4.0, 1.25)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#9A7B52"), 12, 5.0, 0.5, 0.22, 14.0)
-			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.4, COLOR_DUST, 7, 2.0)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#9A7B52"), 12, 5.0, 0.5, 0.22, 14.0)
+			SharedFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.4, COLOR_DUST, 7, 2.0)
 		Kind.PILE:
 			_play(SFX_METAL, -5.0, 1.1)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#8A6A50"), 14, 6.0, 0.6, 0.26, 14.0)
-			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.7, COLOR_DUST, 9, 2.6)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#8A6A50"), 14, 6.0, 0.6, 0.26, 14.0)
+			SharedFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.7, COLOR_DUST, 9, 2.6)
 		Kind.BARREL:
 			_play(SFX_METAL, 0.0, 0.8)
-			CentipedeFx.burst(host, at, CentipedeFx.PUFF, COLOR_SMOKE, 12, 3.6, 0.9, 1.1, -1.0)
-			CentipedeFx.burst(host, at, CentipedeFx.SPARK, Color("#FFD9A0"), 12, 9.0, 0.35, 0.3, 9.0)
-			CentipedeFx.shockwave(host, global_position + Vector3.UP * 0.07, blast_radius, Color("#EFE6D2"), 0.28, 0.14)
+			SharedFx.burst(host, at, SharedFx.PUFF, COLOR_SMOKE, 12, 3.6, 0.9, 1.1, -1.0)
+			SharedFx.burst(host, at, SharedFx.SPARK, Color("#FFD9A0"), 12, 9.0, 0.35, 0.3, 9.0)
+			SharedFx.shockwave(host, global_position + Vector3.UP * 0.07, blast_radius, Color("#EFE6D2"), 0.28, 0.14)
 		Kind.TERRARIUM:
 			_play(SFX_GLASS, -2.0, 1.0)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#D8FFF0"), 16, 5.5, 0.6, 0.2, 13.0)
-			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 12, 1.4, 1.3, 0.24, -1.6)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#D8FFF0"), 16, 5.5, 0.6, 0.2, 13.0)
+			SharedFx.burst(host, at, SharedFx.GLOW, Color("#A8F070"), 12, 1.4, 1.3, 0.24, -1.6)
 		Kind.FLASK_CRATE:
 			_play(SFX_GLASS, -5.0, 1.25)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#C8FFF0"), 14, 5.5, 0.55, 0.2, 14.0)
-			CentipedeFx.burst(host, at, CentipedeFx.DROP, COLOR_SAP, 8, 4.0, 0.5, 0.2, 12.0)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#C8FFF0"), 14, 5.5, 0.55, 0.2, 14.0)
+			SharedFx.burst(host, at, SharedFx.DROP, COLOR_SAP, 8, 4.0, 0.5, 0.2, 12.0)
 		Kind.SAP_CANISTER:
 			_play(SFX_GLASS, 0.0, 0.8)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#D8FFF0"), 14, 7.0, 0.6, 0.24, 14.0)
-			CentipedeFx.burst(host, at, CentipedeFx.DROP, Color("#FFD24A"), 16, 6.5, 0.6, 0.26, 13.0)
-			CentipedeFx.shockwave(host, global_position + Vector3.UP * 0.07, spill_radius, Color("#FFE9A8"), 0.28, 0.14)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#D8FFF0"), 14, 7.0, 0.6, 0.24, 14.0)
+			SharedFx.burst(host, at, SharedFx.DROP, Color("#FFD24A"), 16, 6.5, 0.6, 0.26, 13.0)
+			SharedFx.shockwave(host, global_position + Vector3.UP * 0.07, spill_radius, Color("#FFE9A8"), 0.28, 0.14)
 		Kind.SEED_POD:
 			_play(SFX_GLASS, -2.0, 1.1)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#D8FFF0"), 16, 5.5, 0.6, 0.2, 13.0)
-			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#D8FFB0"), 14, 2.2, 1.4, 0.26, -1.2)
-			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#D8FFF0"), 16, 5.5, 0.6, 0.2, 13.0)
+			SharedFx.burst(host, at, SharedFx.PETAL, Color("#D8FFB0"), 14, 2.2, 1.4, 0.26, -1.2)
+			SharedFx.burst(host, at, SharedFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
 		Kind.TEST_POT, Kind.SPROUT_GARDEN, Kind.GRAFT_RIG:
 			_play(SFX_GLASS if kind == Kind.GRAFT_RIG else SFX_METAL, -4.0, 1.25)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#A87858"), 12, 5.0, 0.55, 0.22, 14.0)
-			CentipedeFx.burst(host, at, CentipedeFx.SPARK, Color("#FFD9A0"), 7, 6.0, 0.3, 0.22, 9.0)
-			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#F0A8D0"), 14, 2.6, 1.4, 0.26, -0.8)
-			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
-			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.6, COLOR_DUST, 7, 2.2)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#A87858"), 12, 5.0, 0.55, 0.22, 14.0)
+			SharedFx.burst(host, at, SharedFx.SPARK, Color("#FFD9A0"), 7, 6.0, 0.3, 0.22, 9.0)
+			SharedFx.burst(host, at, SharedFx.PETAL, Color("#F0A8D0"), 14, 2.6, 1.4, 0.26, -0.8)
+			SharedFx.burst(host, at, SharedFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
+			SharedFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.6, COLOR_DUST, 7, 2.2)
 		Kind.CLAY_POT:
 			_play(SFX_GLASS, -6.0, 0.7)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#C98C60"), 14, 5.0, 0.55, 0.24, 14.0)
-			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.5, COLOR_DUST, 7, 2.2)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#C98C60"), 14, 5.0, 0.55, 0.24, 14.0)
+			SharedFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.5, COLOR_DUST, 7, 2.2)
 		Kind.DRY_SHRUB:
 			_play(SFX_WOOD, -8.0, 1.6)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#B89464"), 14, 4.0, 0.7, 0.16, 8.0)
-			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.4, COLOR_DUST, 5, 1.8)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#B89464"), 14, 4.0, 0.7, 0.16, 8.0)
+			SharedFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.4, COLOR_DUST, 5, 1.8)
 		Kind.WATER_BARREL:
 			_play(SFX_METAL, -2.0, 1.2)
-			CentipedeFx.burst(host, at, CentipedeFx.DROP, COLOR_WATER, 22, 6.5, 0.7, 0.28, 13.0)
-			CentipedeFx.burst(host, at, CentipedeFx.PUFF, Color(COLOR_WATER, 0.5), 8, 3.0, 0.7, 0.9, -0.6)
-			CentipedeFx.shockwave(host, global_position + Vector3.UP * 0.07, splash_radius, COLOR_WATER, 0.28, 0.14)
+			SharedFx.burst(host, at, SharedFx.DROP, COLOR_WATER, 22, 6.5, 0.7, 0.28, 13.0)
+			SharedFx.burst(host, at, SharedFx.PUFF, Color(COLOR_WATER, 0.5), 8, 3.0, 0.7, 0.9, -0.6)
+			SharedFx.shockwave(host, global_position + Vector3.UP * 0.07, splash_radius, COLOR_WATER, 0.28, 0.14)
 		Kind.PRICKLY_PEAR:
 			_play(SFX_WOOD, -4.0, 0.9)
-			CentipedeFx.burst(host, at, CentipedeFx.DROP, Color("#FF5FA2"), 12, 4.5, 0.6, 0.22, 12.0)
-			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#86BC68"), 12, 2.6, 1.2, 0.26, 1.0)
-			CentipedeFx.burst(host, at, CentipedeFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
+			SharedFx.burst(host, at, SharedFx.DROP, Color("#FF5FA2"), 12, 4.5, 0.6, 0.22, 12.0)
+			SharedFx.burst(host, at, SharedFx.PETAL, Color("#86BC68"), 12, 2.6, 1.2, 0.26, 1.0)
+			SharedFx.burst(host, at, SharedFx.GLOW, Color("#A8F070"), 10, 1.2, 1.3, 0.24, -1.6)
 		Kind.HERB_SHELF:
 			_play(SFX_METAL, -6.0, 1.3)
-			CentipedeFx.burst(host, at, CentipedeFx.SHARD, Color("#A87858"), 12, 5.0, 0.55, 0.22, 14.0)
-			CentipedeFx.burst(host, at, CentipedeFx.PETAL, Color("#6FB04E"), 14, 3.0, 1.0, 0.26, 3.0)
-			CentipedeFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.6, COLOR_DUST, 7, 2.2)
+			SharedFx.burst(host, at, SharedFx.SHARD, Color("#A87858"), 12, 5.0, 0.55, 0.22, 14.0)
+			SharedFx.burst(host, at, SharedFx.PETAL, Color("#6FB04E"), 14, 3.0, 1.0, 0.26, 3.0)
+			SharedFx.dust_ring(host, global_position + Vector3.UP * 0.1, 0.6, COLOR_DUST, 7, 2.2)
 
 
 ## Wet bodies, on either side, shrug off the next Noon.
@@ -252,4 +252,5 @@ func _play(stream: AudioStream, volume_db: float, pitch: float) -> void:
 	player.pitch_scale = pitch * randf_range(0.95, 1.05)
 	player.bus = &"Impacts"
 	add_child(player)
+	player.finished.connect(player.queue_free)
 	player.play()

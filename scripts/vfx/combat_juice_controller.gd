@@ -497,12 +497,7 @@ func _create_sfx_pool() -> void:
 		_sfx_players.append(p)
 	_charge_loop_player = AudioStreamPlayer.new()
 	var loop_stream := _voice(SFX_CHARGE_LOOP)
-	if loop_stream is AudioStreamWAV:
-		# LOOP_FORWARD with loop_end == 0 loops 0 samples, which is silence.
-		var wav := loop_stream as AudioStreamWAV
-		if wav.loop_end <= wav.loop_begin:
-			wav.loop_end = int(round(wav.get_length() * float(wav.mix_rate)))
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	AudioUtil.ensure_wav_loop(loop_stream)
 	_charge_loop_player.stream = loop_stream
 	_charge_loop_player.volume_db = -9.0
 	_charge_loop_player.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
