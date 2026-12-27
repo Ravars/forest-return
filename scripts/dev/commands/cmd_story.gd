@@ -1,0 +1,382 @@
+extends RefCounted
+## Story, Sandbox, Points, Missions, Facts, Beats, and Base Weapon commands for DevConsole.
+
+const DevPoints := preload("res://scripts/dev/dev_points.gd")
+const DevPresets := preload("res://scripts/story/story_dev_presets.gd")
+
+
+static func register_all(commands: Variant, console: Node) -> void:
+	commands.register(
+		"point",
+		"point [name|next]",
+		"Jump to a story point in sandbox (or list points).",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_point(ctx, console),
+		func(idx: int, _prefix: String, _prev: Array[String]) -> Array:
+			if idx != 0:
+				return []
+			var items: Array = [{"value": "next", "hint": "Next point in the chain"}]
+			for p: StringName in DevPoints.ORDER:
+				items.append({"value": String(p), "hint": String(DevPoints.POINTS[p].get("about", ""))})
+			return items
+	)
+
+	commands.register(
+		"sandbox",
+		"sandbox [on|off]",
+		"Toggle sandboxed saves (protects your real game).",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_sandbox(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["on", "off"] if idx == 0 else []
+	)
+
+	commands.register(
+		"save",
+		"save <name>",
+		"Save a named sandbox snapshot.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			if args.is_empty():
+				return {"ok": false, "text": "Usage: save <name>"}
+			return console.sandbox.save_snapshot(String(args[0]))
+	)
+
+	commands.register(
+		"load",
+		"load <name>",
+		"Restore a named sandbox snapshot.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			if args.is_empty():
+				return {"ok": false, "text": "Usage: load <name>"}
+			var res: Dictionary = console.sandbox.load_snapshot(String(args[0]))
+			if bool(res.get("ok", false)):
+				console.refresh_hub_if_open()
+			return res,
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return console.sandbox.list_snapshots() if idx == 0 else []
+	)
+
+	commands.register(
+		"undo",
+		"undo",
+		"Undo the last story/base command.",
+		func(_ctx: Dictionary) -> Dictionary:
+			var res: Dictionary = console.sandbox.undo()
+			if bool(res.get("ok", false)):
+				console.refresh_hub_if_open()
+			return res
+	)
+
+	commands.register(
+		"where",
+		"where",
+		"Show current point, form, scene, room, and purse.",
+		func(_ctx: Dictionary) -> Dictionary: return _cmd_where(console)
+	)
+
+	commands.register(
+		"missions",
+		"missions",
+		"Show every Rat mission's status and what it waits for.",
+		func(_ctx: Dictionary) -> Dictionary: return _cmd_missions()
+	)
+
+	commands.register(
+		"facts",
+		"facts [filter]",
+		"List recorded StoryState facts.",
+		func(ctx: Dictionary) -> Dictionary:
+			var filter := String(ctx["args"][0]).to_lower() if not ctx["args"].is_empty() else ""
+			var all := StoryState.get_facts()
+			var keys := all.keys()
+			keys.sort()
+			var lines: Array[String] = []
+			for k: String in keys:
+				if filter.is_empty() or k.to_lower().contains(filter):
+					lines.append("  %s = %d" % [k, int(all[k])])
+			return {"ok": true, "text": "No matching facts." if lines.is_empty() else "\n".join(lines)}
+	)
+
+	commands.register(
+		"fact",
+		"fact <name[/about]> [number]",
+		"Read or set a StoryState fact.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_fact(ctx, console)
+	)
+
+	commands.register(
+		"beats",
+		"beats [ready|told|waiting]",
+		"List story beats by status.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_beats(ctx),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["ready", "told", "waiting"] if idx == 0 else []
+	)
+
+	commands.register(
+		"why",
+		"why <beat>",
+		"Explain what a story beat is still waiting for.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_why(ctx),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return _beat_names() if idx == 0 else []
+	)
+
+	commands.register(
+		"beat",
+		"beat <play|stage|forget> <beat>",
+		"Play, stage requirements for, or forget a story beat.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_beat(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			if idx == 0:
+				return ["play", "stage", "forget"]
+			if idx == 1:
+				return _beat_names()
+			return []
+	)
+
+	commands.register(
+		"arrive",
+		"arrive",
+		"Trigger Hub arrival story check immediately.",
+		func(_ctx: Dictionary) -> Dictionary: return _cmd_arrive(console)
+	)
+
+	commands.register(
+		"weapon",
+		"weapon <tank|stalker|rose> <0-3>",
+		"Set a form's permanent Anvil weapon level.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_weapon(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			if idx == 0:
+				return ["tank", "stalker", "rose"]
+			if idx == 1:
+				return ["0", "1", "2", "3"]
+			return []
+	)
+
+	commands.register(
+		"reset",
+		"reset story",
+		"Reset story and hub garden to a fresh game.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			if args.is_empty() or String(args[0]).to_lower() != "story":
+				return {"ok": false, "text": "Usage: reset story"}
+			var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+			if not err.is_empty():
+				return {"ok": false, "text": err}
+			console.sandbox.push_undo()
+			StoryState.reset()
+			console.refresh_hub_if_open()
+			return {"ok": true, "text": "Story and hub garden reset."}
+	)
+
+
+static func _cmd_point(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		var cur: StringName = console.sandbox.active_point
+		var lines: Array[String] = []
+		for p: StringName in DevPoints.ORDER:
+			var mark := "*" if p == cur else " "
+			lines.append("%s %-18s  %s" % [mark, String(p), String(DevPoints.POINTS[p].get("about", ""))])
+		return {"ok": true, "text": "\n".join(lines)}
+
+	var target := String(args[0]).to_lower()
+	var point_id := DevPoints.next_point(console.sandbox.active_point) if target == "next" else StringName(target)
+	if not DevPoints.has(point_id):
+		return {"ok": false, "text": "Unknown story point '%s'. Type 'point' to list all points." % target}
+
+	var res := DevPoints.apply_state(point_id, console.sandbox)
+	if not bool(res.get("ok", false)):
+		return res
+	var place := String(res["scene"])
+	var form_name := String(res["form"])
+	var summary := "Sandbox on (%s). Form: %s, Home scrap: %d. Loading %s." % [
+		String(point_id), form_name, HubGarden.scrap, place
+	]
+	console.close_console()
+	console.goto_place(place, false)
+	return {"ok": true, "text": summary}
+
+
+static func _cmd_sandbox(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		var tag := "ON (%s)" % String(console.sandbox.active_point) if console.sandbox.is_active else "OFF (real save)"
+		return {"ok": true, "text": "Sandbox is %s." % tag}
+	var mode := String(args[0]).to_lower()
+	if mode == "on":
+		console.sandbox.enable(true)
+		return {"ok": true, "text": "Sandbox ON (copied your real save into user://dev/)."}
+	if mode == "off":
+		console.sandbox.disable()
+		console.refresh_hub_if_open()
+		return {"ok": true, "text": "Sandbox OFF (restored your real save)."}
+	return {"ok": false, "text": "Usage: sandbox [on|off]"}
+
+
+static func _cmd_where(console: Node) -> Dictionary:
+	var scene := console.get_tree().current_scene
+	var scene_name: String = scene.scene_file_path.get_file() if scene != null and not scene.scene_file_path.is_empty() else (String(scene.name) if scene != null else "none")
+	var mgr: RoomRunManager = console.find_room_manager()
+	var room_info := " · %s rm %d" % [mgr.get_floor_code(), mgr.current_room_index] if mgr != null else ""
+	var form := PlayerForms.get_selected(0)
+	var sb := ("SANDBOX:%s" % String(console.sandbox.active_point)) if console.sandbox.is_active else "REAL SAVE"
+	return {
+		"ok": true,
+		"text": "[%s] Scene: %s%s · Form: %s · Home: %d scrap / %d seeds · Run: %d scrap / %d seeds" % [
+			sb, scene_name, room_info, String(form), HubGarden.scrap, HubGarden.seeds, RunPowers.scrap, RunPowers.seeds
+		]
+	}
+
+
+static func _cmd_missions() -> Dictionary:
+	var rows := [
+		{"name": "Pup", "active": StoryState.RAT_PUP_QUEST_ACTIVE, "rescued": StoryState.RAT_PUP_RESCUED, "beat": &"hub_pup_missing"},
+		{"name": "Blacksmith", "active": StoryState.RAT_BLACKSMITH_QUEST_ACTIVE, "rescued": StoryState.RAT_BLACKSMITH_RESCUED, "beat": &"hub_blacksmith_missing"},
+		{"name": "Gardener", "active": StoryState.RAT_GARDENER_QUEST_ACTIVE, "rescued": StoryState.RAT_GARDENER_RESCUED, "beat": &"hub_gardener_missing"},
+	]
+	var lines: Array[String] = []
+	for r: Dictionary in rows:
+		var status := "dormant"
+		var detail := ""
+		if StoryState.count(r["rescued"]) > 0:
+			status = "HOME"
+		elif StoryState.count(r["active"]) > 0:
+			status = "ACTIVE"
+		else:
+			var beat := StoryCatalog.find(r["beat"])
+			if beat != null:
+				var missing := beat.what_is_missing()
+				if missing.is_empty():
+					status = "READY"
+				else:
+					detail = "  (waiting: %s)" % ", ".join(missing)
+		lines.append("  %-12s %-7s%s" % [r["name"], status, detail])
+	return {"ok": true, "text": "\n".join(lines)}
+
+
+static func _cmd_fact(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		return {"ok": false, "text": "Usage: fact <name[/about]> [number]"}
+	var raw := String(args[0])
+	var fact_name := StringName(raw)
+	var about := &""
+	if raw.contains("/"):
+		var parts := raw.split("/", false, 1)
+		fact_name = StringName(parts[0])
+		about = StringName(parts[1])
+	if args.size() == 1:
+		return {"ok": true, "text": "%s = %d" % [raw, StoryState.count(fact_name, about)]}
+	if not String(args[1]).is_valid_int():
+		return {"ok": false, "text": "Fact amount must be a whole number, got '%s'." % args[1]}
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	console.sandbox.push_undo()
+	var amount := int(args[1])
+	StoryState.set_count(fact_name, amount, about)
+	console.refresh_hub_if_open()
+	return {"ok": true, "text": "Set %s = %d." % [raw, StoryState.count(fact_name, about)]}
+
+
+static func _cmd_beats(ctx: Dictionary) -> Dictionary:
+	var filter := String(ctx["args"][0]).to_lower() if not ctx["args"].is_empty() else ""
+	if not filter.is_empty() and not filter in ["ready", "told", "waiting"]:
+		return {"ok": false, "text": "Usage: beats [ready|told|waiting]"}
+	var lines: Array[String] = []
+	for beat in StoryCatalog.all():
+		var told := StoryState.was_told(beat.id)
+		var missing := beat.what_is_missing()
+		var state := "told" if told else ("ready" if missing.is_empty() else "waiting")
+		if filter.is_empty() or filter == state:
+			lines.append("  %-26s [%s]" % [String(beat.id), state])
+	return {"ok": true, "text": "No beats match '%s'." % filter if lines.is_empty() else "\n".join(lines)}
+
+
+static func _cmd_why(ctx: Dictionary) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		return {"ok": false, "text": "Usage: why <beat>"}
+	var beat := StoryCatalog.find(StringName(args[0]))
+	if beat == null:
+		return {"ok": false, "text": "No story beat named '%s'." % args[0]}
+	var missing := beat.what_is_missing()
+	if missing.is_empty():
+		return {"ok": true, "text": "%s is READY." % beat.id}
+	return {"ok": true, "text": "Waiting for: %s" % ", ".join(missing)}
+
+
+static func _cmd_beat(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.size() < 2:
+		return {"ok": false, "text": "Usage: beat <play|stage|forget> <beat>"}
+	var action := String(args[0]).to_lower()
+	var beat := StoryCatalog.find(StringName(args[1]))
+	if beat == null:
+		return {"ok": false, "text": "No story beat named '%s'." % args[1]}
+	match action:
+		"play":
+			var dir: StoryDirector = console.find_story_director()
+			if dir == null:
+				return {"ok": false, "text": "No StoryDirector in this scene."}
+			console.close_console()
+			dir.play(beat, false)
+			return {"ok": true, "text": "Playing '%s'." % beat.id}
+		"stage":
+			var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+			if not err.is_empty():
+				return {"ok": false, "text": err}
+			console.sandbox.push_undo()
+			DevPresets.stage_beat(beat)
+			console.refresh_hub_if_open()
+			return {"ok": true, "text": "Staged '%s' (now READY)." % beat.id}
+		"forget":
+			var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+			if not err.is_empty():
+				return {"ok": false, "text": err}
+			console.sandbox.push_undo()
+			StoryState.forget(beat.id)
+			console.refresh_hub_if_open()
+			return {"ok": true, "text": "Forgot '%s'." % beat.id}
+	return {"ok": false, "text": "Usage: beat <play|stage|forget> <beat>"}
+
+
+static func _cmd_arrive(console: Node) -> Dictionary:
+	var dir: StoryDirector = console.find_story_director()
+	if dir == null:
+		return {"ok": false, "text": "No StoryDirector in this scene."}
+	console.close_console()
+	dir.on_hub_entered()
+	return {"ok": true, "text": "Triggered Hub arrival."}
+
+
+static func _cmd_weapon(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.size() < 2:
+		return {"ok": false, "text": "Usage: weapon <tank|stalker|rose> <0-3>"}
+	var form_alias := String(args[0]).to_lower()
+	if not DevPoints.FORM_ALIASES.has(form_alias) or DevPoints.FORM_ALIASES[form_alias] == PlayerForms.SPROUT:
+		return {"ok": false, "text": "Unknown weapon form '%s'. Use tank, stalker, or rose." % args[0]}
+	if not String(args[1]).is_valid_int():
+		return {"ok": false, "text": "Weapon level must be 0 to 3, got '%s'." % args[1]}
+	var lvl := int(args[1])
+	if lvl < 0 or lvl > HubGarden.WEAPON_MAX_LEVEL:
+		return {"ok": false, "text": "Weapon level must be 0 to %d." % HubGarden.WEAPON_MAX_LEVEL}
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	console.sandbox.push_undo()
+	var form_id: StringName = DevPoints.FORM_ALIASES[form_alias]
+	HubGarden.set_weapon_level(form_id, lvl)
+	return {"ok": true, "text": "Set %s weapon to level %d (+%d%% damage)." % [form_alias, lvl, int(HubGarden.weapon_damage_bonus(form_id) * 100)]}
+
+
+static func _beat_names() -> Array:
+	var out: Array = []
+	for b in StoryCatalog.all():
+		out.append(String(b.id))
+	return out

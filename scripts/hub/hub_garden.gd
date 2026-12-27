@@ -160,6 +160,17 @@ static func upgrade_weapon(form_id: StringName) -> bool:
 	return true
 
 
+## Directly sets `form_id`'s weapon level (0..3), for dev tools and tests.
+static func set_weapon_level(form_id: StringName, level: int) -> void:
+	load_once()
+	var clamped := clampi(level, 0, WEAPON_MAX_LEVEL)
+	if clamped == 0:
+		_weapons.erase(String(form_id))
+	else:
+		_weapons[String(form_id)] = clamped
+	save()
+
+
 ## How alive the hub is, from 0 to 1. Trees count for more as they grow.
 static func life() -> float:
 	load_once()

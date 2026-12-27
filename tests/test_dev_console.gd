@@ -1,0 +1,272 @@
+extends SceneTree
+## Headless verification suite for Step 1 of the unified Dev Console:
+## DevBoot autoload, command help & error handling, byte-for-byte sandbox isolation,
+## Story Points chain & completeness, .ready/.active/.home contracts, pause safety, and combat commands.
+
+const DevPoints := preload("res://scripts/dev/dev_points.gd")
+
+const REAL_STORY := "user://test_dev_console_real_story.cfg"
+const REAL_GARDEN := "user://test_dev_console_real_garden.cfg"
+const HUB := "res://scenes/rooms/base_level.tscn"
+const FLOOR1_RUN := "res://scenes/rooms/floor1_run.tscn"
+const FLOOR2_RUN := "res://scenes/rooms/floor2_run.tscn"
+
+var _failures := 0
+var _console: Node = null
+
+
+func _init() -> void:
+	_run.call_deferred()
+	_give_up_after.call_deferred(120.0)
+
+
+func _give_up_after(seconds: float) -> void:
+	await create_timer(seconds, true, false, true).timeout
+	print("DEV CONSOLE: FAILED, still running after %d seconds" % seconds)
+	_cleanup()
+	quit(1)
+
+
+func _check(ok: bool, what: String) -> void:
+	print("  [%s] %s" % ["PASS" if ok else "FAIL", what])
+	if not ok:
+		_failures += 1
+
+
+func _frames(count: int) -> void:
+	for _i in count:
+		await physics_frame
+
+
+func _until(test: Callable, limit: int) -> bool:
+	for _i in limit:
+		if test.call():
+			return true
+		await physics_frame
+	return test.call()
+
+
+func _open(path: String) -> Node:
+	var scene := (load(path) as PackedScene).instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	await _frames(6)
+	return scene
+
+
+func _close(scene: Node) -> void:
+	if is_instance_valid(scene):
+		scene.queue_free()
+	if current_scene == scene:
+		current_scene = null
+	await _frames(4)
+
+
+func _cleanup() -> void:
+	paused = false
+	if _console != null and _console.sandbox != null and _console.sandbox.is_active:
+		_console.sandbox.disable()
+	for file: String in [
+		REAL_STORY, REAL_STORY + ".broken",
+		REAL_GARDEN, REAL_GARDEN + ".broken",
+		"user://dev/story.cfg", "user://dev/garden.cfg",
+	]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	StoryState.path = StoryState.DEFAULT_PATH
+	HubGarden.path = HubGarden.DEFAULT_PATH
+	PlayerForms.story_locks = false
+	PlayerForms._selected[0] = &""
+
+
+func _run() -> void:
+	print("=== Dev Console (Step 1) Tests ===")
+	await _frames(4)
+	var boot := root.get_node_or_null(^"DevBoot")
+	_check(boot != null and boot.console != null, "DevBoot autoload instantiated DevConsole in debug build")
+	if boot == null or boot.console == null:
+		_cleanup()
+		quit(1)
+		return
+	_console = boot.console
+	_console.auto_change_scene = false
+
+	_test_commands_help_and_errors()
+	_test_sandbox_byte_for_byte_and_undo()
+	_test_story_points_completeness_and_ready()
+	await _test_active_points_spawn_quest_doors()
+	await _test_home_point_pause_and_combat_commands()
+
+	_cleanup()
+	if _failures > 0:
+		print("DEV CONSOLE: FAILED (%d failures)" % _failures)
+		quit(1)
+		return
+	print("DEV CONSOLE: ALL PASSED")
+	quit(0)
+
+
+func _test_commands_help_and_errors() -> void:
+	print("-- 1. Command help, error sentences, typos & chaining --")
+	var names: Array[String] = _console.commands.all_names()
+	_check(names.size() >= 20, "At least 20 Step 1 commands registered (%d)" % names.size())
+	var all_have_help := true
+	for n: String in names:
+		var info: Dictionary = _console.commands.get_command(n)
+		if String(info.get("help", "")).strip_edges().is_empty():
+			all_have_help = false
+	_check(all_have_help, "Every registered command has help text")
+
+	var typo: Dictionary = _console.run_line("goot f1")
+	_check(not typo["ok"] and String(typo["text"]).contains("goto"), "Typo 'goot' suggests 'goto'")
+
+	var bad_goto: Dictionary = _console.run_line("goto nowhere_place")
+	_check(not bad_goto["ok"] and not String(bad_goto["text"]).is_empty(), "Invalid goto returns readable error sentence")
+
+	var bad_weapon: Dictionary = _console.run_line("weapon tank 99")
+	_check(not bad_weapon["ok"] and String(bad_weapon["text"]).contains("0 to 3"), "Out-of-range weapon level returns readable error")
+
+	var bad_fact: Dictionary = _console.run_line("fact runs not_a_number")
+	_check(not bad_fact["ok"], "Non-integer fact value returns readable error")
+
+	var comps: Array = _console.commands.complete("point black")
+	_check(not comps.is_empty() and String(comps[0]["value"]).begins_with("blacksmith"), "Autocomplete suggests blacksmith points")
+
+
+func _test_sandbox_byte_for_byte_and_undo() -> void:
+	print("-- 2. Byte-for-byte sandbox isolation, real-save guard, snapshots & undo --")
+	StoryState.path = REAL_STORY
+	HubGarden.path = REAL_GARDEN
+	StoryState.reset()
+	StoryState.set_count(StoryState.RUNS, 2)
+	HubGarden.scrap = 77
+	HubGarden.seeds = 5
+	HubGarden.save()
+	StoryState.save()
+
+	var real_story_bytes := FileAccess.get_file_as_bytes(REAL_STORY)
+	var real_garden_bytes := FileAccess.get_file_as_bytes(REAL_GARDEN)
+	_check(not real_story_bytes.is_empty() and not real_garden_bytes.is_empty(), "Real save files exist before sandbox")
+
+	# Guard prevents accidental real-save mutation without `!`
+	var blocked: Dictionary = _console.run_line("fact runs 99")
+	_check(not blocked["ok"] and String(blocked["text"]).contains("sandbox on"), "Mutating real save without sandbox or '!' is blocked")
+	_check(StoryState.count(StoryState.RUNS) == 2, "Blocked mutation left real save untouched")
+
+	# Enable sandbox, mutate heavily, test snapshot & undo, then disable sandbox
+	_check(_console.run_line("sandbox on")["ok"], "sandbox on succeeds")
+	_check(_console.sandbox.is_active and _console._corner_badge.visible, "Sandbox badge is visible when active")
+	_check(_console.run_line("fact runs 42; weapon tank 2")["ok"], "Chained sandbox mutations succeed")
+	_check(StoryState.count(StoryState.RUNS) == 42 and HubGarden.weapon_level(PlayerForms.TANK) == 2, "Sandbox state reflects mutations")
+
+	_check(_console.run_line("save mid_test")["ok"], "save snapshot succeeds")
+	_check(_console.run_line("undo")["ok"], "undo succeeds")
+	_check(HubGarden.weapon_level(PlayerForms.TANK) == 0, "undo reverted weapon mutation")
+	_check(_console.run_line("load mid_test")["ok"], "load snapshot succeeds")
+	_check(HubGarden.weapon_level(PlayerForms.TANK) == 2, "load snapshot restored Tank weapon level 2")
+
+	_check(_console.run_line("sandbox off")["ok"], "sandbox off succeeds")
+	_check(not _console.sandbox.is_active and not _console._corner_badge.visible, "Sandbox badge hides on sandbox off")
+
+	var after_story_bytes := FileAccess.get_file_as_bytes(REAL_STORY)
+	var after_garden_bytes := FileAccess.get_file_as_bytes(REAL_GARDEN)
+	_check(after_story_bytes == real_story_bytes, "Real story.cfg is identical byte-for-byte after sandbox")
+	_check(after_garden_bytes == real_garden_bytes, "Real garden.cfg is identical byte-for-byte after sandbox")
+
+
+func _test_story_points_completeness_and_ready() -> void:
+	print("-- 3. Story points chain, completeness guard & .ready beat picks --")
+	# Every point reachable from `new`
+	var all_reachable := true
+	for p: StringName in DevPoints.ORDER:
+		var chain := DevPoints.resolve_chain(p)
+		if chain.is_empty() or chain[0] != &"new" or chain[chain.size() - 1] != p:
+			all_reachable = false
+	_check(all_reachable, "Every story point resolves a clean chain starting from 'new'")
+
+	# Completeness guard: every *_quest_active fact on StoryState has .ready, .active, .home points
+	var quest_facts := [
+		{"fact": StoryState.RAT_PUP_QUEST_ACTIVE, "prefix": "pup"},
+		{"fact": StoryState.RAT_BLACKSMITH_QUEST_ACTIVE, "prefix": "blacksmith"},
+		{"fact": StoryState.RAT_GARDENER_QUEST_ACTIVE, "prefix": "gardener"},
+	]
+	var all_triplets := true
+	for q: Dictionary in quest_facts:
+		for suffix: String in [".ready", ".active", ".home"]:
+			if not DevPoints.has(StringName(String(q["prefix"]) + suffix)):
+				all_triplets = false
+	_check(all_triplets, "Every *_quest_active mission has .ready, .active, and .home points")
+
+	# Each .ready point causes StoryCatalog.pick(HUB, &"") to pick that mission's intro beat
+	var ready_checks := [
+		{"point": "pup.ready", "beat": &"hub_pup_missing"},
+		{"point": "blacksmith.ready", "beat": &"hub_blacksmith_missing"},
+		{"point": "gardener.ready", "beat": &"hub_gardener_missing"},
+	]
+	for rc: Dictionary in ready_checks:
+		var res: Dictionary = _console.run_line("point " + String(rc["point"]))
+		_check(res["ok"], "point %s succeeds" % rc["point"])
+		var picked := StoryCatalog.pick(StoryBeat.Moment.HUB, &"")
+		_check(picked != null and picked.id == rc["beat"], "At %s, Hub picks %s" % [rc["point"], rc["beat"]])
+
+	# `point next` advances along ORDER
+	_console.run_line("point pup.ready")
+	_console.run_line("point next")
+	_check(_console.sandbox.active_point == &"pup.active", "'point next' advances from pup.ready to pup.active")
+
+
+func _test_active_points_spawn_quest_doors() -> void:
+	print("-- 4. .active points spawn their floor quest doors --")
+	# pup.active -> Floor 1 Narrow Vent
+	_console.run_line("point pup.active")
+	var f1_pup := await _open(FLOOR1_RUN)
+	var mgr_pup := f1_pup as RoomRunManager
+	await _until(func() -> bool: return mgr_pup.current_room_index >= 1, 60)
+	_check(mgr_pup.narrow_vent_door != null, "At pup.active, Floor 1 Room 1 spawns Narrow Vent door")
+	await _close(f1_pup)
+
+	# blacksmith.active -> Floor 1 Blast Bulkhead
+	_console.run_line("point blacksmith.active")
+	var f1_smith := await _open(FLOOR1_RUN)
+	var mgr_smith := f1_smith as RoomRunManager
+	await _until(func() -> bool: return mgr_smith.current_room_index >= 1, 60)
+	_check(mgr_smith.blast_bulkhead_door != null, "At blacksmith.active, Floor 1 Room 1 spawns Blast Bulkhead door")
+	await _close(f1_smith)
+
+	# gardener.active -> Floor 2 Broken Sluice
+	_console.run_line("point gardener.active")
+	var f2_gard := await _open(FLOOR2_RUN)
+	var mgr_gard := f2_gard as RoomRunManager
+	await _until(func() -> bool: return mgr_gard.current_room_index >= 1, 60)
+	_check(mgr_gard.broken_sluice_door != null, "At gardener.active, Floor 2 Room 1 spawns Broken Sluice door")
+	await _close(f2_gard)
+
+
+func _test_home_point_pause_and_combat_commands() -> void:
+	print("-- 5. blacksmith.home, pause safety, god & heal commands --")
+	_console.run_line("point blacksmith.home")
+	var picked := StoryCatalog.pick(StoryBeat.Moment.HUB, &"")
+	_check(picked != null and picked.id == &"hub_blacksmith_rescued", "At blacksmith.home, Hub picks hub_blacksmith_rescued")
+
+	var hub := await _open(HUB)
+	var smith := hub.get_node_or_null(^"Rats/Blacksmith") as RatNpc
+	_check(smith != null and smith.visible and smith.service == RatNpc.Service.ANVIL, "At blacksmith.home, Blacksmith Anvil is active in Hub")
+
+	# Pause ownership
+	paused = false
+	_console.open_console()
+	_check(paused and _console.is_open, "Opening DevConsole pauses the game so typing never moves the hero")
+	_console.close_console()
+	_check(not paused and not _console.is_open, "Closing DevConsole restores unpaused state")
+
+	# God mode & heal
+	var player := CoopPlayerSpawner.find_player_by_index(hub, 0)
+	_console.run_line("god on")
+	_check(player != null and player.hurtbox.ignores_hits, "'god on' sets player.hurtbox.ignores_hits")
+	player.health.current_health = 10.0
+	_console.run_line("heal")
+	_check(is_equal_approx(player.health.current_health, player.health.max_health), "'heal' restores full health")
+	_console.run_line("god off")
+	_check(not player.hurtbox.ignores_hits, "'god off' clears ignores_hits")
+
+	await _close(hub)

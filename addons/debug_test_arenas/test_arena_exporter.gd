@@ -7,6 +7,7 @@ const TEST_PREFIXES := [
 	"res://scenes/test/",
 	"res://scripts/test/",
 	"res://resources/test/",
+	"res://scripts/dev/",
 ]
 
 var _include_test_arenas: bool = false
