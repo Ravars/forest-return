@@ -96,6 +96,7 @@ func _run() -> void:
 	_test_story_points_completeness_and_ready()
 	await _test_active_points_spawn_quest_doors()
 	await _test_home_point_pause_and_combat_commands()
+	await _test_step2_items_tools_hotkeys_and_scripts()
 
 	_cleanup()
 	if _failures > 0:
@@ -117,8 +118,8 @@ func _test_commands_help_and_errors() -> void:
 			all_have_help = false
 	_check(all_have_help, "Every registered command has help text")
 
-	var typo: Dictionary = _console.run_line("goot f1")
-	_check(not typo["ok"] and String(typo["text"]).contains("goto"), "Typo 'goot' suggests 'goto'")
+	var typo: Dictionary = _console.run_line("powr thornskin")
+	_check(not typo["ok"] and String(typo["text"]).contains("power"), "Typo 'powr' suggests 'power'")
 
 	var bad_goto: Dictionary = _console.run_line("goto nowhere_place")
 	_check(not bad_goto["ok"] and not String(bad_goto["text"]).is_empty(), "Invalid goto returns readable error sentence")
@@ -269,4 +270,62 @@ func _test_home_point_pause_and_combat_commands() -> void:
 	_console.run_line("god off")
 	_check(not player.hurtbox.ignores_hits, "'god off' clears ignores_hits")
 
+	await _close(hub)
+
+
+func _test_step2_items_tools_hotkeys_and_scripts() -> void:
+	print("-- 6. Step 2 commands: items, speed, hurt, audio, perf, bind & run script --")
+	var names: Array[String] = _console.commands.all_names()
+	_check(names.size() >= 45, "At least 45 Step 1+2 commands registered (%d)" % names.size())
+
+	# Powers, build, charm, keep
+	_check(_console.run_line("power thornskin 3")["ok"], "'power thornskin 3' succeeds")
+	_check(RunPowers.level_of(0, &"thornskin") == 3, "thornskin set to level 3")
+	_check(_console.run_line("power none")["ok"], "'power none' clears powers")
+	_check(RunPowers.level_of(0, &"thornskin") == 0, "thornskin cleared to 0")
+	_check(_console.run_line("build 3")["ok"], "'build 3' rolls random powers")
+	_check(_console.run_line("charm whetstone 2")["ok"], "'charm whetstone 2' adds charms")
+	_check(RunPowers.charm_count(0, RunCharms.WHETSTONE) == 2, "whetstone count is 2")
+	_check(_console.run_line("charm none")["ok"], "'charm none' clears charms")
+	_check(RunPowers.charm_count(0, RunCharms.WHETSTONE) == 0, "whetstone count cleared")
+	_check(_console.run_line("keep on")["ok"] and RunPowers.keep_between_runs, "'keep on' enables keep_between_runs")
+	_check(_console.run_line("keep off")["ok"] and not RunPowers.keep_between_runs, "'keep off' disables keep_between_runs")
+
+	# Speed via TimeScaleCoordinator
+	_check(_console.run_line("speed 0.5")["ok"] and is_equal_approx(Engine.time_scale, 0.5), "'speed 0.5' sets time scale via TimeScaleCoordinator")
+	_check(_console.run_line("speed 1")["ok"] and is_equal_approx(Engine.time_scale, 1.0), "'speed 1' releases speed lock back to 1.0")
+
+	# Audio & perf
+	_check(_console.run_line("audio")["ok"], "'audio' summary succeeds")
+	_check(_console.run_line("audio missing")["ok"], "'audio missing' succeeds")
+	_check(_console.commands.complete("audio play ") is Array, "'audio play ' autocomplete does not crash")
+	_check(_console.run_line("perf mini")["ok"], "'perf mini' succeeds")
+	_check(_console.run_line("perf off")["ok"], "'perf off' succeeds")
+
+	# Bind / unbind
+	_check(_console.run_line("bind f7 god on")["ok"], "'bind f7 god on' succeeds")
+	_check(_console.run_line("bind")["ok"] and String(_console.run_line("bind")["text"]).contains("F7"), "'bind' lists F7 binding")
+	_check(_console.run_line("unbind f7")["ok"], "'unbind f7' removes binding")
+
+	# Script runner
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://dev/scripts"))
+	var script_path := "user://dev/scripts/test_console_script.txt"
+	var f := FileAccess.open(script_path, FileAccess.WRITE)
+	f.store_string("# test script\nkeep on\ncharm magnet 1\n")
+	f.close()
+	var run_res: Dictionary = _console.run_line("run test_console_script")
+	_check(run_res["ok"] and RunPowers.keep_between_runs and RunPowers.charm_count(0, RunCharms.MAGNET) == 1, "'run <script>' executes script file lines")
+	_console.run_line("keep off; charm none")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(script_path))
+
+	# Hurt & calm in a live hub
+	_console.run_line("point blacksmith.home")
+	var hub := await _open(HUB)
+	var player := CoopPlayerSpawner.find_player_by_index(hub, 0)
+	_console.run_line("hurt 50%")
+	_check(player.health.current_health < player.health.max_health and player.health.current_health >= 1.0, "'hurt 50%' reduces health without killing")
+	_console.run_line("calm on")
+	_check(_console.tryout.hold_attacks, "'calm on' enables hold_attacks")
+	_console.run_line("calm off")
+	_check(not _console.tryout.hold_attacks, "'calm off' disables hold_attacks")
 	await _close(hub)

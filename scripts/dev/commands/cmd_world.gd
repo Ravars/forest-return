@@ -53,6 +53,151 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"restart",
+		"restart",
+		"Reload the current scene.",
+		func(_ctx: Dictionary) -> Dictionary:
+			console.close_console()
+			if console.auto_change_scene and console.get_tree() != null:
+				console.get_tree().call_deferred(&"reload_current_scene")
+			return {"ok": true, "text": "Restarting scene."}
+	)
+
+	commands.register(
+		"next",
+		"next",
+		"Advance to the next combat room or boss arena.",
+		func(_ctx: Dictionary) -> Dictionary:
+			var mgr: RoomRunManager = console.find_room_manager()
+			if mgr == null:
+				return {"ok": false, "text": "No RoomRunManager in this scene."}
+			console.close_console()
+			mgr.advance_room_or_boss()
+			return {"ok": true, "text": "Advancing to next room."}
+	)
+
+	commands.register(
+		"reroll",
+		"reroll",
+		"Reroll the current room layout without advancing room index.",
+		func(_ctx: Dictionary) -> Dictionary:
+			var mgr: RoomRunManager = console.find_room_manager()
+			if mgr == null:
+				return {"ok": false, "text": "No RoomRunManager in this scene."}
+			mgr.reroll_current_room()
+			return {"ok": true, "text": "Rerolled room %d." % mgr.current_room_index}
+	)
+
+	commands.register(
+		"room",
+		"room <1-5>",
+		"Jump directly to room N on the current floor.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			if args.is_empty() or not String(args[0]).is_valid_int():
+				return {"ok": false, "text": "Usage: room <1-5>"}
+			var mgr: RoomRunManager = console.find_room_manager()
+			if mgr == null:
+				return {"ok": false, "text": "No RoomRunManager in this scene."}
+			var target_rm := clampi(int(args[0]), 1, mgr.get_rooms_before_boss())
+			mgr.current_room_index = target_rm - 1
+			mgr.load_next_random_room()
+			return {"ok": true, "text": "Loaded room %d." % mgr.current_room_index}
+	)
+
+	commands.register(
+		"door",
+		"door <hideout|garden>",
+		"Enter a Rat Hideout or Overgrown Greenhouse immediately.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			if args.is_empty():
+				return {"ok": false, "text": "Usage: door <hideout|garden>"}
+			var mgr: RoomRunManager = console.find_room_manager()
+			if mgr == null:
+				return {"ok": false, "text": "No RoomRunManager in this scene."}
+			var kind := String(args[0]).to_lower()
+			if kind == "hideout":
+				console.close_console()
+				mgr.load_hideout_room()
+				return {"ok": true, "text": "Entered Rat Hideout."}
+			if kind == "garden":
+				console.close_console()
+				mgr.load_overgrown_garden_room()
+				return {"ok": true, "text": "Entered Overgrown Greenhouse."}
+			return {"ok": false, "text": "Usage: door <hideout|garden>"},
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["hideout", "garden"] if idx == 0 else []
+	)
+
+	commands.register(
+		"die",
+		"die [@1|@2|@all]",
+		"Defeat targeted player(s) immediately.",
+		func(ctx: Dictionary) -> Dictionary:
+			var targets: Array[PlayerBase] = console.resolve_players(String(ctx["target"]))
+			if targets.is_empty():
+				return {"ok": false, "text": "No player in this scene."}
+			for p in targets:
+				p.hurtbox.ignores_hits = false
+				p.health.take_damage(p.health.max_health * 10.0)
+			return {"ok": true, "text": "Defeated %d player(s)." % targets.size()}
+	)
+
+	commands.register(
+		"hurt",
+		"hurt <amount|%> [@1|@2|@all]",
+		"Reduce player health by an amount or percentage (leaves at least 1 HP).",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_hurt(ctx, console)
+	)
+
+	commands.register(
+		"spawn",
+		"spawn <enemy> [count]",
+		"Spawn 1-10 enemies around the player.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_spawn(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return _enemy_names() if idx == 0 else []
+	)
+
+	commands.register(
+		"calm",
+		"calm [on|off]",
+		"Toggle whether enemies stop attacking.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			var next_state: bool = not console.tryout.hold_attacks
+			if not args.is_empty():
+				var tok := String(args[0]).to_lower()
+				if tok == "on":
+					next_state = true
+				elif tok == "off":
+					next_state = false
+				else:
+					return {"ok": false, "text": "Usage: calm [on|off]"}
+			console.tryout.hold_attacks = next_state
+			return {"ok": true, "text": "Calm enemies: %s." % ("on" if next_state else "off")},
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["on", "off"] if idx == 0 else []
+	)
+
+	commands.register(
+		"speed",
+		"speed <number>",
+		"Set game time scale via TimeScaleCoordinator (1 resets).",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			if args.is_empty() or not String(args[0]).is_valid_float():
+				return {"ok": false, "text": "Usage: speed <number> (e.g. 0.25, 1, 2)"}
+			var sc := clampf(float(args[0]), 0.05, 4.0)
+			if is_equal_approx(sc, 1.0):
+				TimeScaleCoordinator.release(&"dev_console_speed")
+				return {"ok": true, "text": "Game speed reset to 1.0."}
+			TimeScaleCoordinator.request(&"dev_console_speed", sc, 50)
+			return {"ok": true, "text": "Game speed set to %.2fx." % sc}
+	)
+
+	commands.register(
 		"form",
 		"form <sprout|tank|stalker|rose>",
 		"Switch the active hero's form.",
@@ -234,3 +379,65 @@ static func _cmd_currency(ctx: Dictionary, console: Node, is_scrap: bool) -> Dic
 		RunPowers.seeds = maxi(0, RunPowers.seeds + delta)
 	var run_now := RunPowers.scrap if is_scrap else RunPowers.seeds
 	return {"ok": true, "text": "Run %s: %d." % [label, run_now]}
+
+
+static func _cmd_hurt(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		return {"ok": false, "text": "Usage: hurt <amount|%>"}
+	var targets: Array[PlayerBase] = console.resolve_players(String(ctx["target"]))
+	if targets.is_empty():
+		return {"ok": false, "text": "No player in this scene."}
+	var raw := String(args[0])
+	var is_pct := raw.ends_with("%")
+	var num_str := raw.trim_suffix("%")
+	if not num_str.is_valid_float():
+		return {"ok": false, "text": "Invalid hurt amount '%s'." % raw}
+	var val := float(num_str)
+	for p in targets:
+		var dmg := p.health.max_health * (val / 100.0) if is_pct else val
+		p.health.current_health = maxf(1.0, p.health.current_health - maxf(dmg, 0.0))
+		p.health.health_changed.emit(p.health.current_health, p.health.max_health)
+	return {"ok": true, "text": "Hurt %d player(s) by %s." % [targets.size(), raw]}
+
+
+static func _cmd_spawn(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		return {"ok": false, "text": "Usage: spawn <enemy> [count]"}
+	var enemy_id := String(args[0]).to_lower()
+	var path := "res://scenes/enemies/%s/%s.tscn" % [enemy_id, enemy_id]
+	if not ResourceLoader.exists(path):
+		return {"ok": false, "text": "Unknown enemy '%s'." % enemy_id}
+	var count := 1
+	if args.size() >= 2:
+		if not String(args[1]).is_valid_int():
+			return {"ok": false, "text": "Spawn count must be 1 to 10."}
+		count = clampi(int(args[1]), 1, 10)
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return {"ok": false, "text": "Failed to load enemy '%s'." % path}
+	var scene := console.get_tree().current_scene
+	if scene == null:
+		return {"ok": false, "text": "No active scene to spawn into."}
+	var targets: Array[PlayerBase] = console.resolve_players(String(ctx["target"]))
+	var origin := targets[0].global_position if not targets.is_empty() else Vector3.ZERO
+	for i in count:
+		var inst := packed.instantiate() as Node3D
+		if inst == null:
+			continue
+		scene.add_child(inst)
+		var angle := TAU * float(i) / float(maxi(count, 1))
+		inst.global_position = origin + Vector3(cos(angle) * 3.5, 0.0, sin(angle) * 3.5)
+	return {"ok": true, "text": "Spawned %dx %s." % [count, enemy_id]}
+
+
+static func _enemy_names() -> Array:
+	var out: Array = []
+	for entry: String in ResourceLoader.list_directory("res://scenes/enemies"):
+		if entry.ends_with("/"):
+			var folder := entry.trim_suffix("/")
+			if ResourceLoader.exists("res://scenes/enemies/%s/%s.tscn" % [folder, folder]):
+				out.append(folder)
+	out.sort()
+	return out

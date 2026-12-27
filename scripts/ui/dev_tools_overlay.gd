@@ -133,12 +133,9 @@ func _refresh_mobile_toggle_visibility() -> void:
 	mobile_toggle_button.visible = is_android_platform() or _forced_mobile_toggle or (force_show_mobile_toggle_in_editor and OS.has_feature("editor"))
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		var key_ev := event as InputEventKey
-		if key_ev.keycode == KEY_F1:
-			toggle()
-			get_viewport().set_input_as_handled()
+func _unhandled_key_input(_event: InputEvent) -> void:
+	# F1 and the key above Tab now open the unified Dev Console (DevBoot).
+	pass
 
 
 func toggle() -> void:

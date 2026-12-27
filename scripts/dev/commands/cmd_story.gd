@@ -143,6 +143,45 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"film",
+		"film <tank|stalker|rose>",
+		"Watch a form's seed film without unlocking anything.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_film(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["tank", "stalker", "rose"] if idx == 0 else []
+	)
+
+	commands.register(
+		"area",
+		"area <name|next|all>",
+		"Clear a Hub trash area (spill, lantern_row, old_dock, west_gallery, cold_store, long_yard).",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_area(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["next", "all", "spill", "lantern_row", "old_dock", "west_gallery", "cold_store", "long_yard"] if idx == 0 else []
+	)
+
+	commands.register(
+		"plant",
+		"plant",
+		"Plant all reachable empty beds in the Hub.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_plant(ctx, console)
+	)
+
+	commands.register(
+		"grow",
+		"grow [runs]",
+		"Age all planted Hub trees by N runs (default 1).",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_grow(ctx, console)
+	)
+
+	commands.register(
+		"bury",
+		"bury",
+		"Bury the Hub garden back to its starting state.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_bury(ctx, console)
+	)
+
+	commands.register(
 		"weapon",
 		"weapon <tank|stalker|rose> <0-3>",
 		"Set a form's permanent Anvil weapon level.",
@@ -352,6 +391,102 @@ static func _cmd_arrive(console: Node) -> Dictionary:
 	console.close_console()
 	dir.on_hub_entered()
 	return {"ok": true, "text": "Triggered Hub arrival."}
+
+
+static func _cmd_film(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		return {"ok": false, "text": "Usage: film <tank|stalker|rose>"}
+	var alias := String(args[0]).to_lower()
+	if not DevPoints.FORM_ALIASES.has(alias) or DevPoints.FORM_ALIASES[alias] == PlayerForms.SPROUT:
+		return {"ok": false, "text": "Unknown form '%s'. Use tank, stalker, or rose." % args[0]}
+	var scene := console.get_tree().current_scene
+	var ui := scene.get_node_or_null(^"GameUI") as GameUIController if scene != null else null
+	if ui == null or ui.story_panel == null:
+		return {"ok": false, "text": "Seed film player not available in this scene."}
+	var form_id: StringName = DevPoints.FORM_ALIASES[alias]
+	console.close_console()
+	ui.story_panel.film_requested.emit(form_id)
+	return {"ok": true, "text": "Playing seed film for %s." % alias}
+
+
+static func _cmd_area(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		return {"ok": false, "text": "Usage: area <name|next|all>"}
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	var scene := console.get_tree().current_scene
+	var life := scene.get_node_or_null(^"HubLife") as HubLife if scene != null else null
+	var target := String(args[0]).to_lower()
+	console.sandbox.push_undo()
+	if target == "next":
+		if life == null:
+			return {"ok": false, "text": "Must be in the Hub to use 'area next'."}
+		life.clear_next()
+		return {"ok": true, "text": "Cleared next Hub area."}
+	if target == "all":
+		for id: StringName in [&"spill", &"lantern_row", &"old_dock", &"west_gallery", &"cold_store", &"long_yard"]:
+			if not HubGarden.is_cleared(id):
+				HubGarden.scrap += 500
+				HubGarden.clear_area(id, 500)
+		if life != null:
+			life.show_garden(true)
+		return {"ok": true, "text": "Cleared all Hub areas."}
+	var area_id := StringName(target)
+	if HubGarden.is_cleared(area_id):
+		return {"ok": true, "text": "Area '%s' is already cleared." % target}
+	HubGarden.scrap += 500
+	HubGarden.clear_area(area_id, 500)
+	if life != null:
+		life.show_garden(true)
+	return {"ok": true, "text": "Cleared Hub area '%s'." % target}
+
+
+static func _cmd_plant(ctx: Dictionary, console: Node) -> Dictionary:
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	var scene := console.get_tree().current_scene
+	var life := scene.get_node_or_null(^"HubLife") as HubLife if scene != null else null
+	if life == null:
+		return {"ok": false, "text": "Must be in the Hub to plant beds."}
+	console.sandbox.push_undo()
+	life.plant_all()
+	return {"ok": true, "text": "Planted all reachable Hub beds."}
+
+
+static func _cmd_grow(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	var runs := 1
+	if not args.is_empty():
+		if not String(args[0]).is_valid_int():
+			return {"ok": false, "text": "Usage: grow [runs]"}
+		runs = clampi(int(args[0]), 1, 20)
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	console.sandbox.push_undo()
+	HubGarden.grow_all(runs)
+	var scene := console.get_tree().current_scene
+	var life := scene.get_node_or_null(^"HubLife") as HubLife if scene != null else null
+	if life != null:
+		life.show_garden(true)
+	return {"ok": true, "text": "Aged all planted trees by %d run(s)." % runs}
+
+
+static func _cmd_bury(ctx: Dictionary, console: Node) -> Dictionary:
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	console.sandbox.push_undo()
+	HubGarden.reset()
+	var scene := console.get_tree().current_scene
+	var life := scene.get_node_or_null(^"HubLife") as HubLife if scene != null else null
+	if life != null:
+		life.show_garden(false)
+	return {"ok": true, "text": "Hub garden buried again."}
 
 
 static func _cmd_weapon(ctx: Dictionary, console: Node) -> Dictionary:

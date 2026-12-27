@@ -6,17 +6,30 @@ const DevSandboxScript := preload("res://scripts/dev/dev_sandbox.gd")
 const DevCommandsScript := preload("res://scripts/dev/dev_commands.gd")
 const CmdStory := preload("res://scripts/dev/commands/cmd_story.gd")
 const CmdWorld := preload("res://scripts/dev/commands/cmd_world.gd")
+const CmdItems := preload("res://scripts/dev/commands/cmd_items.gd")
+const CmdTools := preload("res://scripts/dev/commands/cmd_tools.gd")
 
 const HISTORY_PATH := "user://dev/history.txt"
+const BINDS_PATH := "user://dev/binds.cfg"
+const SCRIPTS_DIR := "user://dev/scripts"
 const MAX_HISTORY := 80
+
+const BINDABLE_KEYS := {
+	"f5": KEY_F5, "f6": KEY_F6, "f7": KEY_F7, "f8": KEY_F8,
+	"f10": KEY_F10, "f11": KEY_F11, "f12": KEY_F12,
+}
 
 var sandbox: Variant = null
 var commands: Variant = null
+var tryout: PowerTryout = null
 var is_open: bool = false
 var god_mode: bool = false
 var auto_change_scene: bool = true
 
 var _paused_by_console: bool = false
+var _audio_preview: AudioStreamPlayer = null
+var _binds: Dictionary = {} # key_name -> command string
+var _last_line: String = ""
 var _panel: PanelContainer = null
 var _header_badge: Label = null
 var _corner_badge: PanelContainer = null
@@ -37,10 +50,19 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	sandbox = DevSandboxScript.new()
 	sandbox.sandbox_changed.connect(_on_sandbox_changed)
+	tryout = PowerTryout.new()
+	tryout.name = "DevPowerTryout"
+	add_child(tryout)
+	_audio_preview = AudioStreamPlayer.new()
+	_audio_preview.name = "DevAudioPreview"
+	add_child(_audio_preview)
 	commands = DevCommandsScript.new()
 	CmdStory.register_all(commands, self)
 	CmdWorld.register_all(commands, self)
+	CmdItems.register_all(commands, self)
+	CmdTools.register_all(commands, self)
 	_load_history()
+	_load_binds()
 	_build_ui()
 	_update_sandbox_badges(false, &"")
 	get_tree().node_added.connect(_on_tree_node_added)
@@ -52,6 +74,7 @@ func _exit_tree() -> void:
 		_paused_by_console = false
 	if sandbox != null and sandbox.is_active:
 		sandbox.disable()
+	TimeScaleCoordinator.release(&"dev_console_speed")
 	if commands != null and commands.has_method(&"clear_all"):
 		commands.clear_all()
 	commands = null
@@ -62,11 +85,12 @@ func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if key.physical_keycode == KEY_QUOTELEFT:
+	if key.physical_keycode == KEY_QUOTELEFT or key.keycode == KEY_F1:
 		toggle()
 		get_viewport().set_input_as_handled()
 		return
 	if not is_open:
+		_handle_hotkey(key)
 		return
 	if key.keycode == KEY_ESCAPE:
 		close_console()
@@ -127,6 +151,7 @@ func run_line(raw_line: String) -> Dictionary:
 	if trimmed.is_empty():
 		return {"ok": true, "text": ""}
 	_append_log("[color=#FFD27D]> %s[/color]" % trimmed.xml_escape())
+	_last_line = trimmed
 	_record_history(trimmed)
 	var res: Dictionary = commands.execute(trimmed)
 	var text := String(res.get("text", ""))
@@ -286,7 +311,7 @@ func _build_ui() -> void:
 	var header := HBoxContainer.new()
 	col.add_child(header)
 	var title := Label.new()
-	title.text = "DEV CONSOLE  (` to close · Tab to complete · help for commands)"
+	title.text = "DEV CONSOLE  (F1 / ` to close · Tab to complete · F5 repeat · help)"
 	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", UITokens.ACCENT_LANTERN_GLOW)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -413,3 +438,111 @@ func _save_history() -> void:
 	if f != null:
 		f.store_string("\n".join(_history))
 		f.close()
+
+
+func play_audio_preview(stream: AudioStream) -> void:
+	if _audio_preview != null:
+		_audio_preview.stream = stream
+		_audio_preview.play()
+
+
+func stop_audio_preview() -> void:
+	if _audio_preview != null:
+		_audio_preview.stop()
+
+
+func bind_key(key_name: String, cmd_line: String) -> Dictionary:
+	if not BINDABLE_KEYS.has(key_name):
+		return {"ok": false, "text": "Unsupported key '%s'. Use one of: %s" % [key_name, ", ".join(BINDABLE_KEYS.keys())]}
+	_binds[key_name] = cmd_line
+	_save_binds()
+	return {"ok": true, "text": "Bound %s -> %s" % [key_name.to_upper(), cmd_line]}
+
+
+func unbind_key(key_name: String) -> Dictionary:
+	if not _binds.has(key_name):
+		return {"ok": false, "text": "No binding on '%s'." % key_name}
+	_binds.erase(key_name)
+	_save_binds()
+	return {"ok": true, "text": "Unbound %s." % key_name.to_upper()}
+
+
+func list_binds() -> Dictionary:
+	var lines: Array[String] = ["  F5  -> (repeat last command unless rebound)"]
+	var keys := _binds.keys()
+	keys.sort()
+	for k: String in keys:
+		lines.append("  %-3s -> %s" % [k.to_upper(), String(_binds[k])])
+	return {"ok": true, "text": "\n".join(lines)}
+
+
+func _handle_hotkey(key: InputEventKey) -> void:
+	for k: String in _binds.keys():
+		if int(BINDABLE_KEYS.get(k, -1)) == key.keycode:
+			get_viewport().set_input_as_handled()
+			run_line(String(_binds[k]))
+			return
+	if key.keycode == KEY_F5 and not _last_line.is_empty():
+		get_viewport().set_input_as_handled()
+		run_line(_last_line)
+
+
+func _load_binds() -> void:
+	if not FileAccess.file_exists(BINDS_PATH):
+		return
+	var cfg := ConfigFile.new()
+	if cfg.load(BINDS_PATH) != OK or not cfg.has_section("binds"):
+		return
+	for k: String in cfg.get_section_keys("binds"):
+		if BINDABLE_KEYS.has(k):
+			_binds[k] = String(cfg.get_value("binds", k, ""))
+
+
+func _save_binds() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://dev"))
+	var cfg := ConfigFile.new()
+	for k: String in _binds.keys():
+		cfg.set_value("binds", k, _binds[k])
+	cfg.save(BINDS_PATH)
+
+
+func run_script_file(script_name: String) -> Dictionary:
+	var clean := script_name.strip_edges()
+	if not clean.ends_with(".txt"):
+		clean += ".txt"
+	var path := SCRIPTS_DIR.path_join(clean)
+	if not FileAccess.file_exists(path):
+		return {"ok": false, "text": "No script found at '%s'." % path}
+	var content := FileAccess.get_file_as_string(path)
+	var outputs: Array[String] = []
+	var count := 0
+	for raw in content.split("\n"):
+		var line := raw.strip_edges()
+		if line.is_empty() or line.begins_with("#"):
+			continue
+		var res := run_line(line)
+		count += 1
+		if not String(res.get("text", "")).is_empty():
+			outputs.append(String(res["text"]))
+		if not bool(res.get("ok", false)):
+			return {"ok": false, "text": "Script '%s' stopped at line %d:\n%s" % [clean, count, "\n".join(outputs)]}
+	return {"ok": true, "text": "Ran %d command(s) from %s." % [count, clean]}
+
+
+func list_script_files() -> Array[String]:
+	var out: Array[String] = []
+	var abs_dir := ProjectSettings.globalize_path(SCRIPTS_DIR)
+	if not DirAccess.dir_exists_absolute(abs_dir):
+		return out
+	var d := DirAccess.open(SCRIPTS_DIR)
+	if d == null:
+		return out
+	d.list_dir_begin()
+	var entry := d.get_next()
+	while entry != "":
+		if not d.current_is_dir() and entry.ends_with(".txt"):
+			out.append(entry.trim_suffix(".txt"))
+		entry = d.get_next()
+	d.list_dir_end()
+	out.sort()
+	return out

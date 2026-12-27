@@ -1,0 +1,151 @@
+extends RefCounted
+## Audio, Performance Overlay, Keybinding, and Script Runner commands for DevConsole.
+
+
+static func register_all(commands: Variant, console: Node) -> void:
+	commands.register(
+		"audio",
+		"audio [play <clip>|stop|missing [group]|report|reset]",
+		"Inspect, preview, or reset AudioMonitor coverage.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_audio(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			if idx == 0:
+				return ["play", "stop", "missing", "report", "reset"]
+			if idx == 1 and not _prev.is_empty():
+				var sub := _prev[0].to_lower()
+				var mon: Node = console.get_tree().root.get_node_or_null("AudioMonitor")
+				if mon == null:
+					return []
+				if sub == "play" and &"catalog" in mon:
+					var clips: Array = []
+					for rel in (mon.get(&"catalog") as Array):
+						clips.append(String(rel))
+					return clips
+				if (sub == "missing" or sub == "report") and &"groups" in mon:
+					var grps: Array = ["All"]
+					for g in (mon.get(&"groups") as Array):
+						grps.append(String(g))
+					return grps
+			return []
+	)
+
+	commands.register(
+		"perf",
+		"perf <off|full|mini>",
+		"Set PerformanceMonitorOverlay mode (F9 still cycles).",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_perf(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["off", "full", "mini"] if idx == 0 else []
+	)
+
+	commands.register(
+		"bind",
+		"bind [key] [command...]",
+		"Bind a function key (f5-f12) to a command, or list binds.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_bind(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["f5", "f6", "f7", "f8", "f10", "f11", "f12"] if idx == 0 else []
+	)
+
+	commands.register(
+		"unbind",
+		"unbind <key>",
+		"Remove a hotkey binding.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			if args.is_empty():
+				return {"ok": false, "text": "Usage: unbind <key>"}
+			return console.unbind_key(String(args[0]).to_lower())
+	)
+
+	commands.register(
+		"run",
+		"run <script_name>",
+		"Run commands line-by-line from user://dev/scripts/<name>.txt.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			if args.is_empty():
+				return {"ok": false, "text": "Usage: run <script_name>"}
+			return console.run_script_file(String(args[0])),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return console.list_script_files() if idx == 0 else []
+	)
+
+
+static func _cmd_audio(ctx: Dictionary, console: Node) -> Dictionary:
+	var mon: Node = console.get_tree().root.get_node_or_null("AudioMonitor")
+	if mon == null:
+		return {"ok": false, "text": "AudioMonitor autoload not found."}
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		var played: int = int(mon.call(&"get_played_unique_count"))
+		var total: int = int(mon.call(&"get_catalog_count"))
+		var plays: int = int(mon.call(&"get_total_plays"))
+		return {"ok": true, "text": "AudioMonitor: %d / %d unique clips played (%d total plays)." % [played, total, plays]}
+	var sub := String(args[0]).to_lower()
+	match sub:
+		"stop":
+			console.stop_audio_preview()
+			return {"ok": true, "text": "Stopped audio preview."}
+		"reset":
+			mon.call(&"reset_counts")
+			return {"ok": true, "text": "AudioMonitor play counts reset."}
+		"report":
+			var grp := String(args[1]) if args.size() >= 2 else "All"
+			return {"ok": true, "text": String(mon.call(&"export_report_text", grp))}
+		"missing":
+			var grp := String(args[1]) if args.size() >= 2 else "All"
+			var unplayed: Array = mon.call(&"get_unplayed_in_group", grp)
+			if unplayed.is_empty():
+				return {"ok": true, "text": "No unplayed clips in '%s'." % grp}
+			var shown := unplayed.slice(0, mini(unplayed.size(), 25))
+			var suffix := "\n  ... (+%d more)" % (unplayed.size() - shown.size()) if unplayed.size() > shown.size() else ""
+			return {"ok": true, "text": "Unplayed in '%s' (%d):\n  %s%s" % [grp, unplayed.size(), "\n  ".join(shown), suffix]}
+		"play":
+			if args.size() < 2:
+				return {"ok": false, "text": "Usage: audio play <clip>"}
+			var query := String(args[1]).to_lower()
+			var catalog: Array = mon.get(&"catalog") if &"catalog" in mon else []
+			var match_rel := ""
+			for raw_rel in catalog:
+				var rel := String(raw_rel)
+				if rel.to_lower() == query or rel.get_file().get_basename().to_lower() == query or rel.to_lower().contains(query):
+					match_rel = rel
+					break
+			if match_rel.is_empty():
+				return {"ok": false, "text": "No audio clip matching '%s'." % args[1]}
+			var res_path := "res://assets/audio/" + match_rel
+			var stream := load(res_path) as AudioStream
+			if stream == null:
+				return {"ok": false, "text": "Failed to load audio stream '%s'." % res_path}
+			console.play_audio_preview(stream)
+			return {"ok": true, "text": "Playing %s." % match_rel}
+	return {"ok": false, "text": "Usage: audio [play <clip>|stop|missing [group]|report|reset]"}
+
+
+static func _cmd_perf(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		return {"ok": false, "text": "Usage: perf <off|full|mini>"}
+	var mode_map := {"off": 0, "full": 1, "mini": 2}
+	var mode_str := String(args[0]).to_lower()
+	if not mode_map.has(mode_str):
+		return {"ok": false, "text": "Usage: perf <off|full|mini>"}
+	var perf: Node = console.get_tree().root.get_node_or_null("PerformanceDirector")
+	if perf == null or not perf.has_method(&"set_perf_monitor_mode"):
+		return {"ok": false, "text": "PerformanceDirector not found."}
+	perf.call(&"set_perf_monitor_mode", int(mode_map[mode_str]))
+	return {"ok": true, "text": "Performance overlay: %s." % mode_str}
+
+
+static func _cmd_bind(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		return console.list_binds()
+	if args.size() < 2:
+		return {"ok": false, "text": "Usage: bind <key> <command...>"}
+	var key_name := String(args[0]).to_lower()
+	var cmd_parts: Array[String] = []
+	for i in range(1, args.size()):
+		cmd_parts.append(String(args[i]))
+	return console.bind_key(key_name, " ".join(cmd_parts))
