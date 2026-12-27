@@ -25,6 +25,10 @@ var _warmed: Dictionary[String, bool] = {}
 
 ## Below-floor / pit / abyss meshes never cast visible shadows onto the playfield.
 const NO_SHADOW_MESH_NAMES: Array[String] = ["Abyss", "Arena_Pit", "Arena_Grates"]
+## On enemies composed of many rigid sub-meshes (40-100 bolts/rivets/trim), tiny pieces below this
+## AABB size contribute no visible shadow but double draw calls.
+const ENEMY_DETAIL_SHADOW_MIN_SIZE := 0.35
+const ENEMY_DETAIL_MESH_THRESHOLD := 16
 
 
 func _ready() -> void:
@@ -170,6 +174,23 @@ func _on_node_added_optimize_shadows(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and String(mi.name) in NO_SHADOW_MESH_NAMES:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif node is EnemyBase:
+		call_deferred(&"_optimize_enemy_detail_shadows", node)
+
+
+func _optimize_enemy_detail_shadows(enemy: EnemyBase) -> void:
+	if not is_instance_valid(enemy):
+		return
+	var meshes := enemy.find_children("*", "MeshInstance3D", true, false)
+	if meshes.size() <= ENEMY_DETAIL_MESH_THRESHOLD:
+		return
+	for node in meshes:
+		var mi := node as MeshInstance3D
+		if mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var sz := mi.mesh.get_aabb().size
+		if maxf(sz.x, maxf(sz.y, sz.z)) < ENEMY_DETAIL_SHADOW_MIN_SIZE:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

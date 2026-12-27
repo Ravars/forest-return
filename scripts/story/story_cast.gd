@@ -13,6 +13,8 @@ const INFO := {
 	&"elder": {"name": "Rat Elder", "portrait": "elder"},
 	&"trader": {"name": "Trader Rat", "portrait": "trader"},
 	&"keeper": {"name": "Tea Keeper", "portrait": "keeper"},
+	&"pup": {"name": "Rat Pup", "portrait": "pup"},
+	&"blacksmith": {"name": "Rat Blacksmith", "portrait": "blacksmith"},
 	&"harvester": {"name": "The Harvester", "portrait": "harvester"},
 	&"conduit_centipede": {"name": "The Conduit-Centipede", "portrait": "conduit_centipede"},
 	&"sovereign_glasshouse": {"name": "The Sovereign Glasshouse", "portrait": "sovereign_glasshouse"},

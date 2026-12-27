@@ -27,7 +27,7 @@ const INFO := {
 ## The order in which the Mother Tree learns to grow them, and what has to be done first. The Bamboo Stalker comes
 ## out of the rescue (Run 2 of the intro), and until then there are no forms at all, whatever else was done.
 const UNLOCKS := {STALKER: &"", TANK: &"harvester", ROSE: &"conduit_centipede"}
-const HINTS := {TANK: "BEAT THE HARVESTER", ROSE: "BEAT THE CONDUIT-CENTIPEDE"}
+const HINTS := {TANK: "BEAT THE HARVESTER", ROSE: "BEAT THE CONDUIT-CENTIPEDE", SPROUT: "FACE THE HARVESTER"}
 
 ## Whether forms have to be earned. The main menu and the intro turn it on; the Playtest drawer, the F2 panel and
 ## scenes started from the editor leave everything open. Co-op is always open, because the intro has one hero.
@@ -47,6 +47,8 @@ static func has_locks() -> bool:
 static func is_unlocked(form_id: StringName) -> bool:
 	if not has_locks():
 		return true
+	if form_id == SPROUT:
+		return StoryState.count(StoryState.RAT_PUP_QUEST_ACTIVE) > 0 or StoryState.count(StoryState.RAT_PUP_RESCUED) > 0
 	if not UNLOCKS.has(form_id) or not IntroState.is_rescued():
 		return false
 	return UNLOCKS[form_id] == &"" or StoryState.count(StoryState.BOSS_BEATEN, UNLOCKS[form_id]) > 0

@@ -7,7 +7,7 @@ signal player_came_near(player: Node3D)
 signal player_left(player: Node3D)
 
 ## What the rat does for players in a run. RatServiceFlow opens the matching screen.
-enum Service { NONE, SHOP, REST, TRADE }
+enum Service { NONE, SHOP, REST, TRADE, FORGE }
 
 const LOOK_AROUND := &"Idle_Sniff"
 const SERVICE_GROUP := &"rat_service"
@@ -15,6 +15,7 @@ const SERVICE_SIGNS := {
 	Service.SHOP: {"title": "SHOP", "icon": preload("res://assets/ui/icon_scrap.svg")},
 	Service.REST: {"title": "REST", "icon": preload("res://assets/ui/icon_power_heartwood.svg")},
 	Service.TRADE: {"title": "TRADE", "icon": preload("res://assets/ui/icon_trade.svg")},
+	Service.FORGE: {"title": "FORGE", "icon": preload("res://assets/ui/icon_charm_whetstone.svg")},
 }
 
 @export var outfit: RatOutfit:
@@ -25,6 +26,11 @@ const SERVICE_SIGNS := {
 ## Leave empty to use the outfit's own habit.
 @export var activity: StringName = &""
 @export var service: Service = Service.NONE
+## Optional StoryState facts controlling Hub presence for Rat Rescue quests.
+@export var quest_active_fact: StringName = &""
+@export var rescued_fact: StringName = &""
+## Whether this rat is visible in the Hub before its rescue quest becomes active.
+@export var starts_in_hub: bool = true
 @export_range(0.0, 10.0, 0.1) var notice_distance: float = 3.4
 @export var turns_to_player: bool = true
 @export_range(0.5, 20.0, 0.5) var turn_speed: float = 6.0

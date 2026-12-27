@@ -70,8 +70,9 @@ func _run() -> void:
 	StoryState.reset()
 
 	print("--- the beats in resources/story")
+	_check(StoryCast.has(&"pup") and StoryCast.name_of(&"pup") == "Rat Pup", "StoryCast registers Rat Pup")
 	var problems := StoryCatalog.find_problems()
-	_check(StoryCatalog.all().size() >= 7 and problems.is_empty(), "%d beats without mistakes %s" % [StoryCatalog.all().size(), problems])
+	_check(StoryCatalog.all().size() >= 11 and problems.is_empty(), "%d beats without mistakes %s" % [StoryCatalog.all().size(), problems])
 
 	print("--- counting and saving")
 	StoryState.record(StoryState.DEATHS, &"harvester")
@@ -105,6 +106,24 @@ func _run() -> void:
 	every.test = StoryCondition.Test.EVERY
 	every.amount = 2
 	_check(every.is_met() and StoryState.count(StoryState.DEATHS) == 4, "Every second one: 4 fits")
+
+	print("--- hub_pup_missing gating")
+	StoryState.reset()
+	StoryState.record(StoryState.BOSS_MET, &"harvester")
+	StoryState.record(StoryState.RUNS)
+	StoryState.record(StoryState.RUNS)
+	_check(_picked(M.HUB, &"harvester") != &"hub_pup_missing", "hub_pup_missing dormant before 3 runs")
+	StoryState.reset()
+	for _r in 3:
+		StoryState.record(StoryState.RUNS)
+	_check(_picked(M.HUB, &"") != &"hub_pup_missing", "hub_pup_missing dormant before meeting Harvester")
+	StoryState.record(StoryState.BOSS_MET, &"harvester")
+	_check(_picked(M.HUB, &"harvester") == &"hub_pup_missing", "hub_pup_missing picks at runs >= 3 and boss_met harvester >= 1")
+	StoryState.mark_told(&"hub_pup_rescued")
+	_check(_picked(M.HUB, &"harvester") != &"hub_pup_missing", "hub_pup_missing skipped once hub_pup_rescued was told")
+	StoryState.forget(&"hub_pup_rescued")
+	StoryState.record(StoryState.RAT_PUP_RESCUED)
+	_check(_picked(M.HUB, &"harvester") != &"hub_pup_missing", "hub_pup_missing skipped once rat_pup_rescued is recorded")
 
 	print("--- killed by the boss")
 	StoryState.reset()

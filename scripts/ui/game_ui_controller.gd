@@ -47,6 +47,7 @@ var _boss_arena: BossArenaController = null
 var _last_attacker_name: String = "The Trashbin"
 var _last_attacker_id: String = ""
 var _damage_by_source: Dictionary = {}
+var _vent_prompt_seq: int = 0
 
 
 func _ready() -> void:
@@ -156,6 +157,12 @@ func _bind_scene_systems() -> void:
 			_room_manager.room_cleared.connect(_on_room_cleared)
 		if not _room_manager.hideout_entered.is_connected(_on_hideout_entered):
 			_room_manager.hideout_entered.connect(_on_hideout_entered)
+		if not _room_manager.field_forge_entered.is_connected(_on_field_forge_entered):
+			_room_manager.field_forge_entered.connect(_on_field_forge_entered)
+		if not _room_manager.narrow_vent_blocked.is_connected(_on_narrow_vent_blocked):
+			_room_manager.narrow_vent_blocked.connect(_on_narrow_vent_blocked)
+		if not _room_manager.blast_bulkhead_blocked.is_connected(_on_blast_bulkhead_blocked):
+			_room_manager.blast_bulkhead_blocked.connect(_on_blast_bulkhead_blocked)
 		rewards.room_manager = _room_manager
 		story.watch_rooms(_room_manager)
 		if _room_manager.current_room_index > 0:
@@ -226,6 +233,7 @@ func _resolve_node(path: NodePath, fallback_group: StringName) -> Node:
 
 
 func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: Node3D) -> void:
+	_vent_prompt_seq += 1
 	hud.set_room_code(_get_room_code(room_index))
 	hud.hide_boss()
 	hud.banner.dismiss()
@@ -256,16 +264,53 @@ func _get_room_code(room_index: int) -> String:
 
 
 func _on_room_cleared(_room_index: int) -> void:
+	_vent_prompt_seq += 1
 	hud.banner.announce("Room Cleared", "", UITokens.ACCENT_VITAL_HP, 0.9)
 	if _room_manager != null and _room_manager.room_reward != &"":
 		rewards.add_reward(_room_manager.room_reward)
-	if _room_manager != null and _room_manager.is_final_room_before_boss():
+	if _room_manager != null and _room_manager.narrow_vent_door != null and _room_manager.narrow_vent_door.is_unlocked and _room_manager.is_player_sprout():
+		hud.set_context_prompt("MOVE", "CHOOSE EXIT OR ENTER NARROW VENT", true)
+	elif _room_manager != null and _room_manager.blast_bulkhead_door != null and _room_manager.blast_bulkhead_door.is_unlocked and _room_manager.is_player_tank():
+		hud.set_context_prompt("MOVE", "CHOOSE EXIT OR BREAK BLAST BULKHEAD", true)
+	elif _room_manager != null and _room_manager.is_final_room_before_boss():
 		hud.set_context_prompt("MOVE", _room_manager.room_pool.final_exit_prompt, true)
 	elif _room_manager != null and _room_manager.has_hideout_door_offered():
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR · GOLD LEADS TO THE RATS", true)
+	elif _room_manager != null and _room_manager.has_forge_door_offered():
+		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR · EMBER LEADS TO THE FORGE", true)
 	else:
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
 	story.on_room_cleared()
+
+
+func _on_narrow_vent_blocked(door: RoomExitDoor, _blocker: PlayerBase) -> void:
+	if StoryState.is_on() and not StoryState.was_told(&"f1_vent_too_big"):
+		await story.tell(StoryBeat.Moment.QUEST_EVENT, &"f1_vent_too_big")
+	if not is_instance_valid(door) or _room_manager == null or not is_inside_tree():
+		return
+	var host := _room_manager.current_room_instance if _room_manager.current_room_instance != null else get_parent()
+	FloatingDamageNumber3D.spawn_text(host, door.global_position + Vector3.UP * 2.0, "Too narrow — only The Sprout can fit.", Color("#FFC04D"), 1.05)
+	_vent_prompt_seq += 1
+	var seq := _vent_prompt_seq
+	hud.set_context_prompt("", "TOO NARROW — ONLY THE SPROUT CAN FIT", true)
+	await get_tree().create_timer(2.8).timeout
+	if is_inside_tree() and seq == _vent_prompt_seq:
+		hud.set_context_prompt("", "", false)
+
+
+func _on_blast_bulkhead_blocked(door: RoomExitDoor, _blocker: PlayerBase) -> void:
+	if StoryState.is_on() and not StoryState.was_told(&"f1_bulkhead_too_thick"):
+		await story.tell(StoryBeat.Moment.QUEST_EVENT, &"f1_bulkhead_too_thick")
+	if not is_instance_valid(door) or _room_manager == null or not is_inside_tree():
+		return
+	var host := _room_manager.current_room_instance if _room_manager.current_room_instance != null else get_parent()
+	FloatingDamageNumber3D.spawn_text(host, door.global_position + Vector3.UP * 2.0, "Too solid — only The Tank can shatter this.", Color("#FF8A3D"), 1.05)
+	_vent_prompt_seq += 1
+	var seq := _vent_prompt_seq
+	hud.set_context_prompt("", "TOO SOLID — ONLY THE TANK CAN SHATTER THIS", true)
+	await get_tree().create_timer(2.8).timeout
+	if is_inside_tree() and seq == _vent_prompt_seq:
+		hud.set_context_prompt("", "", false)
 
 
 func _on_hideout_entered(_room_instance: Node3D) -> void:
@@ -277,6 +322,16 @@ func _on_hideout_entered(_room_instance: Node3D) -> void:
 	rewards.respawn_unclaimed()
 	_on_rat_prompt_changed(null)
 	story.on_hideout_entered()
+
+
+func _on_field_forge_entered(_room_instance: Node3D) -> void:
+	rat_services.start_visit()
+	hud.banner.dismiss()
+	var floor_code := _room_manager.get_floor_code() if _room_manager != null else "FL-01"
+	hud.set_room_code("%s · FIELD FORGE" % floor_code)
+	hud.hide_boss()
+	rewards.respawn_unclaimed()
+	_on_rat_prompt_changed(null)
 
 
 func _on_touch_mode_changed(enabled: bool) -> void:
@@ -292,6 +347,8 @@ func _on_rat_prompt_changed(rat: RatNpc) -> void:
 		hud.set_context_prompt(MobileControlsOverlay.TALK_CAPTION if touch else button, RatServiceFlow.INFO[rat.service]["prompt"], true)
 	elif _room_manager != null and _room_manager.is_in_hideout:
 		hud.set_context_prompt("MOVE", "SHOP, REST AND TRADE · EXIT TO CONTINUE", true)
+	elif _room_manager != null and _room_manager.is_in_field_forge:
+		hud.set_context_prompt("MOVE", "FORGE AN UPGRADE · EXIT TO CONTINUE", true)
 
 
 func _on_rat_screen_toggled(open: bool) -> void:

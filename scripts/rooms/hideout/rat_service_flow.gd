@@ -16,6 +16,8 @@ const INFO := {
 		"line": "\"One cup each. Choose what goes in it.\"", "empty": "\"You've had yours. Go gently.\""},
 	RatNpc.Service.TRADE: {"title": "Rat Elder", "portrait": "elder", "prompt": "Trade", "deals": RatDeal.TRADE, "button": "Trade",
 		"line": "\"Seeds, sap, a branch or two. Never scrap.\"", "empty": "\"Nothing left between us but goodbyes.\""},
+	RatNpc.Service.FORGE: {"title": "Rat Blacksmith", "portrait": "blacksmith", "prompt": "Forge", "deals": RatDeal.FORGE, "button": "Forge",
+		"line": "\"Step up to the anvil. One job per stop—make it count.\"", "empty": "\"Anvil's cold for now. Give 'em hell.\""},
 }
 
 var screen: RatTradeScreen = null
@@ -141,6 +143,11 @@ func open(rat: RatNpc, player: PlayerBase) -> void:
 				other.used = true
 			UIAudioHelper.play(self, UIAudioHelper.SFX_MASK, -2.0)
 			await screen.fade_to_rest()
+			break
+		if rat.service == RatNpc.Service.FORGE:
+			for other in deals:
+				other.used = true
+			UIAudioHelper.play(self, UIAudioHelper.SFX_FORGE, -2.0)
 			break
 		UIAudioHelper.play(self, UIAudioHelper.SFX_FORGE, -2.0)
 	# The press that closed the screen must not also swing or dash.

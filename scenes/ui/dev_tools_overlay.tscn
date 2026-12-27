@@ -37,10 +37,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -336.0
+offset_left = -396.0
 offset_top = 68.0
 offset_right = -24.0
-offset_bottom = 648.0
+offset_bottom = 520.0
 grow_horizontal = 0
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel"]
@@ -60,63 +60,98 @@ theme_override_font_sizes/font_size = 18
 text = "DEV TOOLS  [F1 / ~]"
 horizontal_alignment = 1
 
-[node name="Buttons" type="VBoxContainer" parent="Root/Panel/Margin/VBox"]
+[node name="Buttons" type="GridContainer" parent="Root/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
 
 [node name="BtnRestart" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Restart Level"
 
 [node name="BtnWin" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Win Level"
 
 [node name="BtnLose" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Lose Level"
 
 [node name="BtnHeal" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Heal Player"
 
 [node name="BtnKillPlayer" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Kill Player"
 
 [node name="BtnKillEnemies" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
-text = "Kill All Enemies"
+size_flags_horizontal = 3
+text = "Kill Enemies"
 
 [node name="BtnKillBoss" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Kill Boss"
 
 [node name="BtnRerollRoom" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
-text = "Reroll Current Room (Same #)"
+size_flags_horizontal = 3
+text = "Reroll Room"
 
 [node name="BtnNextRoom" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
-text = "Next Room / Boss (5-Room Rule)"
+size_flags_horizontal = 3
+text = "Next Room / Boss"
+
+[node name="BtnFloor1Scene" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Floor 1 Run"
 
 [node name="BtnBossScene" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
-text = "Jump to Floor 1 Boss"
+size_flags_horizontal = 3
+text = "Floor 1 Boss"
 
 [node name="BtnFloor2Scene" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
-text = "Jump to Floor 2 Run"
+size_flags_horizontal = 3
+text = "Floor 2 Run"
+
+[node name="BtnFloor2Boss" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Floor 2 Boss"
 
 [node name="BtnFloor3Scene" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
-text = "Jump to Floor 3 Run"
+size_flags_horizontal = 3
+text = "Floor 3 Run"
 
 [node name="BtnFloor3Boss" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
 layout_mode = 2
-text = "Jump to Floor 3 Boss"
+size_flags_horizontal = 3
+text = "Floor 3 Boss"
 
-[node name="BtnClose" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+[node name="BtnFloor4Scene" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Floor 4 Run"
+
+[node name="BtnFloor4Boss" type="Button" parent="Root/Panel/Margin/VBox/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Floor 4 Boss"
+
+[node name="BtnClose" type="Button" parent="Root/Panel/Margin/VBox"]
 layout_mode = 2
 text = "Close Dev Tools"
 

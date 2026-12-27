@@ -9,6 +9,7 @@ enum Moment {
 	BOSS_BEATEN, ## A boss was freed. About: the boss.
 	ROOM_CLEARED, ## A normal room was cleared. About: the floor.
 	HIDEOUT, ## Inside a rat hideout. About: the floor.
+	QUEST_EVENT, ## Scripted story quest moments (e.g. narrow vent blocked, pup freed).
 }
 
 @export var moment: Moment = Moment.DEATH
@@ -26,6 +27,12 @@ enum Moment {
 @export var priority: int = 0
 ## One speech per line, "speaker: words". The speakers are in StoryCast. A line without one continues the last speech.
 @export_multiline var script_text: String = ""
+@export_group("Side Effects")
+## Fact recorded once when this beat is first told (e.g. "rat_pup_quest_active").
+@export var grants_fact: StringName = &""
+## Hub scrap/seeds awarded once when this beat is first told.
+@export var grant_scrap: int = 0
+@export var grant_seeds: int = 0
 
 ## The file name. The save remembers it, so a beat that is renamed counts as new.
 var id: StringName:

@@ -242,7 +242,10 @@ func _should_ignore_player(node: Node) -> bool:
 		return true
 	var cur := node.get_parent()
 	while cur != null:
-		if cur is AudioTestLab or cur is AudioAuditPanel:
+		if cur.has_meta(PREVIEW_META) or cur is AudioAuditPanel:
+			return true
+		var scr := cur.get_script() as Script
+		if scr != null and scr.get_global_name() == &"AudioTestLab":
 			return true
 		cur = cur.get_parent()
 	return false

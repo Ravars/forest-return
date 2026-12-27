@@ -7,14 +7,19 @@ enum Kind {
 	POWER, UPGRADE, HEARTWOOD, CHARM, SNACK, SECOND_LIFE, # bought with scrap
 	TEA, TONIC, TEND, # rest: one per visit
 	SWAP, GRAFT, SOW, WATER, SELL_POWER, SELL_BLOOD, # trades
+	FORGE_TEMPER, FORGE_HARDEN, FORGE_REFORGE, # blacksmith field forge: one per visit
 }
 
 const SHOP: Array[Kind] = [Kind.POWER, Kind.UPGRADE, Kind.HEARTWOOD, Kind.CHARM, Kind.SNACK, Kind.SECOND_LIFE]
 const REST: Array[Kind] = [Kind.TEA, Kind.TONIC, Kind.TEND]
 const TRADE: Array[Kind] = [Kind.SOW, Kind.WATER, Kind.SWAP, Kind.GRAFT, Kind.SELL_POWER, Kind.SELL_BLOOD]
+const FORGE: Array[Kind] = [Kind.FORGE_TEMPER, Kind.FORGE_HARDEN, Kind.FORGE_REFORGE]
+const FORGE_CHARMS: Array[StringName] = [RunCharms.WHETSTONE, RunCharms.TAR_BARK]
 
 const POWER_PRICE: Array[int] = [45, 85, 140] # by level
 const UPGRADE_PRICE: Array[int] = [70, 100] # to level 2, to level 3
+const FORGE_TEMPER_PRICE := 55
+const FORGE_HARDEN_PRICE := 50
 const HEARTWOOD_PRICE := 70
 const SNACK_PRICE := 25
 const SNACK_HEAL := 0.4 # of max health
@@ -60,7 +65,7 @@ static func make(p_kind: Kind, player: PlayerBase, others: Array[RatDeal] = []) 
 				deal.seed_price = SOW_SEEDS
 			else:
 				deal.price = POWER_PRICE[mini(deal.level, 3) - 1]
-		Kind.UPGRADE, Kind.TEND, Kind.GRAFT, Kind.WATER:
+		Kind.UPGRADE, Kind.TEND, Kind.GRAFT, Kind.WATER, Kind.FORGE_TEMPER:
 			var taken := others.map(func(o: RatDeal) -> PowerData: return o.power)
 			var upgrades := RunPowers.roll_upgrades(index).filter(func(o: Dictionary) -> bool: return not o["power"] in taken)
 			if upgrades.is_empty():
@@ -68,17 +73,20 @@ static func make(p_kind: Kind, player: PlayerBase, others: Array[RatDeal] = []) 
 			deal._receive(upgrades[0])
 			if p_kind == Kind.UPGRADE:
 				deal.price = UPGRADE_PRICE[deal.level - 2]
+			elif p_kind == Kind.FORGE_TEMPER:
+				deal.price = FORGE_TEMPER_PRICE
 			elif p_kind == Kind.WATER:
 				deal.seed_price = WATER_SEEDS
 		Kind.HEARTWOOD:
 			deal.price = HEARTWOOD_PRICE
-		Kind.CHARM:
-			var free := RunCharms.COMMON.filter(func(id: StringName) -> bool:
+		Kind.CHARM, Kind.FORGE_HARDEN:
+			var pool := FORGE_CHARMS if p_kind == Kind.FORGE_HARDEN else RunCharms.COMMON
+			var free := pool.filter(func(id: StringName) -> bool:
 				return RunCharms.can_carry_more(index, id) and not others.any(func(o: RatDeal) -> bool: return o.charm == id))
 			if free.is_empty():
 				return null
 			deal.charm = free.pick_random()
-			deal.price = RunCharms.INFO[deal.charm]["price"]
+			deal.price = FORGE_HARDEN_PRICE if p_kind == Kind.FORGE_HARDEN else RunCharms.INFO[deal.charm]["price"]
 		Kind.SECOND_LIFE:
 			deal.charm = RunCharms.SECOND_LIFE
 			if not RunCharms.can_carry_more(index, deal.charm):
@@ -86,14 +94,16 @@ static func make(p_kind: Kind, player: PlayerBase, others: Array[RatDeal] = []) 
 			deal.price = RunCharms.INFO[deal.charm]["price"]
 		Kind.SNACK:
 			deal.price = SNACK_PRICE
-		Kind.SWAP:
+		Kind.SWAP, Kind.FORGE_REFORGE:
 			var loose := RunPowers.get_loose(index, form)
+			if p_kind == Kind.FORGE_REFORGE:
+				loose = loose.filter(func(e: Dictionary) -> bool: return int(e["level"]) == 1)
 			loose.shuffle()
 			for entry in loose:
 				var swaps := RunPowers.get_swaps(index, entry["power"].id, form)
 				if not swaps.is_empty():
 					deal._give(entry)
-					deal._receive({"power": swaps.pick_random(), "level": entry["level"]})
+					deal._receive({"power": swaps.pick_random(), "level": 2 if p_kind == Kind.FORGE_REFORGE else entry["level"]})
 					return deal
 			return null
 		Kind.SELL_POWER:
@@ -126,7 +136,7 @@ func is_stale(player: PlayerBase) -> bool:
 			return true
 	if power != null:
 		var owned := RunPowers.level_of(index, power.id)
-		if kind == Kind.SWAP:
+		if kind == Kind.SWAP or kind == Kind.FORGE_REFORGE:
 			return not power in RunPowers.get_swaps(index, given.id, player.stats.form_id)
 		if kind == Kind.POWER or kind == Kind.SOW:
 			return owned > 0 or not RunPowers.can_offer(index, power, player.stats.form_id)
@@ -220,6 +230,8 @@ func _describe() -> Dictionary:
 			return _power_card("FEED WITH SEEDS", "\"Plants helping plants. Machines never thought of it.\"")
 		Kind.UPGRADE:
 			return _power_card("GROWTH", "\"One spoon of mulch. Stand back.\"")
+		Kind.FORGE_TEMPER:
+			return _power_card("TEMPER", "\"Hold it to the coals. Stronger on the other side.\"")
 		Kind.TEND:
 			return _power_card("TEND A POWER", "\"Hands still. Let it grow.\"")
 		Kind.HEARTWOOD:
@@ -228,9 +240,9 @@ func _describe() -> Dictionary:
 		Kind.SNACK:
 			return {"title": "ROOT STEW", "tier": "SNACK", "subtitle": "EAT IT HERE", "icon": ICON_SAP,
 				"effects": ["▸ Heals %d%% of your health" % int(SNACK_HEAL * 100)], "flavor": "\"Don't ask what's floating in it.\""}
-		Kind.CHARM, Kind.SECOND_LIFE:
+		Kind.CHARM, Kind.SECOND_LIFE, Kind.FORGE_HARDEN:
 			var info: Dictionary = RunCharms.INFO[charm]
-			return {"title": info["title"], "tier": "CHARM", "subtitle": "FOR THIS RUN", "icon": info["icon"],
+			return {"title": info["title"], "tier": "FORGE CHARM" if kind == Kind.FORGE_HARDEN else "CHARM", "subtitle": "FOR THIS RUN", "icon": info["icon"],
 				"effects": ["▸ " + RunCharms.describe(charm)], "flavor": info["flavor"]}
 		Kind.TEA:
 			return {"title": "HOT TEA", "tier": "REST", "subtitle": "SIT BY THE STOVE", "icon": ICON_SAP,
@@ -238,10 +250,12 @@ func _describe() -> Dictionary:
 		Kind.TONIC:
 			return {"title": "BITTER TONIC", "tier": "REST", "subtitle": "FOR THIS RUN", "icon": ICON_HEART,
 				"effects": ["▸ +%d max health" % int(TONIC_HEALTH), "▸ Does not heal your wounds"], "flavor": "\"If it burns, it's bark growing.\""}
-		Kind.SWAP:
-			return {"title": power.title, "tier": "SWAP", "subtitle": "FOR %s %d" % [given.title, given_level], "icon": power.icon, "cost_text": "YOUR %s" % given.title,
+		Kind.SWAP, Kind.FORGE_REFORGE:
+			var tier_label := "REFORGE" if kind == Kind.FORGE_REFORGE else "SWAP"
+			var flavor_text := "\"Melt it down, hammer it twice as sharp.\"" if kind == Kind.FORGE_REFORGE else "\"A fair trade. Both sides unhappy.\""
+			return {"title": power.title, "tier": tier_label, "subtitle": "FOR %s %d" % [given.title, given_level], "icon": power.icon, "cost_text": "YOUR %s" % given.title,
 				"effects": ["▸ You lose: %s, level %d" % [given.title.capitalize(), given_level], "▸ You get: %s, level %d" % [power.title.capitalize(), level], power.describe(level)],
-				"flavor": "\"A fair trade. Both sides unhappy.\""}
+				"flavor": flavor_text}
 		Kind.GRAFT:
 			var data := _power_card("GRAFT", "\"It has to grow out of something.\"")
 			data["cost_text"] = "%d MAX HEALTH" % int(GRAFT_HEALTH)
@@ -262,9 +276,9 @@ func _power_card(tier: String, flavor: String) -> Dictionary:
 ## Floating words over the player afterwards.
 func thanks() -> String:
 	match kind:
-		Kind.POWER, Kind.UPGRADE, Kind.TEND, Kind.SWAP, Kind.GRAFT, Kind.SOW, Kind.WATER:
+		Kind.POWER, Kind.UPGRADE, Kind.TEND, Kind.SWAP, Kind.GRAFT, Kind.SOW, Kind.WATER, Kind.FORGE_TEMPER, Kind.FORGE_REFORGE:
 			return "%s %d" % [power.title, level]
-		Kind.CHARM, Kind.SECOND_LIFE:
+		Kind.CHARM, Kind.SECOND_LIFE, Kind.FORGE_HARDEN:
 			return RunCharms.INFO[charm]["title"]
 		Kind.HEARTWOOD:
 			return "+%d MAX HP" % int(RunPowers.HEARTWOOD_HEALTH)

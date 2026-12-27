@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 6
+about = "f1_vent_too_big"
+priority = 10
+script_text = "narrator: A crushed service grate rattles softly. Warm lantern light flickers on the far side, followed by a tiny squeak.
+player: Too tight. I need my smallest shape to get through here."

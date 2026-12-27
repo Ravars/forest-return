@@ -2,7 +2,7 @@ extends SceneTree
 ## Floor 1 room overhaul: node contract, clear spawns, breakables, crusher pit, gates, and
 ## enemies finding their way around cover. Run with --fixed-fps 60.
 
-const ROOMS := ["room_01_square", "room_02_wide_rect", "room_03_l_shape", "room_04_cross", "room_05_t_shape", "room_06_crusher_hall"]
+const ROOMS := ["room_01_square", "room_02_wide_rect", "room_03_l_shape", "room_04_cross", "room_05_t_shape", "room_06_crusher_hall", "room_07_trashbin_expanse"]
 const DIR := "res://scenes/rooms/floor1/%s.tscn"
 const PROP := "res://scenes/environment/floor1/%s.tscn"
 const COMPACTOR := "res://scenes/enemies/compactor/compactor.tscn"
@@ -208,7 +208,7 @@ func _test_gates() -> void:
 	run.auto_change_scene_to_boss = false
 	root.add_child(run)
 	await _frames(6)
-	_check(run.room_pool.room_scenes.size() == 6, "Floor 1 pool holds six combat rooms")
+	_check(run.room_pool.room_scenes.size() == 7, "Floor 1 pool holds seven combat rooms")
 	var room := run.current_room_instance as Floor1Room
 	_check(room != null and not room.is_gate_open(&"ExitDoor_A") and not room.is_gate_open(&"ExitDoor_B"), "Gates start shut")
 	room.rattle_chutes()
@@ -223,7 +223,7 @@ func _test_gates() -> void:
 
 func _test_around_cover() -> void:
 	print("-- walking around cover")
-	for id: String in ["room_01_square", "room_02_wide_rect", "room_06_crusher_hall"]:
+	for id: String in ["room_01_square", "room_02_wide_rect", "room_06_crusher_hall", "room_07_trashbin_expanse"]:
 		await _open_stage(Vector3(0, 40, 0))
 		_stage.get_child(0).queue_free()
 		var room := _add(DIR % id, Vector3.ZERO)

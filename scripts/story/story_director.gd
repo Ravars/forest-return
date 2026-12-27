@@ -14,6 +14,7 @@ const DELAY := {
 	StoryBeat.Moment.BOSS_BEATEN: 2.4,
 	StoryBeat.Moment.ROOM_CLEARED: 1.2,
 	StoryBeat.Moment.HIDEOUT: 0.6,
+	StoryBeat.Moment.QUEST_EVENT: 0.0,
 }
 
 var screen: StoryScreen = null
@@ -104,7 +105,7 @@ func tell(moment: StoryBeat.Moment, about: StringName) -> bool:
 	if beat == null:
 		return false
 	var ticket := _ticket
-	await _wait(DELAY[moment])
+	await _wait(float(DELAY.get(moment, 0.0)))
 	# A loading screen, a reward or the pause menu goes first.
 	while get_tree().paused:
 		await _wait(0.05)
@@ -120,11 +121,14 @@ func cancel() -> void:
 
 
 ## Shows a beat at once, whatever its conditions say.
-func play(beat: StoryBeat) -> void:
-	if is_open:
+func play(beat: StoryBeat, apply_effects: bool = true) -> void:
+	if is_open or beat == null:
 		return
 	is_open = true
+	var first_time := not StoryState.was_told(beat.id)
 	StoryState.mark_told(beat.id)
+	if apply_effects:
+		_apply_side_effects(beat, first_time)
 	if screen == null:
 		screen = SCREEN_SCENE.instantiate() as StoryScreen
 		add_child(screen)
@@ -173,6 +177,23 @@ func _unpause() -> void:
 	if _paused_by_us:
 		get_tree().paused = false
 		_paused_by_us = false
+
+
+func _apply_side_effects(beat: StoryBeat, first_time: bool) -> void:
+	if beat == null:
+		return
+	if beat.grants_fact != &"" and StoryState.count(beat.grants_fact) == 0:
+		StoryState.record(beat.grants_fact)
+		StoryState.save()
+	if first_time and (beat.grant_scrap > 0 or beat.grant_seeds > 0):
+		var reward_fact := StringName(String(beat.id) + "_rewarded")
+		if StoryState.count(reward_fact) == 0:
+			StoryState.record(reward_fact)
+			HubGarden.load_once()
+			HubGarden.scrap += beat.grant_scrap
+			HubGarden.seeds += beat.grant_seeds
+			HubGarden.save()
+			StoryState.save()
 
 
 func _exit_tree() -> void:

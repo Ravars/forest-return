@@ -104,6 +104,35 @@ func _run_tests() -> void:
 	boss_root.queue_free()
 	await _step_physics(2)
 
+	# --- 2b. Floor 4 Run (5-room rule -> Floor 4 Boss + F1 menu Floor 4 buttons) ---
+	var f4_run := (load("res://scenes/rooms/floor4_run.tscn") as PackedScene).instantiate() as RoomRunManager
+	f4_run.auto_change_scene_to_boss = false
+	root.add_child(f4_run)
+	await _step_physics(4)
+
+	var f4_dev := f4_run.get_node_or_null(^"GameUI/DevToolsOverlay") as DevToolsOverlay
+	_assert(f4_dev != null, "DevToolsOverlay present in Floor4Run")
+	_assert(f4_dev.get_node_or_null(^"Root/Panel/Margin/VBox/Buttons/BtnFloor1Scene") != null, "DevTools has Floor 1 Run button")
+	_assert(f4_dev.get_node_or_null(^"Root/Panel/Margin/VBox/Buttons/BtnFloor2Boss") != null, "DevTools has Floor 2 Boss button")
+	_assert(f4_dev.get_node_or_null(^"Root/Panel/Margin/VBox/Buttons/BtnFloor4Scene") != null, "DevTools has Floor 4 Run button")
+	_assert(f4_dev.get_node_or_null(^"Root/Panel/Margin/VBox/Buttons/BtnFloor4Boss") != null, "DevTools has Floor 4 Boss button")
+
+	var f4_boss_requests: Array[String] = []
+	f4_run.boss_transition_requested.connect(func(p: String) -> void:
+		f4_boss_requests.append(p)
+	)
+	for _r in range(4):
+		f4_dev.load_new_random_room()
+		await _step_physics(2)
+	_assert_eq(f4_run.current_room_index, 5, "Floor 4 reached room #5 via DevTools")
+	_assert(f4_boss_requests.is_empty(), "Floor 4 did not jump to boss before room #5")
+	f4_dev.load_new_random_room()
+	await _step_physics(2)
+	_assert(f4_boss_requests.size() == 1 and f4_boss_requests[0] == DevToolsOverlay.FLOOR4_BOSS_SCENE, "Floor 4 load_new_random_room() on Room #5 triggers Floor 4 Boss")
+
+	f4_run.queue_free()
+	await _step_physics(2)
+
 	# --- 3. PlaytestMainMenu Floor 2 direct play button ---
 	var menu := (load("res://scenes/temp_playtest/playtest_main_menu.tscn") as PackedScene).instantiate() as PlaytestMainMenu
 	_assert(menu != null, "Loaded playtest_main_menu.tscn")

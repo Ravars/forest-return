@@ -158,6 +158,7 @@ func _batch_heaps() -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.lod_bias = 0.35
 		_heap_batches.add_child(mmi)
 
 

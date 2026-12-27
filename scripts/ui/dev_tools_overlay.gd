@@ -10,9 +10,11 @@ signal story_panel_requested
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FLOOR1_BOSS_SCENE := "res://scenes/rooms/floor1_boss_fight.tscn"
 const FLOOR2_RUN_SCENE := "res://scenes/rooms/floor2_run.tscn"
+const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 const FLOOR3_RUN_SCENE := "res://scenes/rooms/floor3_run.tscn"
 const FLOOR3_BOSS_SCENE := "res://scenes/rooms/floor3_boss_fight.tscn"
-const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
+const FLOOR4_RUN_SCENE := "res://scenes/rooms/floor4_run.tscn"
+const FLOOR4_BOSS_SCENE := "res://scenes/rooms/floor4_boss_fight.tscn"
 
 @export var force_show_mobile_toggle_in_editor: bool = false
 
@@ -28,11 +30,15 @@ const FLOOR2_BOSS_SCENE := "res://scenes/rooms/floor2_boss_fight.tscn"
 @onready var _btn_kill_boss: Button = $Root/Panel/Margin/VBox/Buttons/BtnKillBoss
 @onready var _btn_reroll_room: Button = $Root/Panel/Margin/VBox/Buttons/BtnRerollRoom
 @onready var _btn_next_room: Button = $Root/Panel/Margin/VBox/Buttons/BtnNextRoom
+@onready var _btn_floor1_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor1Scene
 @onready var _btn_boss_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnBossScene
 @onready var _btn_floor2_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor2Scene
+@onready var _btn_floor2_boss: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor2Boss
 @onready var _btn_floor3_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor3Scene
 @onready var _btn_floor3_boss: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor3Boss
-@onready var _btn_close: Button = $Root/Panel/Margin/VBox/Buttons/BtnClose
+@onready var _btn_floor4_scene: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor4Scene
+@onready var _btn_floor4_boss: Button = $Root/Panel/Margin/VBox/Buttons/BtnFloor4Boss
+@onready var _btn_close: Button = $Root/Panel/Margin/VBox/BtnClose
 
 var is_open: bool = false
 var _forced_mobile_toggle: bool = false
@@ -53,13 +59,18 @@ func _ready() -> void:
 	_btn_kill_boss.pressed.connect(kill_boss)
 	_btn_reroll_room.pressed.connect(reroll_current_room)
 	_btn_next_room.pressed.connect(load_new_random_room)
+	_btn_floor1_scene.pressed.connect(load_floor1_scene)
 	_btn_boss_scene.pressed.connect(load_boss_scene)
 	_btn_floor2_scene.pressed.connect(load_floor2_scene)
+	_btn_floor2_boss.pressed.connect(load_floor2_boss)
 	_btn_floor3_scene.pressed.connect(load_floor3_scene)
 	_btn_floor3_boss.pressed.connect(load_floor3_boss)
+	_btn_floor4_scene.pressed.connect(load_floor4_scene)
+	_btn_floor4_boss.pressed.connect(load_floor4_boss)
 	var btn_powers := Button.new()
 	btn_powers.name = "BtnPowers"
-	btn_powers.text = "Powers & Rewards  [F2]"
+	btn_powers.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_powers.text = "Powers  [F2]"
 	btn_powers.pressed.connect(func() -> void:
 		set_open(false)
 		power_panel_requested.emit())
@@ -67,6 +78,7 @@ func _ready() -> void:
 	_btn_restart.get_parent().move_child(btn_powers, 0)
 	var btn_story := Button.new()
 	btn_story.name = "BtnStory"
+	btn_story.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_story.text = "Story  [F3]"
 	btn_story.pressed.connect(func() -> void:
 		set_open(false)
@@ -75,6 +87,7 @@ func _ready() -> void:
 	_btn_restart.get_parent().move_child(btn_story, 1)
 	var btn_perf := Button.new()
 	btn_perf.name = "BtnPerfMonitor"
+	btn_perf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_update_perf_button_label(btn_perf)
 	btn_perf.pressed.connect(func() -> void:
 		var perf := get_tree().root.get_node_or_null("PerformanceDirector")
@@ -92,8 +105,11 @@ func _ready() -> void:
 					_update_perf_button_label(btn_perf))
 	if DemoMode.is_web_demo():
 		_btn_floor2_scene.visible = false
+		_btn_floor2_boss.visible = false
 		_btn_floor3_scene.visible = false
 		_btn_floor3_boss.visible = false
+		_btn_floor4_scene.visible = false
+		_btn_floor4_boss.visible = false
 	if _btn_close != null:
 		_btn_close.pressed.connect(func() -> void: set_open(false))
 	if mobile_toggle_button != null:
@@ -253,6 +269,12 @@ func load_new_random_room() -> void:
 	_transition_to_scene(FLOOR1_RUN_SCENE)
 
 
+func load_floor1_scene() -> void:
+	_set_status("Switching to Floor 1 Run...")
+	action_executed.emit(&"load_floor1_scene")
+	_transition_to_scene(FLOOR1_RUN_SCENE)
+
+
 func load_boss_scene() -> void:
 	_set_status("Switching to Floor 1 Boss Fight...")
 	action_executed.emit(&"load_boss_scene")
@@ -266,6 +288,15 @@ func load_floor2_scene() -> void:
 	_set_status("Switching to Floor 2 Run...")
 	action_executed.emit(&"load_floor2_scene")
 	_transition_to_scene(FLOOR2_RUN_SCENE)
+
+
+func load_floor2_boss() -> void:
+	if DemoMode.is_web_demo():
+		_set_status("Floor 2 Boss is not included in the Web Demo.")
+		return
+	_set_status("Switching to Floor 2 Boss...")
+	action_executed.emit(&"load_floor2_boss")
+	_transition_to_scene(FLOOR2_BOSS_SCENE)
 
 
 func load_floor3_scene() -> void:
@@ -284,6 +315,24 @@ func load_floor3_boss() -> void:
 	_set_status("Switching to Floor 3 Boss...")
 	action_executed.emit(&"load_floor3_boss")
 	_transition_to_scene(FLOOR3_BOSS_SCENE)
+
+
+func load_floor4_scene() -> void:
+	if DemoMode.is_web_demo():
+		_set_status("Floor 4 is not included in the Web Demo.")
+		return
+	_set_status("Switching to Floor 4 Run...")
+	action_executed.emit(&"load_floor4_scene")
+	_transition_to_scene(FLOOR4_RUN_SCENE)
+
+
+func load_floor4_boss() -> void:
+	if DemoMode.is_web_demo():
+		_set_status("Floor 4 Boss is not included in the Web Demo.")
+		return
+	_set_status("Switching to Floor 4 Boss...")
+	action_executed.emit(&"load_floor4_boss")
+	_transition_to_scene(FLOOR4_BOSS_SCENE)
 
 
 func _transition_to_scene(scene_path: String) -> void:
@@ -308,7 +357,7 @@ func _update_perf_button_label(btn: Button) -> void:
 		var mon: PerformanceMonitorOverlay = perf.call(&"get_perf_monitor")
 		if mon != null:
 			mode_val = int(mon.get_mode())
-	btn.text = "Perf Monitor: %s  [F9]" % PerformanceMonitorOverlay.get_mode_name(mode_val)
+	btn.text = "Perf: %s  [F9]" % PerformanceMonitorOverlay.get_mode_name(mode_val)
 
 
 func _find_player() -> PlayerBase:

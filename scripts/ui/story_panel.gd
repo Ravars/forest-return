@@ -108,7 +108,7 @@ func _play(beat: StoryBeat) -> void:
 		return
 	var told := StoryState.was_told(beat.id)
 	toggle()
-	await director.play(beat)
+	await director.play(beat, false)
 	if not told:
 		StoryState.forget(beat.id)
 

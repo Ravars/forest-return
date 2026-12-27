@@ -13,13 +13,27 @@ signal door_selected(door: RoomExitDoor, next_room_index: int)
 signal boss_transition_requested(boss_scene_path: String)
 signal hideout_entered(room_instance: Node3D)
 signal hideout_exited
+signal field_forge_entered(room_instance: Node3D)
+signal field_forge_exited
+signal narrow_vent_blocked(door: RoomExitDoor, player: PlayerBase)
+signal narrow_vent_entered(door: RoomExitDoor)
+signal blast_bulkhead_blocked(door: RoomExitDoor, player: PlayerBase)
+signal blast_bulkhead_entered(door: RoomExitDoor)
 
 const ROOM_CLEAR_SCRAP := 10
+const PUP_RESCUE_SCENE := "res://scenes/rooms/floor1_pup_rescue.tscn"
+const BLACKSMITH_RESCUE_SCENE := "res://scenes/rooms/floor1_blacksmith_rescue.tscn"
+const FIELD_FORGE_SCENE := "res://scenes/rooms/floor1/room_special_field_forge.tscn"
+const FORGE_DOOR_CHANCE := 0.35
+const P0_QUEST_R1_DAMAGE_SCALE := 0.65
+const COMPACTOR_SCENE := preload("res://scenes/enemies/compactor/compactor.tscn")
+const SCRAP_ISOPOD_SCENE := preload("res://scenes/enemies/scrap_isopod/scrap_isopod.tscn")
 
 @export var room_pool: FloorRoomPool
 @export var player_path: NodePath
 @export var auto_start_on_ready: bool = true
 @export var auto_change_scene_to_boss: bool = true
+@export var auto_change_scene_to_vent: bool = true
 
 @onready var room_container: Node3D = $RoomContainer
 
@@ -31,8 +45,12 @@ var current_room_instance: Node3D = null
 var current_encounter: RoomEncounterConfig = null
 var active_enemies: Array[EnemyBase] = []
 var active_doors: Array[RoomExitDoor] = []
+var narrow_vent_door: RoomExitDoor = null
+var blast_bulkhead_door: RoomExitDoor = null
 var is_in_hideout: bool = false
+var is_in_field_forge: bool = false
 var hideout_visits_this_floor: int = 0
+var field_forge_visits_this_floor: int = 0
 
 ## What the current room gives when cleared: a RunRewards id, chosen by the door that led here.
 var room_reward: StringName = &""
@@ -41,6 +59,9 @@ var _next_reward: StringName = &""
 var _is_room_cleared: bool = false
 var _transitioning: bool = false
 var _preloaded_next_room_path: String = ""
+var _vent_offered_in_run: bool = false
+var _bulkhead_offered_in_run: bool = false
+var _pup_quest_damage_source: RefCounted = RefCounted.new()
 
 
 func _ready() -> void:
@@ -117,6 +138,7 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 
 	_transitioning = true
 	is_in_hideout = false
+	is_in_field_forge = false
 	PackPacing.reset()
 	_clear_current_room()
 	if _next_reward != &"":
@@ -135,7 +157,14 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	_place_player_at_entry()
 	_setup_exit_doors()
 
-	current_encounter = room_pool.pick_random_encounter(current_encounter) if room_pool != null else null
+	if is_pup_quest_in_progress() and current_room_index == 1 and is_player_sprout():
+		current_encounter = _build_p0_quest_room1_encounter()
+		if player != null and player.health != null:
+			player.health.set_damage_modifier(_pup_quest_damage_source, &"pup_quest_r1", P0_QUEST_R1_DAMAGE_SCALE)
+	else:
+		if player != null and player.health != null:
+			player.health.clear_damage_modifier(_pup_quest_damage_source)
+		current_encounter = room_pool.pick_random_encounter(current_encounter) if room_pool != null else null
 	_transitioning = false
 	room_loaded.emit(current_room_index, current_room_scene, current_room_instance)
 	_preload_upcoming_scene()
@@ -168,20 +197,82 @@ func load_hideout_room(override_scene: PackedScene = null) -> void:
 		if is_instance_valid(door):
 			door.set_destination(RoomExitDoor.DoorDestination.COMBAT_ROOM)
 			door.set_unlocked(true)
+	if is_instance_valid(narrow_vent_door):
+		narrow_vent_door.set_unlocked(true)
 	_roll_door_rewards()
 
 	_transitioning = false
 	hideout_entered.emit(current_room_instance)
 
 
+## Loads the Blacksmith's Field Forge special room without incrementing current_room_index.
+func load_field_forge_room(override_scene: PackedScene = null) -> void:
+	var forge_scene := override_scene if override_scene != null else FloorRoomPool.load_scene_path(FIELD_FORGE_SCENE)
+	if forge_scene == null:
+		load_next_random_room()
+		return
+
+	_transitioning = true
+	_clear_current_room()
+
+	is_in_hideout = false
+	is_in_field_forge = true
+	field_forge_visits_this_floor += 1
+	current_room_instance = forge_scene.instantiate() as Node3D
+	room_container.add_child(current_room_instance)
+
+	_place_player_at_entry()
+	_setup_exit_doors()
+
+	_is_room_cleared = true
+	for door in active_doors:
+		if is_instance_valid(door):
+			door.set_destination(RoomExitDoor.DoorDestination.COMBAT_ROOM)
+			door.set_unlocked(true)
+	_roll_door_rewards()
+
+	_transitioning = false
+	field_forge_entered.emit(current_room_instance)
+
+
 func can_offer_hideout_door() -> bool:
-	if is_in_hideout or room_pool == null or is_final_room_before_boss():
+	if is_in_hideout or is_in_field_forge or room_pool == null or is_final_room_before_boss():
 		return false
 	if not room_pool.has_hideout_rooms():
 		return false
 	if hideout_visits_this_floor >= room_pool.max_hideouts_per_floor:
 		return false
 	return active_doors.size() >= 2
+
+
+func can_offer_forge_door() -> bool:
+	if is_in_hideout or is_in_field_forge or room_pool == null or is_final_room_before_boss():
+		return false
+	if not room_pool.room_code.is_empty():
+		return false
+	if StoryState.count(StoryState.RAT_BLACKSMITH_RESCUED) == 0:
+		return false
+	if field_forge_visits_this_floor >= 1:
+		return false
+	return active_doors.size() >= 2
+
+
+func has_forge_door_offered() -> bool:
+	for door in active_doors:
+		if is_instance_valid(door) and door.destination == RoomExitDoor.DoorDestination.FIELD_FORGE:
+			return true
+	return false
+
+
+func force_offer_forge_door() -> RoomExitDoor:
+	if active_doors.size() < 2:
+		return null
+	var door := active_doors[active_doors.size() - 1]
+	if is_instance_valid(door):
+		door.set_destination(RoomExitDoor.DoorDestination.FIELD_FORGE)
+		door.show_sign(RoomExitDoor.FORGE_SIGN)
+		return door
+	return null
 
 
 func has_hideout_door_offered() -> bool:
@@ -222,6 +313,34 @@ func is_room_cleared() -> bool:
 	return _is_room_cleared
 
 
+func is_pup_quest_in_progress() -> bool:
+	return (
+		room_pool != null
+		and room_pool.room_code.is_empty()
+		and get_floor_code() == "FL-01"
+		and StoryState.count(StoryState.RAT_PUP_QUEST_ACTIVE) > 0
+		and StoryState.count(StoryState.RAT_PUP_RESCUED) == 0
+	)
+
+
+func is_player_sprout() -> bool:
+	return player != null and player.stats != null and player.stats.form_id == PlayerForms.SPROUT
+
+
+func is_blacksmith_quest_in_progress() -> bool:
+	return (
+		room_pool != null
+		and room_pool.room_code.is_empty()
+		and get_floor_code() == "FL-01"
+		and StoryState.count(StoryState.RAT_BLACKSMITH_QUEST_ACTIVE) > 0
+		and StoryState.count(StoryState.RAT_BLACKSMITH_RESCUED) == 0
+	)
+
+
+func is_player_tank() -> bool:
+	return player != null and player.stats != null and player.stats.form_id == PlayerForms.TANK
+
+
 func get_alive_enemy_count() -> int:
 	return wave_director.get_alive_or_dropping_count() if wave_director != null else 0
 
@@ -238,6 +357,8 @@ func _clear_current_room() -> void:
 		wave_director.reset()
 	active_enemies.clear()
 	active_doors.clear()
+	narrow_vent_door = null
+	blast_bulkhead_door = null
 	_is_room_cleared = false
 
 	if current_room_instance != null and is_instance_valid(current_room_instance):
@@ -263,6 +384,8 @@ func _place_player_at_entry() -> void:
 
 func _setup_exit_doors() -> void:
 	active_doors.clear()
+	narrow_vent_door = null
+	blast_bulkhead_door = null
 	if current_room_instance == null:
 		return
 
@@ -272,6 +395,8 @@ func _setup_exit_doors() -> void:
 
 	for child in doors_root.get_children():
 		if child is Marker3D and String(child.name).ends_with("_Marker"):
+			if child.name == &"NarrowVent_Marker":
+				continue
 			var door := RoomExitDoor.new()
 			door.name = String(child.name).trim_suffix("_Marker") + "_Trigger"
 			door.door_id = StringName(String(child.name).trim_suffix("_Marker"))
@@ -280,6 +405,127 @@ func _setup_exit_doors() -> void:
 			door.set_unlocked(false)
 			door.door_chosen.connect(_on_door_chosen)
 			active_doors.append(door)
+
+	if _should_spawn_vent_for_current_room():
+		var vent := RoomExitDoor.new()
+		vent.name = "NarrowVent_Trigger"
+		vent.door_id = &"NarrowVent"
+		doors_root.add_child(vent)
+		vent.position = _place_narrow_vent_door(doors_root)
+		vent.configure_narrow_vent()
+		vent.set_unlocked(false)
+		vent.door_blocked.connect(_on_narrow_vent_blocked)
+		vent.door_chosen.connect(_on_narrow_vent_chosen)
+		narrow_vent_door = vent
+
+	if _should_spawn_bulkhead_for_current_room():
+		var bulkhead := RoomExitDoor.new()
+		bulkhead.name = "BlastBulkhead_Trigger"
+		bulkhead.door_id = &"BlastBulkhead"
+		doors_root.add_child(bulkhead)
+		bulkhead.position = _place_narrow_vent_door(doors_root)
+		bulkhead.configure_blast_bulkhead()
+		bulkhead.set_unlocked(false)
+		bulkhead.door_blocked.connect(_on_blast_bulkhead_blocked)
+		bulkhead.door_chosen.connect(_on_blast_bulkhead_chosen)
+		blast_bulkhead_door = bulkhead
+
+
+func _should_spawn_vent_for_current_room() -> bool:
+	if not is_pup_quest_in_progress() or is_in_hideout or is_in_field_forge:
+		return false
+	if is_player_sprout():
+		if current_room_index == 1:
+			_vent_offered_in_run = true
+			return true
+		if current_room_index == 2:
+			return true
+		return false
+	if current_room_index == 1:
+		if randf() < 0.5:
+			_vent_offered_in_run = true
+			return true
+		return false
+	if current_room_index == 2 and not _vent_offered_in_run:
+		_vent_offered_in_run = true
+		return true
+	return false
+
+
+func _should_spawn_bulkhead_for_current_room() -> bool:
+	if not is_blacksmith_quest_in_progress() or is_in_hideout or is_in_field_forge or narrow_vent_door != null:
+		return false
+	if is_player_tank():
+		if current_room_index == 1:
+			_bulkhead_offered_in_run = true
+			return true
+		if current_room_index == 2:
+			return true
+		return false
+	if current_room_index == 1:
+		if randf() < 0.5:
+			_bulkhead_offered_in_run = true
+			return true
+		return false
+	if current_room_index == 2 and not _bulkhead_offered_in_run:
+		_bulkhead_offered_in_run = true
+		return true
+	return false
+
+
+func _place_narrow_vent_door(doors_root: Node) -> Vector3:
+	var explicit := doors_root.get_node_or_null(^"NarrowVent_Marker") as Marker3D
+	if explicit != null:
+		return explicit.position
+	var door_a := doors_root.get_node_or_null(^"ExitDoor_A_Marker") as Marker3D
+	var door_b := doors_root.get_node_or_null(^"ExitDoor_B_Marker") as Marker3D
+	if door_a != null and door_b != null and absf(door_a.position.z - door_b.position.z) > 1.0:
+		return Vector3(door_b.position.x - 4.0, 0.0, door_b.position.z)
+	var room_base := current_room_instance as FloorRoomBase
+	var wall_z := -(room_base.room_size.y * 0.5 - 1.1) if room_base != null else -7.0
+	if room_base != null and room_base.room_size.y >= 38.0:
+		return Vector3(-6.0, 0.0, wall_z)
+	if current_room_instance.get_node_or_null(^"Animated/Bale_0") != null:
+		var candidate_x := -6.0
+		if door_a != null and absf(door_a.position.x - candidate_x) < 2.5:
+			candidate_x = -10.0
+		return Vector3(candidate_x, 0.0, wall_z)
+	return Vector3(0.0, 0.0, wall_z)
+
+
+func _build_p0_quest_room1_encounter() -> RoomEncounterConfig:
+	var cfg := RoomEncounterConfig.new()
+	cfg.encounter_name = "P0 Quest Room 1"
+
+	var w1 := EnemyWaveConfig.new()
+	w1.wave_name = "Wave 1"
+	var w1_comp := EnemyWaveEntry.new()
+	w1_comp.enemy_scene = COMPACTOR_SCENE
+	w1_comp.min_count = 2
+	w1_comp.max_count = 2
+	w1_comp.stagger_delay = 0.35
+	w1_comp.telegraph_duration = 0.7
+	w1.entries = [w1_comp]
+
+	var w2 := EnemyWaveConfig.new()
+	w2.wave_name = "Wave 2"
+	w2.delay_before_wave = 0.6
+	var w2_comp := EnemyWaveEntry.new()
+	w2_comp.enemy_scene = COMPACTOR_SCENE
+	w2_comp.min_count = 1
+	w2_comp.max_count = 1
+	w2_comp.stagger_delay = 0.35
+	w2_comp.telegraph_duration = 0.7
+	var w2_iso := EnemyWaveEntry.new()
+	w2_iso.enemy_scene = SCRAP_ISOPOD_SCENE
+	w2_iso.min_count = 1
+	w2_iso.max_count = 1
+	w2_iso.stagger_delay = 0.35
+	w2_iso.telegraph_duration = 0.7
+	w2.entries = [w2_comp, w2_iso]
+
+	cfg.waves = [w1, w2]
+	return cfg
 
 
 func _on_wave_started(wave_index: int, total_waves: int) -> void:
@@ -324,6 +570,8 @@ func _unlock_room_doors() -> void:
 
 	var offer_hideout := can_offer_hideout_door() and _rolls_hideout()
 	var hideout_door_idx := (active_doors.size() - 1) if offer_hideout else -1
+	var offer_forge := (not offer_hideout) and can_offer_forge_door() and randf() < FORGE_DOOR_CHANCE
+	var forge_door_idx := (active_doors.size() - 1) if offer_forge else -1
 
 	for i in range(active_doors.size()):
 		var door := active_doors[i]
@@ -333,9 +581,15 @@ func _unlock_room_doors() -> void:
 			door.set_destination(RoomExitDoor.DoorDestination.BOSS_ARENA)
 		elif i == hideout_door_idx:
 			door.set_destination(RoomExitDoor.DoorDestination.RAT_HIDEOUT)
+		elif i == forge_door_idx:
+			door.set_destination(RoomExitDoor.DoorDestination.FIELD_FORGE)
 		else:
 			door.set_destination(RoomExitDoor.DoorDestination.COMBAT_ROOM)
 		door.set_unlocked(true)
+	if is_instance_valid(narrow_vent_door):
+		narrow_vent_door.set_unlocked(true)
+	if is_instance_valid(blast_bulkhead_door):
+		blast_bulkhead_door.set_unlocked(true)
 	_roll_door_rewards()
 
 	RunStats.rooms += 1
@@ -358,6 +612,8 @@ func _roll_door_rewards() -> void:
 			door.set_reward(rewards[i] if door.destination == RoomExitDoor.DoorDestination.COMBAT_ROOM else &"")
 			if door.destination == RoomExitDoor.DoorDestination.RAT_HIDEOUT:
 				door.show_sign(RoomExitDoor.HIDEOUT_SIGN)
+			elif door.destination == RoomExitDoor.DoorDestination.FIELD_FORGE:
+				door.show_sign(RoomExitDoor.FORGE_SIGN)
 
 
 func _on_door_chosen(door: RoomExitDoor) -> void:
@@ -373,9 +629,21 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 		call_deferred(&"load_next_random_room")
 		return
 
+	if is_in_field_forge:
+		is_in_field_forge = false
+		field_forge_exited.emit()
+		door_selected.emit(door, current_room_index + 1)
+		call_deferred(&"load_next_random_room")
+		return
+
 	if door != null and door.destination == RoomExitDoor.DoorDestination.RAT_HIDEOUT:
 		door_selected.emit(door, current_room_index)
 		call_deferred(&"load_hideout_room")
+		return
+
+	if door != null and door.destination == RoomExitDoor.DoorDestination.FIELD_FORGE:
+		door_selected.emit(door, current_room_index)
+		call_deferred(&"load_field_forge_room")
 		return
 
 	if is_final_room_before_boss():
@@ -392,6 +660,42 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 
 	door_selected.emit(door, current_room_index + 1)
 	call_deferred(&"load_next_random_room")
+
+
+func _on_narrow_vent_blocked(door: RoomExitDoor, blocker: PlayerBase) -> void:
+	narrow_vent_blocked.emit(door, blocker)
+
+
+func _on_narrow_vent_chosen(door: RoomExitDoor) -> void:
+	if _transitioning or not _is_room_cleared:
+		return
+	_transitioning = true
+	narrow_vent_entered.emit(door)
+	door_selected.emit(door, current_room_index)
+	if auto_change_scene_to_vent and get_tree() != null:
+		var perf := get_tree().root.get_node_or_null("PerformanceDirector")
+		if perf != null and perf.has_method(&"change_scene"):
+			perf.call_deferred(&"change_scene", PUP_RESCUE_SCENE)
+		else:
+			get_tree().call_deferred(&"change_scene_to_file", PUP_RESCUE_SCENE)
+
+
+func _on_blast_bulkhead_blocked(door: RoomExitDoor, blocker: PlayerBase) -> void:
+	blast_bulkhead_blocked.emit(door, blocker)
+
+
+func _on_blast_bulkhead_chosen(door: RoomExitDoor) -> void:
+	if _transitioning or not _is_room_cleared:
+		return
+	_transitioning = true
+	blast_bulkhead_entered.emit(door)
+	door_selected.emit(door, current_room_index)
+	if auto_change_scene_to_vent and get_tree() != null:
+		var perf := get_tree().root.get_node_or_null("PerformanceDirector")
+		if perf != null and perf.has_method(&"change_scene"):
+			perf.call_deferred(&"change_scene", BLACKSMITH_RESCUE_SCENE)
+		else:
+			get_tree().call_deferred(&"change_scene_to_file", BLACKSMITH_RESCUE_SCENE)
 
 
 ## Preloads the next room or boss arena on a background thread while the player fights in the current room.

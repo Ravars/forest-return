@@ -52,15 +52,21 @@ func _test_dev_tools_floor_guards() -> void:
 	root.add_child(dt)
 	await _frames(2)
 	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor2Scene").visible, "Web Demo hides DevTools Floor 2 button")
+	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor2Boss").visible, "Web Demo hides DevTools Floor 2 Boss button")
 	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor3Scene").visible, "Web Demo hides DevTools Floor 3 button")
 	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor3Boss").visible, "Web Demo hides DevTools Floor 3 Boss button")
+	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor4Scene").visible, "Web Demo hides DevTools Floor 4 button")
+	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor4Boss").visible, "Web Demo hides DevTools Floor 4 Boss button")
 
 	var actions: Array[StringName] = []
 	dt.action_executed.connect(func(a: StringName) -> void: actions.append(a))
 	dt.load_floor2_scene()
+	dt.load_floor2_boss()
 	dt.load_floor3_scene()
 	dt.load_floor3_boss()
-	_check(actions.is_empty(), "Web Demo guards Floor 2/3 DevTools actions from firing")
+	dt.load_floor4_scene()
+	dt.load_floor4_boss()
+	_check(actions.is_empty(), "Web Demo guards Floor 2/3/4 DevTools actions from firing")
 	dt.queue_free()
 	await _frames(2)
 

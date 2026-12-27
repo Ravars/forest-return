@@ -67,6 +67,12 @@ func _ready() -> void:
 	_paint()
 	_plant_grass()
 	_ui.hud.show_home_money.call_deferred()
+	refresh_pup_and_pedestals()
+	if _ui != null and _ui.story != null:
+		if not _ui.story.beat_told.is_connected(_on_story_beat_told):
+			_ui.story.beat_told.connect(_on_story_beat_told)
+		if not _ui.story.screen_toggled.is_connected(_on_story_screen_toggled):
+			_ui.story.screen_toggled.connect(_on_story_screen_toggled)
 	var perf := get_tree().root.get_node_or_null("PerformanceDirector")
 	if perf != null and perf.has_method(&"preload_scene"):
 		perf.call_deferred(&"preload_scene", "res://scenes/rooms/floor1_run.tscn")
@@ -76,6 +82,60 @@ func _ready() -> void:
 		show_garden(true)
 	else:
 		show_garden(false)
+
+
+## Default quest fact bindings for Hub rats whose scene nodes don't override them in the Inspector.
+const HUB_RAT_QUESTS := {
+	&"Pup": {"active": StoryState.RAT_PUP_QUEST_ACTIVE, "rescued": StoryState.RAT_PUP_RESCUED, "starts_in_hub": true},
+	&"Blacksmith": {"active": StoryState.RAT_BLACKSMITH_QUEST_ACTIVE, "rescued": StoryState.RAT_BLACKSMITH_RESCUED, "starts_in_hub": true},
+}
+
+
+func refresh_pup_and_pedestals() -> void:
+	var rats_root := get_node_or_null(^"../Rats")
+	if rats_root != null:
+		for child in rats_root.get_children():
+			var rat_npc := child as RatNpc
+			if rat_npc == null:
+				continue
+			var active_fact := rat_npc.quest_active_fact
+			var rescued_fact := rat_npc.rescued_fact
+			var starts_here := rat_npc.starts_in_hub
+			if active_fact == &"" and rescued_fact == &"" and HUB_RAT_QUESTS.has(rat_npc.name):
+				var cfg: Dictionary = HUB_RAT_QUESTS[rat_npc.name]
+				active_fact = cfg["active"]
+				rescued_fact = cfg["rescued"]
+				starts_here = cfg["starts_in_hub"]
+			if active_fact == &"" and rescued_fact == &"":
+				continue
+			var quest_active := active_fact != &"" and StoryState.count(active_fact) > 0
+			var rescued := rescued_fact != &"" and StoryState.count(rescued_fact) > 0
+			var show_rat := rescued or (starts_here and not quest_active)
+			rat_npc.visible = show_rat
+			rat_npc.process_mode = Node.PROCESS_MODE_INHERIT if show_rat else Node.PROCESS_MODE_DISABLED
+			var col := rat_npc.get_node_or_null(^"CollisionShape3D") as CollisionShape3D
+			if col != null:
+				col.disabled = not show_rat
+			if rescued and show_rat:
+				if rat_npc.is_node_ready() and rat_npc.rat != null and rat_npc.outfit != null:
+					if rat_npc.rat.get_clip() != rat_npc.outfit.greet_clip:
+						rat_npc.thank()
+				else:
+					rat_npc.thank.call_deferred()
+	for node in get_tree().get_nodes_in_group(&"form_pedestals"):
+		var pedestal := node as FormPedestal
+		if pedestal != null:
+			pedestal.refresh()
+
+
+func _on_story_beat_told(_beat: StoryBeat) -> void:
+	refresh_pup_and_pedestals()
+	if _ui != null and _ui.hud != null:
+		_ui.hud.show_home_money()
+
+
+func _on_story_screen_toggled(_open: bool) -> void:
+	refresh_pup_and_pedestals()
 
 
 func _exit_tree() -> void:
@@ -115,6 +175,7 @@ func _batch_static_old_trash() -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.lod_bias = 0.35
 		batch_root.add_child(mmi)
 
 

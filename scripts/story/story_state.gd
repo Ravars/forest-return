@@ -16,6 +16,10 @@ const BOSS_MET := &"boss_met"
 const BOSS_BEATEN := &"boss_beaten"
 const ROOMS_CLEARED := &"rooms_cleared" ## About the floor, such as "FL-01".
 const HIDEOUTS := &"hideouts" ## About the floor.
+const RAT_PUP_QUEST_ACTIVE := &"rat_pup_quest_active"
+const RAT_PUP_RESCUED := &"rat_pup_rescued"
+const RAT_BLACKSMITH_QUEST_ACTIVE := &"rat_blacksmith_quest_active"
+const RAT_BLACKSMITH_RESCUED := &"rat_blacksmith_rescued"
 const DEFAULT_PATH := "user://story.cfg"
 
 ## Tests point this elsewhere, so they never touch the real story.

@@ -1619,6 +1619,11 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.00
 script = ExtResource("37")
 form_id = &"rose_fast"
 
+[node name="FormPedestal_Sprout" type="Area3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 5.800, 0.050, 8.400)
+script = ExtResource("37")
+form_id = &"sprout"
+
 [node name="MotherTreeSpawn" type="Marker3D" parent="."]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.150, 4.200)
 

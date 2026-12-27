@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 6
+about = "f1_blacksmith_freed"
+priority = 10
+grants_fact = &"rat_blacksmith_rescued"
+script_text = "blacksmith: Ha! Now THAT is a proper hammer! Those scrap-bugs had my anvil pinned for hours.
+blacksmith: Go on ahead—I'll set up a travel forge in the side corridors from now on. Look for the ember sign!"

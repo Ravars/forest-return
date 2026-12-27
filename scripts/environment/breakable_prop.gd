@@ -46,9 +46,11 @@ const COLOR_SMOKE := Color(0.10, 0.09, 0.08, 0.9)
 var is_broken: bool = false
 ## An enemy its own oil barrel does not hurt, such as the drone that dropped it.
 var blast_spares: EnemyBase = null
+var _ram_check_tick: int = 0
 
 
 func _ready() -> void:
+	_ram_check_tick = get_instance_id() % 3
 	_hurtbox.owner_entity = self
 	_hurtbox.hit_received.connect(func(hit: HitData) -> void: shatter(hit.source as Node3D if is_instance_valid(hit.source) else null))
 	for chunk in _model.find_children("Chunk_*", "MeshInstance3D", true, false):
@@ -71,9 +73,14 @@ func _physics_process(_delta: float) -> void:
 			shatter(body)
 			return
 	# Charging enemies leave their collision layer, so the area cannot see them: measure instead.
+	# Stagger at 20 Hz (every 3rd physics tick) so dozens of props don't scan enemies every single tick.
+	_ram_check_tick += 1
+	if _ram_check_tick % 3 != 0:
+		return
+	var ram_dist_sq := RAM_DISTANCE * RAM_DISTANCE
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy := node as EnemyBase
-		if enemy == null or enemy.global_position.distance_squared_to(global_position) > RAM_DISTANCE * RAM_DISTANCE:
+		if enemy == null or enemy.global_position.distance_squared_to(global_position) > ram_dist_sq:
 			continue
 		if enemy.state_machine != null and enemy.state_machine.get_current_state_name() in FAST_STATES:
 			shatter(enemy)
@@ -84,6 +91,7 @@ func shatter(by: Node3D = null) -> void:
 	if is_broken:
 		return
 	is_broken = true
+	set_physics_process(false)
 	_hurtbox.set_active(false)
 	set_deferred(&"collision_layer", 0)
 	for node in _model.find_children("*", "MeshInstance3D", true, false):
