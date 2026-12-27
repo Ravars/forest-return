@@ -15,16 +15,23 @@ signal hideout_entered(room_instance: Node3D)
 signal hideout_exited
 signal field_forge_entered(room_instance: Node3D)
 signal field_forge_exited
+signal overgrown_garden_entered(room_instance: Node3D)
+signal overgrown_garden_exited
 signal narrow_vent_blocked(door: RoomExitDoor, player: PlayerBase)
 signal narrow_vent_entered(door: RoomExitDoor)
 signal blast_bulkhead_blocked(door: RoomExitDoor, player: PlayerBase)
 signal blast_bulkhead_entered(door: RoomExitDoor)
+signal broken_sluice_blocked(door: RoomExitDoor, player: PlayerBase)
+signal broken_sluice_entered(door: RoomExitDoor)
 
 const ROOM_CLEAR_SCRAP := 10
 const PUP_RESCUE_SCENE := "res://scenes/rooms/floor1_pup_rescue.tscn"
 const BLACKSMITH_RESCUE_SCENE := "res://scenes/rooms/floor1_blacksmith_rescue.tscn"
+const GARDENER_RESCUE_SCENE := "res://scenes/rooms/floor2_gardener_rescue.tscn"
 const FIELD_FORGE_SCENE := "res://scenes/rooms/floor1/room_special_field_forge.tscn"
+const OVERGROWN_GARDEN_SCENE := "res://scenes/rooms/floor2/room_special_overgrown_garden.tscn"
 const FORGE_DOOR_CHANCE := 0.35
+const GARDEN_DOOR_CHANCE := 0.35
 const P0_QUEST_R1_DAMAGE_SCALE := 0.65
 const COMPACTOR_SCENE := preload("res://scenes/enemies/compactor/compactor.tscn")
 const SCRAP_ISOPOD_SCENE := preload("res://scenes/enemies/scrap_isopod/scrap_isopod.tscn")
@@ -47,10 +54,13 @@ var active_enemies: Array[EnemyBase] = []
 var active_doors: Array[RoomExitDoor] = []
 var narrow_vent_door: RoomExitDoor = null
 var blast_bulkhead_door: RoomExitDoor = null
+var broken_sluice_door: RoomExitDoor = null
 var is_in_hideout: bool = false
 var is_in_field_forge: bool = false
+var is_in_overgrown_garden: bool = false
 var hideout_visits_this_floor: int = 0
 var field_forge_visits_this_floor: int = 0
+var overgrown_garden_visits_this_floor: int = 0
 
 ## What the current room gives when cleared: a RunRewards id, chosen by the door that led here.
 var room_reward: StringName = &""
@@ -61,6 +71,7 @@ var _transitioning: bool = false
 var _preloaded_next_room_path: String = ""
 var _vent_offered_in_run: bool = false
 var _bulkhead_offered_in_run: bool = false
+var _sluice_offered_in_run: bool = false
 var _pup_quest_damage_source: RefCounted = RefCounted.new()
 
 
@@ -139,6 +150,7 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	_transitioning = true
 	is_in_hideout = false
 	is_in_field_forge = false
+	is_in_overgrown_garden = false
 	PackPacing.reset()
 	_clear_current_room()
 	if _next_reward != &"":
@@ -155,6 +167,8 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	PlantExperiments.fill(current_room_instance)
 
 	_place_player_at_entry()
+	if player is PlayerStalker:
+		(player as PlayerStalker).grant_starting_joint_if_upgraded()
 	_setup_exit_doors()
 
 	if is_pup_quest_in_progress() and current_room_index == 1 and is_player_sprout():
@@ -190,6 +204,8 @@ func load_hideout_room(override_scene: PackedScene = null) -> void:
 	room_container.add_child(current_room_instance)
 
 	_place_player_at_entry()
+	if player is PlayerStalker:
+		(player as PlayerStalker).grant_starting_joint_if_upgraded()
 	_setup_exit_doors()
 
 	_is_room_cleared = true
@@ -222,6 +238,8 @@ func load_field_forge_room(override_scene: PackedScene = null) -> void:
 	room_container.add_child(current_room_instance)
 
 	_place_player_at_entry()
+	if player is PlayerStalker:
+		(player as PlayerStalker).grant_starting_joint_if_upgraded()
 	_setup_exit_doors()
 
 	_is_room_cleared = true
@@ -235,8 +253,41 @@ func load_field_forge_room(override_scene: PackedScene = null) -> void:
 	field_forge_entered.emit(current_room_instance)
 
 
+## Loads the Gardener's Overgrown Greenhouse special room without incrementing current_room_index.
+func load_overgrown_garden_room(override_scene: PackedScene = null) -> void:
+	var garden_scene := override_scene if override_scene != null else FloorRoomPool.load_scene_path(OVERGROWN_GARDEN_SCENE)
+	if garden_scene == null:
+		load_next_random_room()
+		return
+
+	_transitioning = true
+	_clear_current_room()
+
+	is_in_hideout = false
+	is_in_field_forge = false
+	is_in_overgrown_garden = true
+	overgrown_garden_visits_this_floor += 1
+	current_room_instance = garden_scene.instantiate() as Node3D
+	room_container.add_child(current_room_instance)
+
+	_place_player_at_entry()
+	if player is PlayerStalker:
+		(player as PlayerStalker).grant_starting_joint_if_upgraded()
+	_setup_exit_doors()
+
+	_is_room_cleared = true
+	for door in active_doors:
+		if is_instance_valid(door):
+			door.set_destination(RoomExitDoor.DoorDestination.COMBAT_ROOM)
+			door.set_unlocked(true)
+	_roll_door_rewards()
+
+	_transitioning = false
+	overgrown_garden_entered.emit(current_room_instance)
+
+
 func can_offer_hideout_door() -> bool:
-	if is_in_hideout or is_in_field_forge or room_pool == null or is_final_room_before_boss():
+	if is_in_hideout or is_in_field_forge or is_in_overgrown_garden or room_pool == null or is_final_room_before_boss():
 		return false
 	if not room_pool.has_hideout_rooms():
 		return false
@@ -245,14 +296,19 @@ func can_offer_hideout_door() -> bool:
 	return active_doors.size() >= 2
 
 
+## FORGE doors no longer appear in runs: the Blacksmith works permanently at his Anvil in the Base Level.
 func can_offer_forge_door() -> bool:
-	if is_in_hideout or is_in_field_forge or room_pool == null or is_final_room_before_boss():
+	return false
+
+
+func can_offer_garden_door() -> bool:
+	if is_in_hideout or is_in_field_forge or is_in_overgrown_garden or room_pool == null or is_final_room_before_boss():
 		return false
-	if not room_pool.room_code.is_empty():
+	if not room_pool.room_code.is_empty() or get_floor_code() == "FL-01":
 		return false
-	if StoryState.count(StoryState.RAT_BLACKSMITH_RESCUED) == 0:
+	if StoryState.count(StoryState.RAT_GARDENER_RESCUED) == 0:
 		return false
-	if field_forge_visits_this_floor >= 1:
+	if field_forge_visits_this_floor + overgrown_garden_visits_this_floor >= 1:
 		return false
 	return active_doors.size() >= 2
 
@@ -264,6 +320,13 @@ func has_forge_door_offered() -> bool:
 	return false
 
 
+func has_garden_door_offered() -> bool:
+	for door in active_doors:
+		if is_instance_valid(door) and door.destination == RoomExitDoor.DoorDestination.OVERGROWN_GARDEN:
+			return true
+	return false
+
+
 func force_offer_forge_door() -> RoomExitDoor:
 	if active_doors.size() < 2:
 		return null
@@ -271,6 +334,17 @@ func force_offer_forge_door() -> RoomExitDoor:
 	if is_instance_valid(door):
 		door.set_destination(RoomExitDoor.DoorDestination.FIELD_FORGE)
 		door.show_sign(RoomExitDoor.FORGE_SIGN)
+		return door
+	return null
+
+
+func force_offer_garden_door() -> RoomExitDoor:
+	if active_doors.size() < 2:
+		return null
+	var door := active_doors[active_doors.size() - 1]
+	if is_instance_valid(door):
+		door.set_destination(RoomExitDoor.DoorDestination.OVERGROWN_GARDEN)
+		door.show_sign(RoomExitDoor.GARDEN_SIGN)
 		return door
 	return null
 
@@ -341,6 +415,20 @@ func is_player_tank() -> bool:
 	return player != null and player.stats != null and player.stats.form_id == PlayerForms.TANK
 
 
+func is_gardener_quest_in_progress() -> bool:
+	return (
+		room_pool != null
+		and room_pool.room_code.is_empty()
+		and get_floor_code() == "FL-02"
+		and StoryState.count(StoryState.RAT_GARDENER_QUEST_ACTIVE) > 0
+		and StoryState.count(StoryState.RAT_GARDENER_RESCUED) == 0
+	)
+
+
+func is_player_stalker() -> bool:
+	return player != null and player.stats != null and player.stats.form_id == PlayerForms.STALKER
+
+
 func get_alive_enemy_count() -> int:
 	return wave_director.get_alive_or_dropping_count() if wave_director != null else 0
 
@@ -359,6 +447,7 @@ func _clear_current_room() -> void:
 	active_doors.clear()
 	narrow_vent_door = null
 	blast_bulkhead_door = null
+	broken_sluice_door = null
 	_is_room_cleared = false
 
 	if current_room_instance != null and is_instance_valid(current_room_instance):
@@ -386,6 +475,7 @@ func _setup_exit_doors() -> void:
 	active_doors.clear()
 	narrow_vent_door = null
 	blast_bulkhead_door = null
+	broken_sluice_door = null
 	if current_room_instance == null:
 		return
 
@@ -430,9 +520,21 @@ func _setup_exit_doors() -> void:
 		bulkhead.door_chosen.connect(_on_blast_bulkhead_chosen)
 		blast_bulkhead_door = bulkhead
 
+	if _should_spawn_sluice_for_current_room():
+		var sluice := RoomExitDoor.new()
+		sluice.name = "BrokenSluice_Trigger"
+		sluice.door_id = &"BrokenSluice"
+		doors_root.add_child(sluice)
+		sluice.position = _place_narrow_vent_door(doors_root)
+		sluice.configure_broken_sluice()
+		sluice.set_unlocked(false)
+		sluice.door_blocked.connect(_on_broken_sluice_blocked)
+		sluice.door_chosen.connect(_on_broken_sluice_chosen)
+		broken_sluice_door = sluice
+
 
 func _should_spawn_vent_for_current_room() -> bool:
-	if not is_pup_quest_in_progress() or is_in_hideout or is_in_field_forge:
+	if not is_pup_quest_in_progress() or is_in_hideout or is_in_field_forge or is_in_overgrown_garden:
 		return false
 	if is_player_sprout():
 		if current_room_index == 1:
@@ -453,7 +555,7 @@ func _should_spawn_vent_for_current_room() -> bool:
 
 
 func _should_spawn_bulkhead_for_current_room() -> bool:
-	if not is_blacksmith_quest_in_progress() or is_in_hideout or is_in_field_forge or narrow_vent_door != null:
+	if not is_blacksmith_quest_in_progress() or is_in_hideout or is_in_field_forge or is_in_overgrown_garden or narrow_vent_door != null:
 		return false
 	if is_player_tank():
 		if current_room_index == 1:
@@ -469,6 +571,27 @@ func _should_spawn_bulkhead_for_current_room() -> bool:
 		return false
 	if current_room_index == 2 and not _bulkhead_offered_in_run:
 		_bulkhead_offered_in_run = true
+		return true
+	return false
+
+
+func _should_spawn_sluice_for_current_room() -> bool:
+	if not is_gardener_quest_in_progress() or is_in_hideout or is_in_field_forge or is_in_overgrown_garden or narrow_vent_door != null or blast_bulkhead_door != null:
+		return false
+	if is_player_stalker():
+		if current_room_index == 1:
+			_sluice_offered_in_run = true
+			return true
+		if current_room_index == 2:
+			return true
+		return false
+	if current_room_index == 1:
+		if randf() < 0.5:
+			_sluice_offered_in_run = true
+			return true
+		return false
+	if current_room_index == 2 and not _sluice_offered_in_run:
+		_sluice_offered_in_run = true
 		return true
 	return false
 
@@ -570,8 +693,16 @@ func _unlock_room_doors() -> void:
 
 	var offer_hideout := can_offer_hideout_door() and _rolls_hideout()
 	var hideout_door_idx := (active_doors.size() - 1) if offer_hideout else -1
-	var offer_forge := (not offer_hideout) and can_offer_forge_door() and randf() < FORGE_DOOR_CHANCE
-	var forge_door_idx := (active_doors.size() - 1) if offer_forge else -1
+	var special_dest := RoomExitDoor.DoorDestination.COMBAT_ROOM
+	if not offer_hideout:
+		var special_pool: Array[RoomExitDoor.DoorDestination] = []
+		if can_offer_forge_door():
+			special_pool.append(RoomExitDoor.DoorDestination.FIELD_FORGE)
+		if can_offer_garden_door():
+			special_pool.append(RoomExitDoor.DoorDestination.OVERGROWN_GARDEN)
+		if not special_pool.is_empty() and randf() < FORGE_DOOR_CHANCE:
+			special_dest = special_pool.pick_random()
+	var special_door_idx := (active_doors.size() - 1) if special_dest != RoomExitDoor.DoorDestination.COMBAT_ROOM else -1
 
 	for i in range(active_doors.size()):
 		var door := active_doors[i]
@@ -581,8 +712,8 @@ func _unlock_room_doors() -> void:
 			door.set_destination(RoomExitDoor.DoorDestination.BOSS_ARENA)
 		elif i == hideout_door_idx:
 			door.set_destination(RoomExitDoor.DoorDestination.RAT_HIDEOUT)
-		elif i == forge_door_idx:
-			door.set_destination(RoomExitDoor.DoorDestination.FIELD_FORGE)
+		elif i == special_door_idx:
+			door.set_destination(special_dest)
 		else:
 			door.set_destination(RoomExitDoor.DoorDestination.COMBAT_ROOM)
 		door.set_unlocked(true)
@@ -590,6 +721,8 @@ func _unlock_room_doors() -> void:
 		narrow_vent_door.set_unlocked(true)
 	if is_instance_valid(blast_bulkhead_door):
 		blast_bulkhead_door.set_unlocked(true)
+	if is_instance_valid(broken_sluice_door):
+		broken_sluice_door.set_unlocked(true)
 	_roll_door_rewards()
 
 	RunStats.rooms += 1
@@ -614,6 +747,8 @@ func _roll_door_rewards() -> void:
 				door.show_sign(RoomExitDoor.HIDEOUT_SIGN)
 			elif door.destination == RoomExitDoor.DoorDestination.FIELD_FORGE:
 				door.show_sign(RoomExitDoor.FORGE_SIGN)
+			elif door.destination == RoomExitDoor.DoorDestination.OVERGROWN_GARDEN:
+				door.show_sign(RoomExitDoor.GARDEN_SIGN)
 
 
 func _on_door_chosen(door: RoomExitDoor) -> void:
@@ -636,6 +771,13 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 		call_deferred(&"load_next_random_room")
 		return
 
+	if is_in_overgrown_garden:
+		is_in_overgrown_garden = false
+		overgrown_garden_exited.emit()
+		door_selected.emit(door, current_room_index + 1)
+		call_deferred(&"load_next_random_room")
+		return
+
 	if door != null and door.destination == RoomExitDoor.DoorDestination.RAT_HIDEOUT:
 		door_selected.emit(door, current_room_index)
 		call_deferred(&"load_hideout_room")
@@ -644,6 +786,11 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 	if door != null and door.destination == RoomExitDoor.DoorDestination.FIELD_FORGE:
 		door_selected.emit(door, current_room_index)
 		call_deferred(&"load_field_forge_room")
+		return
+
+	if door != null and door.destination == RoomExitDoor.DoorDestination.OVERGROWN_GARDEN:
+		door_selected.emit(door, current_room_index)
+		call_deferred(&"load_overgrown_garden_room")
 		return
 
 	if is_final_room_before_boss():
@@ -696,6 +843,24 @@ func _on_blast_bulkhead_chosen(door: RoomExitDoor) -> void:
 			perf.call_deferred(&"change_scene", BLACKSMITH_RESCUE_SCENE)
 		else:
 			get_tree().call_deferred(&"change_scene_to_file", BLACKSMITH_RESCUE_SCENE)
+
+
+func _on_broken_sluice_blocked(door: RoomExitDoor, blocker: PlayerBase) -> void:
+	broken_sluice_blocked.emit(door, blocker)
+
+
+func _on_broken_sluice_chosen(door: RoomExitDoor) -> void:
+	if _transitioning or not _is_room_cleared:
+		return
+	_transitioning = true
+	broken_sluice_entered.emit(door)
+	door_selected.emit(door, current_room_index)
+	if auto_change_scene_to_vent and get_tree() != null:
+		var perf := get_tree().root.get_node_or_null("PerformanceDirector")
+		if perf != null and perf.has_method(&"change_scene"):
+			perf.call_deferred(&"change_scene", GARDENER_RESCUE_SCENE)
+		else:
+			get_tree().call_deferred(&"change_scene_to_file", GARDENER_RESCUE_SCENE)
 
 
 ## Preloads the next room or boss arena on a background thread while the player fights in the current room.

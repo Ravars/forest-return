@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 6
+about = "f2_chasm_too_wide"
+priority = 10
+script_text = "narrator: A snapped metal walkway hangs over a hissing green trench. A lantern waves from the high ledge beyond.
+player: Too wide to step across. Only the Bamboo Stalker can vault that gap."

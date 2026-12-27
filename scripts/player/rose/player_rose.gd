@@ -57,6 +57,11 @@ func plant_buds(target_hurtbox: Hurtbox3D, amount: int) -> void:
 		RoseBudMark.plant(enemy, target_hurtbox, amount)
 
 
+## Level 3 Anvil weapon trait extends full bloom splash radius from 2.6 m to 3.2 m.
+func effective_bloom_radius() -> float:
+	return 3.2 if HubGarden.weapon_level(PlayerForms.ROSE) >= HubGarden.WEAPON_MAX_LEVEL else bloom_radius
+
+
 ## Sets off the buds on `target`. A full set of five also splashes, spreads a bud and heals.
 func bloom(target: EnemyBase, scale: float = 1.0) -> bool:
 	var mark := RoseBudMark.find(target)
@@ -70,9 +75,10 @@ func bloom(target: EnemyBase, scale: float = 1.0) -> bool:
 	var damage := bud_damage * count * scale * (full_bloom_multiplier if full else 1.0)
 	struck.receive_hit(_bloom_hit(damage, target, full))
 	if full:
+		var radius := effective_bloom_radius()
 		for node in get_tree().get_nodes_in_group(&"enemies"):
 			var other := node as EnemyBase
-			if other == null or other == target or other.health.is_dead or other.global_position.distance_to(target.global_position) > bloom_radius:
+			if other == null or other == target or other.health.is_dead or other.global_position.distance_to(target.global_position) > radius:
 				continue
 			other.hurtbox.receive_hit(_bloom_hit(damage * bloom_splash, other, false))
 			plant_buds(other.hurtbox, 1)

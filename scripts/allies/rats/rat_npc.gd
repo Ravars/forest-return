@@ -7,7 +7,7 @@ signal player_came_near(player: Node3D)
 signal player_left(player: Node3D)
 
 ## What the rat does for players in a run. RatServiceFlow opens the matching screen.
-enum Service { NONE, SHOP, REST, TRADE, FORGE }
+enum Service { NONE, SHOP, REST, TRADE, FORGE, GARDEN, ANVIL }
 
 const LOOK_AROUND := &"Idle_Sniff"
 const SERVICE_GROUP := &"rat_service"
@@ -16,6 +16,8 @@ const SERVICE_SIGNS := {
 	Service.REST: {"title": "REST", "icon": preload("res://assets/ui/icon_power_heartwood.svg")},
 	Service.TRADE: {"title": "TRADE", "icon": preload("res://assets/ui/icon_trade.svg")},
 	Service.FORGE: {"title": "FORGE", "icon": preload("res://assets/ui/icon_charm_whetstone.svg")},
+	Service.GARDEN: {"title": "GARDEN", "icon": preload("res://assets/ui/icon_power_sap.svg")},
+	Service.ANVIL: {"title": "ANVIL", "icon": preload("res://assets/ui/icon_charm_whetstone.svg")},
 }
 
 @export var outfit: RatOutfit:
@@ -43,6 +45,26 @@ var _home_yaw: float = 0.0
 var _next_look: float = 0.0
 var _last_position: float = 0.0
 var _voice: AudioStreamPlayer3D = null
+var _service_sign_nodes: Array[Node] = []
+
+
+## Enables or disables a service on this rat at runtime (e.g. Blacksmith's Anvil once rescued).
+func set_service_runtime(new_service: Service) -> void:
+	if service == new_service and (new_service == Service.NONE or is_in_group(SERVICE_GROUP)):
+		return
+	service = new_service
+	for n in _service_sign_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	_service_sign_nodes.clear()
+	if service != Service.NONE:
+		if not is_in_group(SERVICE_GROUP):
+			add_to_group(SERVICE_GROUP)
+		if is_node_ready():
+			_hang_sign()
+	else:
+		if is_in_group(SERVICE_GROUP):
+			remove_from_group(SERVICE_GROUP)
 
 
 func _ready() -> void:
@@ -86,6 +108,7 @@ func _hang_sign() -> void:
 	var label := WorldSign3D.make_label(info["title"], UITokens.ACCENT_LANTERN_GLOW)
 	label.position.y = 2.25
 	add_child(label)
+	_service_sign_nodes = [icon, label]
 	var bob := create_tween().set_loops()
 	bob.tween_property(icon, ^"position:y", 2.87, 0.9).set_trans(Tween.TRANS_SINE)
 	bob.tween_property(icon, ^"position:y", 2.75, 0.9).set_trans(Tween.TRANS_SINE)

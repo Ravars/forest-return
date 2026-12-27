@@ -20,6 +20,7 @@ enum HitStrength {
 var knockback_direction: Vector3 = Vector3.ZERO
 var source: Node = null
 var hit_position: Vector3 = Vector3.ZERO
+var is_fully_charged: bool = false
 
 
 ## `p_source` may be gone already (a flask lands after its thrower was removed): the hit then has no source.
@@ -53,4 +54,5 @@ func duplicate_for_delivery(p_direction: Vector3, p_source: Variant, p_hit_pos: 
 	copy.knockback_direction = p_direction
 	copy.source = p_source if is_instance_valid(p_source) else null
 	copy.hit_position = p_hit_pos
+	copy.is_fully_charged = is_fully_charged
 	return copy

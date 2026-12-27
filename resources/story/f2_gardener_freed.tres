@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+moment = 6
+about = "f2_gardener_freed"
+priority = 10
+grants_fact = &"rat_gardener_rescued"
+script_text = "gardener: Easy, easy—don't crush the cuttings! Look what was still growing inside their vats!
+gardener: I know where the clean pipes run now. Watch for the green doors—I'll keep a patch alive for you in every wing."

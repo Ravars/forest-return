@@ -58,12 +58,14 @@ func present(heading: String, button_text: String, touch: bool, portrait_id: Str
 	tween.tween_property(_left_banner, ^"position:x", rest, 0.28).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 
 
-func show_deals(deals: Array[RatDeal], player: PlayerBase, line: String) -> void:
+func show_deals(deals: Array[RatDeal], player: PlayerBase, line: String, home_purse: bool = false) -> void:
 	var keep := _cards.find(_selected_card)
 	_line.text = line
 	_health.text = "%d / %d" % [ceili(player.health.current_health), roundi(player.health.max_health)]
-	_scrap.text = str(RunPowers.scrap)
-	_seeds.text = str(RunPowers.seeds)
+	var avail_scrap := HubGarden.scrap if home_purse else RunPowers.scrap
+	var avail_seeds := HubGarden.seeds if home_purse else RunPowers.seeds
+	_scrap.text = str(avail_scrap)
+	_seeds.text = str(avail_seeds)
 	while _cards.size() < deals.size():
 		var card := CARD_SCENE.instantiate() as TradeOfferingCard
 		_grid.add_child(card)
@@ -73,7 +75,7 @@ func show_deals(deals: Array[RatDeal], player: PlayerBase, line: String) -> void
 	for i in _cards.size():
 		_cards[i].visible = i < deals.size()
 		if i < deals.size():
-			_cards[i].configure(deals[i].card(player), RunPowers.scrap, RunPowers.seeds)
+			_cards[i].configure(deals[i].card(player), avail_scrap, avail_seeds)
 	if deals.is_empty():
 		_selected_card = null
 		_buy_button.disabled = true

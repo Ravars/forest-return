@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+[ext_resource type="Script" path="res://scripts/story/story_condition.gd" id="2_cond"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_cond")
+fact = "rat_gardener_rescued"
+about = ""
+test = 0
+amount = 1
+
+[resource]
+script = ExtResource("1_beat")
+moment = 1
+about = ""
+conditions = Array[ExtResource("2_cond")]([SubResource("c0")])
+priority = 10
+grant_scrap = 0
+grant_seeds = 10
+script_text = "gardener: Fresh seeds for the Mother Tree, and more waiting upstairs!
+mother_tree: My roots taste rain again. Thank you both."

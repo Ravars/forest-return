@@ -18,6 +18,12 @@ const INFO := {
 		"line": "\"Seeds, sap, a branch or two. Never scrap.\"", "empty": "\"Nothing left between us but goodbyes.\""},
 	RatNpc.Service.FORGE: {"title": "Rat Blacksmith", "portrait": "blacksmith", "prompt": "Forge", "deals": RatDeal.FORGE, "button": "Forge",
 		"line": "\"Step up to the anvil. One job per stop—make it count.\"", "empty": "\"Anvil's cold for now. Give 'em hell.\""},
+	RatNpc.Service.GARDEN: {"title": "Rat Gardener", "portrait": "gardener", "prompt": "Garden", "deals": RatDeal.GARDEN, "button": "Tend",
+		"line": "\"Mind the sprouts! Pick one cutting for the road.\"", "empty": "\"Everything's trimmed. Carry the green upward.\""},
+	RatNpc.Service.ANVIL: {"title": "Rat Blacksmith", "portrait": "blacksmith", "prompt": "Anvil", "deals": RatDeal.ANVIL, "button": "Forge",
+		"home_purse": true,
+		"line": "\"Bring me scrap and I'll put it into that weapon, and it will stay there.\"",
+		"empty": "\"Every blade's as true as I can make it. Go break some iron.\""},
 }
 
 var screen: RatTradeScreen = null
@@ -64,8 +70,10 @@ func _find_rat(player: PlayerBase, rats: Array[Node]) -> RatNpc:
 	var best_distance := REACH
 	for node in rats:
 		var rat := node as RatNpc
+		if rat == null or not rat.visible or rat.is_queued_for_deletion():
+			continue
 		var distance := rat.global_position.distance_to(player.global_position)
-		if distance < best_distance and not rat.is_queued_for_deletion():
+		if distance < best_distance:
 			best = rat
 			best_distance = distance
 	return best
@@ -125,10 +133,11 @@ func open(rat: RatNpc, player: PlayerBase) -> void:
 	UIAudioHelper.play(self, UIAudioHelper.SFX_TAB, -3.0)
 	screen.present(info["title"] + who, info["button"], touch, info["portrait"])
 	var taken: Array[RatDeal] = []
+	var home_purse := bool(info.get("home_purse", false))
 	while true:
 		var deals := get_deals(rat, player)
 		var open_deals := deals.any(func(d: RatDeal) -> bool: return not d.used)
-		screen.show_deals(deals, player, info["line"] if open_deals else info["empty"])
+		screen.show_deals(deals, player, info["line"] if open_deals else info["empty"], home_purse)
 		var picked: int = await screen.deal_picked
 		if picked < 0:
 			break
@@ -148,6 +157,11 @@ func open(rat: RatNpc, player: PlayerBase) -> void:
 			for other in deals:
 				other.used = true
 			UIAudioHelper.play(self, UIAudioHelper.SFX_FORGE, -2.0)
+			break
+		if rat.service == RatNpc.Service.GARDEN:
+			for other in deals:
+				other.used = true
+			UIAudioHelper.play(self, UIAudioHelper.SFX_MASK, -2.0)
 			break
 		UIAudioHelper.play(self, UIAudioHelper.SFX_FORGE, -2.0)
 	# The press that closed the screen must not also swing or dash.

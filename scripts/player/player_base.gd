@@ -224,7 +224,8 @@ func lunge_speed(attack: PlayerAttackData, _direction: Vector3) -> float:
 
 ## What the player's own hits are multiplied by.
 func damage_bonus() -> float:
-	return 1.0 + RunPowers.charm_bonus(player_index, RunCharms.WHETSTONE)
+	var form := stats.form_id if stats != null else &""
+	return 1.0 + RunPowers.charm_bonus(player_index, RunCharms.WHETSTONE) + HubGarden.weapon_damage_bonus(form)
 
 
 func can_dash() -> bool:

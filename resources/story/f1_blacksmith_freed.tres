@@ -8,5 +8,5 @@ moment = 6
 about = "f1_blacksmith_freed"
 priority = 10
 grants_fact = &"rat_blacksmith_rescued"
-script_text = "blacksmith: Ha! Now THAT is a proper hammer! Those scrap-bugs had my anvil pinned for hours.
-blacksmith: Go on ahead—I'll set up a travel forge in the side corridors from now on. Look for the ember sign!"
+script_text = "blacksmith: Ha! Now THAT is a proper hammer. Who swings it? You? Give it here, the balance is terrible.
+blacksmith: I am done making things for furnaces. Show me the way down. I'll build an anvil where the roots are."

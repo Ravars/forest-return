@@ -8,18 +8,48 @@ enum Kind {
 	TEA, TONIC, TEND, # rest: one per visit
 	SWAP, GRAFT, SOW, WATER, SELL_POWER, SELL_BLOOD, # trades
 	FORGE_TEMPER, FORGE_HARDEN, FORGE_REFORGE, # blacksmith field forge: one per visit
+	GARDEN_HARVEST, GARDEN_POLLINATE, GARDEN_TAPROOT, # gardener overgrown greenhouse: one per visit
+	ANVIL_TANK, ANVIL_STALKER, ANVIL_ROSE, # blacksmith base anvil: permanent weapon upgrades paid with home scrap
 }
 
 const SHOP: Array[Kind] = [Kind.POWER, Kind.UPGRADE, Kind.HEARTWOOD, Kind.CHARM, Kind.SNACK, Kind.SECOND_LIFE]
 const REST: Array[Kind] = [Kind.TEA, Kind.TONIC, Kind.TEND]
 const TRADE: Array[Kind] = [Kind.SOW, Kind.WATER, Kind.SWAP, Kind.GRAFT, Kind.SELL_POWER, Kind.SELL_BLOOD]
 const FORGE: Array[Kind] = [Kind.FORGE_TEMPER, Kind.FORGE_HARDEN, Kind.FORGE_REFORGE]
+const GARDEN: Array[Kind] = [Kind.GARDEN_HARVEST, Kind.GARDEN_POLLINATE, Kind.GARDEN_TAPROOT]
+const ANVIL: Array[Kind] = [Kind.ANVIL_TANK, Kind.ANVIL_STALKER, Kind.ANVIL_ROSE]
 const FORGE_CHARMS: Array[StringName] = [RunCharms.WHETSTONE, RunCharms.TAR_BARK]
+
+const ANVIL_INFO := {
+	Kind.ANVIL_TANK: {
+		"form": PlayerForms.TANK,
+		"title": "ROOTBOUND MAUL",
+		"trait": "Fully charged blow cracks the ground with a second shockwave",
+		"flavor": "\"Heavy head, crooked haft. Let me true it.\"",
+	},
+	Kind.ANVIL_STALKER: {
+		"form": PlayerForms.STALKER,
+		"title": "BAMBOO SPEAR",
+		"trait": "Start every room with one bamboo joint already lit",
+		"flavor": "\"Light as reed, sharp as a split rail.\"",
+	},
+	Kind.ANVIL_ROSE: {
+		"form": PlayerForms.ROSE,
+		"title": "BRIAR RAPIER",
+		"trait": "Full bloom splash reaches further (2.6 m → 3.2 m)",
+		"flavor": "\"Fine wire work. Don't bend it on a crate.\"",
+	},
+}
 
 const POWER_PRICE: Array[int] = [45, 85, 140] # by level
 const UPGRADE_PRICE: Array[int] = [70, 100] # to level 2, to level 3
 const FORGE_TEMPER_PRICE := 55
 const FORGE_HARDEN_PRICE := 50
+const GARDEN_HARVEST_SEEDS := 10
+const GARDEN_HARVEST_HEAL := 0.3
+const GARDEN_POLLINATE_SEEDS := 10
+const GARDEN_TAPROOT_HEALTH := 15.0
+const GARDEN_TAPROOT_HEAL := 0.2
 const HEARTWOOD_PRICE := 70
 const SNACK_PRICE := 25
 const SNACK_HEAL := 0.4 # of max health
@@ -35,6 +65,7 @@ const BLOOD_WORTH := 45
 const ICON_HEART := preload("res://assets/ui/icon_power_heartwood.svg")
 const ICON_SAP := preload("res://assets/ui/icon_power_sap.svg")
 const ICON_SCRAP := preload("res://assets/ui/icon_scrap.svg")
+const ICON_ANVIL := preload("res://assets/ui/icon_charm_whetstone.svg")
 
 var kind: Kind
 var price: int = 0
@@ -45,6 +76,8 @@ var level: int = 0
 var given: PowerData = null # what the player hands over
 var given_level: int = 0
 var charm: StringName = &""
+var weapon_form: StringName = &""
+var uses_home_purse: bool = false
 
 
 ## Null when this rat has nothing of that kind for this player. `others` are the deals beside it.
@@ -54,15 +87,18 @@ static func make(p_kind: Kind, player: PlayerBase, others: Array[RatDeal] = []) 
 	var index := player.player_index
 	var form := player.stats.form_id
 	match p_kind:
-		Kind.POWER, Kind.SOW:
+		Kind.POWER, Kind.SOW, Kind.GARDEN_POLLINATE:
 			var others_powers := others.map(func(o: RatDeal) -> PowerData: return o.power)
-			var offers := RunPowers.roll_offers(index, form, &"", 2 if p_kind == Kind.SOW else 1).filter(func(o: Dictionary) -> bool:
+			var min_lvl := 2 if (p_kind == Kind.SOW or p_kind == Kind.GARDEN_POLLINATE) else 1
+			var offers := RunPowers.roll_offers(index, form, &"", min_lvl).filter(func(o: Dictionary) -> bool:
 				return RunPowers.level_of(index, o["power"].id) == 0 and not o["power"] in others_powers)
 			if offers.is_empty():
 				return null
 			deal._receive(offers[0])
 			if p_kind == Kind.SOW:
 				deal.seed_price = SOW_SEEDS
+			elif p_kind == Kind.GARDEN_POLLINATE:
+				deal.seed_price = GARDEN_POLLINATE_SEEDS
 			else:
 				deal.price = POWER_PRICE[mini(deal.level, 3) - 1]
 		Kind.UPGRADE, Kind.TEND, Kind.GRAFT, Kind.WATER, Kind.FORGE_TEMPER:
@@ -113,6 +149,15 @@ static func make(p_kind: Kind, player: PlayerBase, others: Array[RatDeal] = []) 
 			if loose.is_empty():
 				return null
 			deal._give((free if not free.is_empty() else loose).pick_random())
+		Kind.ANVIL_TANK, Kind.ANVIL_STALKER, Kind.ANVIL_ROSE:
+			var info: Dictionary = ANVIL_INFO[p_kind]
+			deal.weapon_form = info["form"]
+			deal.uses_home_purse = true
+			var next_price := HubGarden.weapon_next_price(deal.weapon_form)
+			if next_price < 0:
+				return null
+			deal.level = HubGarden.weapon_level(deal.weapon_form) + 1
+			deal.price = next_price
 	return deal
 
 
@@ -128,6 +173,8 @@ func _give(offer: Dictionary) -> void:
 
 ## True when another deal changed the player so that this one makes no sense any more.
 func is_stale(player: PlayerBase) -> bool:
+	if uses_home_purse:
+		return HubGarden.weapon_level(weapon_form) != level - 1
 	var index := player.player_index
 	if given != null:
 		if RunPowers.level_of(index, given.id) != given_level:
@@ -138,7 +185,7 @@ func is_stale(player: PlayerBase) -> bool:
 		var owned := RunPowers.level_of(index, power.id)
 		if kind == Kind.SWAP or kind == Kind.FORGE_REFORGE:
 			return not power in RunPowers.get_swaps(index, given.id, player.stats.form_id)
-		if kind == Kind.POWER or kind == Kind.SOW:
+		if kind == Kind.POWER or kind == Kind.SOW or kind == Kind.GARDEN_POLLINATE:
 			return owned > 0 or not RunPowers.can_offer(index, power, player.stats.form_id)
 		return owned != level - 1
 	return charm != &"" and not RunCharms.can_carry_more(index, charm)
@@ -151,6 +198,15 @@ func blocked_reason(player: PlayerBase) -> String:
 	var health := player.health
 	if health.is_dead:
 		return "DOWNED"
+	if uses_home_purse:
+		if HubGarden.weapon_next_price(weapon_form) < 0:
+			return "MAXED"
+		var missing_boss := HubGarden.weapon_missing_boss(weapon_form)
+		if missing_boss == &"harvester":
+			return "BEAT THE HARVESTER"
+		if missing_boss == &"conduit_centipede":
+			return "BEAT THE CENTIPEDE"
+		return "" if HubGarden.scrap >= price else "NOT ENOUGH SCRAP"
 	match kind:
 		Kind.SNACK, Kind.TEA:
 			if health.current_health >= health.max_health:
@@ -168,6 +224,10 @@ func blocked_reason(player: PlayerBase) -> String:
 
 ## Pays and hands over. Returns false, changing nothing, when it cannot be done.
 func take(player: PlayerBase) -> bool:
+	if uses_home_purse:
+		if is_stale(player) or blocked_reason(player) != "":
+			return false
+		return HubGarden.upgrade_weapon(weapon_form)
 	if is_stale(player) or blocked_reason(player) != "" or not RunPowers.spend_scrap(price):
 		return false
 	RunPowers.seeds -= seed_price
@@ -196,6 +256,12 @@ func take(player: PlayerBase) -> bool:
 			player.health.current_health -= BLOOD_HEALTH
 			player.health.health_changed.emit(player.health.current_health, player.health.max_health)
 			RunPowers.scrap += BLOOD_WORTH
+		Kind.GARDEN_HARVEST:
+			RunPowers.seeds += GARDEN_HARVEST_SEEDS
+			player.health.heal(player.health.max_health * GARDEN_HARVEST_HEAL)
+		Kind.GARDEN_TAPROOT:
+			_change_max_health(player, GARDEN_TAPROOT_HEALTH)
+			player.health.heal(player.health.max_health * GARDEN_TAPROOT_HEAL)
 	return true
 
 
@@ -226,6 +292,23 @@ func _describe() -> Dictionary:
 			return _power_card("NEW POWER", "\"Fell off a cart. A living one.\"")
 		Kind.SOW:
 			return _power_card("SOW SEEDS", "\"They remember what they were. Give them a day.\"")
+		Kind.GARDEN_POLLINATE:
+			return _power_card("CROSS-POLLINATE", "\"Two roots tangled in the dark. Watch them bloom.\"")
+		Kind.GARDEN_HARVEST:
+			return {"title": "SEED HARVEST", "tier": "GARDEN", "subtitle": "FREE HARVEST", "icon": ICON_SAP,
+				"effects": ["▸ Gain +%d seeds" % GARDEN_HARVEST_SEEDS, "▸ Heals %d%% of your health" % int(GARDEN_HARVEST_HEAL * 100)],
+				"flavor": "\"Fresh cuttings straight out of the clean pipes.\""}
+		Kind.GARDEN_TAPROOT:
+			return {"title": "DEEP TAPROOT", "tier": "GARDEN", "subtitle": "FOR THIS RUN", "icon": ICON_HEART,
+				"effects": ["▸ +%d max health" % int(GARDEN_TAPROOT_HEALTH), "▸ Heals %d%% of your health" % int(GARDEN_TAPROOT_HEAL * 100)],
+				"flavor": "\"Drink deep. The tower won't shake you loose.\""}
+		Kind.ANVIL_TANK, Kind.ANVIL_STALKER, Kind.ANVIL_ROSE:
+			var info: Dictionary = ANVIL_INFO[kind]
+			var effects: Array[String] = ["▸ +%d%% permanent damage (total +%d%%)" % [int(HubGarden.WEAPON_DAMAGE_PER_LEVEL * 100), int(HubGarden.WEAPON_DAMAGE_PER_LEVEL * 100 * level)]]
+			if level >= HubGarden.WEAPON_MAX_LEVEL:
+				effects.append("▸ Trait: " + String(info["trait"]))
+			return {"title": info["title"], "tier": "ANVIL", "subtitle": "LEVEL %d → %d · PERMANENT" % [level - 1, level],
+				"icon": ICON_ANVIL, "effects": effects, "flavor": info["flavor"]}
 		Kind.WATER:
 			return _power_card("FEED WITH SEEDS", "\"Plants helping plants. Machines never thought of it.\"")
 		Kind.UPGRADE:
@@ -276,7 +359,7 @@ func _power_card(tier: String, flavor: String) -> Dictionary:
 ## Floating words over the player afterwards.
 func thanks() -> String:
 	match kind:
-		Kind.POWER, Kind.UPGRADE, Kind.TEND, Kind.SWAP, Kind.GRAFT, Kind.SOW, Kind.WATER, Kind.FORGE_TEMPER, Kind.FORGE_REFORGE:
+		Kind.POWER, Kind.UPGRADE, Kind.TEND, Kind.SWAP, Kind.GRAFT, Kind.SOW, Kind.WATER, Kind.FORGE_TEMPER, Kind.FORGE_REFORGE, Kind.GARDEN_POLLINATE:
 			return "%s %d" % [power.title, level]
 		Kind.CHARM, Kind.SECOND_LIFE, Kind.FORGE_HARDEN:
 			return RunCharms.INFO[charm]["title"]
@@ -284,6 +367,12 @@ func thanks() -> String:
 			return "+%d MAX HP" % int(RunPowers.HEARTWOOD_HEALTH)
 		Kind.TONIC:
 			return "+%d MAX HP" % int(TONIC_HEALTH)
+		Kind.GARDEN_TAPROOT:
+			return "+%d MAX HP" % int(GARDEN_TAPROOT_HEALTH)
+		Kind.GARDEN_HARVEST:
+			return "+%d SEEDS" % GARDEN_HARVEST_SEEDS
+		Kind.ANVIL_TANK, Kind.ANVIL_STALKER, Kind.ANVIL_ROSE:
+			return "%s LV.%d" % [ANVIL_INFO[kind]["title"], level]
 		Kind.SELL_POWER:
 			return "+%d SCRAP" % POWER_WORTH[given_level - 1]
 		Kind.SELL_BLOOD:

@@ -51,7 +51,11 @@ func _ready() -> void:
 		[%BtnTestArena, ENEMY_TEST_ARENA_SCENE], [%BtnPowerArena, POWER_TEST_ARENA_SCENE], [%BtnAudioLab, AUDIO_TEST_LAB_SCENE],
 		[%BtnPlayFloor4, FLOOR4_RUN_SCENE], [%BtnBossFloor4, FLOOR4_BOSS_SCENE],
 	]:
-		(entry[0] as Button).pressed.connect(_playtest.bind(entry[1]))
+		var btn := entry[0] as Button
+		var scene_path := String(entry[1])
+		btn.pressed.connect(_playtest.bind(scene_path))
+		if scene_path.begins_with("res://scenes/test/") and not ResourceLoader.exists(scene_path):
+			btn.visible = false
 	(%BtnIntro as Button).pressed.connect(_replay.bind(IntroState.SCENE))
 	(%BtnRescue as Button).pressed.connect(_replay.bind(IntroState.RESCUE))
 	_btn_coop_setup.pressed.connect(_load_scene.bind(COOP_LOBBY_SCENE))

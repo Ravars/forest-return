@@ -33,5 +33,6 @@ after = Array[StringName]([&"hub_pup_rescued"])
 unless_told = Array[StringName]([&"hub_blacksmith_rescued"])
 priority = 9
 grants_fact = &"rat_blacksmith_quest_active"
-script_text = "elder: The hammering stopped two runs ago. The Blacksmith went up to Floor 1 looking for Harvester steel—and the foundry doors slammed shut behind him.
-mother_tree: My heavy root-form can crack armor and glass. Take the Tank, and break the iron plate open."
+script_text = "elder: You brought the big furnace down. So it is quiet up there, and in the quiet I heard a hammer.
+elder: Three slow, one quick. That is our Blacksmith. He has been locked in the foundry since the Long Sweep.
+mother_tree: Take the Tank. That plate was made to stop anything lighter."

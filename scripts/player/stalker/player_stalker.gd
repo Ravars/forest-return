@@ -71,6 +71,13 @@ func light_joint() -> void:
 	emit_vfx_event(&"stalker_joint", {"count": joints})
 
 
+## Level 3 Anvil weapon trait: start combat rooms with one bamboo joint already lit.
+func grant_starting_joint_if_upgraded() -> void:
+	if HubGarden.weapon_level(PlayerForms.STALKER) >= HubGarden.WEAPON_MAX_LEVEL and joints < 1:
+		_since_joint = JOINT_GAP
+		light_joint()
+
+
 ## From the player to the near side of what was hit.
 func gap_to(target: Hurtbox3D) -> float:
 	var offset := target.global_position - global_position

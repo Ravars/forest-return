@@ -68,9 +68,12 @@ func physics_update(delta: float) -> void:
 		if _perfect:
 			dmg_scale *= player.stats.perfect_release_damage_multiplier
 		var hit_data := attack.build_hit_data(_attack_dir, player, dmg_scale)
+		hit_data.is_fully_charged = (_charge_ratio >= 0.95 or _perfect)
 		player.maul_hitbox.activate(hit_data)
 		if _charge_ratio >= SHOCKWAVE_MIN_CHARGE:
 			player.activate_shockwave(attack, _attack_dir, dmg_scale * 0.5)
+		if hit_data.is_fully_charged and HubGarden.weapon_level(PlayerForms.TANK) >= HubGarden.WEAPON_MAX_LEVEL:
+			_trigger_level3_aftershock(attack, _attack_dir, dmg_scale * 0.35)
 		player.emit_vfx_event(&"timber_breaker_impact", {
 			"charge_ratio": _charge_ratio,
 			"perfect": _perfect,
@@ -91,3 +94,19 @@ func physics_update(delta: float) -> void:
 			state_machine.transition_to(&"Move_Run")
 		else:
 			state_machine.transition_to(&"Idle_Combat")
+
+
+func _trigger_level3_aftershock(attack: PlayerAttackData, dir: Vector3, dmg_scale: float) -> void:
+	if player == null or not player.is_inside_tree():
+		return
+	var host := player.get_parent()
+	var origin := player.global_position
+	var owner_player := player
+	var tw := owner_player.create_tween()
+	tw.tween_interval(0.22)
+	tw.tween_callback(func() -> void:
+		if not is_instance_valid(owner_player) or not owner_player.is_inside_tree():
+			return
+		owner_player.activate_shockwave(attack, dir, dmg_scale)
+		if is_instance_valid(host):
+			SharedFx.shockwave(host, origin + dir * 1.4, 2.2, Color.html("#66FFF0"), 0.35))

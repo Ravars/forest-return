@@ -30,7 +30,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/smaller_textures/plugin.cfg")
+enabled=PackedStringArray("res://addons/smaller_textures/plugin.cfg", "res://addons/debug_test_arenas/plugin.cfg")
 
 [input]
 

@@ -11,6 +11,8 @@ enum DoorDestination {
 	NARROW_VENT,
 	BLAST_BULKHEAD,
 	FIELD_FORGE,
+	BROKEN_SLUICE,
+	OVERGROWN_GARDEN,
 }
 
 const COLOR_LOCKED := Color(1.0, 0.164706, 0.372549, 0.45) # Crimson
@@ -20,16 +22,23 @@ const COLOR_BOSS_UNLOCKED := Color(1.0, 0.32, 0.08, 0.85) # Fiery Boss Orange-Cr
 const COLOR_NARROW_VENT_UNLOCKED := Color(1.0, 0.68, 0.22, 0.88)
 const COLOR_BULKHEAD_UNLOCKED := Color(1.0, 0.45, 0.14, 0.90) # Ember Forge Orange (Blast Bulkhead!)
 const COLOR_FORGE_UNLOCKED := Color(1.0, 0.54, 0.18, 0.90) # Warm Anvil Ember (Field Forge!)
+const COLOR_SLUICE_UNLOCKED := Color(0.26, 0.92, 0.68, 0.90) # Hydroponics Emerald-Cyan (Broken Sluice!)
+const COLOR_GARDEN_UNLOCKED := Color(0.32, 0.96, 0.52, 0.90) # Lush Greenhouse Emerald (Overgrown Garden!)
 
 const HIDEOUT_SIGN := {"title": "RATS", "color": Color("#FFD27D"), "icon": preload("res://assets/ui/icon_scrap.svg")}
 const VENT_SIGN := {"title": "NARROW VENT", "color": Color("#FFC04D"), "icon": preload("res://assets/ui/icon_ui_door.svg")}
 const BULKHEAD_SIGN := {"title": "BLAST BULKHEAD", "color": Color("#FF8A3D"), "icon": preload("res://assets/ui/icon_charm_whetstone.svg")}
+const BULKHEAD_OPEN_SIGN := {"title": "SEALED FOUNDRY", "color": Color("#FF8A3D"), "icon": preload("res://assets/ui/icon_ui_door.svg")}
 const FORGE_SIGN := {"title": "FORGE", "color": Color("#FF9436"), "icon": preload("res://assets/ui/icon_charm_whetstone.svg")}
+const SLUICE_SIGN := {"title": "BROKEN SLUICE", "color": Color("#5CF2A0"), "icon": preload("res://assets/ui/icon_power_sap.svg")}
+const GARDEN_SIGN := {"title": "GARDEN", "color": Color("#5CF288"), "icon": preload("res://assets/ui/icon_power_sap.svg")}
 const GRATE_SCENE := preload("res://assets/environment/floor1/kit/F1H_Wall_RatCrawlGrate_2m.glb")
 const BULKHEAD_SCENE := preload("res://assets/environment/floor1/kit/F1H_Cover_ScrapBarricade_3m.glb")
+const SLUICE_SCENE := preload("res://assets/environment/floor2/kit/F2P_AirlockGate.glb")
 
 signal door_chosen(door: RoomExitDoor)
 signal door_blocked(door: RoomExitDoor, player: PlayerBase)
+signal bulkhead_shattered(door: RoomExitDoor)
 ## Lock state or destination changed; `color` is the beacon colour now shown.
 signal look_changed(unlocked: bool, color: Color)
 
@@ -40,12 +49,18 @@ signal look_changed(unlocked: bool, color: Color)
 @export var required_form_id: StringName = &""
 
 var is_unlocked: bool = false
+var requires_charged_heavy_break: bool = false
+var is_plate_broken: bool = false
+var bulkhead_dents: int = 0
 var _chosen: bool = false
 var _beacon_mesh: MeshInstance3D = null
 var _beacon_material: StandardMaterial3D = null
 var _reward_sign: Node3D = null
 var _vent_visuals: Node3D = null
 var _bulkhead_visuals: Node3D = null
+var _bulkhead_plate: Node3D = null
+var _bulkhead_hurtbox: Hurtbox3D = null
+var _sluice_visuals: Node3D = null
 var _blocked_bodies: Dictionary = {}
 
 
@@ -88,6 +103,9 @@ func configure_narrow_vent() -> void:
 func configure_blast_bulkhead() -> void:
 	destination = DoorDestination.BLAST_BULKHEAD
 	required_form_id = PlayerForms.TANK
+	requires_charged_heavy_break = true
+	is_plate_broken = false
+	bulkhead_dents = 0
 	if _bulkhead_visuals == null:
 		_bulkhead_visuals = Node3D.new()
 		_bulkhead_visuals.name = "BulkheadVisuals"
@@ -97,6 +115,7 @@ func configure_blast_bulkhead() -> void:
 			plate.name = "BlastPlate"
 			plate.position = Vector3(0.0, 0.0, -0.7)
 			_bulkhead_visuals.add_child(plate)
+			_bulkhead_plate = plate
 		var light := OmniLight3D.new()
 		light.name = "BulkheadEmberLight"
 		light.position = Vector3(0.0, 1.5, -0.25)
@@ -104,7 +123,95 @@ func configure_blast_bulkhead() -> void:
 		light.light_energy = 2.2
 		light.omni_range = 6.0
 		_bulkhead_visuals.add_child(light)
+		var hurtbox := Hurtbox3D.new()
+		hurtbox.name = "BulkheadHurtbox"
+		hurtbox.collision_layer = 64
+		hurtbox.collision_mask = 0
+		hurtbox.owner_entity = self
+		var hcol := CollisionShape3D.new()
+		var hbox := BoxShape3D.new()
+		hbox.size = Vector3(3.0, 2.0, 1.8)
+		hcol.shape = hbox
+		hcol.position = Vector3(0.0, 1.0, -0.2)
+		hurtbox.add_child(hcol)
+		hurtbox.hit_received.connect(_on_bulkhead_hit)
+		add_child(hurtbox)
+		_bulkhead_hurtbox = hurtbox
 	show_sign(BULKHEAD_SIGN)
+	_refresh_beacon_color()
+
+
+## Called when a player strikes the Blast Bulkhead plate. Only Tank's fully charged heavy breaks it.
+func _on_bulkhead_hit(hit: HitData) -> void:
+	if not requires_charged_heavy_break or is_plate_broken or hit == null or not (hit.source is PlayerBase):
+		return
+	var p := hit.source as PlayerBase
+	if not is_unlocked:
+		if is_inside_tree():
+			FloatingDamageNumber3D.spawn_text(get_parent(), global_position + Vector3.UP * 1.9, "CLEAR ROOM FIRST", Color("#FF9E2C"), 0.9)
+		return
+	if p.stats != null and p.stats.form_id == PlayerForms.TANK and hit.is_fully_charged:
+		shatter_bulkhead()
+		return
+	# Lighter hits ring and leave a dent without opening the door.
+	bulkhead_dents += 1
+	_shake_bulkhead()
+	if is_inside_tree():
+		var host := get_parent() if get_parent() != null else self
+		SharedFx.burst(host, global_position + Vector3(0.0, 1.1, 0.2), SharedFx.SPARK, Color("#FFD071"), 8, 5.2, 0.35, 0.16, 10.0, Vector3(0.0, 0.4, 0.8), 65.0)
+		var msg := "RING! CHARGE HEAVY BLOW" if (p.stats != null and p.stats.form_id == PlayerForms.TANK) else "CLANG! TOO THICK"
+		FloatingDamageNumber3D.spawn_text(host, global_position + Vector3.UP * 2.0, msg, Color("#FF9E2C"), 0.95)
+	if p.stats == null or p.stats.form_id != PlayerForms.TANK:
+		door_blocked.emit(self, p)
+
+
+func shatter_bulkhead() -> void:
+	if is_plate_broken:
+		return
+	is_plate_broken = true
+	if _bulkhead_hurtbox != null:
+		_bulkhead_hurtbox.set_active(false)
+	if _bulkhead_plate != null:
+		_bulkhead_plate.visible = false
+	if is_inside_tree():
+		var host := get_parent() if get_parent() != null else self
+		var at := global_position + Vector3(0.0, 1.0, 0.1)
+		SharedFx.burst(host, at, SharedFx.SHARD, Color("#D8A86E"), 24, 6.8, 0.75, 0.24, 14.0, Vector3(0.0, 0.45, 0.85), 75.0)
+		SharedFx.burst(host, at, SharedFx.SPARK, Color("#FF9436"), 14, 6.2, 0.45, 0.18, 9.0, Vector3(0.0, 0.5, 0.6), 70.0)
+		SharedFx.dust_ring(host, global_position + Vector3(0.0, 0.08, 0.2), 1.8, Color(0.55, 0.48, 0.40, 0.65), 12, 2.4, 0.75, 0.55)
+	_blocked_bodies.clear()
+	show_sign(BULKHEAD_OPEN_SIGN)
+	bulkhead_shattered.emit(self)
+
+
+func _shake_bulkhead() -> void:
+	if _bulkhead_plate == null:
+		return
+	var tw := create_tween()
+	for x: float in [0.07, -0.06, 0.04, 0.0]:
+		tw.tween_property(_bulkhead_plate, ^"position:x", x, 0.03)
+
+
+func configure_broken_sluice() -> void:
+	destination = DoorDestination.BROKEN_SLUICE
+	required_form_id = PlayerForms.STALKER
+	if _sluice_visuals == null:
+		_sluice_visuals = Node3D.new()
+		_sluice_visuals.name = "SluiceVisuals"
+		add_child(_sluice_visuals)
+		var gate := SLUICE_SCENE.instantiate() as Node3D
+		if gate != null:
+			gate.name = "SluiceAirlock"
+			gate.position = Vector3(0.0, 0.0, -0.7)
+			_sluice_visuals.add_child(gate)
+		var light := OmniLight3D.new()
+		light.name = "SluiceHydroLight"
+		light.position = Vector3(0.0, 1.5, -0.25)
+		light.light_color = Color("#48F0A8")
+		light.light_energy = 2.2
+		light.omni_range = 6.0
+		_sluice_visuals.add_child(light)
+	show_sign(SLUICE_SIGN)
 	_refresh_beacon_color()
 
 
@@ -172,6 +279,10 @@ func _pick_beacon_color() -> void:
 			_beacon_material.albedo_color = COLOR_BULKHEAD_UNLOCKED
 		DoorDestination.FIELD_FORGE:
 			_beacon_material.albedo_color = COLOR_FORGE_UNLOCKED
+		DoorDestination.BROKEN_SLUICE:
+			_beacon_material.albedo_color = COLOR_SLUICE_UNLOCKED
+		DoorDestination.OVERGROWN_GARDEN:
+			_beacon_material.albedo_color = COLOR_GARDEN_UNLOCKED
 		_:
 			_beacon_material.albedo_color = COLOR_COMBAT_UNLOCKED
 
@@ -196,6 +307,12 @@ func _try_choose_for_body(body: Node3D) -> void:
 				_blocked_bodies[body] = true
 				door_blocked.emit(self, p)
 			return
+	if requires_charged_heavy_break and not is_plate_broken:
+		var p := body as PlayerBase
+		if not _blocked_bodies.has(body):
+			_blocked_bodies[body] = true
+			door_blocked.emit(self, p)
+		return
 	_chosen = true
 	door_chosen.emit(self)
 

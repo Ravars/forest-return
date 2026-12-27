@@ -5,6 +5,10 @@ extends CanvasLayer
 
 ## The film of a seed on its way to the Mother Tree. Nothing is unlocked by it.
 signal film_requested(form: StringName)
+## Emitted whenever a preset, Stage, Forget, or reset changes StoryState.
+signal state_changed
+
+const DevPresets := preload("res://scripts/story/story_dev_presets.gd")
 
 var director: StoryDirector
 
@@ -35,18 +39,29 @@ func _ready() -> void:
 	column.add_child(top)
 	_label(top, "STORY", 18, UITokens.ACCENT_LANTERN_GLOW).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(top, "Refresh", _fill)
+	_button(top, "Trigger Hub", _trigger_hub)
 	_button(top, "Before the rescue", func() -> void:
 		IntroState.finish()
 		StoryState.forget(IntroState.RESCUED)
-		_fill())
+		_notify_state_changed())
 	_button(top, "Rescue done", func() -> void:
 		IntroState.finish()
 		IntroState.finish_rescue()
-		_fill())
+		_notify_state_changed())
 	_button(top, "Forget everything", func() -> void:
 		StoryState.reset()
-		_fill())
+		_notify_state_changed())
 	_button(top, "Close  F3", toggle)
+	var missions_box := HFlowContainer.new()
+	missions_box.add_theme_constant_override("h_separation", 6)
+	missions_box.add_theme_constant_override("v_separation", 4)
+	column.add_child(missions_box)
+	_label(missions_box, "Missions", 15, UITokens.ACCENT_LANTERN_GLOW)
+	for preset: Dictionary in DevPresets.PRESETS:
+		var preset_id: StringName = preset["id"]
+		_button(missions_box, preset["label"], func() -> void:
+			DevPresets.apply_preset(preset_id)
+			_notify_state_changed())
 	var films := HBoxContainer.new()
 	column.add_child(films)
 	_label(films, "Watch the seed of", 15, UITokens.TEXT_SECONDARY)
@@ -91,11 +106,14 @@ func _fill() -> void:
 		_list.add_child(row)
 		var told := StoryState.was_told(beat.id)
 		_label(row, beat.id, 17, UITokens.ACCENT_VITAL_HP if told else UITokens.TEXT_PRIMARY).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_button(row, "Stage", func() -> void:
+			DevPresets.stage_beat(beat)
+			_notify_state_changed())
 		_button(row, "Play", _play.bind(beat))
 		if told:
 			_button(row, "Forget", func() -> void:
 				StoryState.forget(beat.id)
-				_fill())
+				_notify_state_changed())
 		var missing := beat.what_is_missing()
 		var moment := (StoryBeat.Moment.keys()[beat.moment] as String).to_lower().replace("_", " ")
 		var about := _label(_list, "%s%s  ·  %s" % [moment, " " + beat.about if beat.about != "" else "", "READY" if missing.is_empty() else ", ".join(missing)], 14, UITokens.TEXT_SECONDARY)
@@ -111,6 +129,18 @@ func _play(beat: StoryBeat) -> void:
 	await director.play(beat, false)
 	if not told:
 		StoryState.forget(beat.id)
+
+
+func _trigger_hub() -> void:
+	if director == null or director.is_open:
+		return
+	toggle()
+	director.on_hub_entered()
+
+
+func _notify_state_changed() -> void:
+	_fill()
+	state_changed.emit()
 
 
 func _label(to: Control, text: String, size: int, color: Color) -> Label:

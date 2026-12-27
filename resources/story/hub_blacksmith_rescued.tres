@@ -18,5 +18,5 @@ conditions = Array[ExtResource("2_cond")]([SubResource("c0")])
 priority = 10
 grant_scrap = 40
 grant_seeds = 0
-script_text = "blacksmith: Good to feel solid ground under the anvil again.
-blacksmith: Whenever you spot my ember-marked door upstairs, step in. I'll temper whatever the robots throw at you."
+script_text = "blacksmith: Solid ground. Good. Bring me scrap and I'll put it into that weapon, and it will stay there.
+blacksmith: Funny thing, that old root door. I made those hinges. Robots never touched them."

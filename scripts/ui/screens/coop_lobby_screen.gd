@@ -51,6 +51,7 @@ func _ready() -> void:
 	_btn_launch_f2.pressed.connect(func() -> void: _load_scene(FLOOR2_RUN_SCENE))
 	($Margin/VBox/LaunchRow/BtnLaunchF3 as Button).pressed.connect(func() -> void: _load_scene(FLOOR3_RUN_SCENE))
 	_btn_launch_arena.pressed.connect(func() -> void: _load_scene(ENEMY_TEST_ARENA_SCENE))
+	_btn_launch_arena.visible = ResourceLoader.exists(ENEMY_TEST_ARENA_SCENE)
 
 	var csm := _get_csm()
 	if csm != null:

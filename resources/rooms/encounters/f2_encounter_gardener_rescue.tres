@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="RoomEncounterConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/resources/room_encounter_config.gd" id="1_enc"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_config.gd" id="2_wave"]
+[ext_resource type="Script" path="res://scripts/rooms/resources/enemy_wave_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sap_siphon/sap_siphon.tscn" id="4_siphon"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vial_hauler/vial_hauler.tscn" id="5_hauler"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/valve_monk/valve_monk.tscn" id="6_monk"]
+
+[sub_resource type="Resource" id="Entry_w1_siphon"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("4_siphon")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 10.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="Entry_w1_hauler"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("5_hauler")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 10.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("2_wave")
+wave_name = "Wave 1 - Sluice Keepers"
+entries = Array[ExtResource("3_entry")]([SubResource("Entry_w1_siphon"), SubResource("Entry_w1_hauler")])
+delay_before_wave = 0.25
+
+[sub_resource type="Resource" id="Entry_w2_monk"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("6_monk")
+min_count = 1
+max_count = 1
+stagger_delay = 0.35
+telegraph_duration = 0.65
+drop_height = 11.0
+drop_duration = 0.25
+
+[sub_resource type="Resource" id="Entry_w2_siphon"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("4_siphon")
+min_count = 1
+max_count = 1
+stagger_delay = 0.4
+telegraph_duration = 0.65
+drop_height = 10.5
+drop_duration = 0.24
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("2_wave")
+wave_name = "Wave 2 - Pressure Wardens"
+entries = Array[ExtResource("3_entry")]([SubResource("Entry_w2_monk"), SubResource("Entry_w2_siphon")])
+delay_before_wave = 0.55
+
+[resource]
+script = ExtResource("1_enc")
+encounter_name = "Broken Sluice Alcove"
+waves = Array[ExtResource("2_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])

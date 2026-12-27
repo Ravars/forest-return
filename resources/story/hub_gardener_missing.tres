@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+[ext_resource type="Script" path="res://scripts/story/story_condition.gd" id="2_cond"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_cond")
+fact = "rooms_cleared"
+about = "FL-02"
+test = 0
+amount = 3
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_cond")
+fact = "rat_gardener_rescued"
+about = ""
+test = 2
+amount = 0
+
+[resource]
+script = ExtResource("1_beat")
+moment = 1
+about = ""
+conditions = Array[ExtResource("2_cond")]([SubResource("c0"), SubResource("c1")])
+unless_told = Array[StringName]([&"hub_gardener_rescued"])
+priority = 9
+grants_fact = &"rat_gardener_quest_active"
+script_text = "elder: Our Gardener climbed into the Hydroponics pipes looking for living cuttings. The catwalk collapsed into the acid sluice.
+mother_tree: No bridge remains, and the footing is wet. The Bamboo Stalker can vault where others fall."

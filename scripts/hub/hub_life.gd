@@ -73,6 +73,12 @@ func _ready() -> void:
 			_ui.story.beat_told.connect(_on_story_beat_told)
 		if not _ui.story.screen_toggled.is_connected(_on_story_screen_toggled):
 			_ui.story.screen_toggled.connect(_on_story_screen_toggled)
+	if _ui != null and _ui.story_panel != null:
+		if not _ui.story_panel.state_changed.is_connected(_on_story_panel_state_changed):
+			_ui.story_panel.state_changed.connect(_on_story_panel_state_changed)
+	if _ui != null and _ui.rat_services != null:
+		if not _ui.rat_services.deal_taken.is_connected(_on_hub_deal_taken):
+			_ui.rat_services.deal_taken.connect(_on_hub_deal_taken)
 	var perf := get_tree().root.get_node_or_null("PerformanceDirector")
 	if perf != null and perf.has_method(&"preload_scene"):
 		perf.call_deferred(&"preload_scene", "res://scenes/rooms/floor1_run.tscn")
@@ -88,6 +94,7 @@ func _ready() -> void:
 const HUB_RAT_QUESTS := {
 	&"Pup": {"active": StoryState.RAT_PUP_QUEST_ACTIVE, "rescued": StoryState.RAT_PUP_RESCUED, "starts_in_hub": true},
 	&"Blacksmith": {"active": StoryState.RAT_BLACKSMITH_QUEST_ACTIVE, "rescued": StoryState.RAT_BLACKSMITH_RESCUED, "starts_in_hub": true},
+	&"Gardener": {"active": StoryState.RAT_GARDENER_QUEST_ACTIVE, "rescued": StoryState.RAT_GARDENER_RESCUED, "starts_in_hub": true},
 }
 
 
@@ -122,6 +129,8 @@ func refresh_pup_and_pedestals() -> void:
 						rat_npc.thank()
 				else:
 					rat_npc.thank.call_deferred()
+			if rat_npc.name == &"Blacksmith":
+				rat_npc.set_service_runtime(RatNpc.Service.ANVIL if (rescued and show_rat) else RatNpc.Service.NONE)
 	for node in get_tree().get_nodes_in_group(&"form_pedestals"):
 		var pedestal := node as FormPedestal
 		if pedestal != null:
@@ -136,6 +145,17 @@ func _on_story_beat_told(_beat: StoryBeat) -> void:
 
 func _on_story_screen_toggled(_open: bool) -> void:
 	refresh_pup_and_pedestals()
+
+
+func _on_story_panel_state_changed() -> void:
+	refresh_pup_and_pedestals()
+	if _ui != null and _ui.hud != null:
+		_ui.hud.show_home_money()
+
+
+func _on_hub_deal_taken(_rat: RatNpc, _deal: RatDeal) -> void:
+	if _ui != null and _ui.hud != null:
+		_ui.hud.show_home_money()
 
 
 func _exit_tree() -> void:

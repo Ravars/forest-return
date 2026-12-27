@@ -192,6 +192,52 @@ func _run() -> void:
 	ui = hub.get_node(^"GameUI") as GameUIController
 	await _press(KEY_F3)
 	_check(ui.story_panel._panel.visible and ui.story_panel._list.get_child_count() == StoryCatalog.all().size() * 2, "Lists every beat")
+
+	print("--- F3 mission presets & per-beat staging")
+	var dev_presets := preload("res://scripts/story/story_dev_presets.gd")
+	StoryState.set_count(StoryState.RUNS, 5)
+	_check(StoryState.count(StoryState.RUNS) == 5, "StoryState.set_count sets plain fact")
+	StoryState.set_count(StoryState.RUNS, 2)
+	_check(StoryState.count(StoryState.RUNS) == 2, "StoryState.set_count lowers plain fact")
+	StoryState.set_count(StoryState.BOSS_MET, 1, &"harvester")
+	_check(StoryState.count(StoryState.BOSS_MET, &"harvester") == 1, "StoryState.set_count sets about-scoped fact")
+
+	var all_staged := true
+	for beat in StoryCatalog.all():
+		dev_presets.stage_beat(beat)
+		if not beat.what_is_missing().is_empty():
+			all_staged = false
+			print("    FAILED to stage %s: %s" % [beat.id, ", ".join(beat.what_is_missing())])
+	_check(all_staged, "StoryDevPresets.stage_beat makes every beat in StoryCatalog READY")
+
+	var pup := hub.get_node_or_null(^"Rats/Pup") as RatNpc
+	var smith := hub.get_node_or_null(^"Rats/Blacksmith") as RatNpc
+	var gardener := hub.get_node_or_null(^"Rats/Gardener") as RatNpc
+
+	dev_presets.apply_preset(&"pup_ready")
+	ui.story_panel._notify_state_changed()
+	_check(_picked(StoryBeat.Moment.HUB, &"") == &"hub_pup_missing", "pup_ready preset makes hub_pup_missing pickable in Hub")
+	dev_presets.apply_preset(&"pup_active")
+	ui.story_panel._notify_state_changed()
+	_check(pup != null and not pup.visible, "pup_active preset hides Pup live in Hub")
+
+	dev_presets.apply_preset(&"blacksmith_ready")
+	ui.story_panel._notify_state_changed()
+	_check(_picked(StoryBeat.Moment.HUB, &"") == &"hub_blacksmith_missing", "blacksmith_ready preset makes hub_blacksmith_missing pickable in Hub")
+	dev_presets.apply_preset(&"blacksmith_active")
+	ui.story_panel._notify_state_changed()
+	_check(smith != null and not smith.visible, "blacksmith_active preset hides Blacksmith live in Hub")
+
+	dev_presets.apply_preset(&"gardener_ready")
+	ui.story_panel._notify_state_changed()
+	_check(_picked(StoryBeat.Moment.HUB, &"") == &"hub_gardener_missing", "gardener_ready preset makes hub_gardener_missing pickable in Hub")
+	dev_presets.apply_preset(&"gardener_active")
+	ui.story_panel._notify_state_changed()
+	_check(gardener != null and not gardener.visible, "gardener_active preset hides Gardener live in Hub")
+
+	dev_presets.apply_preset(&"all_rescued")
+	ui.story_panel._notify_state_changed()
+	_check(pup != null and pup.visible and smith != null and smith.visible and gardener != null and gardener.visible, "all_rescued preset restores all rescued Rats live in Hub")
 	await _close(hub)
 
 	for file: String in [SAVE, SAVE + ".broken"]:

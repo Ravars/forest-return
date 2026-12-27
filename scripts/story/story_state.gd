@@ -20,6 +20,8 @@ const RAT_PUP_QUEST_ACTIVE := &"rat_pup_quest_active"
 const RAT_PUP_RESCUED := &"rat_pup_rescued"
 const RAT_BLACKSMITH_QUEST_ACTIVE := &"rat_blacksmith_quest_active"
 const RAT_BLACKSMITH_RESCUED := &"rat_blacksmith_rescued"
+const RAT_GARDENER_QUEST_ACTIVE := &"rat_gardener_quest_active"
+const RAT_GARDENER_RESCUED := &"rat_gardener_rescued"
 const DEFAULT_PATH := "user://story.cfg"
 
 ## Tests point this elsewhere, so they never touch the real story.
@@ -50,6 +52,23 @@ static func record(fact: StringName, about: StringName = &"") -> void:
 static func count(fact: StringName, about: StringName = &"", this_run: bool = false) -> int:
 	load_once()
 	return int((_this_run if this_run else _ever).get(_key(fact, about), 0))
+
+
+## Sets a fact's count directly (for dev tools and tests). When `about` is set, updates that specific key
+## and ensures the total fact count is at least `amount`.
+static func set_count(fact: StringName, amount: int, about: StringName = &"", this_run_only: bool = false) -> void:
+	load_once()
+	var clamped := maxi(amount, 0)
+	var targets: Array = [_this_run] if this_run_only else [_ever, _this_run]
+	for counts: Dictionary in targets:
+		var key := _key(fact, about)
+		if clamped == 0:
+			counts.erase(key)
+		else:
+			counts[key] = clamped
+		if about != &"" and int(counts.get(String(fact), 0)) < clamped:
+			counts[String(fact)] = clamped
+	save()
 
 
 static func was_told(beat_id: StringName) -> bool:
