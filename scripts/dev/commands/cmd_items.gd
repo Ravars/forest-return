@@ -15,7 +15,7 @@ static func register_all(commands: Variant, console: Node) -> void:
 					list.append({"value": String(pd.id), "hint": pd.title})
 				return list
 			if idx == 1:
-				return ["0", "1", "2", "3"]
+				return ["0", "1", "2", "3", "max"]
 			return []
 	)
 
@@ -105,23 +105,30 @@ static func _cmd_power(ctx: Dictionary, console: Node) -> Dictionary:
 				RunPowers.set_level(idx, pd.id, 0)
 		return {"ok": true, "text": "Cleared all powers."}
 	var level := 1
+	var use_max := false
 	if args.size() >= 2:
-		if not String(args[1]).is_valid_int():
-			return {"ok": false, "text": "Power level must be 0 to 3, got '%s'." % args[1]}
-		level = int(args[1])
-		if level < 0 or level > 3:
-			return {"ok": false, "text": "Power level must be 0 to 3."}
+		var lvl_tok := String(args[1]).to_lower()
+		if lvl_tok == "max":
+			use_max = true
+		elif not lvl_tok.is_valid_int():
+			return {"ok": false, "text": "Power level must be 0 to 3 (or 'max'), got '%s'." % args[1]}
+		else:
+			level = int(lvl_tok)
+			if level < 0 or level > 3:
+				return {"ok": false, "text": "Power level must be 0 to 3."}
 	if what == "all":
 		for idx in p_indices:
 			for pd in PowerCatalog.all():
-				RunPowers.set_level(idx, pd.id, level)
-		return {"ok": true, "text": "Set all powers to level %d." % level}
+				var target_lvl := pd.max_level() if use_max else mini(level, pd.max_level())
+				RunPowers.set_level(idx, pd.id, target_lvl)
+		return {"ok": true, "text": "Set all powers to %s." % ("max" if use_max else "level %d" % level)}
 	var found := PowerCatalog.find(StringName(what))
 	if found == null:
 		return {"ok": false, "text": "Unknown power '%s'." % what}
+	var final_lvl := found.max_level() if use_max else mini(level, found.max_level())
 	for idx in p_indices:
-		RunPowers.set_level(idx, found.id, level)
-	return {"ok": true, "text": "Set %s to level %d." % [found.title, level]}
+		RunPowers.set_level(idx, found.id, final_lvl)
+	return {"ok": true, "text": "Set %s to level %d." % [found.title, final_lvl]}
 
 
 static func _cmd_try(ctx: Dictionary, console: Node) -> Dictionary:

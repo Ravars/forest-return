@@ -339,6 +339,13 @@ func _test_step3_pages_pinning_and_mobile() -> void:
 	_check(_console.is_open and _console.current_page == &"points" and paused, "open_page('points') opens Points tab and pauses")
 	_console.select_page(&"powers")
 	_check(_console.current_page == &"powers", "select_page('powers') switches to Powers tab")
+	var powers_page: Node = _console._pages.get(&"powers")
+	if powers_page != null:
+		_check(bool(powers_page.call(&"apply_example_build", "Swamp Briar")), "Powers page applies 'Swamp Briar' example build")
+		_check(RunPowers.level_of(0, &"swamp_briar") == 1 and RunPowers.level_of(0, &"bramble_blow") == 2 and RunPowers.level_of(0, &"rooting_spores") == 0, "Swamp Briar build sets Thorn+Sludge+Swamp Briar and clears unrelated powers")
+		_check(_console.run_line("power all max")["ok"], "'power all max' succeeds")
+		_check(RunPowers.level_of(0, &"bramble_blow") == 3 and RunPowers.level_of(0, &"swamp_briar") == 1, "'power all max' clamps each power to its max_level()")
+		_console.run_line("power none")
 	_console.set_pinned(true)
 	_check(_console.is_pinned and not paused, "Pinning Powers page unpauses the game so you can play alongside it")
 	_console.select_page(&"console")
@@ -347,6 +354,36 @@ func _test_step3_pages_pinning_and_mobile() -> void:
 	_check(_console.current_page == &"story", "select_page('story') switches to Story tab")
 	_console.select_page(&"audio")
 	_check(_console.current_page == &"audio", "select_page('audio') switches to Audio tab")
+
+	# Audio page filters (group dropdown, status toggles, search input) & live feed
+	var audio_page: Node = _console._pages.get(&"audio")
+	var mon: Node = root.get_node_or_null("AudioMonitor")
+	if audio_page != null and mon != null:
+		var total_rows: int = int(audio_page.call(&"get_visible_row_count"))
+		_check(total_rows == int(mon.call(&"get_catalog_count")) and total_rows > 0, "Audio page shows full catalog (%d clips, no 80-item cap)" % total_rows)
+		var groups: Array = mon.get(&"groups")
+		if not groups.is_empty():
+			var first_group := String(groups[0])
+			audio_page.call(&"set_group_filter", first_group)
+			var group_rows: int = int(audio_page.call(&"get_visible_row_count"))
+			_check(group_rows > 0 and group_rows < total_rows, "Audio page group filter narrows rows (%s -> %d)" % [first_group, group_rows])
+			audio_page.call(&"set_group_filter", "All")
+		var catalog: Array = mon.get(&"catalog")
+		if not catalog.is_empty():
+			var sample_rel := String(catalog[0])
+			audio_page.call(&"set_search_query", sample_rel.get_file())
+			var search_rows: int = int(audio_page.call(&"get_visible_row_count"))
+			_check(search_rows >= 1 and search_rows < total_rows, "Audio page search filter narrows rows (%s -> %d)" % [sample_rel.get_file(), search_rows])
+			audio_page.call(&"set_search_query", "")
+			mon.call(&"reset_counts")
+			audio_page.call(&"set_status_filter", "played")
+			_check(int(audio_page.call(&"get_visible_row_count")) == 0, "Audio page 'Played' filter shows 0 after reset")
+			var sample_stream := load("res://assets/audio/" + sample_rel) as AudioStream
+			mon.call(&"record_play", sample_stream, &"SFX", "TestSource")
+			_check(int(audio_page.call(&"get_visible_row_count")) == 1, "Audio page updates live when AudioMonitor records a play")
+			audio_page.call(&"set_status_filter", "all")
+			mon.call(&"reset_counts")
+
 	_console.close_console()
 	_check(not _console.is_open and not paused, "close_console() closes and unpauses")
 
