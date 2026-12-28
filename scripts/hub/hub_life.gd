@@ -73,9 +73,6 @@ func _ready() -> void:
 			_ui.story.beat_told.connect(_on_story_beat_told)
 		if not _ui.story.screen_toggled.is_connected(_on_story_screen_toggled):
 			_ui.story.screen_toggled.connect(_on_story_screen_toggled)
-	if _ui != null and _ui.story_panel != null:
-		if not _ui.story_panel.state_changed.is_connected(_on_story_panel_state_changed):
-			_ui.story_panel.state_changed.connect(_on_story_panel_state_changed)
 	if _ui != null and _ui.rat_services != null:
 		if not _ui.rat_services.deal_taken.is_connected(_on_hub_deal_taken):
 			_ui.rat_services.deal_taken.connect(_on_hub_deal_taken)
@@ -145,12 +142,6 @@ func _on_story_beat_told(_beat: StoryBeat) -> void:
 
 func _on_story_screen_toggled(_open: bool) -> void:
 	refresh_pup_and_pedestals()
-
-
-func _on_story_panel_state_changed() -> void:
-	refresh_pup_and_pedestals()
-	if _ui != null and _ui.hud != null:
-		_ui.hud.show_home_money()
 
 
 func _on_hub_deal_taken(_rat: RatNpc, _deal: RatDeal) -> void:

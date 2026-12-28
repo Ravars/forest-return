@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/ui/game_ui_controller.gd" id="r1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/hud_screen.tscn" id="r2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/reabsorbed_summary_screen.tscn" id="r3"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dev_tools_overlay.tscn" id="r4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/mobile_controls_overlay.tscn" id="r5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screens/pause_menu.tscn" id="r6"]
 
@@ -15,8 +14,6 @@ show_backdrop_preview = false
 
 [node name="ReabsorbedSummaryScreen" parent="." instance=ExtResource("r3")]
 visible = false
-
-[node name="DevToolsOverlay" parent="." instance=ExtResource("r4")]
 
 [node name="MobileControlsOverlay" parent="." instance=ExtResource("r5")]
 

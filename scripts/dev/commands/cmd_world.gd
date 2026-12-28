@@ -38,6 +38,8 @@ static func register_all(commands: Variant, console: Node) -> void:
 			var place := String(args[0]).to_lower()
 			if not PLACES.has(place):
 				return {"ok": false, "text": "Unknown place '%s'. Try: %s" % [place, ", ".join(PLACES.keys())]}
+			if DemoMode.is_web_demo() and place in ["f2", "f3", "f4", "b2", "b3", "b4"]:
+				return {"ok": false, "text": "Floor 2-4 locked in Web Demo."}
 			console.close_console()
 			console.goto_place(place, true)
 			return {"ok": true, "text": "Loading %s." % place},
@@ -140,7 +142,8 @@ static func register_all(commands: Variant, console: Node) -> void:
 				return {"ok": false, "text": "No player in this scene."}
 			for p in targets:
 				p.hurtbox.ignores_hits = false
-				p.health.take_damage(p.health.max_health * 10.0)
+				p.hurtbox.invulnerable = false
+				p.health.apply_damage(HitData.create(p.health.max_health * 10.0, HitData.HitStrength.HEAVY, 0.0, Vector3.ZERO, null))
 			return {"ok": true, "text": "Defeated %d player(s)." % targets.size()}
 	)
 
@@ -341,13 +344,18 @@ static func _kill_enemies(console: Node, boss_only: bool) -> int:
 	if tree == null:
 		return 0
 	var count := 0
+	var scene := tree.current_scene
+	var arena_boss: Node = scene.get(&"boss") if (scene != null and &"boss" in scene) else null
 	for node in tree.get_nodes_in_group(&"enemies"):
 		var enemy := node as EnemyBase
 		if enemy == null or enemy.health == null or enemy.health.is_dead:
 			continue
-		if boss_only and not enemy.is_in_group(&"boss"):
+		if boss_only and not (enemy.is_in_group(&"bosses") or enemy.is_in_group(&"boss") or enemy == arena_boss):
 			continue
-		enemy.health.take_damage(enemy.health.max_health * 10.0)
+		if enemy.hurtbox != null:
+			enemy.hurtbox.ignores_hits = false
+			enemy.hurtbox.invulnerable = false
+		enemy.health.apply_damage(HitData.create(enemy.health.max_health * 10.0, HitData.HitStrength.HEAVY, 0.0, Vector3.ZERO, null))
 		count += 1
 	return count
 

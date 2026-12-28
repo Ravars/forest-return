@@ -27,17 +27,14 @@ const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 
 @onready var hud: HudScreen = $HudScreen
 @onready var death_screen: ReabsorbedSummaryScreen = $ReabsorbedSummaryScreen
-@onready var dev_tools: DevToolsOverlay = $DevToolsOverlay
 @onready var mobile_controls: MobileControlsOverlay = $MobileControlsOverlay
 @onready var pause_menu: PauseMenu = $PauseMenu
 
 var rewards: RunRewardFlow = null
 var rat_services: RatServiceFlow = null
-var power_panel: PowerTestPanel = null
 var story: StoryDirector = null
-var story_panel: StoryPanel = null
 var demo_complete_screen: DemoCompleteScreen = null
-## Opens the F2 power panel with the scene (the Power Test Arena does).
+## Opens the DevConsole Powers page pinned with the scene (the Power Test Arena does).
 @export var open_power_panel: bool = false
 
 var _player: PlayerBase = null
@@ -69,24 +66,14 @@ func _ready() -> void:
 	add_child(rat_services)
 	rat_services.prompt_changed.connect(_on_rat_prompt_changed)
 	rat_services.screen_toggled.connect(_on_rat_screen_toggled)
-	power_panel = PowerTestPanel.new()
-	power_panel.name = "PowerTestPanel"
-	power_panel.rewards = rewards
-	power_panel.open_on_start = open_power_panel
-	add_child(power_panel)
-	dev_tools.power_panel_requested.connect(power_panel.toggle)
 	story = StoryDirector.new()
 	story.name = "StoryDirector"
 	add_child(story)
 	story.screen_toggled.connect(func(open: bool) -> void:
 		hud.visible = not open
 		mobile_controls.set_suppressed(open))
-	story_panel = StoryPanel.new()
-	story_panel.name = "StoryPanel"
-	story_panel.director = story
-	add_child(story_panel)
-	story_panel.film_requested.connect(play_seed_film)
-	dev_tools.story_panel_requested.connect(story_panel.toggle)
+	if open_power_panel:
+		call_deferred(&"_open_dev_powers_page")
 
 	if not death_screen.play_again_pressed.is_connected(_on_play_again_pressed):
 		death_screen.play_again_pressed.connect(_on_play_again_pressed)
@@ -103,8 +90,8 @@ func _ready() -> void:
 	if mobile_controls != null:
 		hud.set_mobile_layout(mobile_controls.uses_touch())
 		mobile_controls.touch_mode_changed.connect(_on_touch_mode_changed)
-		if dev_tools != null and not mobile_controls.dev_tools_toggled.is_connected(dev_tools.toggle):
-			mobile_controls.dev_tools_toggled.connect(dev_tools.toggle)
+		if not mobile_controls.dev_tools_toggled.is_connected(_on_mobile_dev_toggled):
+			mobile_controls.dev_tools_toggled.connect(_on_mobile_dev_toggled)
 	pause_menu.settings.bind_touch_controls(mobile_controls)
 	pause_menu.may_open = func() -> bool: return not death_screen.visible and not (demo_complete_screen != null and demo_complete_screen.visible)
 	pause_menu.leave_requested.connect(_on_return_to_tree_pressed)
@@ -112,6 +99,24 @@ func _ready() -> void:
 	hud.pause_pressed.connect(pause_menu.toggle_menu)
 
 	call_deferred(&"_bind_scene_systems")
+
+
+func _open_dev_powers_page() -> void:
+	var boot := get_tree().root.get_node_or_null("DevBoot") if get_tree() != null else null
+	if boot != null and boot.get(&"console") != null:
+		var console: Node = boot.get(&"console")
+		console.call(&"open_page", &"powers")
+		console.call(&"set_pinned", true)
+
+
+func _on_mobile_dev_toggled() -> void:
+	var boot := get_tree().root.get_node_or_null("DevBoot") if get_tree() != null else null
+	if boot != null and boot.get(&"console") != null:
+		var console: Node = boot.get(&"console")
+		if bool(console.get(&"is_open")):
+			console.call(&"close_console")
+		else:
+			console.call(&"open_page", &"points")
 
 
 ## Time in the hub or in a menu is not part of the run.

@@ -46,28 +46,16 @@ func _test_main_menu_playtest_visibility() -> void:
 
 
 func _test_dev_tools_floor_guards() -> void:
-	var dt_scene := load("res://scenes/ui/dev_tools_overlay.tscn") as PackedScene
 	DemoMode.set_override_for_test(1)
-	var dt := dt_scene.instantiate() as DevToolsOverlay
-	root.add_child(dt)
-	await _frames(2)
-	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor2Scene").visible, "Web Demo hides DevTools Floor 2 button")
-	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor2Boss").visible, "Web Demo hides DevTools Floor 2 Boss button")
-	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor3Scene").visible, "Web Demo hides DevTools Floor 3 button")
-	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor3Boss").visible, "Web Demo hides DevTools Floor 3 Boss button")
-	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor4Scene").visible, "Web Demo hides DevTools Floor 4 button")
-	_check(not dt.get_node(^"Root/Panel/Margin/VBox/Buttons/BtnFloor4Boss").visible, "Web Demo hides DevTools Floor 4 Boss button")
-
-	var actions: Array[StringName] = []
-	dt.action_executed.connect(func(a: StringName) -> void: actions.append(a))
-	dt.load_floor2_scene()
-	dt.load_floor2_boss()
-	dt.load_floor3_scene()
-	dt.load_floor3_boss()
-	dt.load_floor4_scene()
-	dt.load_floor4_boss()
-	_check(actions.is_empty(), "Web Demo guards Floor 2/3/4 DevTools actions from firing")
-	dt.queue_free()
+	var boot := root.get_node_or_null("DevBoot")
+	if boot != null and boot.console != null:
+		boot.console.auto_change_scene = false
+		var all_blocked := true
+		for place: String in ["f2", "b2", "f3", "b3", "f4", "b4"]:
+			var res: Dictionary = boot.console.run_line("goto " + place)
+			if bool(res.get("ok", false)):
+				all_blocked = false
+		_check(all_blocked, "Web Demo guards Floor 2/3/4 DevConsole goto commands")
 	await _frames(2)
 
 

@@ -75,6 +75,7 @@ func _ready() -> void:
 	add_child(tryout)
 	_audio_preview = AudioStreamPlayer.new()
 	_audio_preview.name = "DevAudioPreview"
+	_audio_preview.set_meta(AudioMonitor.PREVIEW_META, true)
 	add_child(_audio_preview)
 	commands = DevCommandsScript.new()
 	CmdStory.register_all(commands, self)

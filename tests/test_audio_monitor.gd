@@ -41,8 +41,10 @@ func _run() -> void:
 
 	mon.reset_counts()
 	_assert(mon.get_catalog_count() >= 310, "Discovers full WAV catalog (%d >= 310)" % mon.get_catalog_count())
-	_assert(mon.panel != null and mon.panel is AudioAuditPanel, "AudioAuditPanel (F4) is attached to AudioMonitor")
-	_assert(not mon.panel.is_open(), "AudioAuditPanel starts closed")
+	var boot: Node = root.get_node_or_null("DevBoot")
+	_assert(boot != null and boot.console != null, "DevBoot provides DevConsole Audio page")
+	var console: Node = boot.console
+	_assert(not console.is_open, "DevConsole starts closed")
 
 	# 1. Track AudioStreamPlayer + re-trigger on same player
 	var p := AudioStreamPlayer.new()
@@ -57,9 +59,10 @@ func _run() -> void:
 	p.queue_free()
 
 	# 2. Preview player must NOT increment play counts
-	mon.panel._preview_clip("enemies_f1/sprinkler_spire/sprinkler_death.wav")
+	console.run_line("audio play enemies_f1/sprinkler_spire/sprinkler_death.wav")
 	mon.poll_now()
-	_assert(mon.get_count("enemies_f1/sprinkler_spire/sprinkler_death.wav") == 0, "Panel preview does not pollute gameplay counts")
+	_assert(mon.get_count("enemies_f1/sprinkler_spire/sprinkler_death.wav") == 0, "Console audio preview does not pollute gameplay counts")
+	console.run_line("audio stop")
 
 	# 3. Reset counts
 	mon.reset_counts()
@@ -101,15 +104,13 @@ func _run() -> void:
 	var unplayed_spire: Array = mon.get_unplayed_in_group("enemies_f1/sprinkler_spire")
 	_assert(unplayed_spire.is_empty(), "0 unplayed cues remaining in enemies_f1/sprinkler_spire")
 
-	# 5. Panel toggle, filter, and report export
-	mon.panel.toggle()
-	_assert(mon.panel.is_open(), "AudioAuditPanel opens via toggle()")
-	mon.panel.set_group_filter("enemies_f1/sprinkler_spire")
-	mon.panel.set_status_filter("played")
+	# 5. Console Audio page toggle and report export
+	console.open_page(&"audio")
+	_assert(console.is_open and console.current_page == &"audio", "DevConsole opens Audio page")
 	var report: String = mon.export_report_text("enemies_f1/sprinkler_spire")
 	_assert(report.contains("Coverage: 6 / 6 (100.0%)"), "export_report_text reports 6/6 (100.0%) for Sprinkler-Spire")
-	mon.panel.toggle()
-	_assert(not mon.panel.is_open(), "AudioAuditPanel closes via toggle()")
+	console.close_console()
+	_assert(not console.is_open, "DevConsole closes cleanly")
 
 	spire.queue_free()
 	await process_frame

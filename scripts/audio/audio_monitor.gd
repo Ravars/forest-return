@@ -29,8 +29,6 @@ var recent_log: Array[Dictionary] = []
 ## Active in editor, debug exports, and headless tests; disabled in release exports to avoid per-frame tree polling.
 @export var enabled: bool = true
 
-var panel: AudioAuditPanel = null
-
 ## Tracked players: instance_id -> {"node": Node, "last_pb": int}
 var _tracked: Dictionary = {}
 var _total_plays: int = 0
@@ -50,11 +48,6 @@ func _ready() -> void:
 			tree.node_added.connect(_on_node_added)
 		if tree.root != null:
 			_scan_tree_players(tree.root)
-	# Attach the F4 live audit panel so it is available in every scene.
-	panel = AudioAuditPanel.new()
-	panel.name = "AudioAuditPanel"
-	add_child(panel)
-	panel.setup(self)
 
 
 func _process(_delta: float) -> void:
@@ -242,7 +235,7 @@ func _should_ignore_player(node: Node) -> bool:
 		return true
 	var cur := node.get_parent()
 	while cur != null:
-		if cur.has_meta(PREVIEW_META) or cur is AudioAuditPanel:
+		if cur.has_meta(PREVIEW_META):
 			return true
 		var scr := cur.get_script() as Script
 		if scr != null and scr.get_global_name() == &"AudioTestLab":

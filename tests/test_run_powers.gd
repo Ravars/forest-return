@@ -66,18 +66,23 @@ func _test_every_power(form: StringName) -> void:
 	RunPowers.clear_all()
 	var arena := ARENA.instantiate() as EnemyTestArenaController
 	root.add_child(arena)
+	current_scene = arena
 	await _step(8)
-	var panel := arena.game_ui.power_panel
-	_assert(panel.is_open(), "The Power Test Arena opens with its panel up")
-	_assert(panel.get_player().stats.form_id == form, "Playing the right form")
+	var boot := root.get_node_or_null("DevBoot")
+	var console: Node = boot.console
+	_assert(console.is_open and console.current_page == &"powers", "The Power Test Arena opens with the DevConsole Powers page pinned")
+	var player := CoopPlayerSpawner.find_player_by_index(arena, 0)
+	_assert(player != null and player.stats.form_id == form, "Playing the right form")
+	var triggers := {}
+	var powers_comp := PlayerPowers.of(player)
+	powers_comp.power_triggered.connect(func(id: StringName) -> void: triggers[id] = int(triggers.get(id, 0)) + 1)
 	for power in PowerCatalog.all():
 		RunPowers.clear_all()
-		panel.reset_counts()
-		var player := panel.get_player()
+		triggers.clear()
 		player.global_position = Vector3(0.0, 0.1, 0.0)
 		player.health.heal(999.0)
-		panel.try_power(power.id)
-		var went_off: bool = await _wait_game_time(2.8, func() -> bool: return panel.get_count(power.id) > 0)
+		console.tryout.try_power(player, power.id)
+		var went_off: bool = await _wait_game_time(2.8, func() -> bool: return int(triggers.get(power.id, 0)) > 0)
 		_assert(went_off, "%s goes off" % power.title)
 		if power.id == &"caustic" or power.id == &"root_grip":
 			var weakened: bool = await _wait_game_time(0.3, func() -> bool:
@@ -87,8 +92,10 @@ func _test_every_power(form: StringName) -> void:
 			_assert(player.health.current_health > player.health.max_health - 30.0, "Sweet Escape really heals")
 		await _wait_game_time(0.5)
 	RunPowers.clear_all()
-	panel.tryout.clear_dummies()
+	console.tryout.clear_dummies()
+	console.close_console()
 	arena.queue_free()
+	current_scene = null
 	PlayerForms.select(0, PlayerForms.TANK)
 	await _step(4)
 

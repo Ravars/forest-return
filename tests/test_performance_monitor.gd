@@ -133,18 +133,14 @@ func _test_devtools_and_settings_buttons() -> void:
 	_check(mon != null, "PerformanceDirector creates PerformanceMonitorOverlay")
 	mon.set_mode(PerformanceMonitorOverlay.Mode.OFF, false)
 
-	var dt := (load("res://scenes/ui/dev_tools_overlay.tscn") as PackedScene).instantiate() as DevToolsOverlay
-	root.add_child(dt)
-	await _frames(2)
-	var btn_dt := dt.get_node_or_null(^"Root/Panel/Margin/VBox/Buttons/BtnPerfMonitor") as Button
-	_check(btn_dt != null and "Off" in btn_dt.text, "DevToolsOverlay adds BtnPerfMonitor starting at Off")
-	btn_dt.pressed.emit()
+	var boot := root.get_node_or_null("DevBoot")
+	_check(boot != null and boot.console != null, "DevBoot provides DevConsole perf command")
+	boot.console.run_line("perf full")
 	await _frames(1)
-	_check(mon.get_mode() == PerformanceMonitorOverlay.Mode.FULL and "Full" in btn_dt.text, "Clicking DevTools BtnPerfMonitor switches to Full")
-	btn_dt.pressed.emit()
+	_check(mon.get_mode() == PerformanceMonitorOverlay.Mode.FULL, "DevConsole 'perf full' switches to Full")
+	boot.console.run_line("perf mini")
 	await _frames(1)
-	_check(mon.get_mode() == PerformanceMonitorOverlay.Mode.MINIMAL and "Minimal" in btn_dt.text, "Clicking DevTools BtnPerfMonitor again switches to Minimal")
-	dt.queue_free()
+	_check(mon.get_mode() == PerformanceMonitorOverlay.Mode.MINIMAL, "DevConsole 'perf mini' switches to Minimal")
 
 	var sp := (load("res://scenes/ui/screens/settings_panel.tscn") as PackedScene).instantiate() as SettingsPanel
 	root.add_child(sp)

@@ -142,19 +142,22 @@ func _run_tests() -> void:
 	)
 	await _step_physics(55)
 
-	# 10. Test Android Dev Tools toggle button on DevToolsOverlay (always accessible above UI).
-	_assert(not game_ui.dev_tools.is_open, "DevToolsOverlay starts closed")
+	# 10. Test Android Dev Console toggle button (always accessible above UI).
+	var boot := root.get_node_or_null("DevBoot")
+	_assert(boot != null and boot.console != null, "DevBoot provides DevConsole")
+	var dev_console: Node = boot.console
+	_assert(not dev_console.is_open, "DevConsole starts closed")
 	if not OS.has_feature("android"):
-		_assert(not game_ui.dev_tools.mobile_toggle_button.visible, "DevTools mobile toggle button hidden on non-Android")
-	game_ui.dev_tools.set_mobile_toggle_forced(true)
+		_assert(not dev_console.mobile_dev_button.visible, "DevConsole mobile toggle button hidden on non-Android")
+	dev_console.set_mobile_toggle_forced(true)
 	await process_frame
-	_assert(game_ui.dev_tools.mobile_toggle_button.visible, "DevTools mobile toggle button visible when forced (simulating Android)")
-	game_ui.dev_tools.mobile_toggle_button.pressed.emit()
+	_assert(dev_console.mobile_dev_button.visible, "DevConsole mobile toggle button visible when forced (simulating Android)")
+	dev_console.mobile_dev_button.pressed.emit()
 	await process_frame
-	_assert(game_ui.dev_tools.is_open, "DevTools mobile toggle button opens DevToolsOverlay")
-	game_ui.dev_tools.mobile_toggle_button.pressed.emit()
+	_assert(dev_console.is_open and dev_console.current_page == &"points", "DevConsole mobile toggle button opens Points page")
+	dev_console.mobile_dev_button.pressed.emit()
 	await process_frame
-	_assert(not game_ui.dev_tools.is_open, "DevTools mobile toggle button closes DevToolsOverlay on second tap")
+	_assert(not dev_console.is_open, "DevConsole mobile toggle button closes on second tap")
 
 	# 11. Test player death suppresses combat controls, shows Play Again / Base / Main Menu buttons, and keeps DEV button accessible.
 	game_ui.play_again_requested.connect(func(p: String) -> void: _play_again_target = p)
@@ -167,7 +170,8 @@ func _run_tests() -> void:
 	await process_frame
 	_assert(game_ui.death_screen.visible, "Death screen opens on player death")
 	_assert(not mobile.visible, "MobileControlsOverlay hides automatically when player dies")
-	_assert(game_ui.dev_tools.mobile_toggle_button.visible, "DevTools mobile button remains accessible even when dead")
+	_assert(dev_console.mobile_dev_button.visible, "DevConsole mobile button remains accessible even when dead")
+	dev_console.set_mobile_toggle_forced(false)
 
 	game_ui.death_screen.btn_play_again.pressed.emit()
 	game_ui.death_screen.btn_main_menu.pressed.emit()

@@ -161,35 +161,29 @@ func _test_r1_story_facts_and_rewards() -> void:
 	await _frames(3)
 
 
-func _run_story_panel_preview(panel: StoryPanel, beat: StoryBeat, done: Array) -> void:
-	if not panel._panel.visible:
-		panel.toggle()
-	await panel._play(beat)
-	done[0] = true
-
-
 func _test_r1_story_panel_preview_no_side_effects() -> void:
-	print("--- R1 regression: F3 StoryPanel preview grants no rewards or facts")
+	print("--- R1 regression: DevConsole 'beat play' preview grants no rewards or facts")
 	_setup_clean()
 	IntroState.finish_rescue()
 	PlayerForms.select(0, PlayerForms.STALKER)
 	var hub := await _open(HUB)
 	var hub_ui := hub.get_node(^"GameUI") as GameUIController
+	var boot := root.get_node_or_null("DevBoot")
 
 	for beat_id: StringName in [&"hub_pup_rescued", &"f1_pup_freed"]:
 		var beat := StoryCatalog.find(beat_id)
 		_check(beat != null, "Preview beat '%s' exists" % String(beat_id))
-		if beat != null:
-			var done := [false]
-			_run_story_panel_preview(hub_ui.story_panel, beat, done)
+		if beat != null and boot != null and boot.console != null:
+			boot.console.run_line("beat play " + String(beat_id))
 			await _until(func() -> bool: return hub_ui.story.is_open, 120)
 			await _dismiss_story(hub_ui)
-			await _until(func() -> bool: return done[0], 60)
+			await _until(func() -> bool: return not hub_ui.story.is_open, 60)
+			await _frames(4)
 
-	_check(not StoryState.was_told(&"hub_pup_rescued"), "F3 preview of hub_pup_rescued leaves beat untold")
-	_check(StoryState.count(&"hub_pup_rescued_rewarded") == 0, "F3 preview does not set hub_pup_rescued_rewarded")
-	_check(HubGarden.scrap == 0 and HubGarden.seeds == 0, "F3 preview grants no HubGarden scrap or seeds (got %d/%d)" % [HubGarden.scrap, HubGarden.seeds])
-	_check(not StoryState.was_told(&"f1_pup_freed") and StoryState.count(StoryState.RAT_PUP_RESCUED) == 0, "F3 preview of f1_pup_freed does not record rat_pup_rescued")
+	_check(not StoryState.was_told(&"hub_pup_rescued"), "Preview of hub_pup_rescued leaves beat untold")
+	_check(StoryState.count(&"hub_pup_rescued_rewarded") == 0, "Preview does not set hub_pup_rescued_rewarded")
+	_check(HubGarden.scrap == 0 and HubGarden.seeds == 0, "Preview grants no HubGarden scrap or seeds (got %d/%d)" % [HubGarden.scrap, HubGarden.seeds])
+	_check(not StoryState.was_told(&"f1_pup_freed") and StoryState.count(StoryState.RAT_PUP_RESCUED) == 0, "Preview of f1_pup_freed does not record rat_pup_rescued")
 	await _close(hub)
 
 

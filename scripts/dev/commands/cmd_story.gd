@@ -363,7 +363,7 @@ static func _cmd_beat(ctx: Dictionary, console: Node) -> Dictionary:
 			if dir == null:
 				return {"ok": false, "text": "No StoryDirector in this scene."}
 			console.close_console()
-			dir.play(beat, false)
+			_preview_beat(dir, beat)
 			return {"ok": true, "text": "Playing '%s'." % beat.id}
 		"stage":
 			var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
@@ -402,12 +402,19 @@ static func _cmd_film(ctx: Dictionary, console: Node) -> Dictionary:
 		return {"ok": false, "text": "Unknown form '%s'. Use tank, stalker, or rose." % args[0]}
 	var scene := console.get_tree().current_scene
 	var ui := scene.get_node_or_null(^"GameUI") as GameUIController if scene != null else null
-	if ui == null or ui.story_panel == null:
+	if ui == null or not ui.has_method(&"play_seed_film"):
 		return {"ok": false, "text": "Seed film player not available in this scene."}
 	var form_id: StringName = DevPoints.FORM_ALIASES[alias]
 	console.close_console()
-	ui.story_panel.film_requested.emit(form_id)
+	ui.play_seed_film(form_id)
 	return {"ok": true, "text": "Playing seed film for %s." % alias}
+
+
+static func _preview_beat(dir: StoryDirector, beat: StoryBeat) -> void:
+	var told := StoryState.was_told(beat.id)
+	await dir.play(beat, false)
+	if not told:
+		StoryState.forget(beat.id)
 
 
 static func _cmd_area(ctx: Dictionary, console: Node) -> Dictionary:

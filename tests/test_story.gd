@@ -187,13 +187,18 @@ func _run() -> void:
 	_check(ui.story.is_open and StoryState.was_told(&"hub_after_harvester"), "The hub knows who ended the last run")
 	await _close(hub)
 
-	print("--- the F3 panel")
+	print("--- the DevConsole Story page")
 	hub = await _open("res://scenes/rooms/base_level.tscn")
-	ui = hub.get_node(^"GameUI") as GameUIController
-	await _press(KEY_F3)
-	_check(ui.story_panel._panel.visible and ui.story_panel._list.get_child_count() == StoryCatalog.all().size() * 2, "Lists every beat")
+	var life := hub.get_node(^"HubLife") as HubLife
+	var boot := root.get_node_or_null("DevBoot")
+	_check(boot != null and boot.console != null, "DevBoot provides DevConsole")
+	boot.console.open_page(&"story")
+	await _frames(1)
+	var story_page: Node = boot.console._pages[&"story"]
+	_check(boot.console.is_open and story_page._list.get_child_count() == StoryCatalog.all().size() * 2, "Lists every beat")
+	boot.console.close_console()
 
-	print("--- F3 mission presets & per-beat staging")
+	print("--- mission presets & per-beat staging")
 	var dev_presets := preload("res://scripts/story/story_dev_presets.gd")
 	StoryState.set_count(StoryState.RUNS, 5)
 	_check(StoryState.count(StoryState.RUNS) == 5, "StoryState.set_count sets plain fact")
@@ -215,28 +220,28 @@ func _run() -> void:
 	var gardener := hub.get_node_or_null(^"Rats/Gardener") as RatNpc
 
 	dev_presets.apply_preset(&"pup_ready")
-	ui.story_panel._notify_state_changed()
+	life.refresh_pup_and_pedestals()
 	_check(_picked(StoryBeat.Moment.HUB, &"") == &"hub_pup_missing", "pup_ready preset makes hub_pup_missing pickable in Hub")
 	dev_presets.apply_preset(&"pup_active")
-	ui.story_panel._notify_state_changed()
+	life.refresh_pup_and_pedestals()
 	_check(pup != null and not pup.visible, "pup_active preset hides Pup live in Hub")
 
 	dev_presets.apply_preset(&"blacksmith_ready")
-	ui.story_panel._notify_state_changed()
+	life.refresh_pup_and_pedestals()
 	_check(_picked(StoryBeat.Moment.HUB, &"") == &"hub_blacksmith_missing", "blacksmith_ready preset makes hub_blacksmith_missing pickable in Hub")
 	dev_presets.apply_preset(&"blacksmith_active")
-	ui.story_panel._notify_state_changed()
+	life.refresh_pup_and_pedestals()
 	_check(smith != null and not smith.visible, "blacksmith_active preset hides Blacksmith live in Hub")
 
 	dev_presets.apply_preset(&"gardener_ready")
-	ui.story_panel._notify_state_changed()
+	life.refresh_pup_and_pedestals()
 	_check(_picked(StoryBeat.Moment.HUB, &"") == &"hub_gardener_missing", "gardener_ready preset makes hub_gardener_missing pickable in Hub")
 	dev_presets.apply_preset(&"gardener_active")
-	ui.story_panel._notify_state_changed()
+	life.refresh_pup_and_pedestals()
 	_check(gardener != null and not gardener.visible, "gardener_active preset hides Gardener live in Hub")
 
 	dev_presets.apply_preset(&"all_rescued")
-	ui.story_panel._notify_state_changed()
+	life.refresh_pup_and_pedestals()
 	_check(pup != null and pup.visible and smith != null and smith.visible and gardener != null and gardener.visible, "all_rescued preset restores all rescued Rats live in Hub")
 	await _close(hub)
 
