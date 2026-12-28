@@ -63,6 +63,68 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"freecam",
+		"freecam [on|off|reset]",
+		"Toggle free-look 3D camera (works while paused: drag to look, WASD/QE to fly, Shift fast, Wheel speed, R reset).",
+		func(ctx: Dictionary) -> Dictionary:
+			if console.free_camera == null:
+				return {"ok": false, "text": "Free camera not available."}
+			var args: Array = ctx["args"]
+			if not args.is_empty() and String(args[0]).to_lower() == "reset":
+				console.free_camera.call(&"reset_view")
+				return {"ok": true, "text": "Free camera reset to gameplay view."}
+			var next_state := not bool(console.free_camera.get(&"enabled"))
+			if not args.is_empty():
+				var tok := String(args[0]).to_lower()
+				if tok == "on":
+					next_state = true
+				elif tok == "off":
+					next_state = false
+				else:
+					return {"ok": false, "text": "Usage: freecam [on|off|reset]"}
+			console.set_free_camera(next_state)
+			return {"ok": true, "text": "Free camera: %s (Drag to look · WASD/QE to fly · Wheel speed · R reset)." % ("on" if next_state else "off")},
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["on", "off", "reset"] if idx == 0 else []
+	)
+
+	commands.register(
+		"pause",
+		"pause [on|off]",
+		"Freeze or unfreeze the game without opening the Pause Menu (stays paused when closing the console).",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			var next_state := not bool(console.dev_paused)
+			if not args.is_empty():
+				var tok := String(args[0]).to_lower()
+				if tok == "on":
+					next_state = true
+				elif tok == "off":
+					next_state = false
+				else:
+					return {"ok": false, "text": "Usage: pause [on|off]"}
+			console.set_dev_paused(next_state)
+			return {"ok": true, "text": "Game freeze (no menu): %s." % ("on" if next_state else "off")},
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["on", "off"] if idx == 0 else []
+	)
+
+	commands.register(
+		"step",
+		"step [frames]",
+		"Advance the frozen game by N physics frames (default 1) while staying paused.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			var frames := 1
+			if not args.is_empty():
+				if not String(args[0]).is_valid_int():
+					return {"ok": false, "text": "Usage: step [frames]"}
+				frames = clampi(int(args[0]), 1, 60)
+			console.step_frames(frames)
+			return {"ok": true, "text": "Stepping %d physics frame(s)..." % frames}
+	)
+
+	commands.register(
 		"bind",
 		"bind [key] [command...]",
 		"Bind a function key (f5-f12) to a command, or list binds.",

@@ -338,6 +338,17 @@ func _test_step2_items_tools_hotkeys_and_scripts() -> void:
 	_check(_console.run_line("hitboxes off")["ok"], "'hitboxes off' succeeds")
 	await _frames(2)
 	_check(int(_console.hitbox_visualizer.call(&"get_overlay_count")) == 0, "'hitboxes off' removes all overlays cleanly")
+
+	# Menu-free Pause + Free Camera
+	_console.open_console()
+	_check(_console.run_line("pause on")["ok"] and _console.dev_paused and paused, "'pause on' freezes the game without opening the pause menu")
+	_console.close_console()
+	_check(paused and _console.dev_paused, "Closing console keeps the game frozen while 'pause on' is active")
+	_check(_console.run_line("freecam on")["ok"] and bool(_console.free_camera.get(&"enabled")), "'freecam on' enables free-look 3D camera while paused")
+	var fc_cam: Camera3D = _console.free_camera.call(&"get_camera") as Camera3D
+	_check(fc_cam != null and fc_cam.current, "Free camera becomes the active current Camera3D")
+	_check(_console.run_line("freecam off")["ok"] and not bool(_console.free_camera.get(&"enabled")), "'freecam off' restores gameplay camera")
+	_check(_console.run_line("pause off")["ok"] and not _console.dev_paused and not paused, "'pause off' resumes gameplay cleanly")
 	await _close(hub)
 
 

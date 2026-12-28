@@ -13,6 +13,7 @@ const PageStoryScript := preload("res://scripts/dev/pages/page_story.gd")
 const PagePowersScript := preload("res://scripts/dev/pages/page_powers.gd")
 const PageAudioScript := preload("res://scripts/dev/pages/page_audio.gd")
 const DevHitboxVisualizerScript := preload("res://scripts/dev/dev_hitbox_visualizer.gd")
+const DevFreeCameraScript := preload("res://scripts/dev/dev_free_camera.gd")
 
 const PAGE_ORDER: Array[StringName] = [&"console", &"points", &"story", &"powers", &"audio"]
 const PAGE_LABELS := {
@@ -37,8 +38,10 @@ var sandbox: Variant = null
 var commands: Variant = null
 var tryout: PowerTryout = null
 var hitbox_visualizer: Node = null
+var free_camera: Node = null
 var is_open: bool = false
 var is_pinned: bool = false
+var dev_paused: bool = false
 var current_page: StringName = &"console"
 var god_mode: bool = false
 var auto_change_scene: bool = true
@@ -56,6 +59,8 @@ var _tab_buttons: Dictionary = {} # page_id -> Button
 var _pages: Dictionary = {} # page_id -> Control
 var _corner_badge: PanelContainer = null
 var _corner_badge_label: Label = null
+var _status_strip: PanelContainer = null
+var _status_strip_label: Label = null
 var _log: RichTextLabel = null
 var _input_line: LineEdit = null
 var _suggestions_box: VBoxContainer = null
@@ -78,6 +83,10 @@ func _ready() -> void:
 	hitbox_visualizer = DevHitboxVisualizerScript.new()
 	hitbox_visualizer.name = "DevHitboxVisualizer"
 	add_child(hitbox_visualizer)
+	free_camera = DevFreeCameraScript.new()
+	free_camera.name = "DevFreeCamera"
+	free_camera.call(&"setup", self)
+	add_child(free_camera)
 	_audio_preview = AudioStreamPlayer.new()
 	_audio_preview.name = "DevAudioPreview"
 	_audio_preview.set_meta(AudioMonitor.PREVIEW_META, true)
@@ -95,8 +104,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if _paused_by_console and get_tree() != null:
+	if (dev_paused or _paused_by_console) and get_tree() != null:
 		get_tree().paused = false
+		dev_paused = false
 		_paused_by_console = false
 	if sandbox != null and sandbox.is_active:
 		sandbox.disable()
@@ -215,13 +225,65 @@ func set_pinned(enabled: bool) -> void:
 	if not is_open or get_tree() == null:
 		return
 	if is_pinned:
-		if _paused_by_console:
+		if _paused_by_console and not dev_paused:
 			get_tree().paused = false
 			_paused_by_console = false
 	else:
 		if not get_tree().paused:
 			get_tree().paused = true
 			_paused_by_console = true
+
+
+func set_dev_paused(paused_on: bool) -> void:
+	dev_paused = paused_on
+	if get_tree() != null:
+		if dev_paused:
+			get_tree().paused = true
+			_paused_by_console = false
+		else:
+			if is_open and not is_pinned:
+				get_tree().paused = true
+				_paused_by_console = true
+			else:
+				get_tree().paused = false
+				_paused_by_console = false
+	refresh_status_strip()
+
+
+func step_frames(count: int = 1) -> void:
+	if get_tree() == null:
+		return
+	var n := clampi(count, 1, 60)
+	dev_paused = true
+	_paused_by_console = false
+	get_tree().paused = false
+	for _i in n:
+		await get_tree().physics_frame
+	if is_inside_tree() and get_tree() != null and dev_paused:
+		get_tree().paused = true
+	refresh_status_strip()
+
+
+func set_free_camera(on: bool) -> void:
+	if free_camera != null:
+		free_camera.call(&"set_enabled", on)
+	refresh_status_strip()
+
+
+func refresh_status_strip() -> void:
+	if _status_strip == null or _status_strip_label == null:
+		return
+	var fc_on := free_camera != null and bool(free_camera.get(&"enabled"))
+	var parts: Array[String] = []
+	if dev_paused:
+		parts.append("PAUSED (no menu)")
+	if fc_on:
+		parts.append("FREECAM · Drag: Look · WASD/QE: Fly · Shift: Fast · Wheel: Speed · R: Reset")
+	if parts.is_empty():
+		_status_strip.visible = false
+	else:
+		_status_strip_label.text = "   |   ".join(parts) + "   ·   F1: Console"
+		_status_strip.visible = true
 
 
 func set_mobile_toggle_forced(forced: bool) -> void:
@@ -416,6 +478,23 @@ func _build_ui() -> void:
 	_corner_badge.add_child(_corner_badge_label)
 	_corner_badge.visible = false
 	root.add_child(_corner_badge)
+
+	# Unobtrusive bottom strip for menu-free Pause & Freecam indicators.
+	_status_strip = PanelContainer.new()
+	_status_strip.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_status_strip.offset_left = -460.0
+	_status_strip.offset_right = 460.0
+	_status_strip.offset_top = -42.0
+	_status_strip.offset_bottom = -10.0
+	_status_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_strip.add_theme_stylebox_override("panel", UITokens.make_panel_style(Color(0.07, 0.09, 0.10, 0.85), UITokens.ACCENT_BRASS, 1, 4, 10, 4))
+	_status_strip_label = Label.new()
+	_status_strip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_strip_label.add_theme_font_size_override("font_size", 13)
+	_status_strip_label.add_theme_color_override("font_color", UITokens.ACCENT_LANTERN_GLOW)
+	_status_strip.add_child(_status_strip_label)
+	_status_strip.visible = false
+	root.add_child(_status_strip)
 
 	# Mobile DEV toggle button (opens directly on Points page, no typing needed).
 	mobile_dev_button = Button.new()
