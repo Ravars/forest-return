@@ -349,6 +349,12 @@ func _test_step2_items_tools_hotkeys_and_scripts() -> void:
 	_check(fc_cam != null and fc_cam.current, "Free camera becomes the active current Camera3D")
 	_check(_console.run_line("freecam off")["ok"] and not bool(_console.free_camera.get(&"enabled")), "'freecam off' restores gameplay camera")
 	_check(_console.run_line("pause off")["ok"] and not _console.dev_paused and not paused, "'pause off' resumes gameplay cleanly")
+
+	# Viewport debug draw modes
+	_check(_console.run_line("render lighting")["ok"] and root.debug_draw == Viewport.DEBUG_DRAW_LIGHTING, "'render lighting' sets Viewport.DEBUG_DRAW_LIGHTING (clay view)")
+	_check(_console.run_line("render wireframe")["ok"] and root.debug_draw == Viewport.DEBUG_DRAW_WIREFRAME, "'render wireframe' sets Viewport.DEBUG_DRAW_WIREFRAME")
+	_check(_console.run_line("render unshaded")["ok"] and root.debug_draw == Viewport.DEBUG_DRAW_UNSHADED, "'render unshaded' sets Viewport.DEBUG_DRAW_UNSHADED")
+	_check(_console.run_line("render normal")["ok"] and root.debug_draw == Viewport.DEBUG_DRAW_DISABLED, "'render normal' restores default rendering")
 	await _close(hub)
 
 

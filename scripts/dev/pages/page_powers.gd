@@ -38,6 +38,7 @@ var _god_check: CheckBox = null
 var _hitbox_check: CheckBox = null
 var _freecam_check: CheckBox = null
 var _pause_check: CheckBox = null
+var _render_option: OptionButton = null
 var _hub_row: HFlowContainer = null
 var _status: Label = null
 var _list: VBoxContainer = null
@@ -113,6 +114,19 @@ func setup(p_console: Node) -> void:
 	_pause_check = _toggle(options, "Freeze game", false, func(on: bool) -> void:
 		_exec("pause on" if on else "pause off"))
 	_btn(options, "Step 1f", "step 1")
+	_label(options, "Render:", 12, UITokens.TEXT_SECONDARY)
+	_render_option = OptionButton.new()
+	_render_option.focus_mode = Control.FOCUS_NONE
+	_render_option.add_theme_font_size_override("font_size", 12)
+	for pair: Array in [
+		["Normal", "normal"], ["Clay (Lighting)", "lighting"], ["Unshaded", "unshaded"],
+		["Wireframe", "wireframe"], ["Overdraw", "overdraw"], ["Normals", "normals"],
+	]:
+		_render_option.add_item(String(pair[0]))
+		_render_option.set_item_metadata(_render_option.item_count - 1, String(pair[1]))
+	_render_option.item_selected.connect(func(idx: int) -> void:
+		_exec("render " + String(_render_option.get_item_metadata(idx))))
+	options.add_child(_render_option)
 
 	# Row 4: Drop reward icons + Clear room
 	var drop := _flow(_controls_box)
@@ -243,6 +257,12 @@ func refresh() -> void:
 		_freecam_check.set_pressed_no_signal(bool(console.free_camera.get(&"enabled")))
 	if _pause_check != null:
 		_pause_check.set_pressed_no_signal(bool(console.dev_paused))
+	if _render_option != null:
+		var cur_render := String(console.render_mode)
+		for i in range(_render_option.item_count):
+			if String(_render_option.get_item_metadata(i)) == cur_render:
+				_render_option.select(i)
+				break
 	if _hub_row != null and get_tree() != null:
 		_hub_row.visible = get_tree().get_first_node_in_group(&"hub_life") != null
 	if _player_button != null:

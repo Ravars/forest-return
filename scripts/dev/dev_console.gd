@@ -33,6 +33,14 @@ const BINDABLE_KEYS := {
 	"f5": KEY_F5, "f6": KEY_F6, "f7": KEY_F7, "f8": KEY_F8,
 	"f10": KEY_F10, "f11": KEY_F11, "f12": KEY_F12,
 }
+const RENDER_MODES := {
+	"normal": Viewport.DEBUG_DRAW_DISABLED,
+	"lighting": Viewport.DEBUG_DRAW_LIGHTING,
+	"unshaded": Viewport.DEBUG_DRAW_UNSHADED,
+	"wireframe": Viewport.DEBUG_DRAW_WIREFRAME,
+	"overdraw": Viewport.DEBUG_DRAW_OVERDRAW,
+	"normals": Viewport.DEBUG_DRAW_NORMAL_BUFFER,
+}
 
 var sandbox: Variant = null
 var commands: Variant = null
@@ -42,6 +50,7 @@ var free_camera: Node = null
 var is_open: bool = false
 var is_pinned: bool = false
 var dev_paused: bool = false
+var render_mode: String = "normal"
 var current_page: StringName = &"console"
 var god_mode: bool = false
 var auto_change_scene: bool = true
@@ -75,6 +84,7 @@ var _suggestion_idx: int = 0
 func _ready() -> void:
 	layer = 95
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	RenderingServer.set_debug_generate_wireframes(true)
 	sandbox = DevSandboxScript.new()
 	sandbox.sandbox_changed.connect(_on_sandbox_changed)
 	tryout = PowerTryout.new()
@@ -108,6 +118,8 @@ func _exit_tree() -> void:
 		get_tree().paused = false
 		dev_paused = false
 		_paused_by_console = false
+	if render_mode != "normal":
+		set_render_mode("normal")
 	if sandbox != null and sandbox.is_active:
 		sandbox.disable()
 	TimeScaleCoordinator.release(&"dev_console_speed")
@@ -270,6 +282,18 @@ func set_free_camera(on: bool) -> void:
 	refresh_status_strip()
 
 
+func set_render_mode(mode: String) -> bool:
+	var key := mode.strip_edges().to_lower()
+	if not RENDER_MODES.has(key):
+		return false
+	render_mode = key
+	var vp := get_viewport()
+	if vp != null:
+		vp.debug_draw = int(RENDER_MODES[key]) as Viewport.DebugDraw
+	refresh_status_strip()
+	return true
+
+
 func refresh_status_strip() -> void:
 	if _status_strip == null or _status_strip_label == null:
 		return
@@ -277,6 +301,8 @@ func refresh_status_strip() -> void:
 	var parts: Array[String] = []
 	if dev_paused:
 		parts.append("PAUSED (no menu)")
+	if render_mode != "normal":
+		parts.append("RENDER: %s" % render_mode.to_upper())
 	if fc_on:
 		parts.append("FREECAM · Drag: Look · WASD/QE: Fly · Shift: Fast · Wheel: Speed · R: Reset")
 	if parts.is_empty():

@@ -125,6 +125,22 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"render",
+		"render [normal|lighting|unshaded|wireframe|overdraw|normals]",
+		"Switch live 3D viewport debug rendering mode (lighting = clay without materials).",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			if args.is_empty():
+				return {"ok": true, "text": "Render mode: %s (options: normal, lighting, unshaded, wireframe, overdraw, normals)." % String(console.render_mode)}
+			var mode := String(args[0]).to_lower()
+			if not console.set_render_mode(mode):
+				return {"ok": false, "text": "Unknown render mode '%s'. Use: normal, lighting, unshaded, wireframe, overdraw, normals." % mode}
+			return {"ok": true, "text": "Viewport render mode: %s." % mode},
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return ["normal", "lighting", "unshaded", "wireframe", "overdraw", "normals"] if idx == 0 else []
+	)
+
+	commands.register(
 		"bind",
 		"bind [key] [command...]",
 		"Bind a function key (f5-f12) to a command, or list binds.",
