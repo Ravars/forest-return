@@ -21,10 +21,10 @@
 
 | Asset | Godot `.glb` (`forest-return/...`) | Blender `.blend` Source | Model | Texture | Status | Artist Notes |
 |:--|:--|:--|:--:|:--:|:--:|:--|
-| **P0 — The Sprout** | `assets/player/sprout/P0_TheSprout.glb` | `ClaudeModels/P0_TheSprout_Claude.blend` | ⬜ | ⬜ | ⬜ | |
-| **P1 — The Tank (with Maul)** | `assets/player/tank/Player_Tank_WithMaul.glb` | `ClaudeModels/Player_Tank_Claude.blend` · `Models/Player_Tank_WithMaul.blend` | ⬜ | ⬜ | ⬜ | |
-| **P2 — The Briar Rose** | `assets/player/rose/P2_TheBriarRose.glb` | `ClaudeModels/P2_TheBriarRose_Claude.blend` | ⬜ | ⬜ | ⬜ | |
-| **P3 — The Bamboo Stalker** | `assets/player/stalker/P3_TheBambooStalker.glb` | `ClaudeModels/P3_TheBambooStalker_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **P0 — The Sprout** | `assets/player/sprout/P0_TheSprout.glb` | `ArtSource/01_Playable_Characters/P0_TheSprout_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **P1 — The Tank (with Maul)** | `assets/player/tank/Player_Tank_WithMaul.glb` | `ArtSource/01_Playable_Characters/Player_Tank_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **P2 — The Briar Rose** | `assets/player/rose/P2_TheBriarRose.glb` | `ArtSource/01_Playable_Characters/P2_TheBriarRose_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **P3 — The Bamboo Stalker** | `assets/player/stalker/P3_TheBambooStalker.glb` | `ArtSource/01_Playable_Characters/P3_TheBambooStalker_Claude.blend` | ⬜ | ⬜ | ⬜ | |
 | *VFX:* Tank Root Spikes | `assets/vfx/tank/root_spikes.glb` | — | ⬜ | ⬜ | ⬜ | |
 | *VFX:* Stalker Bamboo Stalks | `assets/vfx/stalker/bamboo_stalks.glb` | — | ⬜ | ⬜ | ⬜ | |
 
@@ -35,24 +35,24 @@
 ### Core Floor 1 Enemies & Boss
 | Asset | Godot `.glb` (`forest-return/...`) | Blender `.blend` Source | Model | Texture | Status | Artist Notes |
 |:--|:--|:--|:--:|:--:|:--:|:--|
-| **01 — The Compactor** | `assets/enemies/compactor/01_TheCompactor.glb` | `Models/01_TheCompactor.blend` | ⬜ | ⬜ | ⬜ | |
-| **02 — The Weed-Wacker** | `assets/enemies/weed_wacker/02_TheWeedWacker.glb` | `ClaudeModels/02_TheWeedWacker_Claude.blend` | ⬜ | ⬜ | ⬜ | |
-| **03 — The Mulch-Spitter** | `assets/enemies/mulch_spitter/03_TheMulchSpitter.glb` | `Models/03_TheMulchSpitter.blend` | ⬜ | ⬜ | ⬜ | |
-| **04 — The Scrap-Isopod** | `assets/enemies/scrap_isopod/04_TheScrapIsopod.glb` | `Models/04_TheScrapIsopod.blend` | ⬜ | ⬜ | ⬜ | |
-| **05 — The Care-Pod** | `assets/enemies/care_pod/05_TheCarePod.glb` | `Models/05_TheCarePod.blend` | ⬜ | ⬜ | ⬜ | |
-| **B1 — The Harvester (Boss)** | `assets/enemies/harvester/B1_TheHarvester.glb` | `ClaudeModels/B1_TheHarvester_Claude.blend` | ⬜ | ⬜ | ⬜ | |
-| **Intro NPC — Cleanup Robot** | `assets/npc/cleanup_robot/NPC_04CLN_CleanupRobot.glb` | `ClaudeModels/NPC_04CLN_CleanupRobot_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **01 — The Compactor** | `assets/enemies/compactor/01_TheCompactor.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/01_TheCompactor.blend` | ⬜ | ⬜ | ⬜ | |
+| **02 — The Weed-Wacker** | `assets/enemies/weed_wacker/02_TheWeedWacker.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/02_TheWeedWacker_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **03 — The Mulch-Spitter** | `assets/enemies/mulch_spitter/03_TheMulchSpitter.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/03_TheMulchSpitter.blend` | ⬜ | ⬜ | ⬜ | |
+| **04 — The Scrap-Isopod** | `assets/enemies/scrap_isopod/04_TheScrapIsopod.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/04_TheScrapIsopod.blend` | ⬜ | ⬜ | ⬜ | |
+| **05 — The Care-Pod** | `assets/enemies/care_pod/05_TheCarePod.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/05_TheCarePod.blend` | ⬜ | ⬜ | ⬜ | |
+| **B1 — The Harvester (Boss)** | `assets/enemies/harvester/B1_TheHarvester.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/B1_TheHarvester_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **Intro NPC — Cleanup Robot** | `assets/npc/cleanup_robot/NPC_04CLN_CleanupRobot.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/NPC_04CLN_CleanupRobot_Claude.blend` | ⬜ | ⬜ | ⬜ | |
 
 ### Extended Floor 1 Roster
 | Asset | Godot `.glb` (`forest-return/...`) | Blender `.blend` Source | Model | Texture | Status | Artist Notes |
 |:--|:--|:--|:--:|:--:|:--:|:--|
-| **N1 — The Sprinkler-Spire** | `assets/enemies/sprinkler_spire/N1_TheSprinklerSpire.glb` | `ClaudeModels/N1_TheSprinklerSpire_Claude.blend` | ⬜ | ⬜ | ⬜ | |
-| **N2 — The Pollen-Gyro** | `assets/enemies/pollen_gyro/N2_ThePollenGyro.glb` | `Models/N2_ThePollenGyro.blend` | ⬜ | ⬜ | ⬜ | |
-| **N3 — The Magnet-Wench** | `assets/enemies/magnet_wench/N3_TheMagnetWench.glb` | `ClaudeModels/N3_TheMagnetWench_Claude.blend` | ⬜ | ⬜ | ⬜ | |
-| **N6 — The Crate-Dropper** | `assets/enemies/crate_dropper/N6_TheCrateDropper.glb` | `Models/N6_TheCrateDropper.blend` | ⬜ | ⬜ | ⬜ | |
-| **N8 — The Thumper-Pylon** | `assets/enemies/thumper_pylon/N8_TheThumperPylon.glb` | `ClaudeModels/N8_TheThumperPylon_Claude.blend` | ⬜ | ⬜ | ⬜ | |
-| **N13 — The Scrap-Magpie** | `assets/enemies/scrap_magpie/N13_TheScrapMagpie.glb` | `ClaudeModels/N13_TheScrapMagpie_Claude.blend` | ⬜ | ⬜ | ⬜ | |
-| **N15 — The Junk-Hermit** | `assets/enemies/junk_hermit/N15_TheJunkHermit.glb` | `ClaudeModels/N15_TheJunkHermit_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **N1 — The Sprinkler-Spire** | `assets/enemies/sprinkler_spire/N1_TheSprinklerSpire.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/N1_TheSprinklerSpire_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **N2 — The Pollen-Gyro** | `assets/enemies/pollen_gyro/N2_ThePollenGyro.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/N2_ThePollenGyro.blend` | ⬜ | ⬜ | ⬜ | |
+| **N3 — The Magnet-Wench** | `assets/enemies/magnet_wench/N3_TheMagnetWench.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/N3_TheMagnetWench_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **N6 — The Crate-Dropper** | `assets/enemies/crate_dropper/N6_TheCrateDropper.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/N6_TheCrateDropper.blend` | ⬜ | ⬜ | ⬜ | |
+| **N8 — The Thumper-Pylon** | `assets/enemies/thumper_pylon/N8_TheThumperPylon.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/N8_TheThumperPylon_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **N13 — The Scrap-Magpie** | `assets/enemies/scrap_magpie/N13_TheScrapMagpie.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/N13_TheScrapMagpie_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **N15 — The Junk-Hermit** | `assets/enemies/junk_hermit/N15_TheJunkHermit.glb` | `ArtSource/02_Enemies_And_Bosses/Floor1_Trashbin/N15_TheJunkHermit_Claude.blend` | ⬜ | ⬜ | ⬜ | |
 
 ---
 
@@ -61,18 +61,18 @@
 ### Floor 1 Room Shells & Boss Arena
 | Asset | Godot `.glb` (`forest-return/...`) | Blender `.blend` Source | Model | Texture | Status | Artist Notes |
 |:--|:--|:--|:--:|:--:|:--:|:--|
-| **Room 01 — Square** | `assets/environment/floor1/kit/F1_room_01_square.glb` | `ClaudeModels/F1_Rooms/F1_room_01_square.blend` | ⬜ | ⬜ | ⬜ | |
-| **Room 02 — Wide Rect** | `assets/environment/floor1/kit/F1_room_02_wide_rect.glb` | `ClaudeModels/F1_Rooms/F1_room_02_wide_rect.blend` | ⬜ | ⬜ | ⬜ | |
-| **Room 03 — L-Shape** | `assets/environment/floor1/kit/F1_room_03_l_shape.glb` | `ClaudeModels/F1_Rooms/F1_room_03_l_shape.blend` | ⬜ | ⬜ | ⬜ | |
-| **Room 04 — Cross** | `assets/environment/floor1/kit/F1_room_04_cross.glb` | `ClaudeModels/F1_Rooms/F1_room_04_cross.blend` | ⬜ | ⬜ | ⬜ | |
-| **Room 05 — T-Shape** | `assets/environment/floor1/kit/F1_room_05_t_shape.glb` | `ClaudeModels/F1_Rooms/F1_room_05_t_shape.blend` | ⬜ | ⬜ | ⬜ | |
-| **Room 06 — Crusher Hall** | `assets/environment/floor1/kit/F1_room_06_crusher_hall.glb` | `ClaudeModels/F1_Rooms/F1_room_06_crusher_hall.blend` | ⬜ | ⬜ | ⬜ | |
-| **Room 07 — Trashbin Expanse** | `assets/environment/floor1/kit/F1_room_07_trashbin_expanse.glb` | `ClaudeModels/F1_Rooms/F1_room_07_trashbin_expanse.blend` | ⬜ | ⬜ | ⬜ | |
-| **Boss Arena — Harvester** | `assets/environment/floor1/boss_arena/F1_BossArena.glb` | `ClaudeModels/F1_BossArena_Claude.blend` | ⬜ | ⬜ | ⬜ | |
-| **Intro Corridor** | `assets/environment/floor1/kit/F1_intro_corridor.glb` | `ClaudeModels/F1_Rooms/F1_intro_corridor.blend` | ⬜ | ⬜ | ⬜ | |
-| **Intro Ambush** | `assets/environment/floor1/kit/F1_intro_ambush.glb` | `ClaudeModels/F1_Rooms/F1_intro_ambush.blend` | ⬜ | ⬜ | ⬜ | |
-| **Hideout 01 Shell (Cozy Camp)** | `assets/environment/floor1/kit/F1_hideout_01_shell.glb` | `ClaudeModels/F1_Rooms/F1_hideout_01_shell.blend` | ⬜ | ⬜ | ⬜ | |
-| **Hideout 02 Shell (Supply Alley)** | `assets/environment/floor1/kit/F1_hideout_02_shell.glb` | `ClaudeModels/F1_Rooms/F1_hideout_02_shell.blend` | ⬜ | ⬜ | ⬜ | |
+| **Room 01 — Square** | `assets/environment/floor1/kit/F1_room_01_square.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_room_01_square.blend` | ⬜ | ⬜ | ⬜ | |
+| **Room 02 — Wide Rect** | `assets/environment/floor1/kit/F1_room_02_wide_rect.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_room_02_wide_rect.blend` | ⬜ | ⬜ | ⬜ | |
+| **Room 03 — L-Shape** | `assets/environment/floor1/kit/F1_room_03_l_shape.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_room_03_l_shape.blend` | ⬜ | ⬜ | ⬜ | |
+| **Room 04 — Cross** | `assets/environment/floor1/kit/F1_room_04_cross.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_room_04_cross.blend` | ⬜ | ⬜ | ⬜ | |
+| **Room 05 — T-Shape** | `assets/environment/floor1/kit/F1_room_05_t_shape.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_room_05_t_shape.blend` | ⬜ | ⬜ | ⬜ | |
+| **Room 06 — Crusher Hall** | `assets/environment/floor1/kit/F1_room_06_crusher_hall.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_room_06_crusher_hall.blend` | ⬜ | ⬜ | ⬜ | |
+| **Room 07 — Trashbin Expanse** | `assets/environment/floor1/kit/F1_room_07_trashbin_expanse.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_room_07_trashbin_expanse.blend` | ⬜ | ⬜ | ⬜ | |
+| **Boss Arena — Harvester** | `assets/environment/floor1/boss_arena/F1_BossArena.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_BossArena_Claude.blend` | ⬜ | ⬜ | ⬜ | |
+| **Intro Corridor** | `assets/environment/floor1/kit/F1_intro_corridor.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_intro_corridor.blend` | ⬜ | ⬜ | ⬜ | |
+| **Intro Ambush** | `assets/environment/floor1/kit/F1_intro_ambush.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_intro_ambush.blend` | ⬜ | ⬜ | ⬜ | |
+| **Hideout 01 Shell (Cozy Camp)** | `assets/environment/floor1/kit/F1_hideout_01_shell.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_hideout_01_shell.blend` | ⬜ | ⬜ | ⬜ | |
+| **Hideout 02 Shell (Supply Alley)** | `assets/environment/floor1/kit/F1_hideout_02_shell.glb` | `ArtSource/04_Environments/Floor1_Rooms/F1_hideout_02_shell.blend` | ⬜ | ⬜ | ⬜ | |
 
 ### Floor 1 Interactive & Animated Props (`F1P_*` — 10 Assets)
 | Asset | Godot `.glb` (`forest-return/assets/environment/floor1/kit/...`) | Model | Texture | Status | Artist Notes |
