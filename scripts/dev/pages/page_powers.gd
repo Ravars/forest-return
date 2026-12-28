@@ -35,6 +35,7 @@ var _player_button: Button = null
 var _keep_check: CheckBox = null
 var _calm_check: CheckBox = null
 var _god_check: CheckBox = null
+var _hitbox_check: CheckBox = null
 var _hub_row: HFlowContainer = null
 var _status: Label = null
 var _list: VBoxContainer = null
@@ -103,6 +104,8 @@ func setup(p_console: Node) -> void:
 		_exec("calm on" if on else "calm off"))
 	_god_check = _toggle(options, "God mode", false, func(on: bool) -> void:
 		_exec("god on" if on else "god off"))
+	_hitbox_check = _toggle(options, "Show hitboxes", false, func(on: bool) -> void:
+		_exec("hitboxes on" if on else "hitboxes off"))
 
 	# Row 4: Drop reward icons + Clear room
 	var drop := _flow(_controls_box)
@@ -227,6 +230,8 @@ func refresh() -> void:
 	if _god_check != null:
 		var p := _get_player()
 		_god_check.set_pressed_no_signal(p != null and p.hurtbox != null and p.hurtbox.ignores_hits)
+	if _hitbox_check != null and console.hitbox_visualizer != null:
+		_hitbox_check.set_pressed_no_signal(bool(console.hitbox_visualizer.get(&"enabled")))
 	if _hub_row != null and get_tree() != null:
 		_hub_row.visible = get_tree().get_first_node_in_group(&"hub_life") != null
 	if _player_button != null:

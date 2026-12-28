@@ -329,6 +329,15 @@ func _test_step2_items_tools_hotkeys_and_scripts() -> void:
 	_check(_console.tryout.hold_attacks, "'calm on' enables hold_attacks")
 	_console.run_line("calm off")
 	_check(not _console.tryout.hold_attacks, "'calm off' disables hold_attacks")
+
+	# Hitbox/Hurtbox 3D visualizer
+	_check(_console.run_line("hitboxes on")["ok"], "'hitboxes on' succeeds")
+	await _frames(3)
+	var overlay_n: int = int(_console.hitbox_visualizer.call(&"get_overlay_count"))
+	_check(overlay_n > 0, "'hitboxes on' attaches 3D overlays to live Hitbox3D/Hurtbox3D shapes (%d)" % overlay_n)
+	_check(_console.run_line("hitboxes off")["ok"], "'hitboxes off' succeeds")
+	await _frames(2)
+	_check(int(_console.hitbox_visualizer.call(&"get_overlay_count")) == 0, "'hitboxes off' removes all overlays cleanly")
 	await _close(hub)
 
 

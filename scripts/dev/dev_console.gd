@@ -12,6 +12,7 @@ const PagePointsScript := preload("res://scripts/dev/pages/page_points.gd")
 const PageStoryScript := preload("res://scripts/dev/pages/page_story.gd")
 const PagePowersScript := preload("res://scripts/dev/pages/page_powers.gd")
 const PageAudioScript := preload("res://scripts/dev/pages/page_audio.gd")
+const DevHitboxVisualizerScript := preload("res://scripts/dev/dev_hitbox_visualizer.gd")
 
 const PAGE_ORDER: Array[StringName] = [&"console", &"points", &"story", &"powers", &"audio"]
 const PAGE_LABELS := {
@@ -35,6 +36,7 @@ const BINDABLE_KEYS := {
 var sandbox: Variant = null
 var commands: Variant = null
 var tryout: PowerTryout = null
+var hitbox_visualizer: Node = null
 var is_open: bool = false
 var is_pinned: bool = false
 var current_page: StringName = &"console"
@@ -73,6 +75,9 @@ func _ready() -> void:
 	tryout = PowerTryout.new()
 	tryout.name = "DevPowerTryout"
 	add_child(tryout)
+	hitbox_visualizer = DevHitboxVisualizerScript.new()
+	hitbox_visualizer.name = "DevHitboxVisualizer"
+	add_child(hitbox_visualizer)
 	_audio_preview = AudioStreamPlayer.new()
 	_audio_preview.name = "DevAudioPreview"
 	_audio_preview.set_meta(AudioMonitor.PREVIEW_META, true)
