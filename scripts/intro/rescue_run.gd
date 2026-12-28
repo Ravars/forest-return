@@ -38,8 +38,14 @@ func _ready() -> void:
 	super()
 	add_child(_travel)
 	hero = player as PlayerSprout
-	hero.fell.connect(_on_fell)
-	hero.health.set_damage_modifier(self, &"rescue_tries", maxf(FIRST_TRY * pow(EASIER, StoryState.count(IntroState.TRIES)), EASIEST))
+	var dmg_mod := maxf(FIRST_TRY * pow(EASIER, StoryState.count(IntroState.TRIES)), EASIEST)
+	for p in CoopPlayerSpawner.get_all_players(self):
+		if p is PlayerSprout:
+			var sp := p as PlayerSprout
+			if not sp.fell.is_connected(_on_fell):
+				sp.fell.connect(_on_fell)
+		if p.health != null:
+			p.health.set_damage_modifier(self, &"rescue_tries", dmg_mod)
 	StoryState.record(IntroState.TRIES)
 	StoryState.save()
 	# The UI connects at the end of this frame, so what follows it has the last word.
@@ -83,14 +89,16 @@ func _greet_room() -> void:
 
 
 func _on_room_won() -> void:
-	if hero.health.is_dead:
+	if _all_players_dead():
 		return
 	var room := captive_room()
 	if room == null:
-		var gained := hero.health.heal(hero.health.max_health * REST)
-		if gained > 0.0:
-			FloatingDamageNumber3D.spawn_text(self, hero.global_position + Vector3.UP * 2.0, "+%d" % roundi(gained), Color("#A8F070"), 1.1)
-			TankFx.leaves(self, hero.global_position + Vector3.UP * 0.4, 8, 1.8, Vector3.UP, 80.0, 1.2)
+		for p in CoopPlayerSpawner.get_all_players(self):
+			if p.health != null and not p.health.is_dead:
+				var gained := p.health.heal(p.health.max_health * REST)
+				if gained > 0.0:
+					FloatingDamageNumber3D.spawn_text(self, p.global_position + Vector3.UP * 2.0, "+%d" % roundi(gained), Color("#A8F070"), 1.1)
+					TankFx.leaves(self, p.global_position + Vector3.UP * 0.4, 8, 1.8, Vector3.UP, 80.0, 1.2)
 		ui.hud.set_context_prompt("MOVE", "GO THROUGH A GATE", true)
 		return
 	_set_phase(Phase.GLASS)
@@ -116,6 +124,10 @@ func _free() -> void:
 	# The cut hides the step to the mark.
 	_place(at + Vector3(-1.3, 0.02, 2.5), at)
 	_act(&"Idle_Hub")
+	var p2 := CoopPlayerSpawner.find_player_by_index(self, 1)
+	if p2 != null:
+		_place_player(p2, at + Vector3(1.1, 0.02, 2.6), at)
+		p2.anim_controller.play(&"Idle_Hub", 0.0, 1.0, true)
 	_shot(at + Vector3(2.4, 1.3, 5.6), at + Vector3(-0.55, 1.25, 0.6))
 	_film.make_current()
 	_dolly(at + Vector3(1.7, 1.55, 4.5), at + Vector3(-0.5, 1.45, 0.4), 3.6)
@@ -137,6 +149,8 @@ func _free() -> void:
 	pod.let_go()
 	await _wait(1.1)
 	_act(&"Interact_FreePlant", 0.15)
+	if p2 != null:
+		p2.anim_controller.play(&"Interact_FreePlant", 0.15, 1.0, true)
 	await _seed.fly_to(hero.global_position + Vector3(0.25, 0.75, -0.55), 1.3)
 	await _wait(0.7)
 	_leap(room)
@@ -152,8 +166,14 @@ func _leap(room: CaptiveRoom) -> void:
 	_act(&"Move_Run", 0.1)
 	_dolly(chute + Vector3(-2.9, 1.5, 4.6), chute + Vector3(0.1, 0.9, 0.3), 1.1)
 	var time := way.length() / 4.6
+	var p2 := CoopPlayerSpawner.find_player_by_index(self, 1)
 	var run := create_tween().set_parallel()
 	run.tween_property(hero, ^"global_position", edge, time)
+	if p2 != null:
+		var edge2 := edge + Vector3(1.0, 0.0, 0.3)
+		_place_player(p2, p2.global_position, edge2)
+		p2.anim_controller.play(&"Move_Run", 0.1, 1.0, true)
+		run.tween_property(p2, ^"global_position", edge2, time)
 	_seed.fly_to(edge + Vector3(0.35, 0.9, 0.0), time, 0.2)
 	await run.finished
 	_place(edge, chute)
@@ -161,10 +181,17 @@ func _leap(room: CaptiveRoom) -> void:
 	_seed.fly_to(chute + Vector3(0.0, 0.8, -0.5), 0.4, 0.5)
 	var from := hero.global_position
 	var to := chute + Vector3(0.0, 0.55, -0.35)
-	var jump := create_tween()
+	var jump := create_tween().set_parallel()
 	jump.tween_method(func(t: float) -> void: hero.global_position = from.lerp(to, t) + Vector3.UP * sin(t * PI) * 0.75, 0.0, 1.0, 0.42)
+	if p2 != null:
+		_place_player(p2, p2.global_position, chute)
+		p2.anim_controller.play(&"Dash_RootStep", 0.05, 1.0, true)
+		var from2 := p2.global_position
+		jump.tween_method(func(t: float) -> void: p2.global_position = from2.lerp(to, t) + Vector3.UP * sin(t * PI) * 0.75, 0.0, 1.0, 0.42)
 	await jump.finished
 	hero.visible = false
+	if p2 != null:
+		p2.visible = false
 	_seed.visible = false
 	_clunk()
 	CentipedeFx.burst(self, chute + Vector3(0.0, 0.7, 0.3), CentipedeFx.PUFF, Color(0.5, 0.44, 0.36, 0.7), 7, 1.2, 0.9, 0.7, -0.3)
@@ -178,7 +205,7 @@ func _leap(room: CaptiveRoom) -> void:
 # --- Down the pipe -------------------------------------------------------------------------------------------
 
 func _on_fell() -> void:
-	if phase >= Phase.FREEING:
+	if phase >= Phase.FREEING or not _all_players_dead():
 		return
 	_set_phase(Phase.FELL)
 	wave_director.reset()
@@ -198,7 +225,8 @@ func _fall(with_seed: bool) -> void:
 	if phase == Phase.LEAVING:
 		return
 	_set_phase(Phase.PIPE if with_seed else Phase.FELL)
-	hero.visible = false
+	for p in CoopPlayerSpawner.get_all_players(self):
+		p.visible = false
 	room_container.visible = false
 	($Sun as Node3D).visible = false
 	var body := SPROUT_MODEL.instantiate() as Node3D
@@ -232,24 +260,39 @@ func _set_phase(next: Phase) -> void:
 	phase_changed.emit(next)
 
 
-## From here on the player only watches.
+## From here on the players only watch.
 func _take_over() -> void:
 	ui.hud.visible = false
 	ui.hud.banner.dismiss()
 	ui.mobile_controls.set_suppressed(true)
-	hero.hurtbox.invulnerable = true
-	if not hero.health.is_dead:
-		hero.input_controller.clear_virtual_inputs()
-		hero.movement.halt_immediately()
-		hero.set_process(false)
-		hero.set_physics_process(false)
+	for p in CoopPlayerSpawner.get_all_players(self):
+		p.hurtbox.invulnerable = true
+		if not p.health.is_dead:
+			p.input_controller.clear_virtual_inputs()
+			p.movement.halt_immediately()
+			p.set_process(false)
+			p.set_physics_process(false)
 	curtain.set_film(true)
 
 
+func _all_players_dead() -> bool:
+	var players := CoopPlayerSpawner.get_all_players(self)
+	if players.is_empty():
+		return hero == null or hero.health.is_dead
+	for p in players:
+		if p.health != null and not p.health.is_dead:
+			return false
+	return true
+
+
 func _place(at: Vector3, facing: Vector3) -> void:
-	hero.global_position = at
+	_place_player(hero, at, facing)
+
+
+func _place_player(p: PlayerBase, at: Vector3, facing: Vector3) -> void:
+	p.global_position = at
 	var way := facing - at
-	hero.rotation.y = atan2(-way.x, -way.z)
+	p.rotation.y = atan2(-way.x, -way.z)
 
 
 func _act(clip: StringName, blend: float = 0.0) -> void:

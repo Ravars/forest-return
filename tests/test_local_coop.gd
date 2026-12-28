@@ -101,6 +101,7 @@ func _run_tests() -> void:
 	await process_frame
 
 	# 4. 2P Spawning, Dynamic Co-op Camera Zoom, Death Rule, & Enemy Sensor Retargeting
+	PlayerForms.story_locks = false
 	csm.reset_to_solo()
 	csm.assign_slot(1, csm.DeviceType.JOYPAD, 0, "Sim Joypad 0")
 	var arena := ARENA_SCENE.instantiate() as EnemyTestArenaController
@@ -149,9 +150,85 @@ func _run_tests() -> void:
 	await process_frame
 	_assert(arena.game_ui.death_screen.visible, "Game Over screen opens once BOTH players are dead")
 
-	# Reset session back to solo cleanly
+	# Reset arena before testing Co-op Story Flow
 	arena.queue_free()
+	await _step_physics(4)
+
+	# 5. Co-op Story Flow with 2 Sprouts (Lobby -> IntroRun -> Hub -> RescueRun)
+	var test_story := "user://test_local_coop_story.cfg"
+	StoryState.path = test_story
+	StoryState.reset()
+	IntroState.replaying = false
+	IntroState.arriving = IntroState.Arrival.NONE
+	PlayerForms.select(0, &"")
+	PlayerForms.select(1, &"")
+
+	var story_lobby := LOBBY_SCENE.instantiate() as CoopLobbyScreen
+	root.add_child(story_lobby)
 	await process_frame
+	_assert(PlayerForms.story_locks and PlayerForms.has_locks(), "CoopLobbyScreen enables story locks in co-op")
+	_assert(story_lobby._btn_launch_base.text == "Play Story", "CoopLobbyScreen primary button reads 'Play Story' before intro is seen")
+	_assert(PlayerForms.get_selected(0) == PlayerForms.SPROUT and PlayerForms.get_selected(1) == PlayerForms.SPROUT, "Both co-op slots default to Sprout before rescue")
+	story_lobby.queue_free()
+	await _step_physics(2)
+
+	# IntroRun spawns 2 Sprouts and only triggers FALLEN once both fall
+	var intro := (load(IntroState.SCENE) as PackedScene).instantiate() as IntroRun
+	root.add_child(intro)
+	current_scene = intro
+	await _step_physics(6)
+	var intro_players := CoopPlayerSpawner.get_all_players(intro)
+	_assert(intro_players.size() == 2 and intro_players[0] is PlayerSprout and intro_players[1] is PlayerSprout, "IntroRun spawns 2 copies of PlayerSprout in co-op (count=%d)" % intro_players.size())
+	_assert((intro_players[0] as PlayerSprout).falls_quietly and (intro_players[1] as PlayerSprout).falls_quietly, "Both IntroRun Sprouts have falls_quietly enabled")
+	intro._set_phase(IntroRun.Phase.AMBUSH)
+	intro_players[0].health.apply_damage(HitData.create(9999.0, HitData.HitStrength.HEAVY, 0.0, Vector3.LEFT, null))
+	await _step_physics(4)
+	_assert(intro.phase == IntroRun.Phase.AMBUSH, "IntroRun keeps fighting when only P1 Sprout falls")
+	intro_players[1].health.apply_damage(HitData.create(9999.0, HitData.HitStrength.HEAVY, 0.0, Vector3.LEFT, null))
+	await _step_physics(4)
+	_assert(intro.phase == IntroRun.Phase.FALLEN, "IntroRun advances to FALLEN once BOTH Sprouts fall")
+	intro.queue_free()
+	current_scene = null
+	await _step_physics(4)
+
+	# Hub before rescue spawns 2 Sprouts and points tunnel to RescueRun
+	IntroState.finish()
+	IntroState.arriving = IntroState.Arrival.NONE
+	var hub := (load(IntroState.HUB) as PackedScene).instantiate()
+	root.add_child(hub)
+	current_scene = hub
+	await _step_physics(8)
+	var hub_players := CoopPlayerSpawner.get_all_players(hub)
+	_assert(hub_players.size() == 2 and hub_players[0] is PlayerSprout and hub_players[1] is PlayerSprout, "Hub spawns 2 Sprouts in co-op before rescue (count=%d)" % hub_players.size())
+	var exit := hub.get_node_or_null(^"SubterraneanExit") as BaseLevelExit
+	_assert(exit != null and exit.next_scene_path == IntroState.RESCUE, "Hub tunnel leads to RescueRun in co-op before rescue")
+	hub.queue_free()
+	current_scene = null
+	await _step_physics(4)
+
+	# RescueRun spawns 2 Sprouts and only fails once both fall
+	var rescue := (load(IntroState.RESCUE) as PackedScene).instantiate() as RescueRun
+	root.add_child(rescue)
+	current_scene = rescue
+	await _step_physics(8)
+	var rescue_players := CoopPlayerSpawner.get_all_players(rescue)
+	_assert(rescue_players.size() == 2 and rescue_players[0] is PlayerSprout and rescue_players[1] is PlayerSprout, "RescueRun spawns 2 Sprouts in co-op (count=%d)" % rescue_players.size())
+	_assert((rescue_players[0] as PlayerSprout).falls_quietly and (rescue_players[1] as PlayerSprout).falls_quietly, "Both RescueRun Sprouts have falls_quietly enabled")
+	rescue_players[0].health.apply_damage(HitData.create(9999.0, HitData.HitStrength.HEAVY, 0.0, Vector3.LEFT, null))
+	await _step_physics(4)
+	_assert(rescue.phase == RescueRun.Phase.ROOMS, "RescueRun stays active when only P1 Sprout falls")
+	rescue.queue_free()
+	current_scene = null
+	await _step_physics(4)
+
+	# Cleanup
+	if FileAccess.file_exists(test_story):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(test_story))
+	StoryState.path = StoryState.DEFAULT_PATH
+	IntroState.arriving = IntroState.Arrival.NONE
+	PlayerForms.story_locks = false
+	PlayerForms.select(0, &"")
+	PlayerForms.select(1, &"")
 	csm.reset_to_solo()
 
 	if _failed:

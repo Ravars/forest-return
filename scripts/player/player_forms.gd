@@ -29,8 +29,8 @@ const INFO := {
 const UNLOCKS := {STALKER: &"", TANK: &"harvester", ROSE: &"conduit_centipede"}
 const HINTS := {TANK: "BEAT THE HARVESTER", ROSE: "BEAT THE CONDUIT-CENTIPEDE", SPROUT: "FACE THE HARVESTER"}
 
-## Whether forms have to be earned. The main menu and the intro turn it on; the Playtest drawer, the F2 panel and
-## scenes started from the editor leave everything open. Co-op is always open, because the intro has one hero.
+## Whether forms have to be earned. The main menu, co-op lobby and intro turn it on; playtest jumps and
+## scenes started from the editor leave everything open.
 static var story_locks: bool = false
 
 ## Choice per player slot; empty until somebody chooses. Lives as long as the game runs.
@@ -38,10 +38,7 @@ static var _selected: Array[StringName] = [&"", &""]
 
 
 static func has_locks() -> bool:
-	if not story_locks or not StoryState.is_on():
-		return false
-	var coop := (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"CoopSessionManager")
-	return coop == null or not coop.call(&"is_coop_enabled")
+	return story_locks and StoryState.is_on()
 
 
 static func is_unlocked(form_id: StringName) -> bool:

@@ -18,6 +18,7 @@ const FALL_TIME := 0.42
 var _curtain: IntroCurtain = null
 var _camera: Camera3D = null
 var _sprout: PlayerBase = null
+var _sprout2: PlayerBase = null
 var _ui: GameUIController = null
 var _skipped: bool = false
 var _kind := IntroState.Arrival.NONE
@@ -42,6 +43,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_sprout = PlayerForms.resolve_spawn(self, player_path)
 	await get_tree().process_frame
+	_sprout2 = CoopPlayerSpawner.find_player_by_index(self, 1)
 	while get_tree().root.get_node(^"PerformanceDirector").call(&"is_preparing_effects"):
 		await get_tree().process_frame
 	_ui.story.cancel()
@@ -96,9 +98,11 @@ func _show_pedestals(on: bool) -> void:
 func _play() -> void:
 	var ground := _sprout.global_position
 	ground.y = 0.06
-	_sprout.set_process(false)
-	_sprout.set_physics_process(false)
-	_sprout.rotation.y = PI # Faces the camera.
+	var ground2 := ground + Vector3(1.15, 0.0, 0.25)
+	for p in _both_sprouts():
+		p.set_process(false)
+		p.set_physics_process(false)
+		p.rotation.y = PI # Faces the camera.
 	var usual := get_viewport().get_camera_3d()
 	_camera = Camera3D.new()
 	_camera.fov = 40.0
@@ -107,6 +111,8 @@ func _play() -> void:
 	_camera.make_current()
 	_curtain.set_film(true)
 	_sprout.global_position = ground + Vector3.UP * FALL_HEIGHT
+	if _sprout2 != null and is_instance_valid(_sprout2):
+		_sprout2.global_position = ground2 + Vector3.UP * (FALL_HEIGHT + 0.8)
 	_act(&"Chute_Fall")
 	if _kind == IntroState.Arrival.RESCUED:
 		_seed = FormSeed.make(PlayerForms.STALKER)
@@ -115,13 +121,17 @@ func _play() -> void:
 	await _wait(0.5)
 	_curtain.fade(0.0, 0.5)
 	await _wait(0.6)
-	var fall := create_tween()
+	var fall := create_tween().set_parallel()
 	fall.tween_property(_sprout, ^"global_position", ground, FALL_TIME).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	if _sprout2 != null and is_instance_valid(_sprout2):
+		fall.tween_property(_sprout2, ^"global_position", ground2, FALL_TIME + 0.08).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	if _seed != null:
 		_seed.fly_to(ground + Vector3(0.85, 0.45, 0.35), 1.5, 0.0)
 	await fall.finished
 	_act(&"Compost_Land", 0.05)
 	_splash(ground)
+	if _sprout2 != null and is_instance_valid(_sprout2):
+		_splash(ground2)
 	await _wait(2.6 if _kind == IntroState.Arrival.LESSON else 1.6)
 	var rise := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	rise.tween_property(_camera, ^"global_transform", Transform3D(Basis.IDENTITY, ground + Vector3(0.0, 1.5, 5.2)).looking_at(ground + Vector3(0.0, 0.55, 0.0)), 3.4)
@@ -166,12 +176,19 @@ func _grow_up(ground: Vector3) -> void:
 	CentipedeFx.column(self, ground, 0.2, 1.1, 4.2, StalkerFx.SAP, 0.0, 0.7)
 	CentipedeFx.burst(self, ground + Vector3.UP * 1.2, CentipedeFx.GLOW, StalkerFx.SAP_LIGHT, 26, 3.4, 1.2, 0.34, -1.0)
 	PlayerForms.select(0, PlayerForms.STALKER)
+	PlayerForms.select(1, PlayerForms.STALKER)
 	StoryState.mark_told(_told_id(PlayerForms.STALKER))
 	_sprout = PlayerForms.swap(_sprout, PlayerForms.STALKER)
 	_sprout.set_process(false)
 	_sprout.set_physics_process(false)
 	_sprout.global_position = ground
 	_sprout.rotation.y = PI
+	if _sprout2 != null and is_instance_valid(_sprout2):
+		_sprout2 = PlayerForms.swap(_sprout2, PlayerForms.STALKER)
+		_sprout2.set_process(false)
+		_sprout2.set_physics_process(false)
+		_sprout2.global_position = ground + Vector3(1.15, 0.0, 0.25)
+		_sprout2.rotation.y = PI
 	_act(&"Rebirth_Rise")
 	await _wait(1.9)
 	_sound(preload("res://assets/audio/player/mid/mid_strike_2.wav"), -4.0, 0.9)
@@ -188,9 +205,12 @@ func _hand_over(usual: Camera3D, ground: Vector3) -> void:
 	_curtain.set_film(false)
 	_curtain.fade(0.0, 0.3)
 	_sprout.global_position = ground
-	_sprout.set_process(true)
-	_sprout.set_physics_process(true)
-	_sprout.state_machine.transition_to(&"Idle_Combat", {}, true)
+	if _sprout2 != null and is_instance_valid(_sprout2):
+		_sprout2.global_position = ground + Vector3(1.15, 0.0, 0.25)
+	for p in _both_sprouts():
+		p.set_process(true)
+		p.set_physics_process(true)
+		p.state_machine.transition_to(&"Idle_Combat", {}, true)
 	if is_instance_valid(usual):
 		usual.make_current()
 	_camera.queue_free()
@@ -205,8 +225,18 @@ func _hand_over(usual: Camera3D, ground: Vector3) -> void:
 	finished.emit()
 
 
+func _both_sprouts() -> Array[PlayerBase]:
+	var list: Array[PlayerBase] = []
+	if _sprout != null and is_instance_valid(_sprout):
+		list.append(_sprout)
+	if _sprout2 != null and is_instance_valid(_sprout2):
+		list.append(_sprout2)
+	return list
+
+
 func _act(clip: StringName, blend: float = 0.0) -> void:
-	_sprout.anim_controller.play(clip, blend, 1.0, true)
+	for p in _both_sprouts():
+		p.anim_controller.play(clip, blend, 1.0, true)
 
 
 func _splash(at: Vector3) -> void:

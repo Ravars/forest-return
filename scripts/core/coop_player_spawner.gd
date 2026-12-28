@@ -26,12 +26,17 @@ static func ensure_coop_players(scene_root: Node, p1: PlayerBase) -> Array[Playe
 	if parent == null:
 		return players
 
-	var p2 := PlayerForms.get_scene(PlayerForms.get_selected(1)).instantiate() as PlayerBase
+	var p2_form := PlayerForms.get_selected(1)
+	if p1 is PlayerSprout and not PlayerForms.is_unlocked(PlayerForms.SPROUT):
+		p2_form = PlayerForms.SPROUT
+	var p2 := PlayerForms.get_scene(p2_form).instantiate() as PlayerBase
 	if p2 == null:
 		return players
 	p2.name = "PlayerP2"
 	p2.player_index = 1
 	p2.start_with_rebirth = p1.start_with_rebirth
+	if p1 is PlayerSprout and p2 is PlayerSprout:
+		(p2 as PlayerSprout).falls_quietly = (p1 as PlayerSprout).falls_quietly
 	parent.add_child(p2)
 	p2.global_position = p1.global_position + Vector3(1.8, 0.0, 0.0)
 	if p1.has_method(&"refresh_coop_indicator"):

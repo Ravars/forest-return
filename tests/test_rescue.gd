@@ -129,9 +129,11 @@ func _test_locks() -> void:
 	PlayerForms.story_locks = true
 	var coop := root.get_node(^"CoopSessionManager")
 	coop.get(&"slots")[1]["active"] = true
-	_check(PlayerForms.get_unlocked().size() == 3 and not IntroState.needs_rescue(), "So does co-op")
+	_check(PlayerForms.get_unlocked().is_empty() and IntroState.needs_rescue(), "Co-op follows the same story locks and rescue flow")
+	_check(PlayerForms.get_selected(0) == PlayerForms.SPROUT and PlayerForms.get_selected(1) == PlayerForms.SPROUT, "Both co-op players start as the Sprout")
 	coop.call(&"reset_to_solo")
 	PlayerForms.select(0, &"")
+	PlayerForms.select(1, &"")
 
 
 func _test_hub() -> void:

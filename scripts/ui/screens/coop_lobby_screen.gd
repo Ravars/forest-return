@@ -37,6 +37,10 @@ var _p2_choices: Array[Dictionary] = []
 var _rebuilding_ui: bool = false
 
 
+func _enter_tree() -> void:
+	PlayerForms.story_locks = true
+
+
 func _ready() -> void:
 	_btn_swap.pressed.connect(_on_swap_pressed)
 	_btn_solo.pressed.connect(_on_solo_pressed)
@@ -46,11 +50,11 @@ func _ready() -> void:
 	_p1_option.item_selected.connect(_on_p1_option_selected)
 	_p2_option.item_selected.connect(_on_p2_option_selected)
 
-	_btn_launch_base.pressed.connect(func() -> void: _load_scene(BASE_HUB_SCENE))
-	_btn_launch_f1.pressed.connect(func() -> void: _load_scene(FLOOR1_RUN_SCENE))
-	_btn_launch_f2.pressed.connect(func() -> void: _load_scene(FLOOR2_RUN_SCENE))
-	($Margin/VBox/LaunchRow/BtnLaunchF3 as Button).pressed.connect(func() -> void: _load_scene(FLOOR3_RUN_SCENE))
-	_btn_launch_arena.pressed.connect(func() -> void: _load_scene(ENEMY_TEST_ARENA_SCENE))
+	_btn_launch_base.pressed.connect(_launch_story)
+	_btn_launch_f1.pressed.connect(func() -> void: _launch_playtest(FLOOR1_RUN_SCENE))
+	_btn_launch_f2.pressed.connect(func() -> void: _launch_playtest(FLOOR2_RUN_SCENE))
+	($Margin/VBox/LaunchRow/BtnLaunchF3 as Button).pressed.connect(func() -> void: _launch_playtest(FLOOR3_RUN_SCENE))
+	_btn_launch_arena.pressed.connect(func() -> void: _launch_playtest(ENEMY_TEST_ARENA_SCENE))
 	_btn_launch_arena.visible = ResourceLoader.exists(ENEMY_TEST_ARENA_SCENE)
 
 	var csm := _get_csm()
@@ -124,6 +128,7 @@ func refresh_ui() -> void:
 		_hardware_label.text = "Controllers (%d):  %s" % [joys.size(), "  |  ".join(names)]
 
 	_btn_test_disconnect.disabled = not coop
+	_btn_launch_base.text = "To the Mother Tree" if IntroState.is_seen() else "Play Story"
 	_rebuilding_ui = false
 
 
@@ -235,6 +240,17 @@ func _format_player_live_input(csm: Node, p_idx: int) -> String:
 		active_btns.append("SPECIAL")
 	var btn_str := " ".join(active_btns) if not active_btns.is_empty() else "—"
 	return "MOVE %.1f, %.1f    PRESSED  %s" % [move.x, move.y, btn_str]
+
+
+func _launch_story() -> void:
+	IntroState.replaying = false
+	PlayerForms.story_locks = true
+	_load_scene(BASE_HUB_SCENE if IntroState.is_seen() else IntroState.SCENE)
+
+
+func _launch_playtest(path: String) -> void:
+	PlayerForms.story_locks = false
+	_load_scene(path)
 
 
 func _load_scene(path: String) -> void:

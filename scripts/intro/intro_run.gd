@@ -41,6 +41,7 @@ const SPROUT_MODEL := preload("res://assets/player/sprout/P0_TheSprout.glb")
 
 var phase: Phase = Phase.WAKE
 var wave: int = 0
+var _players: Array[PlayerSprout] = []
 var _alive: Array[EnemyBase] = []
 var _spawner := EnemyCeilingDropSpawner.new()
 var _wave_time: float = 0.0
@@ -70,7 +71,14 @@ func _ready() -> void:
 	_spawner.enemy_landed.connect(_on_enemy_landed)
 	for lamp: OmniLight3D in $Lamps.get_children():
 		_lamps.append({"light": lamp, "energy": lamp.light_energy, "nervous": String(lamp.name).begins_with("Bad"), "seed": randf() * 100.0})
-	player.fell.connect(_on_fell)
+	for p in CoopPlayerSpawner.ensure_coop_players(self, player):
+		if p is PlayerSprout:
+			var sp := p as PlayerSprout
+			_players.append(sp)
+			if not sp.fell.is_connected(_on_fell):
+				sp.fell.connect(_on_fell)
+	if _players.size() >= 2:
+		_players[1].global_position = player.global_position + Vector3(-0.9, 0.0, 0.8)
 	curtain.skip_pressed.connect(_leave)
 	ui.return_to_tree_requested.connect(func(_path: String) -> void: IntroState.finish())
 	ui.hud.visible = false
@@ -93,9 +101,10 @@ func _physics_process(delta: float) -> void:
 	match phase:
 		Phase.CORRIDOR:
 			_teach(delta)
-			var rise := smoothstep(ROOM_WEST - 7.5, ROOM_WEST - 2.5, player.global_position.x)
+			var lead_x := _lead_player_x()
+			var rise := smoothstep(ROOM_WEST - 7.5, ROOM_WEST - 2.5, lead_x)
 			_camera.offset = _usual_camera.lerp(PASSAGE_CAMERA, rise) * _closeness
-			if player.global_position.x > ROOM_WEST + 2.6:
+			if lead_x > ROOM_WEST + 2.6:
 				_begin_ambush()
 		Phase.AMBUSH:
 			_run_ambush(delta)
@@ -122,12 +131,14 @@ func _wake() -> void:
 
 ## One line at a time, and only until it was done once.
 func _teach(delta: float) -> void:
-	_walked += Vector2(player.velocity.x, player.velocity.z).length() * delta
+	for p in _players:
+		if is_instance_valid(p):
+			_walked += Vector2(p.velocity.x, p.velocity.z).length() * delta
 	var crates := get_tree().get_nodes_in_group(&"intro_barricade").filter(func(node: Node) -> bool: return not (node as BreakableProp).is_broken)
 	_punched = _punched or crates.size() < 3
 	if _walked < 2.5:
 		ui.hud.set_context_prompt(_key("W A S D", "STICK", "STICK"), "MOVE", true)
-	elif not _punched and player.global_position.x > -27.0:
+	elif not _punched and _lead_player_x() > -27.0:
 		ui.hud.set_context_prompt(_key("LEFT CLICK / J", "ATTACK", "X"), "PUNCH YOUR WAY THROUGH", true)
 	else:
 		ui.hud.set_context_prompt("", "", false)
@@ -143,6 +154,9 @@ func _key(keyboard: String, touch: String, pad: String) -> String:
 
 func _begin_ambush() -> void:
 	_set_phase(Phase.AMBUSH)
+	for p in _players:
+		if is_instance_valid(p) and p.global_position.x < ROOM_WEST + 1.4:
+			p.global_position = Vector3(ROOM_WEST + 2.0, p.global_position.y, clampf(p.global_position.z, -2.0, 2.0))
 	_entry_gate.set_open(false)
 	_camera.add_trauma(0.35)
 	create_tween().tween_property(_camera, ^"offset", DROP_CAMERA, 1.4).set_trans(Tween.TRANS_SINE)
@@ -160,7 +174,9 @@ func _run_ambush(delta: float) -> void:
 	if endless:
 		_endless_time += delta
 		var worse := lerpf(1.0, WORST_DAMAGE, clampf(_endless_time / TIME_TO_WORST, 0.0, 1.0))
-		player.health.set_damage_modifier(self, &"intro", worse)
+		for p in _players:
+			if is_instance_valid(p) and not p.health.is_dead:
+				p.health.set_damage_modifier(self, &"intro", worse)
 	var left := _alive.size() + _spawner.get_active_drop_count()
 	if _wave_time < 1.0 or left > MOST_ENEMIES - 3:
 		return
@@ -173,9 +189,10 @@ func _next_wave() -> void:
 	wave += 1
 	_wave_time = 0.0
 	var spots := $EnemySpots.get_children()
-	# Never on top of the player, who may have nowhere left to go.
+	var anchor := _living_anchor()
+	# Never on top of the players, who may have nowhere left to go.
 	spots.sort_custom(func(a: Node3D, b: Node3D) -> bool:
-		return absf(a.global_position.distance_to(player.global_position) - 5.0) < absf(b.global_position.distance_to(player.global_position) - 5.0))
+		return absf(a.global_position.distance_to(anchor) - 5.0) < absf(b.global_position.distance_to(anchor) - 5.0))
 	for i in kinds.size():
 		var entry := EnemyWaveEntry.new()
 		entry.enemy_scene = kinds[i]
@@ -185,13 +202,15 @@ func _next_wave() -> void:
 
 func _on_enemy_landed(enemy: EnemyBase) -> void:
 	_alive.append(enemy)
-	enemy.sensor.set_target(player, true)
+	var target := _nearest_living_player(enemy.global_position)
+	if target != null:
+		enemy.sensor.set_target(target, true)
 
 
 # --- The fall ------------------------------------------------------------------------------------------------
 
 func _on_fell() -> void:
-	if phase >= Phase.FALLEN:
+	if phase >= Phase.FALLEN or not _all_players_dead():
 		return
 	_set_phase(Phase.FALLEN)
 	_spawner.cancel_all()
@@ -214,8 +233,10 @@ func _stage_the_quiet() -> void:
 		node.queue_free()
 	for node in find_children("CeilingDrop*", "Node3D", true, false):
 		node.queue_free()
-	player.visible = false
-	player.process_mode = Node.PROCESS_MODE_DISABLED
+	for p in _players:
+		if is_instance_valid(p):
+			p.visible = false
+			p.process_mode = Node.PROCESS_MODE_DISABLED
 	# The ones that did it stand around, done with their job.
 	for mark: Marker3D in $Bystanders.get_children():
 		var enemy := (GOLEM if String(mark.name).begins_with("Golem") else COMPACTOR).instantiate() as EnemyBase
@@ -333,6 +354,43 @@ func _set_phase(next: Phase) -> void:
 
 
 # --- Helpers -------------------------------------------------------------------------------------------------
+
+func _lead_player_x() -> float:
+	var best := player.global_position.x
+	for p in _players:
+		if is_instance_valid(p) and not p.health.is_dead:
+			best = maxf(best, p.global_position.x)
+	return best
+
+
+func _living_anchor() -> Vector3:
+	var sum := Vector3.ZERO
+	var count := 0
+	for p in _players:
+		if is_instance_valid(p) and not p.health.is_dead:
+			sum += p.global_position
+			count += 1
+	return (sum / float(count)) if count > 0 else player.global_position
+
+
+func _nearest_living_player(from: Vector3) -> PlayerSprout:
+	var best: PlayerSprout = null
+	var best_dist := INF
+	for p in _players:
+		if is_instance_valid(p) and not p.health.is_dead:
+			var d := from.distance_squared_to(p.global_position)
+			if d < best_dist:
+				best_dist = d
+				best = p
+	return best if best != null else player
+
+
+func _all_players_dead() -> bool:
+	for p in _players:
+		if is_instance_valid(p) and p.health != null and not p.health.is_dead:
+			return false
+	return true
+
 
 func _shot(from: Vector3, at: Vector3) -> void:
 	_look_from = from

@@ -170,10 +170,10 @@ func _scatter_spores() -> void:
 	_spores.emitting = true
 
 
-## The first game starts with the intro. It has one hero, so two players go straight to the Mother Tree.
+## The first game starts with the intro, in both singleplayer and co-op.
 func _play() -> void:
 	IntroState.replaying = false
-	_load_scene(BASE_HUB_SCENE if IntroState.is_seen() or _is_coop() else IntroState.SCENE)
+	_load_scene(BASE_HUB_SCENE if IntroState.is_seen() else IntroState.SCENE)
 
 
 ## Straight into a scene, with every form to choose from.
@@ -206,5 +206,3 @@ func _refresh_coop_mode_label() -> void:
 	var csm := get_tree().root.get_node_or_null("CoopSessionManager")
 	_coop_mode_label.text = String(csm.call(&"get_mode_summary")) if csm != null and csm.call(&"is_coop_enabled") else ""
 	_coop_mode_label.visible = _coop_mode_label.text != ""
-	(%BtnIntro as Button).disabled = _is_coop()
-	(%BtnRescue as Button).disabled = _is_coop()
