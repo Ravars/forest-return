@@ -1,0 +1,4 @@
+1. Using joystick the UI don't work the "select" option, and the "next" in the talking. So I can not move to the next message or select powers, or buy items from the rats
+2. After killing the first boss, one animation is needed to show the new character unlocked. You will be able to continue to the Floor 2 but a animation showing the new seed being send to the mother tree is needed.
+3. The characters: Weed-Wacker, Sprinkler-Spire, Magnet-Wench, Bark-Golem need a strong improvement in model, animation and vfx
+4. The characters: Pruner, Sap-siphon, Glasswing-Skimmer, Pitcher-Mortar need a better VFX
