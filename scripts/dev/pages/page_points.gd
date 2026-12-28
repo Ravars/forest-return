@@ -36,6 +36,8 @@ func setup(p_console: Node) -> void:
 	for pair: Array in [
 		["Hub", "hub"], ["F1", "f1"], ["F2", "f2"], ["F3", "f3"], ["F4", "f4"],
 		["B1", "b1"], ["B2", "b2"], ["B3", "b3"], ["B4", "b4"], ["Menu", "menu"],
+		["Intro", "intro"], ["Rescue", "rescue"], ["Enemy Arena", "arena.enemy"],
+		["Power Arena", "arena.power"], ["Audio Lab", "lab.audio"],
 	]:
 		_btn(places, String(pair[0]), "goto " + String(pair[1]))
 

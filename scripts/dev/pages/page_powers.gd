@@ -39,6 +39,13 @@ var _hub_row: HFlowContainer = null
 var _status: Label = null
 var _list: VBoxContainer = null
 
+var _body: BoxContainer = null
+var _controls_scroll: ScrollContainer = null
+var _controls_box: VBoxContainer = null
+var _vsep: VSeparator = null
+var _powers_scroll: ScrollContainer = null
+var _compact_layout: bool = false
+
 var _rows: Dictionary = {} # power id -> {"buttons": Array[Button], "count": Label, "title": Label}
 var _counts: Dictionary = {} # power id -> int
 var _powers: PlayerPowers = null
@@ -49,8 +56,26 @@ func setup(p_console: Node) -> void:
 	console = p_console
 	add_theme_constant_override("separation", 5)
 
+	_body = BoxContainer.new()
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", 10)
+	add_child(_body)
+
+	_controls_scroll = ScrollContainer.new()
+	_controls_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_controls_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_controls_scroll.size_flags_stretch_ratio = 0.45
+	_controls_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.add_child(_controls_scroll)
+
+	_controls_box = VBoxContainer.new()
+	_controls_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_controls_box.add_theme_constant_override("separation", 5)
+	_controls_scroll.add_child(_controls_box)
+
 	# Row 1: Build actions + P1/P2 switch
-	var build := _flow(self)
+	var build := _flow(_controls_box)
 	_player_button = _action_btn(build, "Player 1", func() -> void:
 		_player_index = 1 - _player_index
 		_player_button.text = "Player %d" % (_player_index + 1)
@@ -63,7 +88,7 @@ func setup(p_console: Node) -> void:
 	_action_btn(build, "Reset counts", reset_counts)
 
 	# Row 2: Example synergy builds
-	var presets := _flow(self)
+	var presets := _flow(_controls_box)
 	_label(presets, "Example builds:", 12, UITokens.TEXT_SECONDARY)
 	for preset: Dictionary in EXAMPLE_BUILDS:
 		var pname := String(preset["name"])
@@ -71,7 +96,7 @@ func setup(p_console: Node) -> void:
 		b.tooltip_text = String(preset["hint"])
 
 	# Row 3: Live toggles
-	var options := _flow(self)
+	var options := _flow(_controls_box)
 	_keep_check = _toggle(options, "Keep powers after death", RunPowers.keep_between_runs, func(on: bool) -> void:
 		_exec("keep on" if on else "keep off"))
 	_calm_check = _toggle(options, "Enemies don't attack", false, func(on: bool) -> void:
@@ -80,7 +105,7 @@ func setup(p_console: Node) -> void:
 		_exec("god on" if on else "god off"))
 
 	# Row 4: Drop reward icons + Clear room
-	var drop := _flow(self)
+	var drop := _flow(_controls_box)
 	_label(drop, "Drop reward:", 12, UITokens.TEXT_SECONDARY)
 	for id: StringName in RunRewards.INFO:
 		var info: Dictionary = RunRewards.INFO[id]
@@ -97,7 +122,7 @@ func setup(p_console: Node) -> void:
 	_btn(drop, "Clear room", "win")
 
 	# Row 5: Rats & Run shortcuts
-	var rats := _flow(self)
+	var rats := _flow(_controls_box)
 	_label(rats, "Rats:", 12, UITokens.TEXT_SECONDARY)
 	_btn(rats, "+100 scrap", "scrap 100")
 	_btn(rats, "+10 seeds", "seeds 10")
@@ -108,12 +133,12 @@ func setup(p_console: Node) -> void:
 	_btn(rats, "Drop charms", "charm none")
 
 	# Row 6: Forms + Hub controls
-	var forms := _flow(self)
+	var forms := _flow(_controls_box)
 	_label(forms, "Form:", 12, UITokens.TEXT_SECONDARY)
 	for pair: Array in [["Sprout", "sprout"], ["Tank", "tank"], ["Stalker", "stalker"], ["Rose", "rose"]]:
 		_btn(forms, String(pair[0]), "form " + String(pair[1]))
 
-	_hub_row = _flow(self)
+	_hub_row = _flow(_controls_box)
 	_label(_hub_row, "Hub:", 12, UITokens.TEXT_SECONDARY)
 	_btn(_hub_row, "Clear next area", "area next")
 	_btn(_hub_row, "Plant all beds", "plant")
@@ -123,19 +148,45 @@ func setup(p_console: Node) -> void:
 		if get_tree() != null:
 			get_tree().reload_current_scene())
 
-	_status = _label(self, "Pick a level, an example build, or press Try to see a power work.", 12, UITokens.ACCENT_LANTERN_GLOW)
+	_status = _label(_controls_box, "Pick a level, an example build, or press Try to see a power work.", 12, UITokens.ACCENT_LANTERN_GLOW)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	_vsep = VSeparator.new()
+	_body.add_child(_vsep)
+
+	_powers_scroll = ScrollContainer.new()
+	_powers_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_powers_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_powers_scroll.size_flags_stretch_ratio = 0.55
+	_powers_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.add_child(_powers_scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 3)
-	scroll.add_child(_list)
+	_powers_scroll.add_child(_list)
 
 	_build_power_list()
+	set_compact_layout(bool(console.is_pinned) if console != null and &"is_pinned" in console else false)
 	refresh()
+
+
+func set_compact_layout(compact: bool) -> void:
+	_compact_layout = compact
+	if _body == null or _controls_box == null or _controls_scroll == null or _vsep == null or _powers_scroll == null:
+		return
+	_body.vertical = compact
+	_vsep.visible = not compact
+	if compact:
+		_controls_scroll.visible = false
+		if _controls_box.get_parent() != _body:
+			_controls_box.reparent(_body, false)
+		_body.move_child(_controls_box, 0)
+		_controls_box.size_flags_vertical = Control.SIZE_FILL
+	else:
+		_controls_scroll.visible = true
+		if _controls_box.get_parent() != _controls_scroll:
+			_controls_box.reparent(_controls_scroll, false)
+		_controls_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
 func _exit_tree() -> void:
@@ -324,7 +375,7 @@ func _toggle(parent: Control, text: String, on: bool, action: Callable) -> Check
 func _exec(cmd: String) -> void:
 	if console == null:
 		return
-	var target_prefix := ("@p2 " if _player_index == 1 else "")
+	var target_prefix := ("@2 " if _player_index == 1 else "")
 	var final_cmd := cmd
 	if not target_prefix.is_empty() and (cmd.begins_with("power ") or cmd.begins_with("build ") or cmd.begins_with("try ") or cmd.begins_with("charm ") or cmd.begins_with("form ") or cmd.begins_with("god") or cmd.begins_with("heal") or cmd.begins_with("hurt ")):
 		final_cmd = target_prefix + cmd

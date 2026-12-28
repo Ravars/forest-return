@@ -244,6 +244,10 @@ func _apply_panel_layout() -> void:
 		_panel.offset_right = -24.0
 		_panel.offset_top = 18.0
 		_panel.offset_bottom = 520.0
+	for pid: StringName in _pages.keys():
+		var pg: Node = _pages[pid]
+		if pg != null and pg.has_method(&"set_compact_layout"):
+			pg.call(&"set_compact_layout", is_pinned)
 
 
 func close_console() -> void:
