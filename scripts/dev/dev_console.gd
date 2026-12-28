@@ -8,6 +8,19 @@ const CmdStory := preload("res://scripts/dev/commands/cmd_story.gd")
 const CmdWorld := preload("res://scripts/dev/commands/cmd_world.gd")
 const CmdItems := preload("res://scripts/dev/commands/cmd_items.gd")
 const CmdTools := preload("res://scripts/dev/commands/cmd_tools.gd")
+const PagePointsScript := preload("res://scripts/dev/pages/page_points.gd")
+const PageStoryScript := preload("res://scripts/dev/pages/page_story.gd")
+const PagePowersScript := preload("res://scripts/dev/pages/page_powers.gd")
+const PageAudioScript := preload("res://scripts/dev/pages/page_audio.gd")
+
+const PAGE_ORDER: Array[StringName] = [&"console", &"points", &"story", &"powers", &"audio"]
+const PAGE_LABELS := {
+	&"console": "Console",
+	&"points": "Points",
+	&"story": "Story",
+	&"powers": "Powers",
+	&"audio": "Audio",
+}
 
 const HISTORY_PATH := "user://dev/history.txt"
 const BINDS_PATH := "user://dev/binds.cfg"
@@ -23,15 +36,22 @@ var sandbox: Variant = null
 var commands: Variant = null
 var tryout: PowerTryout = null
 var is_open: bool = false
+var is_pinned: bool = false
+var current_page: StringName = &"console"
 var god_mode: bool = false
 var auto_change_scene: bool = true
+var mobile_dev_button: Button = null
 
 var _paused_by_console: bool = false
+var _forced_mobile_toggle: bool = false
 var _audio_preview: AudioStreamPlayer = null
 var _binds: Dictionary = {} # key_name -> command string
 var _last_line: String = ""
 var _panel: PanelContainer = null
 var _header_badge: Label = null
+var _pin_button: Button = null
+var _tab_buttons: Dictionary = {} # page_id -> Button
+var _pages: Dictionary = {} # page_id -> Control
 var _corner_badge: PanelContainer = null
 var _corner_badge_label: Label = null
 var _log: RichTextLabel = null
@@ -79,6 +99,8 @@ func _exit_tree() -> void:
 		commands.clear_all()
 	commands = null
 	sandbox = null
+	_pages.clear()
+	_tab_buttons.clear()
 
 
 func _input(event: InputEvent) -> void:
@@ -91,6 +113,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if not is_open:
 		_handle_hotkey(key)
+		return
+	if is_pinned or current_page != &"console":
+		if key.keycode == KEY_ESCAPE and not is_pinned:
+			close_console()
+			get_viewport().set_input_as_handled()
 		return
 	if key.keycode == KEY_ESCAPE:
 		close_console()
@@ -125,20 +152,107 @@ func open_console() -> void:
 	if is_open:
 		return
 	is_open = true
-	if get_tree() != null and not get_tree().paused:
+	if not is_pinned and get_tree() != null and not get_tree().paused:
 		get_tree().paused = true
 		_paused_by_console = true
 	for p in CoopPlayerSpawner.get_all_players(self):
 		p.input_controller.clear_virtual_inputs()
 	_panel.visible = true
-	_input_line.grab_focus()
-	_input_line.caret_column = _input_line.text.length()
+	select_page(current_page)
+
+
+func open_page(page_id: StringName) -> void:
+	if not PAGE_ORDER.has(page_id):
+		return
+	current_page = page_id
+	if not is_open:
+		open_console()
+	else:
+		select_page(page_id)
+
+
+func select_page(page_id: StringName) -> void:
+	if not PAGE_ORDER.has(page_id):
+		return
+	current_page = page_id
+	if page_id == &"console" and is_pinned:
+		set_pinned(false)
+	for pid: StringName in PAGE_ORDER:
+		if _pages.has(pid):
+			(_pages[pid] as Control).visible = (pid == page_id)
+		if _tab_buttons.has(pid):
+			var tb: Button = _tab_buttons[pid]
+			if pid == page_id:
+				tb.add_theme_color_override("font_color", UITokens.ACCENT_LANTERN_GLOW)
+			else:
+				tb.remove_theme_color_override("font_color")
+	if _pin_button != null:
+		_pin_button.visible = (page_id != &"console")
+	if page_id == &"console":
+		if is_open and _input_line != null:
+			_input_line.grab_focus()
+			_input_line.caret_column = _input_line.text.length()
+	else:
+		if _suggestions_panel != null:
+			_suggestions_panel.visible = false
+		var page: Node = _pages.get(page_id, null)
+		if page != null and page.has_method(&"refresh"):
+			page.call(&"refresh")
+
+
+func set_pinned(enabled: bool) -> void:
+	var next_pinned := enabled and current_page != &"console"
+	is_pinned = next_pinned
+	if _pin_button != null:
+		_pin_button.text = "Unpin" if is_pinned else "Pin"
+	_apply_panel_layout()
+	if not is_open or get_tree() == null:
+		return
+	if is_pinned:
+		if _paused_by_console:
+			get_tree().paused = false
+			_paused_by_console = false
+	else:
+		if not get_tree().paused:
+			get_tree().paused = true
+			_paused_by_console = true
+
+
+func set_mobile_toggle_forced(forced: bool) -> void:
+	_forced_mobile_toggle = forced
+	if mobile_dev_button != null:
+		mobile_dev_button.visible = _is_android() or _forced_mobile_toggle
+
+
+func _is_android() -> bool:
+	return OS.has_feature("android") or OS.get_name() == "Android"
+
+
+func _apply_panel_layout() -> void:
+	if _panel == null:
+		return
+	if is_pinned:
+		_panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+		_panel.offset_left = 14.0
+		_panel.offset_right = 760.0
+		_panel.offset_top = 64.0
+		_panel.offset_bottom = -80.0
+	else:
+		_panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		_panel.offset_left = 24.0
+		_panel.offset_right = -24.0
+		_panel.offset_top = 18.0
+		_panel.offset_bottom = 520.0
 
 
 func close_console() -> void:
 	if not is_open:
 		return
 	is_open = false
+	is_pinned = false
+	if _pin_button != null:
+		_pin_button.text = "Pin"
+	_apply_panel_layout()
 	_panel.visible = false
 	_suggestions_panel.visible = false
 	if _paused_by_console and get_tree() != null:
@@ -293,14 +407,29 @@ func _build_ui() -> void:
 	_corner_badge.visible = false
 	root.add_child(_corner_badge)
 
+	# Mobile DEV toggle button (opens directly on Points page, no typing needed).
+	mobile_dev_button = Button.new()
+	mobile_dev_button.name = "MobileDevPointsButton"
+	mobile_dev_button.text = "DEV"
+	mobile_dev_button.focus_mode = Control.FOCUS_NONE
+	mobile_dev_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	mobile_dev_button.offset_left = -82.0
+	mobile_dev_button.offset_right = -14.0
+	mobile_dev_button.offset_top = 52.0
+	mobile_dev_button.offset_bottom = 92.0
+	mobile_dev_button.add_theme_font_size_override("font_size", 15)
+	mobile_dev_button.visible = _is_android() or _forced_mobile_toggle
+	mobile_dev_button.pressed.connect(func() -> void:
+		if is_open and current_page == &"points":
+			close_console()
+		else:
+			open_page(&"points"))
+	root.add_child(mobile_dev_button)
+
 	# Main console panel.
 	_panel = PanelContainer.new()
-	_panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_panel.offset_left = 24.0
-	_panel.offset_right = -24.0
-	_panel.offset_top = 18.0
-	_panel.offset_bottom = 440.0
 	_panel.add_theme_stylebox_override("panel", UITokens.make_panel_style(Color(0.07, 0.08, 0.08, 0.95), UITokens.ACCENT_BRASS, 2, 6, 14, 10))
+	_apply_panel_layout()
 	_panel.visible = false
 	root.add_child(_panel)
 
@@ -309,18 +438,49 @@ func _build_ui() -> void:
 	_panel.add_child(col)
 
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 6)
 	col.add_child(header)
-	var title := Label.new()
-	title.text = "DEV CONSOLE  (F1 / ` to close · Tab to complete · F5 repeat · help)"
-	title.add_theme_font_size_override("font_size", 15)
-	title.add_theme_color_override("font_color", UITokens.ACCENT_LANTERN_GLOW)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
+	for pid: StringName in PAGE_ORDER:
+		var tb := Button.new()
+		tb.text = String(PAGE_LABELS[pid])
+		tb.focus_mode = Control.FOCUS_NONE
+		tb.add_theme_font_size_override("font_size", 14)
+		var captured := pid
+		tb.pressed.connect(func() -> void: select_page(captured))
+		header.add_child(tb)
+		_tab_buttons[pid] = tb
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(spacer)
+
 	_header_badge = Label.new()
-	_header_badge.add_theme_font_size_override("font_size", 14)
+	_header_badge.add_theme_font_size_override("font_size", 13)
 	_header_badge.add_theme_color_override("font_color", Color("#FF9E2C"))
 	_header_badge.visible = false
 	header.add_child(_header_badge)
+
+	_pin_button = Button.new()
+	_pin_button.text = "Pin"
+	_pin_button.focus_mode = Control.FOCUS_NONE
+	_pin_button.add_theme_font_size_override("font_size", 13)
+	_pin_button.visible = false
+	_pin_button.pressed.connect(func() -> void: set_pinned(not is_pinned))
+	header.add_child(_pin_button)
+
+	var close_btn := Button.new()
+	close_btn.text = "Close"
+	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.add_theme_font_size_override("font_size", 13)
+	close_btn.pressed.connect(close_console)
+	header.add_child(close_btn)
+
+	# Console page
+	var console_page := VBoxContainer.new()
+	console_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	console_page.add_theme_constant_override("separation", 6)
+	col.add_child(console_page)
+	_pages[&"console"] = console_page
 
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
@@ -328,21 +488,36 @@ func _build_ui() -> void:
 	_log.selection_enabled = true
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_log.add_theme_font_size_override("normal_font_size", 15)
-	col.add_child(_log)
+	console_page.add_child(_log)
 
 	_input_line = LineEdit.new()
-	_input_line.placeholder_text = "Type a command, e.g. point blacksmith.active"
+	_input_line.placeholder_text = "Type a command, e.g. point blacksmith.active  (F1 / ` to close · Tab complete · F5 repeat)"
 	_input_line.add_theme_font_size_override("font_size", 16)
 	_input_line.text_submitted.connect(_on_input_line_submitted)
 	_input_line.text_changed.connect(_on_input_line_changed)
-	col.add_child(_input_line)
+	console_page.add_child(_input_line)
+
+	# Visual pages: Points, Story, Powers, Audio
+	var page_specs := {
+		&"points": PagePointsScript,
+		&"story": PageStoryScript,
+		&"powers": PagePowersScript,
+		&"audio": PageAudioScript,
+	}
+	for pid: StringName in page_specs.keys():
+		var page := (page_specs[pid] as Script).new() as Control
+		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		page.visible = false
+		col.add_child(page)
+		page.call(&"setup", self)
+		_pages[pid] = page
 
 	_suggestions_panel = PanelContainer.new()
 	_suggestions_panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_suggestions_panel.offset_left = 24.0
 	_suggestions_panel.offset_right = -24.0
-	_suggestions_panel.offset_top = 446.0
-	_suggestions_panel.offset_bottom = 660.0
+	_suggestions_panel.offset_top = 526.0
+	_suggestions_panel.offset_bottom = 730.0
 	_suggestions_panel.add_theme_stylebox_override("panel", UITokens.make_panel_style(Color(0.09, 0.10, 0.10, 0.96), UITokens.ACCENT_BRASS, 1, 4, 10, 6))
 	_suggestions_panel.visible = false
 	root.add_child(_suggestions_panel)

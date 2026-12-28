@@ -81,6 +81,8 @@ static func _cmd_audio(ctx: Dictionary, console: Node) -> Dictionary:
 		var played: int = int(mon.call(&"get_played_unique_count"))
 		var total: int = int(mon.call(&"get_catalog_count"))
 		var plays: int = int(mon.call(&"get_total_plays"))
+		if console.is_open and console.has_method(&"select_page"):
+			console.call(&"select_page", &"audio")
 		return {"ok": true, "text": "AudioMonitor: %d / %d unique clips played (%d total plays)." % [played, total, plays]}
 	var sub := String(args[0]).to_lower()
 	match sub:

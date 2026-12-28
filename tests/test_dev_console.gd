@@ -97,6 +97,7 @@ func _run() -> void:
 	await _test_active_points_spawn_quest_doors()
 	await _test_home_point_pause_and_combat_commands()
 	await _test_step2_items_tools_hotkeys_and_scripts()
+	_test_step3_pages_pinning_and_mobile()
 
 	_cleanup()
 	if _failures > 0:
@@ -329,3 +330,31 @@ func _test_step2_items_tools_hotkeys_and_scripts() -> void:
 	_console.run_line("calm off")
 	_check(not _console.tryout.hold_attacks, "'calm off' disables hold_attacks")
 	await _close(hub)
+
+
+func _test_step3_pages_pinning_and_mobile() -> void:
+	print("-- 7. Step 3 visual pages, pinning & mobile Points entry --")
+	paused = false
+	_console.open_page(&"points")
+	_check(_console.is_open and _console.current_page == &"points" and paused, "open_page('points') opens Points tab and pauses")
+	_console.select_page(&"powers")
+	_check(_console.current_page == &"powers", "select_page('powers') switches to Powers tab")
+	_console.set_pinned(true)
+	_check(_console.is_pinned and not paused, "Pinning Powers page unpauses the game so you can play alongside it")
+	_console.select_page(&"console")
+	_check(not _console.is_pinned and paused, "Switching back to Console auto-unpins and pauses")
+	_console.select_page(&"story")
+	_check(_console.current_page == &"story", "select_page('story') switches to Story tab")
+	_console.select_page(&"audio")
+	_check(_console.current_page == &"audio", "select_page('audio') switches to Audio tab")
+	_console.close_console()
+	_check(not _console.is_open and not paused, "close_console() closes and unpauses")
+
+	# Mobile DEV button opens directly on Points page
+	_console.set_mobile_toggle_forced(true)
+	_check(_console.mobile_dev_button != null and _console.mobile_dev_button.visible, "Mobile DEV button visible when forced")
+	_console.mobile_dev_button.pressed.emit()
+	_check(_console.is_open and _console.current_page == &"points", "Mobile DEV button opens DevConsole directly on Points page")
+	_console.mobile_dev_button.pressed.emit()
+	_check(not _console.is_open, "Second tap on mobile DEV button closes DevConsole")
+	_console.set_mobile_toggle_forced(false)
