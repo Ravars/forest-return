@@ -1,0 +1,4 @@
+# Mission 3 (The Sealed Foundry) - Ready in Base
+# Harvester beaten & Rat Door open: Elder tells the Blacksmith missing beat.
+point blacksmith.ready
+where

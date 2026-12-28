@@ -1,0 +1,4 @@
+# Mission 2 (The Rat Door) - Ready in Base
+# Pup is home with 40 scrap: clear The Spill, then stand in the Rat Door ring behind it.
+point door.ready
+where

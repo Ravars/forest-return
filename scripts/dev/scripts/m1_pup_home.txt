@@ -1,0 +1,4 @@
+# Mission 1 (The Smallest Chute) - Pup Homecoming in Base
+# Triggers Pup's homecoming talk (+30 scrap, +6 seeds) and hints at knocking behind The Spill.
+point pup.home
+where

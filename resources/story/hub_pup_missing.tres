@@ -8,16 +8,9 @@ script = ExtResource("2_cond")
 fact = "runs"
 about = ""
 test = 0
-amount = 3
+amount = 2
 
 [sub_resource type="Resource" id="c1"]
-script = ExtResource("2_cond")
-fact = "boss_met"
-about = "harvester"
-test = 0
-amount = 1
-
-[sub_resource type="Resource" id="c2"]
 script = ExtResource("2_cond")
 fact = "rat_pup_rescued"
 about = ""
@@ -28,11 +21,11 @@ amount = 0
 script = ExtResource("1_beat")
 moment = 1
 about = ""
-conditions = Array[ExtResource("2_cond")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+conditions = Array[ExtResource("2_cond")]([SubResource("c0"), SubResource("c1")])
 unless_told = Array[StringName]([&"hub_pup_rescued"])
 priority = 10
 grants_fact = &"rat_pup_quest_active"
-script_text = "elder: Wait, root-walker. Have you seen the little one? The Pup slipped up a narrow scrap-chute chasing a glowing seed.
-elder: We heard squeaking behind a crushed vent on the first floor—then the sweepers rolled in.
-mother_tree: Your warrior shapes are too broad for that grate. Come back to my roots.
-mother_tree: I can still grow you small, as you were at the start. Only the Sprout will fit."
+script_text = "mother_tree: Listen. Not to me. Up there, behind the first wall.
+mother_tree: Something small is breathing. Not a machine. Not one of mine.
+mother_tree: I had neighbours once, little one. I thought they were all gone.
+mother_tree: Your new shape is too broad for that grate. I can grow you small again, as you were at the start."

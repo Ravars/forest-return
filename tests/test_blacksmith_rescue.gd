@@ -116,11 +116,11 @@ func _test_story_cast_and_beats() -> void:
 
 	_check(not b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_blacksmith_missing does not fire on fresh save")
 	StoryState.record(StoryState.BOSS_BEATEN, &"harvester")
-	_check(not b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_blacksmith_missing waits for rat_pup_rescued")
-	StoryState.record(StoryState.RAT_PUP_RESCUED)
+	_check(not b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_blacksmith_missing waits for rat_door_open")
+	StoryState.record(StoryState.RAT_DOOR_OPEN)
 	_check(not b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_blacksmith_missing waits for hub_pup_rescued beat")
 	StoryState.mark_told(&"hub_pup_rescued")
-	_check(b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_blacksmith_missing fits once Harvester beaten and Pup rescued")
+	_check(b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_blacksmith_missing fits once Harvester beaten and Rat Door open")
 
 	var dir := StoryDirector.new()
 	root.add_child(dir)
@@ -147,7 +147,7 @@ func _test_hub_blacksmith_visibility_and_anvil_service() -> void:
 	var life := hub.get_node(^"HubLife") as HubLife
 	var smith := hub.get_node_or_null(^"Rats/Blacksmith") as RatNpc
 	_check(smith != null, "Hub has Rats/Blacksmith node")
-	_check(smith.visible, "Blacksmith is visible before quest starts")
+	_check(not smith.visible, "Blacksmith is hidden before rescue (empty base)")
 	_check(smith.service == RatNpc.Service.NONE, "Blacksmith has no Anvil service before rescue")
 
 	StoryState.record(StoryState.RAT_BLACKSMITH_QUEST_ACTIVE)

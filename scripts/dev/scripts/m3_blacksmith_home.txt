@@ -1,0 +1,5 @@
+# Mission 3 (The Sealed Foundry) - Blacksmith Homecoming & Base Anvil
+# Blacksmith returns to Base with permanent Anvil service + 200 extra scrap to test weapon upgrades.
+point blacksmith.home
+scrap 200
+where

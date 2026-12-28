@@ -8,6 +8,7 @@ signal tree_stage_reached(stage: int)
 const FLOOR := preload("res://assets/environment/hub/materials/hub_floor.tres")
 const FOLIAGE := preload("res://assets/environment/hub/materials/hub_foliage.tres")
 const TUFT := preload("res://assets/environment/hub/Hub_Tuft.glb")
+const RatDoorSpotScript := preload("res://scripts/hub/rat_door_spot.gd")
 const MOST_TUFTS := 420
 ## The hall in metres, one cell of the life map per metre: x, z, width, depth. The floor material uses the same.
 const HALL := Rect2i(-34, -14, 68, 44)
@@ -26,6 +27,7 @@ const TREE_OFFSET := Vector3(0.0, 9.4, 14.0)
 @onready var _heart: Vector3 = (get_node(spawn_path) as Node3D).global_position
 
 var areas: Array[HubArea] = []
+var rat_door: Area3D = null
 
 var _core_beds: Array[HubBed] = []
 var _moss := PackedFloat32Array()
@@ -67,6 +69,7 @@ func _ready() -> void:
 	_paint()
 	_plant_grass()
 	_ui.hud.show_home_money.call_deferred()
+	_setup_rat_door()
 	refresh_pup_and_pedestals()
 	if _ui != null and _ui.story != null:
 		if not _ui.story.beat_told.is_connected(_on_story_beat_told):
@@ -87,17 +90,46 @@ func _ready() -> void:
 		show_garden(false)
 
 
-## Default quest fact bindings for Hub rats whose scene nodes don't override them in the Inspector.
+## Hub rat visibility: the base starts empty; every rat arrives once its story fact or area is earned.
 const HUB_RAT_QUESTS := {
-	&"Pup": {"active": StoryState.RAT_PUP_QUEST_ACTIVE, "rescued": StoryState.RAT_PUP_RESCUED, "starts_in_hub": true},
-	&"Blacksmith": {"active": StoryState.RAT_BLACKSMITH_QUEST_ACTIVE, "rescued": StoryState.RAT_BLACKSMITH_RESCUED, "starts_in_hub": true},
-	&"Gardener": {"active": StoryState.RAT_GARDENER_QUEST_ACTIVE, "rescued": StoryState.RAT_GARDENER_RESCUED, "starts_in_hub": true},
+	&"Pup": {"active": StoryState.RAT_PUP_QUEST_ACTIVE, "rescued": StoryState.RAT_PUP_RESCUED, "starts_in_hub": false},
+	&"Elder": {"active": &"", "rescued": StoryState.RAT_DOOR_OPEN, "starts_in_hub": false},
+	&"Villager": {"active": &"", "rescued": StoryState.RAT_DOOR_OPEN, "starts_in_hub": false},
+	&"Blacksmith": {"active": StoryState.RAT_BLACKSMITH_QUEST_ACTIVE, "rescued": StoryState.RAT_BLACKSMITH_RESCUED, "starts_in_hub": false},
+	&"Gardener": {"active": StoryState.RAT_GARDENER_QUEST_ACTIVE, "rescued": StoryState.RAT_GARDENER_RESCUED, "starts_in_hub": false},
+	&"Seamstress": {"active": &"", "rescued": &"", "area": &"lantern_row", "starts_in_hub": false},
+	&"Trader": {"active": &"", "rescued": StoryState.RAT_TRADER_HOME, "starts_in_hub": false},
+	&"Shaman": {"active": &"", "rescued": StoryState.RAT_SHAMAN_RESCUED, "starts_in_hub": false},
+	&"Sentinel": {"active": &"", "rescued": StoryState.RAT_SENTINEL_RESCUED, "starts_in_hub": false},
 }
+
+
+func _setup_rat_door() -> void:
+	var host := get_parent()
+	if host == null:
+		return
+	rat_door = RatDoorSpotScript.new() as Area3D
+	rat_door.name = "RatDoor"
+	rat_door.position = Vector3(2.0, 0.0, 21.0)
+	host.add_child.call_deferred(rat_door)
+	rat_door.connect(&"door_opened", _on_rat_door_opened)
+
+
+func _on_rat_door_opened() -> void:
+	refresh_pup_and_pedestals()
+	if _ui != null and _ui.story != null:
+		var beat := StoryCatalog.find(&"hub_rat_door_opened")
+		if beat != null and not StoryState.was_told(beat.id):
+			_ui.story.play(beat)
 
 
 func refresh_pup_and_pedestals() -> void:
 	var rats_root := get_node_or_null(^"../Rats")
 	if rats_root != null:
+		var smith_home := StoryState.count(StoryState.RAT_BLACKSMITH_RESCUED) > 0
+		var anvil := rats_root.get_node_or_null(^"RatAnvil") as Node3D
+		if anvil != null:
+			anvil.visible = smith_home
 		for child in rats_root.get_children():
 			var rat_npc := child as RatNpc
 			if rat_npc == null:
@@ -105,15 +137,17 @@ func refresh_pup_and_pedestals() -> void:
 			var active_fact := rat_npc.quest_active_fact
 			var rescued_fact := rat_npc.rescued_fact
 			var starts_here := rat_npc.starts_in_hub
+			var required_area: StringName = &""
 			if active_fact == &"" and rescued_fact == &"" and HUB_RAT_QUESTS.has(rat_npc.name):
 				var cfg: Dictionary = HUB_RAT_QUESTS[rat_npc.name]
 				active_fact = cfg["active"]
 				rescued_fact = cfg["rescued"]
 				starts_here = cfg["starts_in_hub"]
-			if active_fact == &"" and rescued_fact == &"":
+				required_area = cfg.get("area", &"")
+			if active_fact == &"" and rescued_fact == &"" and required_area == &"":
 				continue
 			var quest_active := active_fact != &"" and StoryState.count(active_fact) > 0
-			var rescued := rescued_fact != &"" and StoryState.count(rescued_fact) > 0
+			var rescued := (rescued_fact != &"" and StoryState.count(rescued_fact) > 0) or (required_area != &"" and HubGarden.is_cleared(required_area))
 			var show_rat := rescued or (starts_here and not quest_active)
 			rat_npc.visible = show_rat
 			rat_npc.process_mode = Node.PROCESS_MODE_INHERIT if show_rat else Node.PROCESS_MODE_DISABLED
@@ -128,6 +162,8 @@ func refresh_pup_and_pedestals() -> void:
 					rat_npc.thank.call_deferred()
 			if rat_npc.name == &"Blacksmith":
 				rat_npc.set_service_runtime(RatNpc.Service.ANVIL if (rescued and show_rat) else RatNpc.Service.NONE)
+	if rat_door != null and is_instance_valid(rat_door):
+		rat_door.call(&"refresh")
 	for node in get_tree().get_nodes_in_group(&"form_pedestals"):
 		var pedestal := node as FormPedestal
 		if pedestal != null:
@@ -226,6 +262,7 @@ func show_garden(lively: bool) -> void:
 	if tree.show_life(HubGarden.life(), lively):
 		_celebrate()
 	_spread_moss()
+	refresh_pup_and_pedestals()
 
 
 func _process(_delta: float) -> void:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StoryBeat" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_beat.gd" id="1_beat"]
+[ext_resource type="Script" path="res://scripts/story/story_condition.gd" id="2_cond"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_cond")
+fact = "rat_door_open"
+about = ""
+test = 0
+amount = 1
+
+[resource]
+script = ExtResource("1_beat")
+moment = 1
+about = ""
+conditions = Array[ExtResource("2_cond")]([SubResource("c0")])
+priority = 10
+script_text = "elder: Paws off the hinge, it bites. There. Hello, old roots.
+mother_tree: You came back.
+elder: We never got far. We only stopped knocking.
+elder: Eight lanterns used to hang on this wall. Light them again, root-walker, and I will tell you who we were."

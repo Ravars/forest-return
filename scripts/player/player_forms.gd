@@ -27,7 +27,7 @@ const INFO := {
 ## The order in which the Mother Tree learns to grow them, and what has to be done first. The Bamboo Stalker comes
 ## out of the rescue (Run 2 of the intro), and until then there are no forms at all, whatever else was done.
 const UNLOCKS := {STALKER: &"", TANK: &"harvester", ROSE: &"conduit_centipede"}
-const HINTS := {TANK: "BEAT THE HARVESTER", ROSE: "BEAT THE CONDUIT-CENTIPEDE", SPROUT: "FACE THE HARVESTER"}
+const HINTS := {TANK: "BEAT THE HARVESTER", ROSE: "BEAT THE CONDUIT-CENTIPEDE", SPROUT: "TWO RUNS UPSTAIRS"}
 
 ## Whether forms have to be earned. The main menu, co-op lobby and intro turn it on; playtest jumps and
 ## scenes started from the editor leave everything open.

@@ -1,0 +1,4 @@
+# Mission 0: Brand-new Empty Base
+# Verifies 0 rats in the village before any rescue.
+point new
+where

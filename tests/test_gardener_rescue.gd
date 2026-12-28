@@ -115,7 +115,9 @@ func _test_story_cast_and_beats() -> void:
 	StoryState.record(StoryState.ROOMS_CLEARED, &"FL-02")
 	_check(not b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_gardener_missing does not fire at 2 Floor 2 rooms")
 	StoryState.record(StoryState.ROOMS_CLEARED, &"FL-02")
-	_check(b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_gardener_missing fits at 3 Floor 2 rooms cleared")
+	_check(not b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_gardener_missing waits for rat_door_open")
+	StoryState.record(StoryState.RAT_DOOR_OPEN)
+	_check(b_missing.fits(StoryBeat.Moment.HUB, &""), "hub_gardener_missing fits at 3 Floor 2 rooms cleared and Rat Door open")
 
 	var dir := StoryDirector.new()
 	root.add_child(dir)
@@ -142,7 +144,7 @@ func _test_hub_gardener_visibility() -> void:
 	var life := hub.get_node(^"HubLife") as HubLife
 	var gardener := hub.get_node_or_null(^"Rats/Gardener") as RatNpc
 	_check(gardener != null, "Hub has Rats/Gardener node")
-	_check(gardener.visible, "Gardener is visible before quest starts")
+	_check(not gardener.visible, "Gardener is hidden before rescue (empty base)")
 
 	StoryState.record(StoryState.RAT_GARDENER_QUEST_ACTIVE)
 	life.refresh_pup_and_pedestals()

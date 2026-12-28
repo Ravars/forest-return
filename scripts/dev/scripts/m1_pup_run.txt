@@ -1,0 +1,4 @@
+# Mission 1 (The Smallest Chute) - Active on Floor 1
+# Spawns on Floor 1 as the Sprout so the Narrow Vent door appears in Room 1.
+point pup.active
+where

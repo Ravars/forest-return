@@ -54,13 +54,11 @@ static func apply_preset(preset_id: StringName) -> void:
 	IntroState.finish_rescue()
 	match preset_id:
 		&"pup_ready":
-			StoryState.set_count(StoryState.RUNS, 3)
-			StoryState.set_count(StoryState.BOSS_MET, 1, &"harvester")
+			StoryState.set_count(StoryState.RUNS, 2)
 			StoryState.forget(&"hub_pup_missing")
 			StoryState.forget(&"hub_pup_rescued")
 		&"pup_active":
-			StoryState.set_count(StoryState.RUNS, 3)
-			StoryState.set_count(StoryState.BOSS_MET, 1, &"harvester")
+			StoryState.set_count(StoryState.RUNS, 2)
 			StoryState.mark_told(&"hub_pup_missing")
 			StoryState.set_count(StoryState.RAT_PUP_QUEST_ACTIVE, 1)
 			StoryState.set_count(StoryState.RAT_PUP_RESCUED, 0)
@@ -70,9 +68,11 @@ static func apply_preset(preset_id: StringName) -> void:
 			StoryState.set_count(StoryState.BOSS_BEATEN, 1, &"harvester")
 			StoryState.set_count(StoryState.RAT_PUP_QUEST_ACTIVE, 1)
 			StoryState.set_count(StoryState.RAT_PUP_RESCUED, 1)
+			StoryState.set_count(StoryState.RAT_DOOR_OPEN, 1)
 			StoryState.mark_told(&"hub_pup_missing")
 			StoryState.mark_told(&"f1_pup_freed")
 			StoryState.mark_told(&"hub_pup_rescued")
+			StoryState.mark_told(&"hub_rat_door_opened")
 			StoryState.forget(&"hub_blacksmith_missing")
 			StoryState.forget(&"hub_blacksmith_rescued")
 		&"blacksmith_active":
@@ -86,10 +86,12 @@ static func apply_preset(preset_id: StringName) -> void:
 			StoryState.set_count(StoryState.ROOMS_CLEARED, 3, &"FL-02")
 			StoryState.set_count(StoryState.RAT_PUP_QUEST_ACTIVE, 1)
 			StoryState.set_count(StoryState.RAT_PUP_RESCUED, 1)
+			StoryState.set_count(StoryState.RAT_DOOR_OPEN, 1)
 			StoryState.set_count(StoryState.RAT_BLACKSMITH_QUEST_ACTIVE, 1)
 			StoryState.set_count(StoryState.RAT_BLACKSMITH_RESCUED, 1)
 			StoryState.mark_told(&"hub_pup_missing")
 			StoryState.mark_told(&"hub_pup_rescued")
+			StoryState.mark_told(&"hub_rat_door_opened")
 			StoryState.mark_told(&"hub_blacksmith_missing")
 			StoryState.mark_told(&"hub_blacksmith_rescued")
 			StoryState.forget(&"hub_gardener_missing")
@@ -108,12 +110,14 @@ static func apply_preset(preset_id: StringName) -> void:
 			StoryState.set_count(StoryState.ROOMS_CLEARED, 3, &"FL-02")
 			StoryState.set_count(StoryState.RAT_PUP_QUEST_ACTIVE, 1)
 			StoryState.set_count(StoryState.RAT_PUP_RESCUED, 1)
+			StoryState.set_count(StoryState.RAT_DOOR_OPEN, 1)
 			StoryState.set_count(StoryState.RAT_BLACKSMITH_QUEST_ACTIVE, 1)
 			StoryState.set_count(StoryState.RAT_BLACKSMITH_RESCUED, 1)
 			StoryState.set_count(StoryState.RAT_GARDENER_QUEST_ACTIVE, 1)
 			StoryState.set_count(StoryState.RAT_GARDENER_RESCUED, 1)
 			for beat_id: StringName in [
 				&"hub_pup_missing", &"f1_pup_freed", &"hub_pup_rescued",
+				&"hub_rat_door_opened",
 				&"hub_blacksmith_missing", &"f1_blacksmith_freed", &"hub_blacksmith_rescued",
 				&"hub_gardener_missing", &"f2_gardener_freed", &"hub_gardener_rescued",
 			]:

@@ -72,6 +72,12 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_physics_process(false)
 		return
+	if rescued_fact != &"" and not is_in_group(&"hub_rats") and StoryState.is_on() and StoryState.count(rescued_fact) == 0:
+		visible = false
+		process_mode = Node.PROCESS_MODE_DISABLED
+		if _shape != null:
+			_shape.disabled = true
+		return
 	_home_yaw = rat.rotation.y
 	_next_look = randf_range(4.0, 9.0)
 	rat.clip_finished.connect(_on_clip_finished)

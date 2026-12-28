@@ -18,7 +18,7 @@ conditions = Array[ExtResource("2_cond")]([SubResource("c0")])
 priority = 10
 grant_scrap = 30
 grant_seeds = 6
-script_text = "elder: Back in one piece! Look at you, little fool—never run up a chute alone again.
-pup: I brought the seed back! And the small green one punched the bots right off the grate!
-mother_tree: You did well. I will keep that small shape ready in my roots whenever you wish to wear it.
-elder: Good thing, too. There are more of our kin still lost up there—and plenty of tight corners left in this tower."
+script_text = "pup: It's so big in here! Where's everybody?
+mother_tree: ...You are the first.
+pup: But I hear them. Behind that heap. They knock when they think nobody's there.
+mother_tree: Clear the spill with what you brought, little one. And I will keep your small shape ready in my roots."

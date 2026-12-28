@@ -316,14 +316,17 @@ service = 2
 [node name="Gardener" parent="Rats" instance=ExtResource("rat_npc")]
 transform = Transform3D(-0.09950, 0, 0.99504, 0, 1, 0, -0.99504, 0, -0.09950, -2.3, 0, -4.2)
 outfit = ExtResource("rat_gardener")
+rescued_fact = &"rat_gardener_rescued"
 
 [node name="Pup" parent="Rats" instance=ExtResource("rat_npc")]
 transform = Transform3D(0.28735, 0, 0.95783, 0, 1, 0, -0.95783, 0, 0.28735, 1.25, 0, 0.9)
 outfit = ExtResource("rat_pup")
+rescued_fact = &"rat_pup_rescued"
 
 [node name="Sentinel" parent="Rats" instance=ExtResource("rat_npc")]
 transform = Transform3D(-0.97014, 0, 0.24254, 0, 1, 0, -0.24254, 0, -0.97014, 1.7, 0, -4.6)
 outfit = ExtResource("rat_sentinel")
+rescued_fact = &"rat_sentinel_rescued"
 
 [node name="Elder" parent="Rats" instance=ExtResource("rat_npc")]
 transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 2.9, 0, -3.3)

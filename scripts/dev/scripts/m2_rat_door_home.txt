@@ -1,0 +1,4 @@
+# Mission 2 (The Rat Door) - Door Opened in Base
+# The Spill is cleared, Rat Door is open, Elder & Villager are home, and Lantern Wall is lit (2/8).
+point door.home
+where

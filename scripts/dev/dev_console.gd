@@ -27,6 +27,7 @@ const PAGE_LABELS := {
 const HISTORY_PATH := "user://dev/history.txt"
 const BINDS_PATH := "user://dev/binds.cfg"
 const SCRIPTS_DIR := "user://dev/scripts"
+const BUNDLED_SCRIPTS_DIR := "res://scripts/dev/scripts"
 const MAX_HISTORY := 80
 
 const BINDABLE_KEYS := {
@@ -802,7 +803,11 @@ func run_script_file(script_name: String) -> Dictionary:
 		clean += ".txt"
 	var path := SCRIPTS_DIR.path_join(clean)
 	if not FileAccess.file_exists(path):
-		return {"ok": false, "text": "No script found at '%s'." % path}
+		var bundled := BUNDLED_SCRIPTS_DIR.path_join(clean)
+		if FileAccess.file_exists(bundled):
+			path = bundled
+		else:
+			return {"ok": false, "text": "No script found at '%s' or '%s'." % [path, bundled]}
 	var content := FileAccess.get_file_as_string(path)
 	var outputs: Array[String] = []
 	var count := 0
@@ -820,19 +825,23 @@ func run_script_file(script_name: String) -> Dictionary:
 
 
 func list_script_files() -> Array[String]:
+	var seen: Dictionary = {}
+	for dir_path: String in [SCRIPTS_DIR, BUNDLED_SCRIPTS_DIR]:
+		var abs_dir := ProjectSettings.globalize_path(dir_path)
+		if not DirAccess.dir_exists_absolute(abs_dir):
+			continue
+		var d := DirAccess.open(dir_path)
+		if d == null:
+			continue
+		d.list_dir_begin()
+		var entry := d.get_next()
+		while entry != "":
+			if not d.current_is_dir() and entry.ends_with(".txt"):
+				seen[entry.trim_suffix(".txt")] = true
+			entry = d.get_next()
+		d.list_dir_end()
 	var out: Array[String] = []
-	var abs_dir := ProjectSettings.globalize_path(SCRIPTS_DIR)
-	if not DirAccess.dir_exists_absolute(abs_dir):
-		return out
-	var d := DirAccess.open(SCRIPTS_DIR)
-	if d == null:
-		return out
-	d.list_dir_begin()
-	var entry := d.get_next()
-	while entry != "":
-		if not d.current_is_dir() and entry.ends_with(".txt"):
-			out.append(entry.trim_suffix(".txt"))
-		entry = d.get_next()
-	d.list_dir_end()
+	for k: String in seen.keys():
+		out.append(k)
 	out.sort()
 	return out

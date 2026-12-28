@@ -1,0 +1,4 @@
+# Mission 4 (The Broken Sluice) - Ready in Base
+# 3 Floor 2 rooms cleared & Rat Door open: Elder tells the Gardener missing beat.
+point gardener.ready
+where

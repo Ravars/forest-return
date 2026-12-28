@@ -1,0 +1,4 @@
+# Mission 4 (The Broken Sluice) - Gardener Homecoming in Base
+# Gardener returns to Base and lights the 4th lantern on the Lantern Wall.
+point gardener.home
+where

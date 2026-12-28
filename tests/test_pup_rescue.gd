@@ -201,7 +201,7 @@ func _test_r2_p0_unlock_and_hub_pup() -> void:
 	var pup_npc := hub.get_node_or_null(^"Rats/Pup") as RatNpc
 	_check(sprout_pedestal != null, "base_level.tscn has FormPedestal_Sprout")
 	_check(sprout_pedestal != null and sprout_pedestal.visible and not sprout_pedestal.monitoring, "FormPedestal_Sprout is visible and asleep pre-quest")
-	_check(pup_npc != null and pup_npc.visible, "Hub Rat Pup is visible pre-quest")
+	_check(pup_npc != null and not pup_npc.visible, "Hub Rat Pup is hidden pre-quest (empty base)")
 	await _close(hub)
 
 	# Quest active: SPROUT unlocked, pedestal awake, Hub Pup hidden, free P0 <-> P3 swap.

@@ -1,0 +1,4 @@
+# Mission 1 (The Smallest Chute) - Ready in Base
+# 2 runs done: Mother Tree hears the Pup and unlocks the Sprout form.
+point pup.ready
+where

@@ -1,0 +1,5 @@
+# Mission 3 (The Sealed Foundry) - Active on Floor 1
+# Spawns on Floor 1 as Tank with a 3-power starter build: break the Blast Bulkhead with a charged heavy.
+point blacksmith.active
+build 3
+where

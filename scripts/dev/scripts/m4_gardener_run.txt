@@ -1,0 +1,5 @@
+# Mission 4 (The Broken Sluice) - Active on Floor 2
+# Spawns on Floor 2 as Bamboo Stalker with a 4-power starter build for the Broken Sluice door.
+point gardener.active
+build 4
+where

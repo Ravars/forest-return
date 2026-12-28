@@ -109,16 +109,10 @@ func _run() -> void:
 
 	print("--- hub_pup_missing gating")
 	StoryState.reset()
-	StoryState.record(StoryState.BOSS_MET, &"harvester")
 	StoryState.record(StoryState.RUNS)
+	_check(_picked(M.HUB, &"") != &"hub_pup_missing", "hub_pup_missing dormant before 2 runs")
 	StoryState.record(StoryState.RUNS)
-	_check(_picked(M.HUB, &"harvester") != &"hub_pup_missing", "hub_pup_missing dormant before 3 runs")
-	StoryState.reset()
-	for _r in 3:
-		StoryState.record(StoryState.RUNS)
-	_check(_picked(M.HUB, &"") != &"hub_pup_missing", "hub_pup_missing dormant before meeting Harvester")
-	StoryState.record(StoryState.BOSS_MET, &"harvester")
-	_check(_picked(M.HUB, &"harvester") == &"hub_pup_missing", "hub_pup_missing picks at runs >= 3 and boss_met harvester >= 1")
+	_check(_picked(M.HUB, &"") == &"hub_pup_missing", "hub_pup_missing picks at runs >= 2 (Mother Tree hears Pup)")
 	StoryState.mark_told(&"hub_pup_rescued")
 	_check(_picked(M.HUB, &"harvester") != &"hub_pup_missing", "hub_pup_missing skipped once hub_pup_rescued was told")
 	StoryState.forget(&"hub_pup_rescued")
@@ -181,6 +175,8 @@ func _run() -> void:
 	await _close(run)
 	StoryState.last_killer = &"harvester"
 	StoryState.mark_told(&"death_harvester_1")
+	StoryState.record(StoryState.RAT_DOOR_OPEN)
+	StoryState.mark_told(&"hub_rat_door_opened")
 	var hub := await _open("res://scenes/rooms/base_level.tscn")
 	ui = hub.get_node(^"GameUI") as GameUIController
 	await _seconds(1.2)

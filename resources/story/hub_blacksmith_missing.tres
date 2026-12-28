@@ -12,7 +12,7 @@ amount = 1
 
 [sub_resource type="Resource" id="c1"]
 script = ExtResource("2_cond")
-fact = "rat_pup_rescued"
+fact = "rat_door_open"
 about = ""
 test = 0
 amount = 1

@@ -18,10 +18,15 @@ const ROOMS_CLEARED := &"rooms_cleared" ## About the floor, such as "FL-01".
 const HIDEOUTS := &"hideouts" ## About the floor.
 const RAT_PUP_QUEST_ACTIVE := &"rat_pup_quest_active"
 const RAT_PUP_RESCUED := &"rat_pup_rescued"
+const RAT_DOOR_OPEN := &"rat_door_open"
 const RAT_BLACKSMITH_QUEST_ACTIVE := &"rat_blacksmith_quest_active"
 const RAT_BLACKSMITH_RESCUED := &"rat_blacksmith_rescued"
 const RAT_GARDENER_QUEST_ACTIVE := &"rat_gardener_quest_active"
 const RAT_GARDENER_RESCUED := &"rat_gardener_rescued"
+const RAT_TRADER_HOME := &"rat_trader_home"
+const RAT_TINKER_RESCUED := &"rat_tinker_rescued"
+const RAT_SHAMAN_RESCUED := &"rat_shaman_rescued"
+const RAT_SENTINEL_RESCUED := &"rat_sentinel_rescued"
 const DEFAULT_PATH := "user://story.cfg"
 
 ## Tests point this elsewhere, so they never touch the real story.

@@ -61,8 +61,12 @@ func _process(_delta: float) -> void:
 	var dead_ids: Array[int] = []
 	for id: int in _tracked.keys():
 		var entry: Dictionary = _tracked[id]
-		var area := entry["area"] as Area3D
-		if area == null or not is_instance_valid(area) or not area.is_inside_tree():
+		var raw_area: Variant = entry["area"]
+		if not is_instance_valid(raw_area):
+			dead_ids.append(id)
+			continue
+		var area := raw_area as Area3D
+		if area == null or not area.is_inside_tree():
 			dead_ids.append(id)
 			continue
 		_sync_area_shapes(area, entry)
@@ -75,9 +79,15 @@ func _process(_delta: float) -> void:
 		else:
 			active = area_visible and area.monitorable
 		var meshes: Dictionary = entry["meshes"]
-		for cs: CollisionShape3D in meshes.keys():
-			var mi := meshes[cs] as MeshInstance3D
-			if not is_instance_valid(cs) or not is_instance_valid(mi):
+		for raw_cs: Variant in meshes.keys():
+			if not is_instance_valid(raw_cs):
+				continue
+			var raw_mi: Variant = meshes[raw_cs]
+			if not is_instance_valid(raw_mi):
+				continue
+			var cs := raw_cs as CollisionShape3D
+			var mi := raw_mi as MeshInstance3D
+			if cs == null or mi == null:
 				continue
 			var show := active and not cs.disabled and cs.shape != null
 			mi.visible = show
@@ -139,8 +149,8 @@ func _sync_area_shapes(area: Area3D, entry: Dictionary) -> void:
 func _pick_material(area: Area3D, is_hitbox: bool) -> StandardMaterial3D:
 	if is_hitbox:
 		var hb := area as Hitbox3D
-		var owner_node := hb.owner_entity
-		if owner_node != null and is_instance_valid(owner_node) and owner_node.is_in_group(&"player"):
+		var raw_owner: Variant = hb.owner_entity
+		if is_instance_valid(raw_owner) and (raw_owner as Node).is_in_group(&"player"):
 			return _mat_player_hit
 		return _mat_enemy_hit
 	var hurt := area as Hurtbox3D

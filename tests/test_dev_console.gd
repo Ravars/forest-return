@@ -319,6 +319,10 @@ func _test_step2_items_tools_hotkeys_and_scripts() -> void:
 	_console.run_line("keep off; charm none")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(script_path))
 
+	var bundled_scripts: Array[String] = _console.list_script_files()
+	_check(bundled_scripts.has("m1_pup_ready") and bundled_scripts.has("m2_rat_door_ready") and bundled_scripts.has("m3_blacksmith_run") and bundled_scripts.has("m4_gardener_run"), "Bundled mission test scripts are listed by 'run' autocomplete (%d found)" % bundled_scripts.size())
+	_check(_console.run_line("run m2_rat_door_ready")["ok"] and _console.sandbox.active_point == &"door.ready", "'run m2_rat_door_ready' executes bundled mission script cleanly")
+
 	# Hurt & calm in a live hub
 	_console.run_line("point blacksmith.home")
 	var hub := await _open(HUB)
@@ -356,6 +360,32 @@ func _test_step2_items_tools_hotkeys_and_scripts() -> void:
 	_check(_console.run_line("render unshaded")["ok"] and root.debug_draw == Viewport.DEBUG_DRAW_UNSHADED, "'render unshaded' sets Viewport.DEBUG_DRAW_UNSHADED")
 	_check(_console.run_line("render normal")["ok"] and root.debug_draw == Viewport.DEBUG_DRAW_DISABLED, "'render normal' restores default rendering")
 	await _close(hub)
+
+	# Empty base + Mission 2: The Rat Door & Lantern Wall
+	_console.run_line("point new")
+	var empty_hub := await _open(HUB)
+	var visible_rats := 0
+	for child in empty_hub.get_node(^"Rats").get_children():
+		if child is RatNpc and (child as RatNpc).visible:
+			visible_rats += 1
+	_check(visible_rats == 0, "Empty Base: 0 rats are visible in a new game (got %d)" % visible_rats)
+	await _close(empty_hub)
+
+	_console.run_line("point door.ready")
+	var door_hub := await _open(HUB)
+	var life := door_hub.get_node(^"HubLife") as HubLife
+	var elder := door_hub.get_node(^"Rats/Elder") as RatNpc
+	var villager := door_hub.get_node(^"Rats/Villager") as RatNpc
+	_check(not elder.visible and not villager.visible, "At door.ready, Elder and Villager are still behind the Rat Door")
+	_check(life.rat_door != null, "HubLife creates RatDoor behind The Spill")
+	_console.run_line("area spill")
+	await _frames(3)
+	life.rat_door.call(&"open_door")
+	await _frames(3)
+	_check(StoryState.count(StoryState.RAT_DOOR_OPEN) == 1, "Opening RatDoor records rat_door_open")
+	_check(elder.visible and villager.visible, "Opening RatDoor welcomes Elder and Villager into the Base")
+	_check(int(life.rat_door.call(&"get_lit_lantern_count")) == 2, "Lantern Wall lights 2/8 lanterns (Pup + Elder)")
+	await _close(door_hub)
 
 
 func _test_step3_pages_pinning_and_mobile() -> void:
