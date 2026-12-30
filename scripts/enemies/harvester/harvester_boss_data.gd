@@ -116,7 +116,7 @@ extends Resource
 @export_range(20.0, 160.0, 5.0) var flame_sweep_speed: float = 62.0
 ## Passes over the fan; the frenzy sweeps back again.
 @export var flame_passes: Array[int] = [1, 1, 2]
-@export_range(1.0, 30.0, 1.0) var flame_tick_damage: float = 9.0
+@export_range(1.0, 30.0, 1.0) var flame_tick_damage: float = 7.0
 @export_range(0.1, 1.0, 0.05) var flame_tick_interval: float = 0.35
 @export_range(2.0, 24.0, 0.5) var flame_cooldown: float = 10.0
 

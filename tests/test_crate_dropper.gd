@@ -122,7 +122,7 @@ func _test_hit_and_barrel() -> void:
 	var before := _tank.health.current_health
 	drone.release_load(_tank.global_position)
 	await _frames(30)
-	_check(is_equal_approx(before - _tank.health.current_health, 18.0), "The crate hurts for 18 (%.1f)" % (before - _tank.health.current_health))
+	_check(is_equal_approx(before - _tank.health.current_health, _tank.damage_taken_from(18.0)), "The crate is a strong hit (%.1f)" % (before - _tank.health.current_health))
 	_check(drone.last_drop_hit, "The drone knows it hit")
 	_check(_crates().is_empty(), "It breaks on the player instead of trapping them")
 	drone.set_physics_process(false)

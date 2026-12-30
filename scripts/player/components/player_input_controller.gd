@@ -17,6 +17,8 @@ var touch_controls_active: bool = false
 var interact_ready: bool = false
 
 var _deaf_frames: int = 0
+## The light attack button has been down since a press that counted as an attack.
+var _repeat_armed: bool = false
 var _last_attack_was_mouse: bool = false
 var _mouse_moved: bool = false
 var _interact_sources: Dictionary = {}
@@ -92,6 +94,8 @@ func _press(action: StringName) -> void:
 		interact_pressed.emit()
 		return
 	_buffers[action] = buffer_duration
+	if action == &"attack_light":
+		_repeat_armed = true
 
 
 func get_move_direction() -> Vector3:
@@ -250,6 +254,15 @@ func consume_buffer(action: StringName) -> bool:
 		_buffers[action] = 0.0
 		return true
 	return false
+
+
+## Holding light attack keeps swinging. Scripted input has to press for every swing.
+func wants_repeat_attack() -> bool:
+	if use_simulated_input or interact_ready:
+		return false
+	if _repeat_armed and not is_action_held(&"attack_light"):
+		_repeat_armed = false
+	return _repeat_armed
 
 
 func is_action_held(action: StringName) -> bool:

@@ -87,6 +87,8 @@ var flame_center_yaw: float = 0.0
 ## True while the furnace is spitting its flame jet.
 var flame_burning: bool = false
 
+var guard: BossGuard = null
+
 var _part_health: Dictionary[StringName, float] = {}
 var _damage_override: float = 0.0
 var _last_damage_taken: float = 0.0
@@ -115,6 +117,7 @@ func _on_enemy_ready() -> void:
 		hitbox.owner_entity = self
 	deactivate_all_attack_hitboxes()
 
+	guard = BossGuard.attach(self, boss_data.furnace_slam_radius + 0.3, Vector3(2.7, 2.7, 2.7))
 	ai.setup(self)
 	vfx.setup(self)
 

@@ -4,12 +4,11 @@ extends EnemyBase
 ##
 ## Its two leaves are its arms; it hoards the water the desert should have.
 ## Phase 1: leaf sweeps and slams, and a drill that comes up under the player and then sticks. Noon goes on.
-## Phase 2 (65%): a sandstorm hides the sun and the boss. It hunts under the sand; only its water glows
-## through. Enough hits on the glow flush it out and clear the storm for a while.
+## Phase 2 (65%): a sandstorm hides the sun and the pressure rises: turning steam jets and a piston slam that
+## sends rings across the sand. After a few attacks it overheats, and the storm drops for a while.
 ## Phase 3 (30%): its tanks crack and it rains. No more Noon, but mud slows everyone and swallows its leaves.
 
 signal phase_changed(phase: int)
-signal flushed_out
 signal poise_broken
 @warning_ignore("unused_signal")
 signal plant_liberated(boss: OasisEngineBoss)
@@ -18,7 +17,7 @@ const COLOR_WATER := Color("#A8ECF0")
 const COLOR_GOLD := Color("#FFD24A")
 const SOUNDS := "res://assets/audio/bosses/oasis/oasis_%s.wav"
 const UNSTAGGERABLE_STATES: Array[StringName] = [
-	&"Intro_Awaken", &"Storm_Call", &"Storm_Hunt", &"Flushed_Out", &"Rain_Break", &"Leaf_Stuck", &"Stagger", &"Death_Liberation",
+	&"Intro_Awaken", &"Storm_Call", &"Overheat", &"Rain_Break", &"Leaf_Stuck", &"Stagger", &"Death_Liberation",
 ]
 
 
@@ -30,18 +29,14 @@ func is_boss() -> bool:
 @onready var ai: OasisEngineAIController = $OasisEngineAIController
 @onready var vfx: OasisEngineVfx = $OasisEngineVfx
 @onready var _shapes: Dictionary[StringName, CollisionShape3D] = {
-	&"Body": $Hurtbox3D/Body, &"Glow": $Hurtbox3D/Glow, &"Leaf": $Hurtbox3D/Leaf,
+	&"Body": $Hurtbox3D/Body, &"Leaf": $Hurtbox3D/Leaf,
 }
 
 var current_phase: int = 1
 var poise_accumulated: float = 0.0
-## Under the sand: only its glow can be hit.
-var is_buried: bool = false
-var glow_left: float = 0.0
 var is_raining: bool = false
 var noon: NoonCycle = null
-## The middle of the arena, where it is planted.
-var home: Vector3 = Vector3.INF
+var guard: BossGuard = null
 
 var _anchor: Vector3 = Vector3.INF
 var _damage_override: float = 1.0
@@ -57,6 +52,7 @@ func _on_enemy_ready() -> void:
 	health.threshold_crossed.connect(_on_health_threshold_crossed)
 	noon = get_tree().get_first_node_in_group(NoonCycle.GROUP) as NoonCycle
 	_skeleton = model_root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	guard = BossGuard.attach(self, boss_data.piston_radius + 0.3, Vector3(3.6, 4.0, 3.6))
 	ai.setup(self)
 	vfx.setup(self)
 
@@ -67,37 +63,15 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if home == Vector3.INF:
-		home = global_position
-		_anchor = home
-	# Rooted: only its own states move it.
+	if _anchor == Vector3.INF:
+		_anchor = global_position
+	# Rooted: nothing moves it.
 	global_position = Vector3(_anchor.x, global_position.y, _anchor.z)
 	if is_raining:
 		for player in get_living_players():
 			if player.has_method(&"apply_slow"):
 				player.call(&"apply_slow", boss_data.mud_speed, self)
 	super._physics_process(delta)
-
-
-func move_to(at: Vector3) -> void:
-	_anchor = at
-	global_position = Vector3(at.x, global_position.y, at.z)
-
-
-func is_home() -> bool:
-	return Vector2(_anchor.x - home.x, _anchor.z - home.z).length() < 0.3
-
-
-# --- Above and below the sand -------------------------------------------------
-
-func set_buried(buried: bool) -> void:
-	is_buried = buried
-	model_root.visible = not buried
-	collision_layer = 0 if buried else 4
-	use_hurt_shape(&"Glow" if buried else &"Body")
-	set_damage_override(boss_data.buried_damage_multiplier if buried else 1.0)
-	if buried:
-		glow_left = boss_data.glow_health
 
 
 ## With the leaf, the body stays open to hits too.
@@ -117,18 +91,6 @@ func follow_leaf(side: float) -> void:
 func get_leaf_position(side: float, joint: int) -> Vector3:
 	var bone := _skeleton.find_bone("Leaf%s%d" % ["L" if side > 0.0 else "R", joint])
 	return _skeleton.global_transform * _skeleton.get_bone_global_pose(bone).origin
-
-
-func _on_hurtbox_hit_received(hit_data: HitData) -> void:
-	super._on_hurtbox_hit_received(hit_data)
-	if not is_buried or health.is_dead or glow_left <= 0.0:
-		return
-	glow_left -= hit_data.damage
-	vfx.splash(0.6)
-	if glow_left <= 0.0 and state_machine.get_current_state_name() == &"Storm_Hunt":
-		flushed_out.emit()
-		show_callout("FLUSHED OUT", COLOR_WATER)
-		state_machine.transition_to(&"Flushed_Out", {}, true)
 
 
 # --- Hits ---------------------------------------------------------------------
@@ -227,8 +189,6 @@ func _handle_non_lethal_hit(hit_data: HitData) -> void:
 
 
 func _on_health_died(killing_hit: HitData) -> void:
-	if is_buried:
-		set_buried(false)
 	is_raining = false
 	for node in get_tree().get_nodes_in_group(&"player"):
 		if node.has_method(&"remove_slow"):
@@ -242,5 +202,6 @@ func _on_health_died(killing_hit: HitData) -> void:
 
 func break_poise() -> void:
 	poise_broken.emit()
+	guard.on_staggered(boss_data.stagger_duration)
 	show_callout("OFF BALANCE", COLOR_GOLD)
 	state_machine.transition_to(&"Stagger", {}, true)

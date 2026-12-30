@@ -1,10 +1,12 @@
 class_name OasisEngineAIController
 extends Node
-## Attack choice, pacing and poise for B4 while it stands in the open (phases 1 and 3; phase 2 runs in
-## Storm_Hunt). Attacks are picked by weight from range and phase, never the same twice in a row.
+## Attack choice, pacing and poise for B4. In the storm it fights in strings and then overheats.
+## Attacks are picked by weight from range and phase, never the same twice in a row.
 
 var boss: OasisEngineBoss
 var last_attack: StringName = &""
+## Attacks left before it overheats (phase 2).
+var string_remaining: int = 0
 
 var _cooldowns: Dictionary[StringName, float] = {}
 var _poise_hold: float = 0.0
@@ -13,6 +15,7 @@ var _staggers: int = 0
 
 func setup(p_boss: OasisEngineBoss) -> void:
 	boss = p_boss
+	reset_string()
 	# Open with the readable basics.
 	_cooldowns[&"Drill_Slam"] = 6.0
 
@@ -25,9 +28,17 @@ func tick(delta: float) -> void:
 		boss.poise_accumulated = maxf(boss.poise_accumulated - boss.boss_data.poise_decay_per_second * delta, 0.0)
 
 
+func reset_string() -> void:
+	string_remaining = boss.boss_data.storm_attacks
+
+
 ## A new phase shows its new attack first.
 func start_phase() -> void:
 	last_attack = &""
+	reset_string()
+	if boss.current_phase == 2:
+		_cooldowns[&"Leaf_Sweep"] = 5.0
+		_cooldowns[&"Piston_Slam"] = 4.0
 	for attack: StringName in [&"Drill_Slam", &"Leaf_Slam", &"Spout"]:
 		_cooldowns[attack] = 5.0
 
@@ -35,6 +46,7 @@ func start_phase() -> void:
 ## Every attack state calls this on entry.
 func begin_attack(attack: StringName, cooldown: float) -> void:
 	last_attack = attack
+	string_remaining -= 1
 	_cooldowns[attack] = cooldown
 
 
@@ -48,7 +60,13 @@ func choose_next_attack() -> StringName:
 	# Noon is an attack of its own; nobody has to dodge a leaf in the only strip of shade.
 	if boss.noon != null and boss.noon.phase != NoonCycle.Phase.CALM:
 		return &""
-	var weights := get_attack_weights(boss.sensor.get_distance_to_target())
+	if boss.current_phase == 2 and string_remaining <= 0:
+		return &"Overheat"
+	var distance := boss.sensor.get_distance_to_target()
+	if boss.guard.wants_room(distance):
+		boss.guard.raise_for(OasisEngineData.for_phase(boss.boss_data.piston_windup, boss.current_phase))
+		return &"Piston_Slam"
+	var weights := get_attack_weights(distance)
 	var total := 0.0
 	for attack: StringName in weights:
 		total += weights[attack]
@@ -70,6 +88,10 @@ func get_attack_weights(distance: float) -> Dictionary[StringName, float]:
 	else:
 		# Out of reach is not out of danger.
 		weights[&"Drill_Slam"] = 6.0
+	if boss.current_phase >= 2:
+		weights[&"Steam_Jets"] = 4.5 if boss.current_phase == 2 else 2.4
+		if distance <= 9.0:
+			weights[&"Piston_Slam"] = 3.6 if boss.current_phase == 2 else 2.0
 	if boss.current_phase >= 3:
 		weights[&"Spout"] = 2.8
 	for attack: StringName in weights.keys():
@@ -83,7 +105,7 @@ func get_poise_threshold() -> float:
 
 
 func add_poise(amount: float) -> void:
-	if boss.health.is_dead or boss.state_machine.get_current_state_name() in OasisEngineBoss.UNSTAGGERABLE_STATES:
+	if boss.health.is_dead or boss.state_machine.get_current_state_name() in OasisEngineBoss.UNSTAGGERABLE_STATES or boss.guard.blocks_poise():
 		return
 	_poise_hold = 2.5
 	boss.poise_accumulated += amount

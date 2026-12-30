@@ -6,7 +6,13 @@ extends Camera3D
 @export var target_path: NodePath
 @export var offset: Vector3 = Vector3(0.0, 12.5, 11.5)
 @export_range(-180.0, 180.0, 1.0) var yaw_degrees: float = 0.0
-@export_range(1.0, 20.0, 0.5) var follow_smoothness: float = 8.0
+@export_range(1.0, 20.0, 0.5) var follow_smoothness: float = 9.0
+## The view leans this many seconds ahead of a moving player, up to `look_ahead_limit` metres.
+@export var look_ahead: float = 0.16
+@export var look_ahead_limit: float = 1.3
+
+## A jump further than this (a new room) is cut to instead of swept over.
+const CUT_DISTANCE := 16.0
 
 ## Session-wide live overrides set by DevConsole `cam` command (NAN = use scene export).
 static var dev_yaw_override: float = NAN
@@ -40,6 +46,8 @@ var _base_fov: float = 44.0
 var _fov_offset: float = 0.0
 var _smoothed_focus: Vector3 = Vector3.ZERO
 var _has_focus: bool = false
+var _lean: Vector3 = Vector3.ZERO
+var _shown_offset: Vector3 = Vector3.INF
 var _current_zoom_mult: float = 1.0
 
 
@@ -70,10 +78,17 @@ func get_effective_offset() -> Vector3:
 		var dir := horiz.normalized() if horiz.length_squared() > 0.0001 else Vector2(0.0, 1.0)
 		base.x = dir.x * dev_dist_override
 		base.z = dir.y * dev_dist_override
-	var active_yaw := yaw_degrees if is_nan(dev_yaw_override) else dev_yaw_override
+	var active_yaw := get_active_yaw()
 	if absf(active_yaw) > 0.001:
 		return base.rotated(Vector3.UP, deg_to_rad(active_yaw))
 	return base
+
+
+## The player can turn the diagonal view off in the settings; the console wins over both.
+func get_active_yaw() -> float:
+	if not is_nan(dev_yaw_override):
+		return dev_yaw_override
+	return yaw_degrees if GameSettings.diagonal_camera else 0.0
 
 
 static func reset_dev_overrides() -> void:
@@ -104,16 +119,25 @@ func _physics_process(delta: float) -> void:
 		target_focus = target_focus.lerp(anchor.global_position, anchor_pull)
 	var target_zoom: float = float(focus_and_zoom["zoom"])
 
-	if not _has_focus:
+	_lean = _lean.lerp(focus_and_zoom["lean"], _ease(3.5, delta))
+	target_focus += _lean
+	if not _has_focus or _smoothed_focus.distance_to(target_focus) > CUT_DISTANCE:
 		_smoothed_focus = target_focus
 		_current_zoom_mult = target_zoom
 		_has_focus = true
 	else:
-		_smoothed_focus = _smoothed_focus.lerp(target_focus, clampf(follow_smoothness * delta, 0.0, 1.0))
-		_current_zoom_mult = lerpf(_current_zoom_mult, target_zoom, clampf(coop_zoom_smoothness * delta, 0.0, 1.0))
+		_smoothed_focus = _smoothed_focus.lerp(target_focus, _ease(follow_smoothness, delta))
+		_current_zoom_mult = lerpf(_current_zoom_mult, target_zoom, _ease(coop_zoom_smoothness, delta))
 
-	var desired := _smoothed_focus + get_effective_offset() * _current_zoom_mult
-	global_position = global_position.lerp(desired, clampf(follow_smoothness * delta, 0.0, 1.0))
+	# Only the focus is smoothed: easing the position as well made the view trail behind the player.
+	var wanted := get_effective_offset()
+	_shown_offset = _shown_offset.lerp(wanted, _ease(8.0, delta)) if _shown_offset.is_finite() else wanted
+	global_position = _smoothed_focus + _shown_offset * _current_zoom_mult
+
+
+## Share of the way to go this step; the same on every frame rate.
+static func _ease(rate: float, delta: float) -> float:
+	return 1.0 - exp(-rate * delta)
 
 
 func _process(delta: float) -> void:
@@ -155,7 +179,7 @@ func add_trauma(amount: float) -> void:
 func punch(direction: Vector3, strength: float = 0.35) -> void:
 	if direction.length_squared() < 0.0001:
 		return
-	var dir := direction.normalized()
+	var dir := global_basis.orthonormalized().inverse() * direction.normalized()
 	_punch_offset += Vector3(dir.x, dir.y * 0.35, dir.z) * strength
 
 
@@ -193,11 +217,11 @@ func _compute_focus_and_zoom() -> Dictionary:
 
 	if tracked.is_empty():
 		if _target != null and is_instance_valid(_target) and _target.is_inside_tree():
-			return {"valid": true, "focus": _target.global_position, "zoom": 1.0}
-		return {"valid": false, "focus": Vector3.ZERO, "zoom": 1.0}
+			return {"valid": true, "focus": _target.global_position, "zoom": 1.0, "lean": Vector3.ZERO}
+		return {"valid": false, "focus": Vector3.ZERO, "zoom": 1.0, "lean": Vector3.ZERO}
 
 	if tracked.size() == 1:
-		return {"valid": true, "focus": tracked[0].global_position, "zoom": 1.0}
+		return {"valid": true, "focus": tracked[0].global_position, "zoom": 1.0, "lean": _lean_of(tracked[0])}
 
 	var sum := Vector3.ZERO
 	for p in tracked:
@@ -216,4 +240,11 @@ func _compute_focus_and_zoom() -> Dictionary:
 	var span := maxf(coop_zoom_max_distance - coop_zoom_start_distance, 0.1)
 	var t := clampf((max_sep - coop_zoom_start_distance) / span, 0.0, 1.0)
 	var zoom_mult := lerpf(1.0, coop_max_zoom_multiplier, t)
-	return {"valid": true, "focus": midpoint, "zoom": zoom_mult}
+	return {"valid": true, "focus": midpoint, "zoom": zoom_mult, "lean": Vector3.ZERO}
+
+
+func _lean_of(who: Node3D) -> Vector3:
+	var body := who as CharacterBody3D
+	if body == null:
+		return Vector3.ZERO
+	return (Vector3(body.velocity.x, 0.0, body.velocity.z) * look_ahead).limit_length(look_ahead_limit)

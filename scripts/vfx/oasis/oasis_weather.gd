@@ -11,21 +11,18 @@ const REACH := 21.0
 const RAIN_SOUND := "res://assets/audio/bosses/oasis/oasis_p3_rain_loop.wav"
 const RAIN_COLOR := Color(0.72, 0.88, 1.0, 0.55)
 
-## The boss's water under the sand.
-var glow: float = 0.0
-var glow_at: Vector3 = Vector3.ZERO
+## Where the machine stands: the storm keeps it in sight.
+var machine_at: Vector3 = Vector3.ZERO
 var is_raining: bool = false
 
 var _storm: MeshInstance3D = null
 var _storm_material := ShaderMaterial.new()
 var _storm_amount: float = 0.0
-var _shown_glow: float = 0.0
 var _storm_tween: Tween = null
 var _floor: MeshInstance3D = null
 var _floor_material := ShaderMaterial.new()
 var _rain: CPUParticles3D = null
 var _splashes: CPUParticles3D = null
-var _glow_light: OmniLight3D = null
 var _rain_sound: AudioStreamPlayer = null
 
 
@@ -43,12 +40,6 @@ func _ready() -> void:
 	_storm.position.y = 4.0
 	_storm.visible = false
 	add_child(_storm)
-	_glow_light = OmniLight3D.new()
-	_glow_light.light_color = Color("#6FD8E0")
-	_glow_light.omni_range = 5.0
-	_glow_light.light_energy = 0.0
-	_glow_light.visible = false
-	add_child(_glow_light)
 	_rain = _stream(CentipedeFx.make_particles(CentipedeFx.SPARK, RAIN_COLOR, 110, 1.0, 0.55, 0.34, 0.0), 9.5)
 	_rain.direction = Vector3(0.12, -1.0, 0.0)
 	_rain.spread = 2.0
@@ -57,17 +48,12 @@ func _ready() -> void:
 	_splashes = _stream(CentipedeFx.make_particles(CentipedeFx.DROP, Color(0.80, 0.92, 1.0, 0.8), 46, 1.7, 0.28, 0.11, 9.0), 0.12)
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	_storm.visible = _storm_amount > 0.01
-	_shown_glow = lerpf(_shown_glow, glow, 1.0 - exp(-8.0 * delta))
-	_glow_light.visible = _shown_glow > 0.03
-	_glow_light.light_energy = _shown_glow * 1.6
-	_glow_light.global_position = glow_at + Vector3.UP * 0.8
 	if not _storm.visible:
 		return
 	_storm_material.set_shader_parameter(&"amount", _storm_amount)
-	_storm_material.set_shader_parameter(&"glow", _shown_glow)
-	_storm_material.set_shader_parameter(&"glow_at", glow_at)
+	_storm_material.set_shader_parameter(&"machine_at", machine_at)
 	var eyes := get_tree().get_nodes_in_group(&"player").filter(func(p: Node) -> bool: return p is Node3D)
 	for i in 2:
 		if not eyes.is_empty():

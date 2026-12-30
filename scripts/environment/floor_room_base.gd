@@ -27,6 +27,7 @@ func _ready() -> void:
 				_gates[String(gate.name).trim_prefix("Gate_")] = {"node": gate, "lamp": lamp, "open": false}
 		doors.child_entered_tree.connect(_on_door_added)
 	_add_dust()
+	WallCutout.attach(self)
 
 
 func _process(delta: float) -> void:

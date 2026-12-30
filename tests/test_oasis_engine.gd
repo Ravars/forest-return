@@ -128,7 +128,7 @@ func _part_leaves() -> void:
 	await _put(Vector3(0, 0, 6))
 	_go(&"Leaf_Sweep")
 	_check(await _lost(int(data.sweep_windup[0] * 60.0) - 6, Vector3(0, 0, 6)) == 0.0, "The sweep gives its warning time")
-	_check(is_equal_approx(await _lost(70, Vector3(0, 0, 6)), data.sweep_damage), "The sweep hits once for 18")
+	_check(is_equal_approx(await _lost(70, Vector3(0, 0, 6)), player.damage_taken_from(data.sweep_damage)), "The sweep hits once")
 	_go(&"Leaf_Sweep")
 	await _step(2)
 	_check(await _lost(130, Vector3(0, 0, data.leaf_reach + 0.9)) == 0.0, "Out of reach is safe")
@@ -161,20 +161,28 @@ func _part_leaves() -> void:
 	_go(&"Leaf_Slam")
 	await _step(4)
 	_check(boss.vfx._warnings.any(func(w: Variant) -> bool: return is_instance_valid(w)), "The slam shows its lane")
-	_check(is_equal_approx(await _lost(100, Vector3(0, 0, 6)), data.slam_damage), "The slam hits its lane for 18")
+	_check(is_equal_approx(await _lost(100, Vector3(0, 0, 6)), player.damage_taken_from(data.slam_damage)), "The slam hits its lane")
 	_go(&"Leaf_Slam")
 	await _step(2)
 	_check(await _lost(100, Vector3(3.2, 0, 6)) == 0.0, "Beside the lane is safe")
 	_go(&"Idle")
 	boss.ai.add_poise(9999.0)
 	_check(_state() == &"Stagger" and is_equal_approx(boss.health.damage_multiplier, 1.5), "Enough poise damage topples it")
+	_go(&"Idle")
+	boss.ai.add_poise(9999.0)
+	_check(_state() == &"Idle", "But not twice in a row")
+	await _put(Vector3(0, 0, 4))
+	boss.noon.held = true
+	boss._state_delay_remaining = 0.0
+	_check(boss.ai.choose_next_attack() == &"Piston_Slam" and boss.guard.is_up(), "It guards and makes room instead")
+	_hush()
 
 
 func _part_drill() -> void:
 	var data := boss.boss_data
 	await _put(Vector3(0, 0, 10))
 	_go(&"Drill_Slam")
-	_check(is_equal_approx(await _lost(int((0.7 + data.drill_track_time[0] + data.drill_lock_time) * 60.0) + 8, Vector3(0, 0, 10)), data.drill_damage), "The drill finds whoever stands still, for 24")
+	_check(is_equal_approx(await _lost(int((0.7 + data.drill_track_time[0] + data.drill_lock_time) * 60.0) + 8, Vector3(0, 0, 10)), player.damage_taken_from(data.drill_damage)), "The drill finds whoever stands still")
 	_check(is_equal_approx(boss.health.damage_multiplier, data.opening_damage_multiplier), "Then it is stuck and takes more damage")
 	_check(boss.vfx._drill.visible, "The drill stands in the sand")
 	await _step(int(data.drill_stuck_time * 60.0) + 2)
@@ -202,35 +210,47 @@ func _part_storm() -> void:
 	_check(boss.current_phase == 2 and _state() == &"Storm_Call", "65% brings the storm")
 	await _step(3)
 	_check(boss.noon.held and boss.noon.phase == NoonCycle.Phase.CALM, "The storm hides the sun, a Noon under way ends")
-	_check(await _until(func() -> bool: return boss.is_buried, 300), "It goes under the sand")
-	_check(boss.vfx.weather.is_storming() and not boss.model_root.visible and boss.collision_layer == 0, "Hidden in the storm, nothing to bump into")
-	var start := boss.global_position
-	await _step(60)
-	_check(boss.global_position.distance_to(player.global_position) < start.distance_to(player.global_position) - 1.0, "It comes for the player")
-	_check(boss.vfx.weather.glow > 0.0 and boss.vfx.weather.glow_at.distance_to(boss.global_position) < 0.2, "Its glow gives it away")
-	_check(is_equal_approx(await _lost(150, Vector3(6, 0, 3)), data.burst_damage), "It bursts out under whoever stays, for 20")
-	_check(is_equal_approx(_hit(10.0), 10.0 * data.buried_damage_multiplier), "Buried it takes less")
-	for i in 20:
-		if boss.is_buried:
-			_hit(data.glow_health / 10.0)
-	_check(_state() == &"Flushed_Out" and boss.model_root.visible, "Hitting the glow flushes it out")
-	_check(boss.global_position.distance_to(boss.home) <= 4.05, "It surfaces where its leaves have room")
+	_check(await _until(func() -> bool: return _state() == &"Idle", 300), "Then it fights on, above the ground")
+	_hush()
+	_check(boss.vfx.weather.is_storming() and boss.model_root.visible and boss.collision_layer == 4, "In the storm, but in plain sight")
+	var weights := boss.ai.get_attack_weights(6.0)
+	_check(weights.has(&"Steam_Jets"), "Its new attack comes first")
+
+	_go(&"Steam_Jets")
+	var jets := boss.state_machine.current_state as OasisSteamJetsState
+	_check(await _lost(int(data.jet_warning * 60.0) - 4) == 0.0, "The jets give their warning time")
+	await _step(10)
+	_check(jets.is_firing() and boss.vfx._jets.size() == data.jet_count[1], "Three jets stand out from it")
+	var out := jets.get_directions()[0] * 7.0
+	_check(is_equal_approx(await _lost(4, out), player.damage_taken_from(data.jet_damage)), "Standing in one scalds once")
+	var between := 0.0
+	for i in 120:
+		var gap := jets.get_directions()[0].rotated(Vector3.UP, PI / 3.0) * 7.0
+		between += await _lost(1, gap)
+	_check(between == 0.0, "Walking along between two of them is safe")
+	await _until(func() -> bool: return _state() == &"Idle", 240)
+	_check(boss.vfx._jets.is_empty(), "Then the valves close")
+
+	_hush()
+	_go(&"Piston_Slam")
+	_check(await _lost(int(data.piston_windup[1] * 60.0) - 4, Vector3(0, 0, 4)) == 0.0, "The piston gives its warning time")
+	_check(await _lost(12, Vector3(0, 0, 4)) >= player.damage_taken_from(data.piston_damage), "It throws back whoever is close")
+	await _until(func() -> bool: return _state() == &"Idle", 200)
+
+	boss.ai.string_remaining = 0
+	boss._state_delay_remaining = 0.0
+	_check(boss.ai.choose_next_attack() == &"Overheat", "After a few attacks its pressure is spent")
+	_go(&"Overheat")
 	await _step(60)
 	_check(not boss.vfx.weather.is_storming(), "The storm clears")
 	_check(is_equal_approx(_hit(10.0), 10.0 * data.opening_damage_multiplier), "In the open it takes more")
 	await _step(int(data.storm_clear_time * 60.0) - 70)
-	_check(_state() == &"Flushed_Out", "For six seconds")
+	_check(_state() == &"Overheat", "For six seconds")
+	_hush()
 	await _step(20)
-	_check(_state() == &"Storm_Hunt", "Then it goes under again")
-	# Nobody can hide where it cannot reach.
-	await _until(func() -> bool: return boss.is_buried, 90)
-	_check(await _lost(420, Vector3(-3, 0, 12.6)) > 0.0, "The far corner is not safe either")
-	for cover: ShadeCover in get_nodes_in_group(ShadeCover.GROUP):
-		_check(boss.global_position.distance_to(cover.global_position) > cover.radius, "It stays out of the towers")
-	boss.health.apply_damage(HitData.create(boss.health.max_health * 0.40 / data.buried_damage_multiplier, HitData.HitStrength.MID, 0.0, Vector3.ZERO, player))
-	_check(boss.current_phase == 3 and _state() == &"Rain_Break", "30% ends the storm, even under the sand")
-	await _step(80)
-	_check(not boss.is_buried and boss.is_home(), "It comes back up in the middle")
+	_check(_state() == &"Idle" and is_equal_approx(boss.health.damage_multiplier, 1.0), "Then it goes on")
+	boss.health.apply_damage(HitData.create(boss.health.max_health * 0.40, HitData.HitStrength.MID, 0.0, Vector3.ZERO, player))
+	_check(boss.current_phase == 3 and _state() == &"Rain_Break", "30% ends the storm")
 
 
 func _part_rain() -> void:
@@ -246,7 +266,7 @@ func _part_rain() -> void:
 	_go(&"Leaf_Sweep")
 	_check(await _until(func() -> bool: return _state() == &"Leaf_Stuck", 400), "The double sweep ends with a leaf in the mud")
 	await _step(2)
-	_check(not boss._shapes[&"Leaf"].disabled and not boss._shapes[&"Body"].disabled and boss._shapes[&"Glow"].disabled, "The leaf can be hit too")
+	_check(not boss._shapes[&"Leaf"].disabled and not boss._shapes[&"Body"].disabled, "The leaf can be hit too")
 	var skeleton := boss.model_root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var side := "L" if String(boss.anim_controller.get_current_logical_name()).ends_with("L") else "R"
 	await _step(12)
@@ -257,11 +277,11 @@ func _part_rain() -> void:
 	_check(_state() == &"Idle" and boss._shapes[&"Leaf"].disabled, "It pulls free after 2.2 s")
 	_hush()
 	_go(&"Spout")
-	_check(await _lost(180, Vector3(0, 0, 11)) >= data.drop_damage, "Drops fall on whoever stays")
+	_check(await _lost(180, Vector3(0, 0, 11)) >= player.damage_taken_from(data.drop_damage), "Drops fall on whoever stays")
 	_hush()
 	await _put(Vector3(0, 0, 10))
 	_go(&"Drill_Slam")
-	_check(await _lost(260, Vector3(0, 0, 10)) >= data.drill_damage * 2.0, "The drill strikes twice")
+	_check(await _lost(260, Vector3(0, 0, 10)) >= player.damage_taken_from(data.drill_damage) * 2.0, "The drill strikes twice")
 
 
 func _part_ending() -> void:
@@ -280,8 +300,9 @@ func _part_ending() -> void:
 	_check(boss.vfx._meshes[&"Oasis_Bloom"].visible and boss.vfx.weather.has_node(^"Flowers"), "The desert blooms")
 	_check(await _until(func() -> bool: return arena.exit_door.is_unlocked and (arena.boss_room as FloorRoomBase).is_gate_open(&"ExitDoor_Return"), 300), "The gate is up")
 	await _put(arena.exit_door.global_position)
-	await _step(20)
-	_check(done[1] == 1, "Walking through it goes home")
+	await _step(40)
+	arena.exit_door.interact(player)
+	_check(done[1] == 1, "Interacting with it goes home")
 
 
 ## The boss fights by itself against a player who keeps moving: nothing may get stuck in any phase.
@@ -306,7 +327,7 @@ func _part_fight() -> void:
 		if boss.health.is_dead:
 			break
 	print("  states: ", seen.keys(), " phase ", boss.current_phase, " health ", boss.health.current_health)
-	for needed: StringName in [&"Leaf_Sweep", &"Leaf_Slam", &"Drill_Slam", &"Storm_Hunt", &"Flushed_Out"]:
+	for needed: StringName in [&"Leaf_Sweep", &"Leaf_Slam", &"Drill_Slam", &"Steam_Jets", &"Piston_Slam", &"Overheat"]:
 		_check(seen.has(needed), "Used %s" % needed)
 	for key: StringName in longest:
-		_check(longest[key] < 60 * (20 if key == &"Storm_Hunt" else 12), "%s never hangs (%.1f s at most)" % [key, longest[key] / 60.0])
+		_check(longest[key] < 60 * 12, "%s never hangs (%.1f s at most)" % [key, longest[key] / 60.0])

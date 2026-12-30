@@ -10,6 +10,9 @@ signal main_menu_requested(target_scene_path: String)
 const BASE_HUB_SCENE := "res://scenes/rooms/base_level.tscn"
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const BOSS_SCRAP := 80
+## On top of that when the plant was already freed on an earlier run.
+const REPEAT_BOSS_SCRAP := 40
+const COLOR_SHUT_DOWN := Color("#FF9E2C")
 ## The freed plant blooms and the words "Freed" are read before the seed leaves it.
 const SEED_DELAY := 1.6
 ## How far it reaches to the front, and how high its dome is.
@@ -485,8 +488,14 @@ func _give_boss_scrap(boss: EnemyBase) -> void:
 	RunStats.bosses += 1
 	RunStats.kills += 1
 	hud.hide_boss()
-	hud.banner.announce("Freed", "The plant inside can breathe again", UITokens.ACCENT_VITAL_HP, 2.0)
-	var found := RunPowers.find_scrap(BOSS_SCRAP)
+	var salvage := BOSS_SCRAP
+	if is_instance_valid(boss) and not boss.frees_plant:
+		# Its plant already grows at home: what is left is a good machine to take apart.
+		salvage += REPEAT_BOSS_SCRAP
+		hud.banner.announce("Shut Down", "Good parts in this one", COLOR_SHUT_DOWN, 2.0)
+	else:
+		hud.banner.announce("Freed", "The plant inside can breathe again", UITokens.ACCENT_VITAL_HP, 2.0)
+	var found := RunPowers.find_scrap(salvage)
 	if is_instance_valid(boss):
 		PickupDrop.spawn(get_parent(), boss.global_position, found)
 	var form := SeedFilm.form_inside(StoryDirector.id_of(boss)) # Asked before the story counts it as beaten.

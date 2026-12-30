@@ -60,6 +60,7 @@ const UNINTERRUPTIBLE_STATES: Array[StringName] = [
 var current_phase: int = 1
 var segments_broken: int = 0
 var poise_accumulated: float = 0.0
+var guard: BossGuard = null
 var ambush_target_pos: Vector3 = Vector3.ZERO
 var last_broken_plate: String = ""
 ## Windup of the attack being performed; effects read it to stay in sync.
@@ -95,6 +96,7 @@ func _on_enemy_ready() -> void:
 	deactivate_all_attack_hitboxes()
 	_build_body_hurtbox()
 
+	guard = BossGuard.attach(self, 5.0, Vector3(3.0, 2.6, 3.0))
 	ai.setup(self)
 	vfx.setup(self)
 

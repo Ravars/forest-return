@@ -134,7 +134,10 @@ func _run() -> void:
 		_assert(hwalls.get_node_or_null(^"Wall_N_1_2") == null, "No North wall generated into center Open Hole")
 		_assert(hwalls.get_node_or_null(^"Curb_E_0_1") == null, "No East curb generated into center Open Hole")
 		_assert(hwalls.get_node_or_null(^"Wall_W_2_1") == null, "No West wall generated into center Open Hole")
-		_assert(hwall_body.get_node_or_null(^"HoleCol_1_1") != null, "Invisible HoleCol_1_1 added in WallBody to prevent falling")
+		_assert(hwall_body.get_node_or_null(^"HoleCol_1_1") == null, "The hole is no wall")
+		var hole_body := hole_inst.get_node_or_null(^"Collision/HoleBody") as StaticBody3D
+		_assert(hole_body != null and hole_body.get_node_or_null(^"HoleCol_1_1") != null, "Invisible HoleCol_1_1 added in HoleBody to prevent falling")
+		_assert(hole_body != null and hole_body.collision_layer == EnemyBase.HOLE_LAYER, "Holes stop bodies only: hooks and shots pass over")
 		var trap_slots := hole_inst.get_node_or_null(^"InteriorSlots/TrapSlots")
 		_assert(trap_slots != null and trap_slots.get_child_count() == 1, "Trap tile ('T') placed TrapSlot_01 under InteriorSlots/TrapSlots")
 		root.add_child(hole_inst)

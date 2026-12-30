@@ -590,35 +590,39 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, 14)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 2.2, 14)
 shape = SubResource("S12")
 
-[node name="HoleCol_5_2" type="CollisionShape3D" parent="Collision/WallBody"]
+[node name="HoleBody" type="StaticBody3D" parent="Collision" groups=["open_hole"]]
+collision_layer = 512
+collision_mask = 0
+
+[node name="HoleCol_5_2" type="CollisionShape3D" parent="Collision/HoleBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.2, -6)
 shape = SubResource("S13")
 
-[node name="HoleCol_6_2" type="CollisionShape3D" parent="Collision/WallBody"]
+[node name="HoleCol_6_2" type="CollisionShape3D" parent="Collision/HoleBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -6)
 shape = SubResource("S13")
 
-[node name="HoleCol_7_2" type="CollisionShape3D" parent="Collision/WallBody"]
+[node name="HoleCol_7_2" type="CollisionShape3D" parent="Collision/HoleBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.2, -6)
 shape = SubResource("S13")
 
-[node name="HoleCol_5_3" type="CollisionShape3D" parent="Collision/WallBody"]
+[node name="HoleCol_5_3" type="CollisionShape3D" parent="Collision/HoleBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.2, -2)
 shape = SubResource("S13")
 
-[node name="HoleCol_7_3" type="CollisionShape3D" parent="Collision/WallBody"]
+[node name="HoleCol_7_3" type="CollisionShape3D" parent="Collision/HoleBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.2, -2)
 shape = SubResource("S13")
 
-[node name="HoleCol_5_4" type="CollisionShape3D" parent="Collision/WallBody"]
+[node name="HoleCol_5_4" type="CollisionShape3D" parent="Collision/HoleBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.2, 2)
 shape = SubResource("S13")
 
-[node name="HoleCol_6_4" type="CollisionShape3D" parent="Collision/WallBody"]
+[node name="HoleCol_6_4" type="CollisionShape3D" parent="Collision/HoleBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 2)
 shape = SubResource("S13")
 
-[node name="HoleCol_7_4" type="CollisionShape3D" parent="Collision/WallBody"]
+[node name="HoleCol_7_4" type="CollisionShape3D" parent="Collision/HoleBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.2, 2)
 shape = SubResource("S13")
 

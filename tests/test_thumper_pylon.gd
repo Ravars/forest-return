@@ -132,13 +132,13 @@ func _test_damage() -> void:
 	var before := _tank.health.current_health
 	pylon.slam()
 	await _frames(100)
-	_check(is_equal_approx(before - _tank.health.current_health, 20.0), "Under the weight: 20 damage, and no ring on top (%.1f)" % (before - _tank.health.current_health))
+	_check(is_equal_approx(before - _tank.health.current_health, _tank.damage_taken_from(20.0)), "Under the weight: a strong hit, and no ring on top (%.1f)" % (before - _tank.health.current_health))
 	_tank.global_position = Vector3(0, 0, 5)
 	before = _tank.health.current_health
 	pylon.slam()
 	_check(is_equal_approx(_tank.health.current_health, before), "Further out the weight itself does nothing")
 	await _frames(100)
-	_check(is_equal_approx(before - _tank.health.current_health, 12.0), "The rings of one slam hurt once: 12 (%.1f)" % (before - _tank.health.current_health))
+	_check(is_equal_approx(before - _tank.health.current_health, _tank.damage_taken_from(12.0)), "The rings of one slam hurt once (%.1f)" % (before - _tank.health.current_health))
 	_tank.global_position = Vector3(0, 0, 5)
 	before = _tank.health.current_health
 	_tank.hurtbox.invulnerable = true

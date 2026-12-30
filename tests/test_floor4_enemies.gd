@@ -305,7 +305,7 @@ func _test_bruiser() -> void:
 			var spot := bruiser.global_position
 			await _until(bruiser, &"Recover", 120)
 			var lost := before - _tank.health.current_health
-			_check(is_equal_approx(lost, 0.0 if safe else blow[1]), "%s costs %.0f %s the shape" % [blow[0], lost, "outside" if safe else "inside"])
+			_check(is_equal_approx(lost, 0.0 if safe else _tank.damage_taken_from(blow[1])), "%s costs %.0f %s the shape" % [blow[0], lost, "outside" if safe else "inside"])
 			_check(spot.distance_to(bruiser.global_position) < 0.15 or safe, "and it does not lunge")
 	await _close()
 
@@ -366,7 +366,7 @@ func _test_cereus() -> void:
 	await _until(cereus, &"Idle_Open", 120)
 	_check(fans.size() == 1 and fans[0].size() == 5, "Fires five petals")
 	await _frames(60)
-	_check(is_equal_approx(before - _tank.health.current_health, 10.0), "One hits for 10 (%.1f)" % (before - _tank.health.current_health))
+	_check(is_equal_approx(before - _tank.health.current_health, _tank.damage_taken_from(10.0)), "One light hit (%.1f)" % (before - _tank.health.current_health))
 	var health := cereus.health.current_health
 	cereus.hurtbox.receive_hit(_hit(20.0, Vector3.FORWARD))
 	_check(is_equal_approx(cereus.health.current_health, health - 20.0), "Open, it takes full damage")

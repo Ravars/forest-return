@@ -97,6 +97,7 @@ special={
 3d_physics/layer_7="EnemyHurtbox"
 3d_physics/layer_8="Hazards"
 3d_physics/layer_9="PitRim"
+3d_physics/layer_10="OpenHole"
 
 [physics]
 

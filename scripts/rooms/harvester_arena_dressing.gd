@@ -84,6 +84,8 @@ func _ready() -> void:
 	_add_embers()
 	_apply_heat()
 	child_entered_tree.connect(_on_child_entered)
+	# The arena is still adding its children at this point.
+	WallCutout.attach.call_deferred(_arena)
 
 
 func _process(delta: float) -> void:
@@ -178,7 +180,7 @@ func _on_died(_enemy: EnemyBase) -> void:
 		CentipedeFx.burst(self, to_global(Vector3(x, 0.4, -8.4)), CentipedeFx.PUFF, Color(0.82, 0.84, 0.84, 0.6), 9, 1.8, 1.8, 1.1, -1.6)
 
 
-func _on_liberated(_boss: HarvesterBoss) -> void:
+func _on_liberated(defeated: HarvesterBoss) -> void:
 	if liberated:
 		return
 	liberated = true
@@ -187,6 +189,8 @@ func _on_liberated(_boss: HarvesterBoss) -> void:
 	# The scissor gate folds up against its north post.
 	create_tween().tween_property(_mesh(&"Lift_Gate"), "scale:z", 0.12, 1.6)\
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	if not defeated.frees_plant:
+		return
 	_mesh(&"Pedestal_Ring").visible = true
 	_grow(&"Bloom_Plant", 1.1, Tween.TRANS_BACK)
 	_grow(&"Bloom_FloorVines", 1.9, Tween.TRANS_CUBIC)

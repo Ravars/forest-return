@@ -19,7 +19,7 @@ func exit() -> void:
 
 
 func on_hit_received(hit_data: HitData) -> bool:
-	if _struck or not hit_data.is_heavy():
+	if _struck or not hit_data.is_heavy() or boss.guard.is_up():
 		return false
 	boss.show_callout("FURNACE CHOKED", HarvesterBoss.COLOR_COOLANT)
 	boss.furnace_choked.emit()

@@ -34,6 +34,7 @@ const SFX_BLAST := preload("res://assets/audio/shared/shared_maul_impact_heavy.w
 @onready var _left: Node3D = $Model.find_child("Hatch_L", true, false)
 @onready var _right: Node3D = $Model.find_child("Hatch_R", true, false)
 
+var is_shut: bool = false
 var phase: Phase = Phase.IDLE
 var _by: PlayerBase = null
 var _timer: float = 0.0
@@ -44,6 +45,7 @@ var _heat := StandardMaterial3D.new()
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(RoomTraps.GROUP)
 	_timer = start_delay
 	_heat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_heat.albedo_color = COLOR_REST
@@ -73,9 +75,30 @@ func _physics_process(delta: float) -> void:
 				_settle()
 
 
+## Shut for good: the hatch closes and its light turns to the safe colour.
+func shut_down() -> void:
+	if is_shut:
+		return
+	is_shut = true
+	phase = Phase.IDLE
+	_by = null
+	set_physics_process(false)
+	_hurtbox.set_active(false)
+	if is_instance_valid(_marker):
+		_marker.queue_free()
+	_open(0.0)
+	_glow.light_color = RoomTraps.COLOR_SAFE
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_heat, ^"albedo_color", RoomTraps.COLOR_SAFE, 0.5)
+	tw.tween_property(_glow, ^"light_energy", 0.7, 0.5)
+	SharedFx.dust_ring(self, global_position + Vector3.UP * 0.1, radius * 0.5, COLOR_STEAM, 6, 1.2, 0.7, 0.5)
+	RoomTraps.mark_safe(self, radius + 0.1)
+	_play(SFX_CLANK, -8.0, 0.6)
+
+
 ## Set it off for a player; ignored while it is already going or cooling down.
 func strike(player: PlayerBase) -> bool:
-	if phase != Phase.IDLE or _cooldown > 0.0 or player == null:
+	if is_shut or phase != Phase.IDLE or _cooldown > 0.0 or player == null:
 		return false
 	_play(SFX_CLANK, -4.0, 0.8)
 	_warn(struck_warning_time, player)
@@ -84,7 +107,7 @@ func strike(player: PlayerBase) -> bool:
 
 ## Set off by a Valve-Monk, hostile, after `time` seconds.
 func trigger(time: float) -> bool:
-	if phase != Phase.IDLE:
+	if is_shut or phase != Phase.IDLE:
 		return false
 	_warn(time, null)
 	return true
@@ -157,6 +180,8 @@ func _hit(hurtbox: Hurtbox3D, body: Node3D, damage: float, strength: HitData.Hit
 
 
 func _settle() -> void:
+	if is_shut:
+		return
 	phase = Phase.IDLE
 	_timer = interval
 	_cooldown = struck_cooldown
@@ -167,7 +192,9 @@ func _settle() -> void:
 	tw.tween_property(_glow, ^"light_energy", 0.0, 0.8)
 	var rearm_tw := create_tween()
 	rearm_tw.tween_interval(struck_cooldown)
-	rearm_tw.tween_callback(func() -> void: _hurtbox.set_active(true))
+	rearm_tw.tween_callback(func() -> void:
+		if not is_shut:
+			_hurtbox.set_active(true))
 
 
 ## Leaves hinge on their outer edges.

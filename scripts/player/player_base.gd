@@ -40,6 +40,7 @@ var _coop_ring: MeshInstance3D = null
 var _counter_remaining: float = 0.0
 var _perfect_dodge_used: bool = false
 var _spared_remaining: float = 0.0
+var _mercy_remaining: float = 0.0
 var _shockwave_hitbox: Hitbox3D = null
 var _shockwave_hit: HitData = null
 var _shockwave_delay: float = 0.0
@@ -47,8 +48,9 @@ var _ghosting: bool = false
 var _ghost_time: float = 0.0
 
 ## What a body bumps into, and what is left of that while it slips past enemies.
-const BODY_MASK := 5
-const GHOST_MASK := 1
+## World, enemies and the open holes in the floor.
+const BODY_MASK := 5 | EnemyBase.HOLE_LAYER
+const GHOST_MASK := 1 | EnemyBase.HOLE_LAYER
 const MAX_GHOST_TIME := 0.5
 const SHOCKWAVE_SIZE := Vector3(2.6, 1.4, 2.6)
 ## The weapon lands first; the wave follows so close enemies always take the full hit.
@@ -57,10 +59,23 @@ const SHOCKWAVE_CENTER := Vector3(0.0, 0.8, -3.55)
 ## A Phoenix Seed brings the player back with this much health, and nothing hurts them for a moment.
 const SECOND_LIFE_HEALTH := 0.5
 const SECOND_LIFE_SAFE_TIME := 2.0
+## What a hit costs, as a part of the form's own health: five strong hits or ten light ones, whatever the form.
+## Enemies keep their own damage numbers; those only decide which kind of hit it is.
+const STRONG_HIT_DAMAGE := 16.0
+const LIGHT_HIT_DAMAGE := 8.0
+const STRONG_HIT_SHARE := 0.20
+const LIGHT_HIT_SHARE := 0.10
+## Burns, puddles and other ticks below a light hit cost this much per point of damage.
+const TICK_SHARE_PER_POINT := 1.0 / 140.0
+## Damage this high is meant to kill outright and is passed on as it is.
+const LETHAL_DAMAGE := 500.0
+## After a strong hit nothing else lands for a moment, so a crowd cannot take two fifths at once.
+const STRONG_HIT_MERCY := 0.4
 
 
 func _ready() -> void:
 	add_to_group(&"player")
+	collision_mask = BODY_MASK
 
 	if stats == null:
 		stats = PlayerStats.new()
@@ -162,6 +177,7 @@ func _process(delta: float) -> void:
 	if _counter_remaining > 0.0:
 		_counter_remaining = maxf(_counter_remaining - delta, 0.0)
 	_spared_remaining = maxf(_spared_remaining - delta, 0.0)
+	_mercy_remaining = maxf(_mercy_remaining - delta, 0.0)
 	if _light_flinch_remaining > 0.0:
 		_light_flinch_remaining = maxf(_light_flinch_remaining - delta, 0.0)
 
@@ -385,17 +401,17 @@ func _build_shockwave_hitbox() -> void:
 
 
 func try_transition_to_action_from_neutral() -> bool:
-	if input_controller.consume_buffer(&"dash") and can_dash():
+	if can_dash() and input_controller.consume_buffer(&"dash"):
 		state_machine.transition_to(&"Dash_RootStep")
 		return true
-	if input_controller.consume_buffer(&"special") and can_use_special():
+	if can_use_special() and input_controller.consume_buffer(&"special"):
 		state_machine.transition_to(&"Special_RootSlam")
 		return true
 	if input_controller.consume_buffer(&"attack_heavy") or input_controller.is_action_held(&"attack_heavy"):
 		if heavy_attack != null:
 			state_machine.transition_to(&"Heavy_Charge")
 			return true
-	if input_controller.consume_buffer(&"attack_light") and get_combo_attack(0) != null:
+	if get_combo_attack(0) != null and (input_controller.consume_buffer(&"attack_light") or input_controller.wants_repeat_attack()):
 		state_machine.transition_to(&"Combo_Attack", {"combo_index": 0}, true)
 		return true
 	return false
@@ -404,8 +420,12 @@ func try_transition_to_action_from_neutral() -> bool:
 func _on_attack_hit_landed(target_hurtbox: Hurtbox3D, hit_data: HitData) -> void:
 	_apply_hit_rewards(target_hurtbox)
 	attack_landed.emit(target_hurtbox, hit_data)
+	var struck := target_hurtbox.owner_entity as EnemyBase
+	var killed := struck != null and struck.health.is_dead
 	if hit_data != null and hit_data.hit_stop_duration > 0.0:
-		hit_stop_requested.emit(hit_data.hit_stop_duration)
+		hit_stop_requested.emit(hit_data.hit_stop_duration + (0.035 if killed else 0.0))
+	if killed:
+		emit_vfx_event(&"kill_blow", {"position": struck.global_position})
 	emit_vfx_event(&"maul_impact", {
 		"strength": hit_data.hit_strength if hit_data != null else HitData.HitStrength.MID,
 		"position": hit_data.hit_position if hit_data != null else global_position,
@@ -434,10 +454,14 @@ func _on_hurtbox_hit_evaded(hit_data: HitData) -> void:
 func _on_hurtbox_hit_received(hit_data: HitData) -> void:
 	if health.is_dead or _spared_remaining > 0.0:
 		return
+	if _mercy_remaining > 0.0 and hit_data.damage < LETHAL_DAMAGE:
+		return
 	hit_flash.trigger_flash()
-	health.apply_damage(hit_data)
+	health.apply_damage(rate_hit(hit_data))
 	if health.is_dead or _spared_remaining > 0.0:
 		return
+	if hit_data.damage >= STRONG_HIT_DAMAGE:
+		_mercy_remaining = STRONG_HIT_MERCY
 
 	# Respect Super Armor during Charged Heavy and Special!
 	var current := state_machine.current_state
@@ -451,7 +475,24 @@ func _on_hurtbox_hit_received(hit_data: HitData) -> void:
 		# Light flinch without interrupting neutral flow.
 		_light_flinch_remaining = stats.hit_light_duration
 		movement.apply_knockback(hit_data.knockback_direction, hit_data.knockback_force * 0.25, 22.0)
-		emit_vfx_event(&"hit_light_flinch", {})
+		emit_vfx_event(&"hit_light_flinch", {"tick": hit_data.damage < LIGHT_HIT_DAMAGE})
+
+
+## Health this form loses to an enemy hit of `damage`, before armour and curses.
+func damage_taken_from(damage: float) -> float:
+	if damage >= LETHAL_DAMAGE:
+		return damage
+	if damage >= STRONG_HIT_DAMAGE:
+		return stats.max_health * STRONG_HIT_SHARE
+	if damage >= LIGHT_HIT_DAMAGE:
+		return stats.max_health * LIGHT_HIT_SHARE
+	return stats.max_health * TICK_SHARE_PER_POINT * maxf(damage, 0.0)
+
+
+func rate_hit(hit_data: HitData) -> HitData:
+	var rated := hit_data.duplicate_for_delivery(hit_data.knockback_direction, hit_data.source, hit_data.hit_position)
+	rated.damage = damage_taken_from(hit_data.damage)
+	return rated
 
 
 func _use_second_life() -> void:
@@ -473,7 +514,7 @@ func _on_health_died(killing_hit: HitData) -> void:
 	# Keep World floor collision (layer 1) so the body stays grounded instead of falling through the floor,
 	# while clearing our own collision_layer so enemies don't get blocked by the fallen body.
 	collision_layer = 0
-	collision_mask = 1
+	collision_mask = GHOST_MASK
 	state_machine.transition_to(&"Death_Collapse", {"hit_data": killing_hit}, true)
 	_announce_death()
 

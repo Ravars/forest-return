@@ -62,7 +62,12 @@ func get_state_after_attack() -> StringName:
 func choose_next_attack() -> StringName:
 	if boss == null or not boss.sensor.has_valid_target() or boss._state_delay_remaining > 0.0:
 		return &""
-	var weights := get_attack_weights(boss.sensor.get_distance_to_target())
+	var distance := boss.sensor.get_distance_to_target()
+	if boss.guard.wants_room(distance):
+		# The same coil as always, but under a gold shell no heavy hit breaks it.
+		boss.guard.raise_for(boss.boss_data.coil_shield_duration)
+		return &"CoilShield_Guard"
+	var weights := get_attack_weights(distance)
 	var total := 0.0
 	for attack: StringName in weights:
 		total += weights[attack]
@@ -113,13 +118,15 @@ func handle_hit_and_poise(hit_data: HitData) -> bool:
 
 	# A heavy hit is the answer to the shield: it shatters and leaves the boss reeling.
 	if state == &"CoilShield_Guard":
-		if not hit_data.is_heavy():
+		if not hit_data.is_heavy() or boss.guard.is_up():
 			return false
 		boss.break_nearest_plate(hit_data)
 		boss.show_callout("SHIELD BROKEN", ConduitCentipedeBoss.COLOR_SAP_MINT)
 		boss.state_machine.transition_to(&"SegmentBreak_Recoil", {"duration": boss.boss_data.coil_break_recoil_duration}, true)
 		return true
 
+	if boss.guard.blocks_poise():
+		return false
 	_poise_hold = 2.5
 	boss.poise_accumulated += hit_data.poise_damage
 	if boss.poise_accumulated < get_poise_threshold():
@@ -127,5 +134,6 @@ func handle_hit_and_poise(hit_data: HitData) -> bool:
 	boss.poise_accumulated = 0.0
 	_staggers += 1
 	boss.poise_broken.emit()
+	boss.guard.on_staggered(boss.boss_data.stagger_overheat_duration)
 	boss.state_machine.transition_to(&"Stagger_Overheat", {}, true)
 	return true

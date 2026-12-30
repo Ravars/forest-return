@@ -30,7 +30,7 @@ func _run_tests() -> void:
 	_assert(is_equal_approx(ui.hud._hp_gauge.current_value, tank.health.max_health), "Player HP gauge initialized to max_health")
 	tank.hurtbox.receive_hit(HitData.create(35.0, HitData.HitStrength.MID, 4.0, Vector3.BACK, run_root))
 	await _step_physics(1)
-	_assert(is_equal_approx(ui.hud._hp_gauge.current_value, tank.health.max_health - 35.0), "Player HP gauge updates live on damage")
+	_assert(is_equal_approx(ui.hud._hp_gauge.current_value, tank.health.max_health - tank.damage_taken_from(35.0)), "Player HP gauge updates live on damage")
 
 	# Trigger Wave 1 -> verify wave indicator in room code
 	run_root.wave_director.trigger_encounter_now()

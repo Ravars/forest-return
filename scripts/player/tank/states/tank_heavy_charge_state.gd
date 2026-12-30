@@ -55,7 +55,7 @@ func physics_update(delta: float) -> void:
 		player.emit_vfx_event(&"heavy_charge_max", {"rune_color": Color.html("#66FFF0")})
 
 	# Dash cancel out of charge if needed.
-	if player.input_controller.consume_buffer(&"dash") and player.can_dash():
+	if player.can_dash() and player.input_controller.consume_buffer(&"dash"):
 		state_machine.transition_to(&"Dash_RootStep")
 		return
 

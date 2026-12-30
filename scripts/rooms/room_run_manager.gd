@@ -721,6 +721,9 @@ func _unlock_room_doors() -> void:
 	if _is_room_cleared:
 		return
 	_is_room_cleared = true
+	RoomTraps.shut_down(current_room_instance)
+	if wave_director != null and wave_director.total_waves > 0:
+		RoomClearBeat.play(self)
 	CoopPlayerSpawner.revive_downed_players(self, 0.5)
 	RunPowers.find_scrap(ROOM_CLEAR_SCRAP)
 

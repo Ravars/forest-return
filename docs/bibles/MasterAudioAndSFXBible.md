@@ -533,11 +533,11 @@ Priority Tiers:
 | **All** | `oasis_drill_free.wav` | 1 | 0.6s | `Drill_Slam` pull-free | Drill popping free with a metal clank and falling sand, short |
 | **All** | `oasis_stagger.wav` | 2 | 1.8s | `Stagger` | Huge pump losing balance, collapsing metal clang, steam hiss, engine stalling |
 | **P2** | `oasis_p2_storm_call.wav` | 3 | 2.4s | `Storm_Call` | Giant fan spinning faster and faster, wind rising into a roaring sandstorm |
-| **P2** | `oasis_p2_storm_loop.wav` | 6 | loop 6.0s | `Storm_Hunt` | Sandstorm wind with hissing sand, faint gurgling water moving underground, seamless loop |
-| **P2** | `oasis_p2_dive.wav` | 1 | 0.9s | `Storm_Hunt` dive | Heavy machine sinking fast into sand, sucking swoosh, sand pouring in |
-| **P2** | `oasis_p2_burst_warning.wav` | 1 | 1.0s | `Storm_Hunt` pre-burst | Water pressure rising in a pipe, rattling bubbles climbing in pitch, clear warning, no explosion |
-| **P2** | `oasis_p2_burst.wav` | 2 | 1.4s | `Storm_Hunt` erupt | Powerful geyser of water and sand exploding out of the ground, deep boom |
-| **P2** | `oasis_p2_flushed_out.wav` | 2 | 1.8s | `Flushed_Out` | Big machine thrown out of the sand, metal crash, water gushing out, wind dying down |
+| **P2** | `oasis_p2_storm_loop.wav` | 6 | loop 6.0s | `Steam_Jets` | Sandstorm wind with hissing sand, faint gurgling water moving underground, seamless loop |
+| **P2** | `oasis_p2_dive.wav` | 1 | 0.9s | *(unused since the boss stays above ground)* | Heavy machine sinking fast into sand, sucking swoosh, sand pouring in |
+| **P2** | `oasis_p2_burst_warning.wav` | 1 | 1.0s | `Steam_Jets` warning | Water pressure rising in a pipe, rattling bubbles climbing in pitch, clear warning, no explosion |
+| **P2** | `oasis_p2_burst.wav` | 2 | 1.4s | `Steam_Jets` start | Powerful geyser of water and sand exploding out of the ground, deep boom |
+| **P2** | `oasis_p2_flushed_out.wav` | 2 | 1.8s | `Overheat` | Big machine thrown out of the sand, metal crash, water gushing out, wind dying down |
 | **P3** | `oasis_p3_tanks_crack.wav` | 2 | 1.2s | `Rain_Break` crack | Thick glass water tank cracking under pressure, spreading creaks, building up, no final shatter |
 | **P3** | `oasis_p3_tanks_burst.wav` | 2 | 2.0s | `Rain_Break` shatter | Two large glass tanks shattering, huge splash of water, glass falling |
 | **P3** | `oasis_p3_rain_loop.wav` | 8 | loop 8.0s | `oasis_weather.gd` | Steady rain falling on mud and puddles, soft, no thunder, seamless loop |

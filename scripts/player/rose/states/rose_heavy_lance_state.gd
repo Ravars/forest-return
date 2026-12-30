@@ -64,7 +64,7 @@ func physics_update(delta: float) -> void:
 		player.movement.brake_impulse(player.stats.dash_end_brake_friction, 1.5)
 		player.emit_vfx_event(&"timber_breaker_impact", {"charge_ratio": _charge, "perfect": _perfect})
 
-	if _elapsed >= attack.dash_cancel_window_start and player.input_controller.consume_buffer(&"dash") and player.can_dash():
+	if _elapsed >= attack.dash_cancel_window_start and player.can_dash() and player.input_controller.consume_buffer(&"dash"):
 		state_machine.transition_to(&"Dash_RootStep")
 		return
 	if _elapsed >= attack.combo_chain_window_start and player.input_controller.consume_buffer(&"attack_light"):

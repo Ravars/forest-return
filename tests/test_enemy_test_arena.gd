@@ -139,6 +139,59 @@ func _run_tests() -> void:
 	_assert(arena.wave_director.state == RoomWaveDirector.DirectorState.IDLE, "Wave director reset to IDLE")
 	_assert(arena.get_living_enemy_count() == 1, "Single enemy mode spawned exactly 1 enemy")
 
+	# 8. Challenge Wave Queue: build 2 waves, fight Wave 1, press Next Wave for Wave 2, clear all.
+	var cleared_waves: Array[int] = []
+	var completed_totals: Array[int] = []
+	arena.queued_wave_cleared.connect(func(w_idx: int, _tot: int) -> void: cleared_waves.append(w_idx))
+	arena.wave_queue_completed.connect(func(tot: int) -> void: completed_totals.append(tot))
+
+	arena.clear_wave_queue()
+	arena.select_enemy(0, false)
+	arena.add_selected_to_draft_wave()
+	arena.add_selected_to_draft_wave()
+	_assert(arena.commit_draft_wave() == 1, "Committed Wave 1 (2 enemies) to wave queue")
+	arena.select_enemy(1, false)
+	arena.add_selected_to_draft_wave()
+	_assert(arena.commit_draft_wave() == 2, "Committed Wave 2 (1 enemy) to wave queue")
+
+	_assert(arena.next_queued_wave(), "next_queued_wave() started Wave 1")
+	await process_frame
+	_assert(arena.queue_cursor == 0 and arena.get_living_enemy_count() == 2, "Wave 1 spawned 2 queued enemies")
+
+	# Defeat all Wave 1 enemies.
+	for e in arena.spawned_enemies.duplicate():
+		if is_instance_valid(e) and e.hurtbox != null:
+			e.hurtbox.invulnerable = false
+			e.hurtbox.deflects_light_frontal = false
+			e.hurtbox.receive_hit(HitData.create(99999.0, HitData.HitStrength.HEAVY, 4.0, Vector3.FORWARD, arena.player))
+	await process_frame
+	_assert(arena.queue_wave_cleared, "Wave 1 marked cleared when all queued enemies die")
+	_assert(cleared_waves == [1], "Emitted queued_wave_cleared for Wave 1")
+	_assert(arena.has_next_queued_wave(), "Queue reports Wave 2 ready")
+
+	# Press Next Wave to start Wave 2.
+	_assert(arena.next_queued_wave(), "next_queued_wave() advanced to Wave 2")
+	await process_frame
+	_assert(arena.queue_cursor == 1 and arena.get_living_enemy_count() == 1, "Wave 2 spawned 1 queued enemy")
+
+	for e in arena.spawned_enemies.duplicate():
+		if is_instance_valid(e) and e.hurtbox != null:
+			e.hurtbox.invulnerable = false
+			e.hurtbox.deflects_light_frontal = false
+			e.hurtbox.receive_hit(HitData.create(99999.0, HitData.HitStrength.HEAVY, 4.0, Vector3.FORWARD, arena.player))
+	await process_frame
+	_assert(completed_totals == [2], "Emitted wave_queue_completed after final queued wave cleared")
+	_assert(not arena.has_next_queued_wave(), "No more queued waves remaining")
+	_assert(arena.restart_wave_queue(), "restart_wave_queue() restarts cleanly from Wave 1")
+	await process_frame
+	_assert(arena.queue_cursor == 0 and arena.get_living_enemy_count() == 2, "Restarted queue spawned Wave 1 again")
+
+	# Also verify queuing a configured RoomEncounterConfig via roll_count().
+	arena.clear_wave_queue()
+	arena.select_encounter(0, false)
+	var enc_waves := arena.queue_selected_encounter()
+	_assert(enc_waves >= 1, "queue_selected_encounter() queued %d wave(s) without error" % enc_waves)
+
 	arena.queue_free()
 	await process_frame
 

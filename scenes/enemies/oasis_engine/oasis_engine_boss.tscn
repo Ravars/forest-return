@@ -21,8 +21,9 @@
 [ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_leaf_stuck_state.gd" id="s5"]
 [ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_spout_state.gd" id="s6"]
 [ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_storm_call_state.gd" id="s7"]
-[ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_storm_hunt_state.gd" id="s8"]
-[ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_flushed_out_state.gd" id="s9"]
+[ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_steam_jets_state.gd" id="s8"]
+[ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_overheat_state.gd" id="s9"]
+[ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_piston_slam_state.gd" id="s13"]
 [ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_rain_break_state.gd" id="s10"]
 [ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_stagger_state.gd" id="s11"]
 [ext_resource type="Script" path="res://scripts/enemies/oasis_engine/states/oasis_death_liberation_state.gd" id="s12"]
@@ -34,10 +35,6 @@ height = 5.0
 [sub_resource type="CylinderShape3D" id="hurt"]
 radius = 2.65
 height = 3.6
-
-[sub_resource type="CylinderShape3D" id="glow"]
-radius = 1.8
-height = 2.0
 
 [sub_resource type="BoxShape3D" id="leaf"]
 size = Vector3(1.8, 1.4, 6.6)
@@ -67,11 +64,6 @@ script = ExtResource("hurt")
 [node name="Body" type="CollisionShape3D" parent="Hurtbox3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 shape = SubResource("hurt")
-
-[node name="Glow" type="CollisionShape3D" parent="Hurtbox3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
-shape = SubResource("glow")
-disabled = true
 
 [node name="Leaf" type="CollisionShape3D" parent="Hurtbox3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
@@ -130,11 +122,14 @@ script = ExtResource("s6")
 [node name="Storm_Call" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("s7")
 
-[node name="Storm_Hunt" type="Node" parent="EnemyStateMachine"]
+[node name="Steam_Jets" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("s8")
 
-[node name="Flushed_Out" type="Node" parent="EnemyStateMachine"]
+[node name="Overheat" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("s9")
+
+[node name="Piston_Slam" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("s13")
 
 [node name="Rain_Break" type="Node" parent="EnemyStateMachine"]
 script = ExtResource("s10")

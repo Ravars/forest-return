@@ -32,8 +32,9 @@ const SFX_FLARE := preload("res://assets/audio/shared/noon_flare.wav")
 ## Middles (x, z) of the 4 m squares that have sand. Empty: the whole room_size.
 @export var cells: PackedVector2Array = PackedVector2Array()
 @export var light_path: NodePath
-## Where the shade falls, one after the other. Never away from the camera, where cover would hide it.
-@export var shade_directions: Array[Vector3] = [Vector3(1.0, 0.0, 0.35), Vector3(-1.0, 0.0, 0.35)]
+## Where the shade falls, one after the other: to the right and to the left of the diagonal camera, a little
+## towards it, because cover would hide shade that falls away from the view.
+@export var shade_directions: Array[Vector3] = [Vector3(1.0, 0.0, -0.45), Vector3(-0.45, 0.0, 1.0)]
 
 var phase: Phase = Phase.CALM
 ## The sun is covered (a storm, rain): no Noon comes, and one that is under way ends.

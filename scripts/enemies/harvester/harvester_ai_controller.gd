@@ -56,8 +56,13 @@ func get_state_after_attack() -> StringName:
 func choose_next_attack() -> StringName:
 	if boss == null or not boss.sensor.has_valid_target() or boss._state_delay_remaining > 0.0:
 		return &""
+	var distance := boss.sensor.get_distance_to_target()
+	if boss.guard.wants_room(distance):
+		# The furnace slams shut in its face: it cannot be choked while the guard is up.
+		boss.guard.raise_for(boss.boss_data.furnace_slam_windup)
+		return &"P2_FurnaceSlam_Close"
 	var local := boss.to_local(boss.sensor.target.global_position)
-	var weights := get_attack_weights(boss.sensor.get_distance_to_target(), local)
+	var weights := get_attack_weights(distance, local)
 	var total := 0.0
 	for attack: StringName in weights:
 		total += weights[attack]
@@ -102,7 +107,7 @@ func get_poise_threshold() -> float:
 func handle_poise_damage(hit_data: HitData) -> bool:
 	if boss == null or boss.health.is_dead or hit_data == null:
 		return false
-	if boss.state_machine.get_current_state_name() in HarvesterBoss.UNSTAGGERABLE_STATES:
+	if boss.state_machine.get_current_state_name() in HarvesterBoss.UNSTAGGERABLE_STATES or boss.guard.blocks_poise():
 		return false
 	_poise_hold = 2.5
 	boss.poise_accumulated += hit_data.poise_damage
@@ -116,4 +121,5 @@ func break_poise() -> void:
 	boss.poise_accumulated = 0.0
 	_staggers += 1
 	boss.poise_broken.emit()
+	boss.guard.on_staggered(boss.boss_data.overheat_stagger_duration)
 	boss.state_machine.transition_to(&"Stagger_Overheat", {}, true)

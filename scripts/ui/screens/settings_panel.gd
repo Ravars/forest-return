@@ -44,6 +44,15 @@ func _ready() -> void:
 		UIAudioHelper.play(self, UIAudioHelper.SFX_TAB, -3.5))
 	_fullscreen.toggled.connect(func(on: bool) -> void: GameSettings.set_fullscreen(on))
 	var switches := _fullscreen.get_parent()
+	var diagonal := CheckButton.new()
+	diagonal.name = "DiagonalCamera"
+	diagonal.text = "Diagonal camera"
+	diagonal.custom_minimum_size = Vector2(0, 54)
+	diagonal.set_pressed_no_signal(GameSettings.diagonal_camera)
+	diagonal.toggled.connect(func(on: bool) -> void:
+		GameSettings.set_diagonal_camera(on)
+		UIAudioHelper.play(self, UIAudioHelper.SFX_TAB, -3.5))
+	switches.add_child(diagonal)
 	_vsync = CheckButton.new()
 	_vsync.name = "VSync"
 	_vsync.text = "VSync (caps FPS to monitor)"

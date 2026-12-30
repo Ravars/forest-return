@@ -16,7 +16,7 @@ enum DoorDestination {
 }
 
 const COLOR_LOCKED := Color(1.0, 0.164706, 0.372549, 0.45) # Crimson
-const COLOR_COMBAT_UNLOCKED := Color(0.301961, 1.0, 0.2, 0.72) # Living Emerald Green
+const COLOR_COMBAT_UNLOCKED := Color(0.52, 0.86, 0.46, 0.72) # Soft leaf green
 const COLOR_HIDEOUT_UNLOCKED := Color(1.0, 0.78, 0.18, 0.88) # Warm Lantern Gold (Rat Hideout!)
 const COLOR_BOSS_UNLOCKED := Color(1.0, 0.32, 0.08, 0.85) # Fiery Boss Orange-Crimson
 const COLOR_NARROW_VENT_UNLOCKED := Color(1.0, 0.68, 0.22, 0.88)
@@ -59,6 +59,7 @@ var _chosen: bool = false
 var _unlock_grace: float = 0.0
 var _beacon_mesh: MeshInstance3D = null
 var _beacon_material: StandardMaterial3D = null
+var _lamp: OmniLight3D = null
 var _reward_sign: Node3D = null
 var _interact_label: Label3D = null
 var _vent_visuals: Node3D = null
@@ -296,6 +297,10 @@ func _refresh_beacon_color() -> void:
 	if _beacon_material == null:
 		return
 	_pick_beacon_color()
+	_lamp.light_color = Color(_beacon_material.albedo_color, 1.0)
+	_lamp.visible = is_unlocked
+	if is_unlocked and is_inside_tree():
+		create_tween().tween_property(_lamp, ^"light_energy", 1.1, 0.5)
 	look_changed.emit(is_unlocked, Color(_beacon_material.albedo_color, 1.0))
 
 
@@ -461,14 +466,19 @@ func _ensure_beacon_visual() -> void:
 	_beacon_mesh = MeshInstance3D.new()
 	_beacon_mesh.name = "DoorBeacon"
 	_beacon_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 1.05
-	mesh.bottom_radius = 1.05
-	mesh.height = 0.06
+	# A thin lit sill: the gate, its lamps and the sign say the rest.
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(2.3, 0.03, 0.07)
 	_beacon_material = StandardMaterial3D.new()
 	_beacon_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_beacon_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mesh.material = _beacon_material
 	_beacon_mesh.mesh = mesh
-	_beacon_mesh.position = Vector3(0.0, 0.05, 0.0)
+	_beacon_mesh.position = Vector3(0.0, 0.03, 0.0)
 	add_child(_beacon_mesh)
+	_lamp = OmniLight3D.new()
+	_lamp.name = "DoorLamp"
+	_lamp.position = Vector3(0.0, 1.9, 0.35)
+	_lamp.omni_range = 3.6
+	_lamp.light_energy = 0.0
+	add_child(_lamp)

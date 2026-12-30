@@ -295,6 +295,11 @@ func _place(what: Control, anchor: Vector2, at: Vector2) -> void:
 func _on_player_health_changed(current_hp: float, max_hp: float) -> void:
 	if current_hp < _hp_gauge.current_value and is_inside_tree():
 		_portrait.modulate = Color(1.9, 0.75, 0.7)
+		# The bigger the bite, the redder the edge; it fades on its own.
+		var bite := (_hp_gauge.current_value - current_hp) / maxf(max_hp, 1.0)
+		if bite > 0.03:
+			_danger_edge.visible = true
+			_danger_edge.modulate.a = maxf(_danger_edge.modulate.a, clampf(0.3 + bite * 2.5, 0.0, 0.85))
 		create_tween().tween_property(_portrait, ^"modulate", Color.WHITE, 0.35)
 	_hp_gauge.set_values(current_hp, max_hp)
 

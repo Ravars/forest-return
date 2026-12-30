@@ -270,12 +270,17 @@ static func _cmd_cam(ctx: Dictionary, console: Node) -> Dictionary:
 		if cam == null:
 			return {"ok": false, "text": "No IsometricFollowCamera in this scene."}
 		var eff := cam.get_effective_offset()
-		var yaw := cam.yaw_degrees if is_nan(IsometricFollowCamera.dev_yaw_override) else IsometricFollowCamera.dev_yaw_override
+		var yaw := cam.get_active_yaw()
 		return {"ok": true, "text": "Camera: yaw=%.0f deg · height=%.1f · dist=%.1f · effective=(%.1f, %.1f, %.1f)" % [yaw, eff.y, Vector2(eff.x, eff.z).length(), eff.x, eff.y, eff.z]}
 	var sub := String(args[0]).to_lower()
-	if sub == "classic" or sub == "reset":
+	if sub == "reset":
 		IsometricFollowCamera.reset_dev_overrides()
-		return {"ok": true, "text": "Camera preset: classic (default — yaw=0 deg, height=12.5, dist=11.5)."}
+		return {"ok": true, "text": "Camera back to the scene's own view."}
+	if sub == "classic":
+		IsometricFollowCamera.dev_yaw_override = 0.0
+		IsometricFollowCamera.dev_height_override = 12.5
+		IsometricFollowCamera.dev_dist_override = 11.5
+		return {"ok": true, "text": "Camera preset: classic (yaw=0 deg, height=12.5, dist=11.5)."}
 	if sub == "iso":
 		IsometricFollowCamera.dev_yaw_override = 45.0
 		IsometricFollowCamera.dev_height_override = 16.0

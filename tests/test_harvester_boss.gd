@@ -224,6 +224,7 @@ func _run_tests() -> void:
 
 	# 12. Heavy hit chokes the open furnace, a light one does not
 	await _reset(boss, player, Vector3(0.0, 0.0, 7.0), 2)
+	await _wait_until(func() -> bool: return is_equal_approx(Engine.time_scale, 1.0), 60) # The last hit stopped time.
 	sm.transition_to(&"P2_VacuumPull_Loop", {}, true)
 	await _step_physics(28)
 	boss.hurtbox.receive_hit(HitData.create(1.0, HitData.HitStrength.LIGHT, 1.0, Vector3.FORWARD, player, 1.0))

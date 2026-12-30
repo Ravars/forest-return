@@ -630,7 +630,16 @@ def build_tscn(bp: dict, stage: str) -> str:
                     ],
                 )
 
-    # Open Hole ('H') invisible fall-prevention colliders (no visual walls or curbs)
+    # Open Hole ('H') invisible fall-prevention colliders (no visual walls or curbs).
+    # Layer 10 (OpenHole) stops bodies only: hooks, shots and sight lines pass over.
+    if any(tile_at(c, r) == "H" for r in range(rows) for c in range(cols)):
+        w.add_node(
+            "HoleBody",
+            node_type="StaticBody3D",
+            parent="Collision",
+            groups=["open_hole"],
+            props=["collision_layer = 512", "collision_mask = 0"],
+        )
     for r in range(rows):
         for c in range(cols):
             if tile_at(c, r) == "H":
@@ -638,7 +647,7 @@ def build_tscn(bp: dict, stage: str) -> str:
                 w.add_node(
                     f"HoleCol_{c}_{r}",
                     node_type="CollisionShape3D",
-                    parent="Collision/WallBody",
+                    parent="Collision/HoleBody",
                     props=[
                         f"transform = {transform_rot_y(0, cx, 2.2, cz)}",
                         f'shape = SubResource("{hole_col}")',

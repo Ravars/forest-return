@@ -61,7 +61,7 @@ func set_airborne(airborne: bool) -> void:
 	movement.set_use_gravity(not airborne)
 	if not health.is_dead:
 		# Pass cleanly over ground hazards and other enemies while hopping.
-		collision_mask = 1 if airborne else _default_collision_mask
+		collision_mask = (1 | HOLE_LAYER) if airborne else _default_collision_mask
 
 
 func get_nova_directions(turn_degrees: float = 0.0) -> Array[Vector3]:

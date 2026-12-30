@@ -128,7 +128,7 @@ func _test_sweep() -> void:
 	_check(eye != null and sentinel.trace_beam(sentinel.get_sweep_yaw(0.0)).size() == 1, "One straight beam")
 	_check(await _until(sentinel, &"Laser_Cooldown", 200), "Vents afterwards")
 	var lost := full - _tank.health.current_health
-	_check(is_equal_approx(lost, sentinel.sentinel_data.beam_damage), "Standing still costs one hit (%.0f)" % lost)
+	_check(is_equal_approx(lost, _tank.damage_taken_from(sentinel.sentinel_data.beam_damage)), "Standing still costs one hit (%.0f)" % lost)
 	_check(sentinel.health.damage_multiplier > 1.0 and not sentinel.vfx.fan.visible, "Open while venting, warnings gone")
 	_check(sentinel.get_sweep_yaw(0.0) * sentinel.sweep_side > 0.0 and sentinel.get_sweep_yaw(1.0) * sentinel.sweep_side < 0.0, "Swings from one side to the other")
 	_check(await _until(sentinel, &"Laser_Charge"), "Charges again")

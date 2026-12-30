@@ -113,7 +113,7 @@ func _test_hide_and_slam() -> void:
 	before = _tank.health.current_health
 	hermit.state_machine.transition_to(&"Slam_Windup", {}, true)
 	await _until(hermit, &"Slam_Recover", 120)
-	_check(is_equal_approx(before - _tank.health.current_health, 16.0), "Staying in the ring costs 16 (%.1f)" % (before - _tank.health.current_health))
+	_check(is_equal_approx(before - _tank.health.current_health, _tank.damage_taken_from(16.0)), "Staying in the ring costs one strong hit (%.1f)" % (before - _tank.health.current_health))
 	await _close()
 
 

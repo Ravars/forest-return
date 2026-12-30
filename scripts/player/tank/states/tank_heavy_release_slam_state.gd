@@ -85,7 +85,7 @@ func physics_update(delta: float) -> void:
 		player.deactivate_all_hitboxes()
 
 	if _elapsed >= attack.dash_cancel_window_start:
-		if player.input_controller.consume_buffer(&"dash") and player.can_dash():
+		if player.can_dash() and player.input_controller.consume_buffer(&"dash"):
 			state_machine.transition_to(&"Dash_RootStep")
 			return
 

@@ -65,7 +65,7 @@ func _test_burn() -> void:
 	await _frames(int(noon.flare_time * 60.0) + 20)
 	var ticks := roundi(noon.flare_time / noon.burn_interval)
 	var lost := full - tank.health.current_health
-	_check(is_equal_approx(lost, ticks * noon.player_burn), "Open sand costs the player %.0f (expected %.0f)" % [lost, ticks * noon.player_burn])
+	_check(is_equal_approx(lost, ticks * tank.damage_taken_from(noon.player_burn)), "Open sand costs the player %.0f in %d ticks" % [lost, ticks])
 	_check(is_equal_approx(burnt.health.max_health - burnt.health.current_health, ticks * noon.enemy_burn), "Enemies burn too")
 	_check(noon.phase == NoonCycle.Phase.CALM, "Noon ends")
 

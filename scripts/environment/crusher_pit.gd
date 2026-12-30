@@ -19,18 +19,22 @@ const SFX_CRUSH := preload("res://assets/audio/enemies_f1/compactor/compactor_bi
 @onready var _left: Node3D = $Rollers.find_child("Roller_L", true, false)
 @onready var _right: Node3D = $Rollers.find_child("Roller_R", true, false)
 
+var is_shut: bool = false
 var _player_grace: Dictionary = {}
 var _boost: float = 0.0
 var _swallowed: Array[EnemyBase] = []
 
 
 func _ready() -> void:
+	add_to_group(RoomTraps.GROUP)
 	_left.position = Vector3(-0.74, -0.86, 0.0)
 	_right.position = Vector3(0.74, -0.86, 0.0)
 
 
 func _process(delta: float) -> void:
 	_boost = move_toward(_boost, 0.0, delta * 5.0)
+	if is_shut:
+		roller_speed = move_toward(roller_speed, 0.0, delta * 2.0)
 	var turn := (roller_speed + _boost) * delta
 	_left.rotate_z(-turn)
 	_right.rotate_z(turn)
@@ -44,6 +48,41 @@ func _physics_process(delta: float) -> void:
 	for node in get_tree().get_nodes_in_group(&"player"):
 		if node is PlayerBase:
 			_check_player(node as PlayerBase, delta)
+
+
+## The rollers run down and two plates slide shut under the rim, so the pit can be walked over.
+func shut_down() -> void:
+	if is_shut:
+		return
+	is_shut = true
+	set_physics_process(false)
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color("#4A4C50")
+	steel.metallic = 0.5
+	steel.roughness = 0.55
+	var lamp := StandardMaterial3D.new()
+	lamp.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lamp.albedo_color = RoomTraps.COLOR_SAFE
+	for side: float in [-1.0, 1.0]:
+		var plate := _box(Vector3(half_size, 0.08, half_size * 2.0), steel)
+		plate.name = "SafePlate_%s" % ("L" if side < 0.0 else "R")
+		var strip := _box(Vector3(0.16, 0.02, half_size * 1.8), lamp)
+		strip.position = Vector3(-side * (half_size * 0.5 - 0.16), 0.045, 0.0)
+		plate.add_child(strip)
+		plate.position = Vector3(side * half_size * 1.5, -0.07, 0.0)
+		add_child(plate)
+		create_tween().tween_property(plate, ^"position:x", side * half_size * 0.5, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	RoomTraps.mark_safe(self, half_size * 1.42)
+	_play_crush()
+
+
+func _box(size: Vector3, material: Material) -> MeshInstance3D:
+	var made := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = material
+	made.mesh = mesh
+	return made
 
 
 func _check_enemy(enemy: EnemyBase, delta: float) -> void:

@@ -2,6 +2,9 @@ class_name TankHitHeavyState
 extends PlayerState
 ## 0.45s Heavy impact skid bracing the Rootbound Maul across chest.
 
+## From this part of the skid on, a dash gets the player out of it.
+const DASH_OUT_FRACTION := 0.5
+
 var _elapsed: float = 0.0
 
 
@@ -25,6 +28,10 @@ func enter(context: Dictionary = {}) -> void:
 
 func physics_update(delta: float) -> void:
 	_elapsed += delta
+	if _elapsed >= player.stats.hit_heavy_duration * DASH_OUT_FRACTION and player.can_dash() \
+			and player.input_controller.consume_buffer(&"dash"):
+		state_machine.transition_to(&"Dash_RootStep")
+		return
 	if _elapsed >= player.stats.hit_heavy_duration:
 		if player.input_controller.get_move_direction().length_squared() > 0.001:
 			state_machine.transition_to(&"Move_Run")

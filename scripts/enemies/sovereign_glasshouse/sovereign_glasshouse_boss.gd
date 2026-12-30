@@ -6,8 +6,9 @@ extends EnemyBase
 ## Phase 1: sweeping beam, slam, and three wing-case shields that circle it. The shields stop blows, but
 ## they also cast the only shade from its sunburst. Breaking one topples the boss.
 ## Phase 2 (60%): the dome cracks, sap rains and flytrap tendrils come up through the hatches. Each tendril
-## is a root of the boss, so tearing one out (or letting its own beam cut it) hurts it.
-## Phase 3 (25%): the dome shatters and beams turn around the room.
+## is a root of the boss, so tearing one out (or letting its own beam cut it) hurts it. While any stands,
+## the ward they feed takes every other blow.
+## Phase 3 (25%): the dome shatters, beams turn around the room and its vines lash out at anyone close.
 
 signal phase_changed(phase: int)
 signal shield_damaged(index: int, ratio: float)
@@ -48,6 +49,10 @@ var tendrils: Array[SovereignTendril] = []
 ## Hatches the tendrils can use (world space); the arena fills this in.
 var hatches: PackedVector3Array = PackedVector3Array()
 
+var guard: BossGuard = null
+var ward: SovereignWard = null
+var vines: SovereignVines = null
+
 var _shield_health: Array[float] = []
 var _damage_override: float = 0.0
 var _skeleton: Skeleton3D = null
@@ -66,6 +71,15 @@ func _on_enemy_ready() -> void:
 		_shield_health.append(boss_data.shield_health)
 	var skeletons := model_root.find_children("*", "Skeleton3D", true, false)
 	_skeleton = skeletons[0] as Skeleton3D if not skeletons.is_empty() else null
+	guard = BossGuard.attach(self, boss_data.slam_radius + 0.4, Vector3(3.3, 3.6, 3.3))
+	ward = SovereignWard.new()
+	ward.name = "SovereignWard"
+	add_child(ward)
+	ward.setup(self)
+	vines = SovereignVines.new()
+	vines.name = "SovereignVines"
+	add_child(vines)
+	vines.setup(self)
 	ai.setup(self)
 	vfx.setup(self)
 
@@ -145,10 +159,20 @@ func damage_shield(index: int, hit_data: HitData) -> void:
 	_refresh_damage_multiplier()
 	show_callout("SHIELD BROKEN", COLOR_GOLD)
 	shield_broken.emit(index)
+	guard.on_staggered(boss_data.shield_break_stagger)
 	state_machine.transition_to(&"Stagger", {"duration": boss_data.shield_break_stagger}, true)
 
 
+## Fed by its roots: nothing but tearing them out hurts it.
+func is_warded() -> bool:
+	return not health.is_dead and get_living_tendril_count() > 0
+
+
 func _on_hurtbox_hit_received(hit_data: HitData) -> void:
+	if is_warded():
+		hurtbox.hit_deflected.emit(hit_data)
+		ward.absorb(hit_data)
+		return
 	if shields_raised and not health.is_dead and is_instance_valid(hit_data.source) and hit_data.source is Node3D:
 		var index := get_shield_towards((hit_data.source as Node3D).global_position)
 		if index >= 0:
@@ -272,6 +296,9 @@ func _on_tendril_died(tendril: EnemyBase) -> void:
 	show_callout("ROOT TORN", COLOR_MINT)
 	var by := get_tree().get_first_node_in_group(&"player")
 	health.apply_damage(HitData.create(boss_data.root_tear_damage, HitData.HitStrength.MID, 0.0, Vector3.ZERO, by))
+	if get_living_tendril_count() == 0:
+		# Time to use the opening before new roots come up.
+		ai.hold_attack(&"Vine_Call", boss_data.ward_break_window)
 	if not health.is_dead:
 		ai.add_poise(boss_data.root_tear_poise)
 
@@ -322,6 +349,7 @@ func _on_health_died(killing_hit: HitData) -> void:
 
 func break_poise() -> void:
 	poise_broken.emit()
+	guard.on_staggered(boss_data.stagger_duration)
 	show_callout("OFF BALANCE", COLOR_GOLD)
 	state_machine.transition_to(&"Stagger", {"duration": boss_data.stagger_duration}, true)
 

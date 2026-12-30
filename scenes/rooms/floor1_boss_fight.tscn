@@ -55,7 +55,8 @@ script = ExtResource("4_spawn")
 fov = 44.0
 script = ExtResource("5_cam")
 target_path = NodePath("../PlayerSpawn")
-offset = Vector3(0, 14.5, 13.5)
+offset = Vector3(0, 17, 14.5)
+yaw_degrees = 45.0
 
 [node name="GameUI" parent="." unique_id=959589845 instance=ExtResource("6_ui")]
 player_path = NodePath("../PlayerSpawn")

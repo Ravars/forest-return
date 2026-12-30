@@ -52,7 +52,7 @@ func physics_update(delta: float) -> void:
 	else:
 		player.movement.stop_horizontal()
 
-	if _elapsed >= attack.dash_cancel_window_start and player.input_controller.consume_buffer(&"dash") and player.can_dash():
+	if _elapsed >= attack.dash_cancel_window_start and player.can_dash() and player.input_controller.consume_buffer(&"dash"):
 		state_machine.transition_to(&"Dash_RootStep")
 		return
 	if _elapsed >= attack.total_duration:

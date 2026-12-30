@@ -12,6 +12,7 @@ var _boss: OasisEngineBoss = null
 var _fan: SweepFan = null
 var _mark: MeshInstance3D = null
 var _drill: Node3D = null
+var _jets: Array[Node3D] = []
 var _meshes: Dictionary[StringName, MeshInstance3D] = {}
 
 
@@ -46,9 +47,9 @@ func _cast_shadow(on: bool) -> void:
 
 func _eye_look() -> Array:
 	match _state:
-		&"Leaf_Sweep", &"Leaf_Slam", &"Drill_Slam", &"Spout":
+		&"Leaf_Sweep", &"Leaf_Slam", &"Drill_Slam", &"Spout", &"Steam_Jets", &"Piston_Slam":
 			return [COLOR_HOT, 2.6]
-		&"Stagger", &"Leaf_Stuck", &"Flushed_Out":
+		&"Stagger", &"Leaf_Stuck", &"Overheat":
 			return blinking(false)
 		&"Death_Liberation":
 			return [COLOR_WATER, 0.6]
@@ -62,12 +63,7 @@ func _puff(host: Node) -> float:
 				CentipedeFx.burst(host, _mark.global_position + Vector3.UP * 0.1, CentipedeFx.PUFF, COLOR_SAND, 3, 1.8, 0.5, 0.7, 0.4)
 				trauma(0.05)
 			return 0.12
-		&"Storm_Hunt":
-			if _boss.is_buried:
-				CentipedeFx.burst(host, ground(), CentipedeFx.BUBBLE, COLOR_WATER, 3, 1.6, 0.6, 0.32, 1.0)
-				CentipedeFx.dust_ring(host, ground(), 0.7, COLOR_SAND, 5, 1.6, 0.6, 0.5)
-			return 0.16
-		&"Flushed_Out", &"Stagger":
+		&"Overheat", &"Stagger":
 			CentipedeFx.burst(host, _boss.global_position + Vector3(0.0, 3.6, 0.0), CentipedeFx.PUFF, Color(0.9, 0.92, 0.9, 0.6), 3, 1.6, 0.9, 0.9, -1.4)
 			return 0.25
 	return 0.3
@@ -148,24 +144,79 @@ func hide_drill() -> void:
 	_drill.visible = false
 
 
-## Sand thrown up where it goes under or comes out.
-func dig(strength: float) -> void:
+## The whole machine driven into the sand.
+func pound(radius: float) -> void:
 	var host := _boss.get_parent()
-	CentipedeFx.dust_ring(host, ground(), 2.6, _dirt(), 18, 5.0, 1.4, 0.8)
-	CentipedeFx.burst(host, ground() + Vector3.UP * 0.4, CentipedeFx.PUFF, _dirt(), 14, 7.0 * strength, 0.9, 1.3, 6.0, Vector3.UP, 45.0)
-	trauma(0.45 * strength)
-
-
-func erupt(radius: float) -> void:
-	var host := _boss.get_parent()
-	CentipedeFx.column(host, ground(), radius * 0.5, radius * 0.8, 4.0, COLOR_WATER, 1.0)
-	CentipedeFx.burst(host, ground() + Vector3.UP * 0.3, CentipedeFx.DROP, COLOR_WATER, 22, 10.0, 0.8, 0.4, 15.0, Vector3.UP, 40.0)
-	CentipedeFx.dust_ring(host, ground(), radius * 0.6, _dirt(), 16, 6.0, 1.2, 0.6)
+	CentipedeFx.shockwave(host, ground(), radius * 1.1, COLOR_HOT, 0.35, 0.3)
+	CentipedeFx.dust_ring(host, ground(), radius * 0.6, _dirt(), 18, 6.0, 1.3, 0.7)
+	CentipedeFx.burst(host, ground() + Vector3.UP * 0.3, CentipedeFx.SHARD, Color("#A8845A"), 12, 8.0, 0.7, 0.32, 16.0, Vector3.UP, 55.0)
 	trauma(0.55)
 
 
+# --- Steam jets -----------------------------------------------------------------
+
+func warn_jets(directions: Array[Vector3], from: float, reach: float, width: float, time: float, side: float) -> void:
+	clear_warnings()
+	for direction in directions:
+		add_warning(CentipedeFx.lane(_boss.get_parent(), PackedVector3Array([ground() + direction * from, ground() + direction * reach]), width, time, COLOR_HOT))
+		# Dust blows the way the jet will turn.
+		var turn := Vector3.UP.cross(direction) * side
+		for along: float in [4.0, 7.0, 10.0]:
+			CentipedeFx.burst(_boss.get_parent(), ground() + direction * along + Vector3.UP * 0.3, CentipedeFx.PUFF, COLOR_SAND, 4, 4.5, time, 0.6, 0.0, turn, 10.0)
+
+
+func start_jets(count: int, reach: float) -> void:
+	stop_jets()
+	for i in count:
+		var jet := Node3D.new()
+		jet.name = "SteamJet%d" % i
+		jet.top_level = true
+		add_child(jet)
+		var core := MeshInstance3D.new()
+		var tube := CylinderMesh.new()
+		tube.top_radius = 0.62
+		tube.bottom_radius = 0.16
+		tube.height = reach - 2.0
+		tube.radial_segments = 10
+		var look := StandardMaterial3D.new()
+		look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		look.albedo_color = Color(1.0, 0.95, 0.86, 0.72)
+		tube.material = look
+		core.mesh = tube
+		core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# The tube's own +Y runs out along the jet's -Z.
+		core.rotation.x = -PI * 0.5
+		core.position = Vector3(0.0, 0.0, -tube.height * 0.5)
+		jet.add_child(core)
+		var life := 0.55
+		var steam := CentipedeFx.make_particles(CentipedeFx.PUFF, Color(0.97, 0.90, 0.78, 0.8), 34, (reach - 1.5) / life, life, 1.5, -0.6)
+		steam.one_shot = false
+		steam.explosiveness = 0.0
+		steam.direction = Vector3.FORWARD
+		steam.spread = 4.0
+		jet.add_child(steam)
+		steam.emitting = true
+		_jets.append(jet)
+	trauma(0.4)
+
+
+func aim_jets(directions: Array[Vector3], from: float, reaches: PackedFloat32Array, full: float) -> void:
+	for i in mini(_jets.size(), directions.size()):
+		var at := _boss.global_position + Vector3.UP * 0.95 + directions[i] * from
+		_jets[i].global_transform = Transform3D(Basis.looking_at(directions[i], Vector3.UP) * Basis.from_scale(Vector3(1.0, 1.0, maxf((reaches[i] - from) / (full - from), 0.05))), at)
+	trauma(0.03)
+
+
+func stop_jets() -> void:
+	for jet in _jets:
+		if is_instance_valid(jet):
+			jet.queue_free()
+	_jets.clear()
+
+
 func splash(strength: float) -> void:
-	var from := ground() if _boss.is_buried else _boss.global_position + Vector3.UP * 4.2
+	var from := _boss.global_position + Vector3.UP * 4.2
 	CentipedeFx.burst(_boss.get_parent(), from, CentipedeFx.DROP, COLOR_WATER, int(12.0 * strength), 6.0 + 2.0 * strength, 0.7, 0.32, 13.0, Vector3.UP, 38.0)
 
 
@@ -200,7 +251,7 @@ func clear_all() -> void:
 	clear_warnings()
 	clear_fan()
 	hide_drill()
-	weather.glow = 0.0
+	stop_jets()
 	weather.set_storm(0.0, 0.8)
 
 
@@ -208,6 +259,7 @@ func _on_state_changed(_from: StringName, to: StringName) -> void:
 	# Each attack clears its own warnings: some show theirs as soon as they begin.
 	_state = to
 	_next_puff = _clock
+	weather.machine_at = _boss.global_position
 	if to == &"Stagger":
 		CentipedeFx.dust_ring(_boss.get_parent(), ground(), 2.6, _dirt(), 12, 4.0, 1.0, 0.6)
 		trauma(0.35)

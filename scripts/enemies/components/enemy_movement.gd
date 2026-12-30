@@ -7,7 +7,7 @@ extends Node
 const COVER_LOOK_AHEAD := 2.0
 const COVER_MEMORY_FRAMES := 20
 ## World plus the invisible pit rims (layer 9): seen by the probe, never collided with.
-const COVER_PROBE_MASK := 1 | 256
+const COVER_PROBE_MASK := 1 | 256 | EnemyBase.HOLE_LAYER
 
 var body: CharacterBody3D
 var stats: EnemyStats
@@ -155,7 +155,7 @@ func compute_cover_avoidance() -> Vector3:
 	query.exclude = [body.get_rid()]
 	var hit := body.get_world_3d().direct_space_state.intersect_ray(query)
 	var now := Engine.get_physics_frames()
-	if hit.is_empty() or not (hit["collider"] as Node).is_in_group(&"cover"):
+	if hit.is_empty() or not _is_obstacle(hit["collider"] as Node):
 		# Turning sideways makes the probe miss: keep going, or wide cover traps it.
 		if not is_zero_approx(_avoid_side) and now - _avoid_frame <= COVER_MEMORY_FRAMES:
 			return _avoid_push * 0.8
@@ -172,6 +172,10 @@ func compute_cover_avoidance() -> Vector3:
 	var closeness := 1.0 - origin.distance_to(hit["position"]) / COVER_LOOK_AHEAD
 	_avoid_push = side * _avoid_side * (0.8 + 1.8 * closeness)
 	return _avoid_push
+
+
+func _is_obstacle(node: Node) -> bool:
+	return node.is_in_group(&"cover") or node.is_in_group(&"open_hole")
 
 
 ## Middle of the shape in the way, so the nearer end is chosen.

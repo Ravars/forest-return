@@ -88,23 +88,24 @@ func physics_update(delta: float) -> void:
 	if active_hitbox.is_active() and _elapsed >= _attack.hitbox_end_time:
 		player.deactivate_all_hitboxes()
 
-	# Dash-cancel recovery window (especially rewarding after Combo 3 Earthshatter!).
-	if _elapsed >= _attack.dash_cancel_window_start:
-		if player.input_controller.consume_buffer(&"dash") and player.can_dash():
+	# A dash leaves the recovery (especially rewarding after Combo 3 Earthshatter!) and also the
+	# windup: until the weapon comes down, the player may still change their mind.
+	if _elapsed >= _attack.dash_cancel_window_start or not _hitbox_triggered:
+		if player.can_dash() and player.input_controller.consume_buffer(&"dash"):
 			state_machine.transition_to(&"Dash_RootStep")
 			return
 
 	# Buffered combo chain into next hit.
 	if _elapsed >= _attack.combo_chain_window_start:
 		var next_attack := player.get_combo_attack(_combo_index + 1)
-		if next_attack != null and player.input_controller.consume_buffer(&"attack_light"):
+		if next_attack != null and (player.input_controller.consume_buffer(&"attack_light") or player.input_controller.wants_repeat_attack()):
 			state_machine.transition_to(&"Combo_Attack", {
 				"combo_index": _combo_index + 1,
 				"attack_data": next_attack,
 			}, true)
 			return
 		# Any swing can also roll straight into a charged Timber-Breaker or the Root-Slam.
-		if player.input_controller.consume_buffer(&"special") and player.can_use_special():
+		if player.can_use_special() and player.input_controller.consume_buffer(&"special"):
 			state_machine.transition_to(&"Special_RootSlam")
 			return
 		if player.input_controller.consume_buffer(&"attack_heavy") and player.heavy_attack != null:
@@ -113,7 +114,8 @@ func physics_update(delta: float) -> void:
 
 	var walking_out := _elapsed >= _attack.total_duration * MOVE_CANCEL_FRACTION \
 		and player.input_controller.get_move_direction().length_squared() > 0.001 \
-		and not player.input_controller.is_buffered(&"attack_light")
+		and not player.input_controller.is_buffered(&"attack_light") \
+		and not player.input_controller.wants_repeat_attack()
 	if _elapsed >= _attack.total_duration or walking_out:
 		if player.input_controller.get_move_direction().length_squared() > 0.001:
 			state_machine.transition_to(&"Move_Run")

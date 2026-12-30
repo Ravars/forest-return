@@ -67,10 +67,13 @@ extends Resource
 @export var tendril_snap_width: float = 1.7
 @export var tendril_stuck_time: float = 1.7
 @export var tendril_rest_time: float = 1.5
-@export var tendril_lifetime: float = 20.0
+## They only leave by themselves if nobody comes for them for this long: until then they ward the boss.
+@export var tendril_lifetime: float = 60.0
 ## Every tendril is a root of the boss: tearing one out hurts it.
 @export var root_tear_damage: float = 60.0
 @export var root_tear_poise: float = 45.0
+## No new tendrils for this long after the last one fell.
+@export var ward_break_window: float = 16.0
 
 @export_group("Solar Spokes (phase 2+)")
 @export var spoke_volleys: Array[int] = [0, 2, 3]
@@ -86,6 +89,16 @@ extends Resource
 @export var rotor_arms: int = 3
 @export var rotor_degrees_per_second: float = 38.0
 @export var rotor_damage: float = 15.0
+
+@export_group("Vines (phase 3)")
+@export var vine_trigger_range: float = 5.2
+@export var vine_windup: float = 0.8
+@export var vine_reach: float = 6.2
+@export var vine_half_width: float = 0.8
+@export var vine_damage: float = 12.0
+## Rest of one vine after its lash, and the least time between two lashes.
+@export var vine_rest: float = 4.0
+@export var vine_gap: float = 1.6
 
 @export_group("Cinematics")
 @export var intro_duration: float = 3.2

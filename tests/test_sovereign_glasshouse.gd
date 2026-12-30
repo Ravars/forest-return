@@ -103,7 +103,7 @@ func _part_light() -> void:
 	_go(&"Beam_Sweep")
 	_assert(await _lost(60) == 0.0, "The fan warns first")
 	var hurt := await _lost(125)
-	_assert(is_equal_approx(hurt, boss.boss_data.beam_damage), "One pass burns once (%.1f)" % hurt)
+	_assert(is_equal_approx(hurt, player.damage_taken_from(boss.boss_data.beam_damage)), "One pass burns once (%.1f)" % hurt)
 	_put(0.0, -7.0)
 	boss.sensor.set_target(null)
 	_put(0.0, 6.0)
@@ -115,14 +115,14 @@ func _part_light() -> void:
 	_go(&"Crush_Slam")
 	_assert(await _lost(50) == 0.0, "The slam warns first")
 	hurt = await _lost(20)
-	_assert(hurt >= boss.boss_data.slam_damage, "The slam hits anyone close (%.1f)" % hurt)
+	_assert(hurt >= player.damage_taken_from(boss.boss_data.slam_damage), "The slam hits anyone close (%.1f)" % hurt)
 	await _step(60)
 	boss.current_phase = 2
 	_hush()
 	_put(0.0, 6.0)
 	_go(&"Solar_Spokes")
 	hurt = await _lost(100)
-	_assert(is_equal_approx(hurt, boss.boss_data.spoke_damage), "A spoke burns once (%.1f)" % hurt)
+	_assert(is_equal_approx(hurt, player.damage_taken_from(boss.boss_data.spoke_damage)), "A spoke burns once (%.1f)" % hurt)
 	_go(&"Solar_Spokes")
 	await _step(20)
 	var gap := Vector3(0.0, 0.0, 7.0).rotated(Vector3.UP, PI / 8.0)
@@ -133,12 +133,12 @@ func _part_light() -> void:
 	_go(&"Solar_Rotor")
 	_assert(await _lost(70) == 0.0, "The rotor starts with the player between its arms")
 	hurt = await _lost(330)
-	_assert(hurt >= boss.boss_data.rotor_damage, "Standing still in it burns (%.1f)" % hurt)
+	_assert(hurt >= player.damage_taken_from(boss.boss_data.rotor_damage), "Standing still in it burns (%.1f)" % hurt)
 	_put(0.0, 6.0)
 	_go(&"Sap_Rain")
 	await _step(30)
 	hurt = await _lost(75)
-	_assert(hurt >= boss.boss_data.sap_damage, "Sap falls on the player (%.1f)" % hurt)
+	_assert(hurt >= player.damage_taken_from(boss.boss_data.sap_damage), "Sap falls on the player (%.1f)" % hurt)
 
 
 func _part_shields() -> void:
@@ -160,7 +160,7 @@ func _part_shields() -> void:
 		var out := boss.get_shield_direction(0).rotated(Vector3.UP, PI / 3.0) * 5.0
 		_put(out.x, out.z - 1.0)
 		hurt += await _lost(1)
-	_assert(hurt >= boss.boss_data.sunburst_damage, "Out in the light it burns (%.1f)" % hurt)
+	_assert(hurt >= player.damage_taken_from(boss.boss_data.sunburst_damage), "Out in the light it burns (%.1f)" % hurt)
 	_hit(20.0)
 	_assert(boss.health.current_health < hp, "Blows through a gap reach the boss")
 	var behind := boss.get_shield_direction(0) * 5.0
@@ -177,7 +177,22 @@ func _part_shields() -> void:
 	_assert(not boss.ai.get_attack_weights(6.0).has(&"Shield_Carousel"), "Without shields it cannot flash")
 	boss.state_machine.transition_to(&"Idle")
 	boss.ai.add_poise(9999.0)
-	_assert(_state() == &"Stagger", "Poise breaks too")
+	_assert(_state() != &"Stagger", "Right after a stagger its poise holds")
+	await _step(int((boss.boss_data.shield_break_stagger + BossGuard.POISE_REST) * 60.0) + 10)
+	_hush()
+	boss.state_machine.transition_to(&"Idle")
+	boss.ai.add_poise(9999.0)
+	_assert(_state() == &"Stagger", "Later poise breaks it")
+	# It answers whoever stays close: guard up, then the slam.
+	_put(0.0, 3.0)
+	await _step(int(boss.boss_data.stagger_duration * 60.0) + 6)
+	boss._state_delay_remaining = 0.0
+	_assert(boss.ai.choose_next_attack() == &"Crush_Slam" and boss.guard.is_up(), "After a stagger it makes room")
+	var before := boss.health.current_health
+	_hit(20.0)
+	var glanced := before - boss.health.current_health
+	_assert(glanced > 0.0 and glanced < 10.0, "Blows glance off its guard (%.1f)" % glanced)
+	_hush()
 
 
 func _part_phases() -> void:
@@ -191,6 +206,15 @@ func _part_phases() -> void:
 	boss.ai._cooldowns.clear()
 	var weights := boss.ai.get_attack_weights(6.0)
 	_assert(weights.has(&"Sap_Rain") and weights.has(&"Solar_Spokes") and weights.has(&"Vine_Call") and not weights.has(&"Solar_Rotor"), "Phase 2 attacks")
+	var warded := boss.health.current_health
+	_hit(500.0)
+	_assert(boss.is_warded() and boss.ward.is_up and boss.health.current_health == warded, "While its roots stand nothing hurts it")
+	for tendril: SovereignTendril in boss.tendrils.duplicate():
+		tendril.hurtbox.receive_hit(HitData.create(999.0, HitData.HitStrength.HEAVY, 2.0, Vector3.FORWARD, player))
+	await _step(2)
+	_assert(not boss.is_warded() and not boss.ward.is_up, "Both cut: the ward breaks")
+	_assert(is_equal_approx(warded - boss.health.current_health, boss.boss_data.root_tear_damage * 2.0), "Each root torn out hurts it")
+	_assert(not boss.ai.get_attack_weights(6.0).has(&"Vine_Call"), "No new roots for a while")
 	_hit(boss.health.max_health * 0.35)
 	_assert(boss.current_phase == 3 and _state() == &"Dome_Shatter", "25%: the dome shatters")
 	await _step(75)
@@ -198,6 +222,18 @@ func _part_phases() -> void:
 	await _step(100)
 	boss.ai._cooldowns.clear()
 	_assert(boss.ai.get_attack_weights(6.0).has(&"Solar_Rotor"), "Phase 3 adds the rotor")
+	# The vines strike at anyone close, after showing their lane.
+	_hush()
+	_go(&"Idle")
+	var lane := boss.vines.get_direction(0) * 4.0
+	_put(lane.x, lane.z - 1.0)
+	await _step(4)
+	_assert(boss.vines.is_winding_up(), "A vine rears up when the player comes close")
+	_assert(await _lost(int(boss.boss_data.vine_windup * 60.0) - 12) == 0.0, "It shows its lane first")
+	var lashed := await _lost(20)
+	_assert(is_equal_approx(lashed, player.damage_taken_from(boss.boss_data.vine_damage)), "Then it lashes (%.1f)" % lashed)
+	_put(0.0, 8.4)
+	_assert(await _lost(200) == 0.0 and not boss.vines.is_winding_up(), "Out of reach it leaves the player alone")
 
 
 func _part_tendrils() -> void:
@@ -208,7 +244,7 @@ func _part_tendrils() -> void:
 	_assert(tendril.global_position.distance_to(Vector3(0.0, 0.0, 8.4)) < 0.1, "The nearest hatch first")
 	_assert(await _lost(55) == 0.0, "Cracks warn first")
 	var hurt := await _lost(20)
-	_assert(is_equal_approx(hurt, boss.boss_data.tendril_erupt_damage), "Standing on the hatch hurts (%.1f)" % hurt)
+	_assert(is_equal_approx(hurt, player.damage_taken_from(boss.boss_data.tendril_erupt_damage)), "Standing on the hatch hurts (%.1f)" % hurt)
 	_assert(tendril.global_position.y > -0.05, "It stays rooted")
 	_put(0.0, 5.4)
 	for i in 240:
@@ -217,7 +253,7 @@ func _part_tendrils() -> void:
 		await physics_frame
 	_assert(tendril.state_machine.get_current_state_name() == &"Snap", "It bites at a player in reach")
 	hurt = await _lost(56)
-	_assert(hurt >= boss.boss_data.tendril_snap_damage, "The bite lands along its lane (%.1f)" % hurt)
+	_assert(hurt >= player.damage_taken_from(boss.boss_data.tendril_snap_damage), "The bite lands along its lane (%.1f)" % hurt)
 	await _step(20)
 	_assert(tendril.health.damage_multiplier > 1.4, "Its teeth are stuck")
 	var hp := boss.health.current_health
@@ -236,6 +272,8 @@ func _part_ending() -> void:
 	boss.current_phase = 2
 	boss.call_tendrils()
 	await _step(80)
+	boss.dismiss_tendrils()
+	await _step(2)
 	var done: Array[int] = [0]
 	arena.boss_fight_completed.connect(func(_b: SovereignGlasshouseBoss) -> void: done[0] += 1)
 	_hit(99999.0)
@@ -250,5 +288,6 @@ func _part_ending() -> void:
 	var left: Array[int] = [0]
 	arena.exit_entered.connect(func() -> void: left[0] += 1)
 	_put(0.0, -9.4)
-	await _step(10)
-	_assert(left[0] == 1, "Walking to the seed's pedestal leaves the room")
+	await _step(40)
+	arena.exit_door.interact(player)
+	_assert(left[0] == 1, "Interacting at the seed's pedestal leaves the room")

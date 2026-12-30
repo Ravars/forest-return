@@ -8,6 +8,10 @@ signal selection_changed(index: int, entry: EnemyTestEntry)
 signal enemies_changed(active_count: int)
 signal encounter_selection_changed(index: int, label: String)
 signal encounter_state_changed(summary: String)
+signal wave_queue_changed()
+signal queued_wave_started(wave_index: int, total_waves: int)
+signal queued_wave_cleared(wave_index: int, total_waves: int)
+signal wave_queue_completed(total_waves: int)
 
 const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
 const PLAYER_SPAWN_POS := Vector3(0.0, 0.25, 0.0)
@@ -30,6 +34,11 @@ var wave_director: RoomWaveDirector = null
 var _ring_slot_index: int = 0
 var _encounter_entries: Array[Dictionary] = []
 var _active_encounter_config: RoomEncounterConfig = null
+## Challenge Wave Queue: each item is an Array of EnemyTestEntry (or PackedScene dicts) spawned together.
+var draft_wave: Array[Dictionary] = []
+var wave_queue: Array[Array] = []
+var queue_cursor: int = -1
+var queue_wave_cleared: bool = false
 
 
 func _ready() -> void:
@@ -112,17 +121,29 @@ func spawn_selected_replace() -> EnemyBase:
 
 func spawn_more_same() -> EnemyBase:
 	var entry := get_selected_entry()
+	if entry == null:
+		return null
+	return _spawn_entry(entry)
+
+
+func _spawn_entry(entry: EnemyTestEntry) -> EnemyBase:
 	if entry == null or entry.enemy_scene == null or enemy_container == null:
 		return null
+	return _spawn_enemy_scene(entry.enemy_scene, entry.spawn_distance, entry)
 
-	var inst := entry.enemy_scene.instantiate() as EnemyBase
+
+func _spawn_enemy_scene(scene: PackedScene, spawn_distance: float = 8.0, entry: EnemyTestEntry = null) -> EnemyBase:
+	if scene == null or enemy_container == null:
+		return null
+
+	var inst := scene.instantiate() as EnemyBase
 	if inst == null:
 		return null
 
 	if inst is HarvesterBoss:
 		(inst as HarvesterBoss).skip_intro = true
 
-	var spawn_pos := _compute_ring_spawn_position(entry.spawn_distance)
+	var spawn_pos := _compute_ring_spawn_position(spawn_distance)
 	inst.position = spawn_pos
 	enemy_container.add_child(inst)
 	inst.global_position = spawn_pos
@@ -130,10 +151,156 @@ func spawn_more_same() -> EnemyBase:
 	if player != null and is_instance_valid(player) and inst.sensor != null:
 		inst.sensor.set_target(player, true)
 
+	if not inst.died.is_connected(_on_spawned_enemy_died):
+		inst.died.connect(_on_spawned_enemy_died)
+
 	spawned_enemies.append(inst)
-	_sync_boss_hud(entry, inst)
+	if entry != null:
+		_sync_boss_hud(entry, inst)
 	enemies_changed.emit(get_living_enemy_count())
 	return inst
+
+
+# ── Challenge Wave Queue (God of War style wave-by-wave trials) ─────────────
+
+func add_selected_to_draft_wave() -> int:
+	var entry := get_selected_entry()
+	if entry == null or entry.enemy_scene == null:
+		return draft_wave.size()
+	draft_wave.append({
+		"label": entry.display_name,
+		"scene": entry.enemy_scene,
+		"distance": entry.spawn_distance,
+		"entry": entry,
+	})
+	wave_queue_changed.emit()
+	return draft_wave.size()
+
+
+func commit_draft_wave() -> int:
+	if draft_wave.is_empty():
+		return wave_queue.size()
+	wave_queue.append(draft_wave.duplicate())
+	draft_wave.clear()
+	wave_queue_changed.emit()
+	return wave_queue.size()
+
+
+func queue_selected_encounter() -> int:
+	var cfg := get_selected_encounter()
+	if cfg == null:
+		return wave_queue.size()
+	if not draft_wave.is_empty():
+		commit_draft_wave()
+	for w in cfg.waves:
+		if w == null:
+			continue
+		var wave_items: Array[Dictionary] = []
+		for e in w.entries:
+			if e == null or e.enemy_scene == null:
+				continue
+			var label := e.enemy_scene.resource_path.get_file().trim_suffix(".tscn").capitalize()
+			for _i in range(maxi(e.roll_count(), 1)):
+				wave_items.append({
+					"label": label,
+					"scene": e.enemy_scene,
+					"distance": 9.0,
+					"entry": null,
+				})
+		if not wave_items.is_empty():
+			wave_queue.append(wave_items)
+	wave_queue_changed.emit()
+	return wave_queue.size()
+
+
+func has_next_queued_wave() -> bool:
+	var total := wave_queue.size() + (1 if not draft_wave.is_empty() else 0)
+	return (queue_cursor + 1) < total
+
+
+func next_queued_wave() -> bool:
+	if not draft_wave.is_empty() and (queue_cursor + 1) >= wave_queue.size():
+		commit_draft_wave()
+	if wave_queue.is_empty() or (queue_cursor + 1) >= wave_queue.size():
+		return false
+
+	queue_cursor += 1
+	queue_wave_cleared = false
+	clear_all_enemies()
+
+	var wave_items: Array = wave_queue[queue_cursor]
+	for item in wave_items:
+		var d := item as Dictionary
+		if d.is_empty():
+			continue
+		_spawn_enemy_scene(
+			d.get("scene") as PackedScene,
+			float(d.get("distance", 8.5)),
+			d.get("entry") as EnemyTestEntry
+		)
+
+	queued_wave_started.emit(queue_cursor + 1, wave_queue.size())
+	wave_queue_changed.emit()
+	return true
+
+
+func restart_wave_queue() -> bool:
+	if not draft_wave.is_empty() and wave_queue.is_empty():
+		commit_draft_wave()
+	if wave_queue.is_empty():
+		return false
+	queue_cursor = -1
+	queue_wave_cleared = false
+	return next_queued_wave()
+
+
+func clear_wave_queue() -> void:
+	draft_wave.clear()
+	wave_queue.clear()
+	queue_cursor = -1
+	queue_wave_cleared = false
+	wave_queue_changed.emit()
+
+
+func get_wave_queue_status_text() -> String:
+	if wave_queue.is_empty() and draft_wave.is_empty():
+		return ""
+	if queue_cursor < 0:
+		var total := wave_queue.size() + (1 if not draft_wave.is_empty() else 0)
+		return "Queue Ready (%d wave%s) — press Next Wave [N]" % [total, "" if total == 1 else "s"]
+	var current := queue_cursor + 1
+	var total := wave_queue.size()
+	if queue_wave_cleared:
+		if has_next_queued_wave():
+			return "Wave %d/%d CLEARED — press Next Wave [N]" % [current, total]
+		return "CHALLENGE COMPLETE (%d/%d waves cleared!)" % [total, total]
+	return "Challenge Wave %d/%d" % [current, total]
+
+
+func get_wave_queue_preview_lines() -> String:
+	var parts: Array[String] = []
+	for i in range(wave_queue.size()):
+		var prefix := "▶ " if i == queue_cursor else ("✓ " if i < queue_cursor else "")
+		parts.append("%sW%d: %s" % [prefix, i + 1, _summarize_wave_items(wave_queue[i])])
+	if not draft_wave.is_empty():
+		parts.append("Draft: %s" % _summarize_wave_items(draft_wave))
+	return "\n".join(parts) if not parts.is_empty() else "(Queue empty — Add enemies or Queue Encounter)"
+
+
+func _summarize_wave_items(items: Array) -> String:
+	var counts: Dictionary = {}
+	var order: Array[String] = []
+	for item in items:
+		var lbl := String((item as Dictionary).get("label", "Enemy"))
+		if not counts.has(lbl):
+			counts[lbl] = 0
+			order.append(lbl)
+		counts[lbl] = int(counts[lbl]) + 1
+	var out: Array[String] = []
+	for lbl in order:
+		var c := int(counts[lbl])
+		out.append("%dx %s" % [c, lbl] if c > 1 else lbl)
+	return ", ".join(out)
 
 
 func get_encounter_count() -> int:
@@ -359,8 +526,15 @@ func _on_encounter_enemy_spawned(enemy: EnemyBase) -> void:
 
 
 func _on_spawned_enemy_died(_enemy: EnemyBase) -> void:
-	enemies_changed.emit(get_living_enemy_count())
+	var living := get_living_enemy_count()
+	enemies_changed.emit(living)
 	encounter_state_changed.emit(get_encounter_status_text())
+	if queue_cursor >= 0 and not queue_wave_cleared and living == 0:
+		queue_wave_cleared = true
+		queued_wave_cleared.emit(queue_cursor + 1, wave_queue.size())
+		if not has_next_queued_wave():
+			wave_queue_completed.emit(wave_queue.size())
+		wave_queue_changed.emit()
 
 
 func _on_encounter_wave_started(_wave_index: int, _total_waves: int) -> void:

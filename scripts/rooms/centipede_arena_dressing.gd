@@ -62,6 +62,8 @@ func _ready() -> void:
 			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	child_entered_tree.connect(_on_child_entered)
+	# The arena is still adding its children at this point.
+	WallCutout.attach.call_deferred(_arena)
 
 
 func _process(delta: float) -> void:
@@ -125,13 +127,15 @@ func _on_frenzy() -> void:
 	_engine_light.light_color = Color("#FF9E2C")
 
 
-func _on_liberated(_boss: ConduitCentipedeBoss) -> void:
+func _on_liberated(defeated: ConduitCentipedeBoss) -> void:
 	if liberated:
 		return
 	liberated = true
 	break_vat()
 	_energy_target = 0.75
 	_set_lift_color(COLOR_LIFT_OPEN)
+	if not defeated.frees_plant:
+		return
 	_grow(&"Bloom_Plant", 1.1, Tween.TRANS_BACK)
 	_grow(&"Bloom_FloorVines", 1.9, Tween.TRANS_CUBIC)
 

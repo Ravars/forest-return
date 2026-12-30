@@ -40,18 +40,26 @@ extends Resource
 @export var drill_stuck_time: float = 2.0
 
 @export_group("Sandstorm (phase 2)")
-@export var hunt_speed: float = 3.6
-## How far from the middle it hunts under the sand.
-@export var hunt_range: float = 9.0
-@export var burst_warning: float = 1.0
-@export var burst_radius: float = 3.0
-@export var burst_damage: float = 20.0
-@export var ring_damage: float = 12.0
-## It lies still this long after a burst: the best moment to hit the glow.
-@export var burst_rest: float = 1.4
-@export var glow_health: float = 130.0
-@export_range(0.1, 1.0, 0.05) var buried_damage_multiplier: float = 0.6
+## Attacks it makes in the storm before it overheats, and how long it then stands open.
+@export var storm_attacks: int = 4
 @export var storm_clear_time: float = 6.0
+
+@export_group("Steam Jets (phase 2+)")
+@export var jet_warning: float = 1.2
+@export var jet_time: float = 4.2
+@export var jet_count: Array[int] = [2, 3, 3]
+@export var jet_degrees_per_second: Array[float] = [30.0, 34.0, 38.0]
+@export var jet_reach: float = 12.5
+@export var jet_half_width: float = 0.85
+@export var jet_damage: float = 15.0
+
+@export_group("Piston Slam")
+@export var piston_windup: Array[float] = [1.1, 1.0, 0.9]
+@export var piston_radius: float = 5.2
+@export var piston_damage: float = 20.0
+@export var piston_strokes: Array[int] = [1, 2, 2]
+@export var piston_gap: float = 0.6
+@export var ring_damage: float = 12.0
 
 @export_group("Rain (phase 3)")
 @export_range(0.3, 1.0, 0.05) var mud_speed: float = 0.75

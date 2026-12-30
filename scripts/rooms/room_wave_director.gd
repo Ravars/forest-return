@@ -67,6 +67,7 @@ func configure_room(
 	spawn_parent: Node3D = null
 ) -> void:
 	FloorDrawOrder.apply(room_instance)
+	WallCutout.attach(room_instance)
 	reset()
 	_room_instance = room_instance
 	_spawn_parent = spawn_parent if spawn_parent != null else _room_instance

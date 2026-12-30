@@ -16,6 +16,8 @@ static var fullscreen: bool = false
 static var vsync: bool = true
 static var max_fps: int = 0
 static var screen_shake: bool = true
+## Rooms are seen from the corner. Off: straight from the south, as before.
+static var diagonal_camera: bool = true
 static var mobile_controls_scale: float = 1.0
 static var perf_monitor_mode: int = 0
 static var _loaded: bool = false
@@ -37,6 +39,7 @@ static func load_once() -> void:
 			volumes[kind] = clampf(float(file.get_value("audio", kind, 1.0)), 0.0, 1.0)
 			_apply_volume(kind)
 		screen_shake = bool(file.get_value("video", "screen_shake", true))
+		diagonal_camera = bool(file.get_value("video", "diagonal_camera", true))
 		perf_monitor_mode = clampi(int(file.get_value("video", "perf_monitor_mode", 0)), 0, 2)
 		set_vsync(bool(file.get_value("video", "vsync", true)), false)
 		set_max_fps(int(file.get_value("video", "max_fps", 0)), false)
@@ -104,6 +107,11 @@ static func set_screen_shake(on: bool) -> void:
 	save()
 
 
+static func set_diagonal_camera(on: bool) -> void:
+	diagonal_camera = on
+	save()
+
+
 static func set_mobile_controls_scale(scale_val: float, keep: bool = true) -> void:
 	mobile_controls_scale = scale_val
 	if keep:
@@ -122,6 +130,7 @@ static func save() -> void:
 	for kind: StringName in volumes:
 		file.set_value("audio", kind, volumes[kind])
 	file.set_value("video", "screen_shake", screen_shake)
+	file.set_value("video", "diagonal_camera", diagonal_camera)
 	file.set_value("video", "fullscreen", fullscreen)
 	file.set_value("video", "vsync", vsync)
 	file.set_value("video", "max_fps", max_fps)

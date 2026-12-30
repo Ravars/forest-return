@@ -7,6 +7,11 @@ extends CharacterBody3D
 signal combat_vfx_event(event_name: StringName, payload: Dictionary)
 signal died(enemy: EnemyBase)
 
+## Open holes in the floor stop bodies, but shots, hooks and sight pass over them.
+const HOLE_LAYER := 512
+## How hard a blow shoves the model, by HitData.HitStrength.
+const JOLT := {HitData.HitStrength.LIGHT: 2.6, HitData.HitStrength.MID: 3.8, HitData.HitStrength.HEAVY: 5.6}
+
 @export var stats: EnemyStats
 @export var model_root_path: NodePath = ^"Visuals"
 @export var show_overhead_health_bar: bool = true
@@ -23,6 +28,8 @@ signal died(enemy: EnemyBase)
 @onready var body_collision: CollisionShape3D = $CollisionShape3D
 
 var model_root: Node3D = null
+## Bosses only: false once their plant was freed on an earlier run; then they just shut down.
+var frees_plant: bool = true
 ## Set while the player has redirected this enemy's charge: it can now drive into a crusher pit.
 var is_out_of_control: bool = false
 var overhead_health_bar: EnemyHealthBar3D = null
@@ -59,6 +66,8 @@ func _ready() -> void:
 	if not health.died.is_connected(_on_health_died):
 		health.died.connect(_on_health_died)
 
+	if collision_mask & 1:
+		collision_mask |= HOLE_LAYER
 	_on_enemy_ready()
 	if show_overhead_health_bar:
 		_setup_overhead_health_bar()
@@ -174,7 +183,7 @@ func disable_combat_collisions() -> void:
 	hurtbox.invulnerable = true
 	# Keep World floor collision (layer 1) so dead enemies stay grounded instead of falling through the floor.
 	collision_layer = 0
-	collision_mask = 1
+	collision_mask = 1 | HOLE_LAYER
 	for hitbox in _find_hitboxes(self):
 		hitbox.deactivate()
 
@@ -220,6 +229,7 @@ func _on_hurtbox_hit_received(hit_data: HitData) -> void:
 	if health.is_dead:
 		return
 	hit_flash.trigger_flash()
+	hit_flash.jolt(hit_data.knockback_direction, JOLT[hit_data.hit_strength] * (0.35 if is_boss() else 1.0))
 	health.apply_damage(hit_data)
 	if not health.is_dead:
 		_handle_non_lethal_hit(hit_data)

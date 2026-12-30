@@ -11,9 +11,9 @@ extends Resource
 
 @export_group("Locomotion")
 @export_range(1.0, 20.0, 0.1) var move_speed: float = 5.4
-@export_range(1.0, 80.0, 0.5) var acceleration: float = 28.0
-@export_range(1.0, 80.0, 0.5) var friction: float = 26.0
-@export_range(1.0, 40.0, 0.5) var turn_speed: float = 14.0
+@export_range(1.0, 80.0, 0.5) var acceleration: float = 52.0
+@export_range(1.0, 80.0, 0.5) var friction: float = 48.0
+@export_range(1.0, 40.0, 0.5) var turn_speed: float = 20.0
 @export_range(0.0, 50.0, 0.5) var gravity: float = 24.0
 
 @export_group("Dash (Root-Step)")

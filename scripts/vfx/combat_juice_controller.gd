@@ -217,6 +217,9 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 			_fx_seismic_root_slam(payload.get("origin", origin), fwd, payload.get("reflected", []))
 		&"maul_impact":
 			_fx_maul_impact(payload.get("position", origin + fwd * 1.2), fwd, int(payload.get("strength", 1)))
+		&"kill_blow":
+			_shake(0.26, fwd, 0.28, -1.4)
+			CentipedeFx.shockwave(_host(), Vector3(payload["position"]) + Vector3.UP * 0.08, 1.9, TankFx.AMBER, 0.28, 0.14)
 		&"super_armor_absorb":
 			_fx_armor_absorb(origin, fwd)
 		&"hit_light_flinch":
@@ -224,8 +227,12 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 			_play_sfx(SFX_HIT_LIGHT, -2.5, randf_range(0.92, 1.08), &"Impacts")
 			_apply_squash(Vector3(1.06, 0.94, 1.06), 0.16)
 			_fx_hurt(origin, 0.0)
+			# Burns tick often: stopping time for each would stretch them.
+			if not bool(payload.get("tick", false)):
+				_on_hit_stop_requested(0.03)
 		&"hit_heavy_brace":
-			_shake(0.45, -fwd, 0.30, -1.0)
+			_shake(0.60, -fwd, 0.40, -1.6)
+			_on_hit_stop_requested(0.09)
 			_play_sfx(SFX_HIT_HEAVY, -1.0, randf_range(0.94, 1.04), &"Impacts")
 			_fx_hurt(origin, 1.0)
 		&"player_death_collapse":

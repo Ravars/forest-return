@@ -6,7 +6,7 @@
 script = ExtResource("1_stats")
 enemy_id = &"b1_harvester"
 display_name = "The Harvester"
-max_health = 620.0
+max_health = 800.0
 move_speed = 3.0
 acceleration = 10.0
 friction = 14.0

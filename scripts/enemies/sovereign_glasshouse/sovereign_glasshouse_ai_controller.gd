@@ -49,6 +49,10 @@ func begin_attack(attack: StringName, cooldown: float) -> void:
 	_cooldowns[attack] = cooldown
 
 
+func hold_attack(attack: StringName, seconds: float) -> void:
+	_cooldowns[attack] = maxf(_cooldowns.get(attack, 0.0), seconds)
+
+
 func is_ready(attack: StringName) -> bool:
 	return _cooldowns.get(attack, 0.0) <= 0.0
 
@@ -63,7 +67,11 @@ func get_state_after_attack() -> StringName:
 func choose_next_attack() -> StringName:
 	if not boss.sensor.has_valid_target() or boss._state_delay_remaining > 0.0:
 		return &""
-	var weights := get_attack_weights(boss.sensor.get_distance_to_target())
+	var distance := boss.sensor.get_distance_to_target()
+	if boss.guard.wants_room(distance):
+		boss.guard.raise_for(SovereignGlasshouseData.for_phase(boss.boss_data.slam_windup, boss.current_phase))
+		return &"Crush_Slam"
+	var weights := get_attack_weights(distance)
 	var total := 0.0
 	for attack: StringName in weights:
 		total += weights[attack]
@@ -104,6 +112,8 @@ func get_poise_threshold() -> float:
 
 func add_poise(amount: float) -> void:
 	if boss.health.is_dead or boss.state_machine.get_current_state_name() in SovereignGlasshouseBoss.UNSTAGGERABLE_STATES:
+		return
+	if boss.guard.blocks_poise():
 		return
 	_poise_hold = 2.5
 	boss.poise_accumulated += amount
