@@ -101,6 +101,7 @@ func _win_up_to(run: RescueRun, index: int) -> bool:
 				return true
 			if i % 30 == 0 and not run.active_doors.is_empty():
 				run.hero.global_position = run.active_doors[0].global_position + Vector3.UP * 0.1
+				run.active_doors[0].interact(run.hero)
 		elif i % 40 == 0:
 			_kill_all(run)
 			# The first wave waits for the player to move.

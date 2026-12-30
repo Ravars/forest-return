@@ -11,16 +11,18 @@ const CmdTools := preload("res://scripts/dev/commands/cmd_tools.gd")
 const PagePointsScript := preload("res://scripts/dev/pages/page_points.gd")
 const PageStoryScript := preload("res://scripts/dev/pages/page_story.gd")
 const PagePowersScript := preload("res://scripts/dev/pages/page_powers.gd")
+const PageEnemiesScript := preload("res://scripts/dev/pages/page_enemies.gd")
 const PageAudioScript := preload("res://scripts/dev/pages/page_audio.gd")
 const DevHitboxVisualizerScript := preload("res://scripts/dev/dev_hitbox_visualizer.gd")
 const DevFreeCameraScript := preload("res://scripts/dev/dev_free_camera.gd")
 
-const PAGE_ORDER: Array[StringName] = [&"console", &"points", &"story", &"powers", &"audio"]
+const PAGE_ORDER: Array[StringName] = [&"console", &"points", &"story", &"powers", &"enemies", &"audio"]
 const PAGE_LABELS := {
 	&"console": "Console",
 	&"points": "Points",
 	&"story": "Story",
 	&"powers": "Powers",
+	&"enemies": "Enemies",
 	&"audio": "Audio",
 }
 
@@ -618,6 +620,7 @@ func _build_ui() -> void:
 		&"points": PagePointsScript,
 		&"story": PageStoryScript,
 		&"powers": PagePowersScript,
+		&"enemies": PageEnemiesScript,
 		&"audio": PageAudioScript,
 	}
 	for pid: StringName in page_specs.keys():

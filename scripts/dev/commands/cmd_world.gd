@@ -92,19 +92,39 @@ static func register_all(commands: Variant, console: Node) -> void:
 
 	commands.register(
 		"room",
-		"room <1-5>",
-		"Jump directly to room N on the current floor.",
+		"room <1-5 | scene_name> [safe]",
+		"Jump to room N on the current floor, or load a specific room .tscn (add 'safe' to skip enemies).",
 		func(ctx: Dictionary) -> Dictionary:
 			var args: Array = ctx["args"]
-			if args.is_empty() or not String(args[0]).is_valid_int():
-				return {"ok": false, "text": "Usage: room <1-5>"}
+			if args.is_empty():
+				return {"ok": false, "text": "Usage: room <1-5 | scene_name> [safe]"}
 			var mgr: RoomRunManager = console.find_room_manager()
 			if mgr == null:
-				return {"ok": false, "text": "No RoomRunManager in this scene."}
-			var target_rm := clampi(int(args[0]), 1, mgr.get_rooms_before_boss())
-			mgr.current_room_index = target_rm - 1
-			mgr.load_next_random_room()
-			return {"ok": true, "text": "Loaded room %d." % mgr.current_room_index}
+				return {"ok": false, "text": "No RoomRunManager in this scene (go to f1-f4 first)."}
+			var first := String(args[0])
+			if first.is_valid_int():
+				var target_rm := clampi(int(first), 1, mgr.get_rooms_before_boss())
+				mgr.current_room_index = target_rm - 1
+				mgr.load_next_random_room()
+				return {"ok": true, "text": "Loaded room %d." % mgr.current_room_index}
+			var scene_path := _resolve_room_scene_path(first)
+			if scene_path.is_empty():
+				return {"ok": false, "text": "Room scene not found: '%s'." % first}
+			var packed := load(scene_path) as PackedScene
+			if packed == null:
+				return {"ok": false, "text": "Failed to load room scene: %s" % scene_path}
+			var safe_mode := args.size() >= 2 and String(args[1]).to_lower() in ["safe", "ground", "preview", "noenemies"]
+			console.close_console()
+			mgr.load_preview_room(packed, not safe_mode)
+			return {"ok": true, "text": "Loaded %s%s." % [scene_path.get_file(), " (safe preview)" if safe_mode else ""]},
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			if idx == 0:
+				var out: Array = ["1", "2", "3", "4", "5"]
+				out.append_array(_list_room_scene_names())
+				return out
+			if idx == 1:
+				return ["safe"]
+			return []
 	)
 
 	commands.register(
@@ -449,3 +469,32 @@ static func _enemy_names() -> Array:
 				out.append(folder)
 	out.sort()
 	return out
+
+
+static func _list_room_scene_names() -> Array:
+	var out: Array = []
+	for f in ["floor1", "floor2", "floor3", "floor4"]:
+		var dir := DirAccess.open("res://scenes/rooms/%s" % f)
+		if dir == null:
+			continue
+		for file_name: String in dir.get_files():
+			if file_name.ends_with(".tscn"):
+				out.append(file_name.trim_suffix(".tscn"))
+	out.sort()
+	return out
+
+
+static func _resolve_room_scene_path(query: String) -> String:
+	var q := query.strip_edges()
+	if q.begins_with("res://"):
+		var p := q if q.ends_with(".tscn") else q + ".tscn"
+		return p if ResourceLoader.exists(p) else ""
+	var clean := q.trim_suffix(".tscn")
+	for f in ["floor1", "floor2", "floor3", "floor4"]:
+		var candidate := "res://scenes/rooms/%s/%s.tscn" % [f, clean]
+		if ResourceLoader.exists(candidate):
+			return candidate
+	var direct := "res://scenes/rooms/%s.tscn" % clean
+	if ResourceLoader.exists(direct):
+		return direct
+	return ""

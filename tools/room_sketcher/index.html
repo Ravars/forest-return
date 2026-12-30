@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Forest Return — Room Sketcher (4m Grid)</title>
+<style>
+  :root {
+    --bg: #121614;
+    --panel: #1a211d;
+    --panel-border: #2c3831;
+    --text: #e6ede8;
+    --muted: #8fa396;
+    --accent: #6ecf82;
+    --accent-dim: #2b4d34;
+    --amber: #e2a84b;
+    --blue: #58a6ff;
+    --red: #e06c75;
+    --purple: #c678dd;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 13px; overflow: hidden;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 270px 1fr 290px;
+    grid-template-rows: 48px 1fr 30px;
+    height: 100vh;
+  }
+  header {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 16px;
+    background: #0e1210;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  header h1 {
+    font-size: 15px; font-weight: 700; margin: 0; color: var(--accent);
+    letter-spacing: 0.3px;
+  }
+  header .sub { color: var(--muted); font-size: 12px; }
+  header .spacer { flex: 1; }
+  .pill {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; color: var(--text);
+  }
+  .pill strong { color: var(--accent); }
+
+  aside {
+    background: var(--panel);
+    border-right: 1px solid var(--panel-border);
+    padding: 12px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  aside.right {
+    border-right: none;
+    border-left: 1px solid var(--panel-border);
+  }
+  .section-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--muted); margin-bottom: 6px;
+  }
+  .palette {
+    display: grid; grid-template-columns: 1fr; gap: 5px;
+  }
+  .tile-btn {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 9px; border-radius: 6px;
+    background: #141a17; border: 1px solid #26312b;
+    color: var(--text); cursor: pointer; text-align: left;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .tile-btn:hover { border-color: #486152; }
+  .tile-btn.active {
+    border-color: var(--accent); background: var(--accent-dim);
+  }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 12px; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .tile-info { display: flex; flex-direction: column; line-height: 1.2; }
+  .tile-info small { color: var(--muted); font-size: 11px; }
+  .tile-key {
+    margin-left: auto; color: var(--muted); font-size: 11px;
+    background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 3px;
+  }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button.ctrl {
+    background: #141a17; color: var(--text);
+    border: 1px solid #2e3c34; border-radius: 6px;
+    padding: 6px 10px; cursor: pointer; font-size: 12px;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  button.ctrl:hover { background: #1e2822; border-color: #4a6354; }
+  button.ctrl.active { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+  button.ctrl.primary {
+    background: #2c6e3f; border-color: var(--accent); color: #fff; font-weight: 600;
+  }
+  button.ctrl.primary:hover { background: #36844c; }
+  button.ctrl.danger:hover { border-color: var(--red); color: var(--red); }
+
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .field label { font-size: 11px; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    background: #111613; color: var(--text);
+    border: 1px solid #2c3831; border-radius: 5px;
+    padding: 6px 8px; font-family: inherit; font-size: 12px;
+    user-select: text;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  main {
+    position: relative; overflow: auto;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(circle at 50% 50%, #19211d 0%, #0f1311 100%);
+  }
+  #canvasWrap {
+    position: relative; padding: 28px;
+  }
+  canvas {
+    display: block; cursor: crosshair;
+    border-radius: 6px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.55);
+  }
+  .compass {
+    position: absolute; font-size: 10px; font-weight: 700;
+    letter-spacing: 1px; color: var(--muted); pointer-events: none;
+  }
+  .compass.n { top: 8px; left: 50%; transform: translateX(-50%); color: var(--blue); }
+  .compass.s { bottom: 8px; left: 50%; transform: translateX(-50%); color: var(--amber); }
+  .compass.w { left: 6px; top: 50%; transform: translateY(-50%) rotate(-90deg); color: var(--blue); }
+  .compass.e { right: 6px; top: 50%; transform: translateY(-50%) rotate(90deg); color: var(--amber); }
+
+  pre.ascii-box {
+    margin: 0; padding: 8px;
+    background: #0d110f; border: 1px solid #26312b; border-radius: 6px;
+    font-family: Consolas, "Courier New", monospace; font-size: 11px;
+    line-height: 1.25; color: #b7d3be; overflow: auto; max-height: 200px;
+    user-select: text;
+  }
+  .cmd-box {
+    background: #0d110f; border: 1px solid #26312b; border-radius: 6px;
+    padding: 7px 8px; font-family: Consolas, monospace; font-size: 11px;
+    color: #9dd4ad; word-break: break-all; user-select: text;
+  }
+  footer {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; font-size: 11px; color: var(--muted);
+    background: #0e1210; border-top: 1px solid var(--panel-border);
+  }
+  .toast {
+    position: fixed; bottom: 42px; left: 50%; transform: translateX(-50%);
+    background: #233a2a; color: #e9f7ed; border: 1px solid var(--accent);
+    padding: 7px 14px; border-radius: 6px; font-size: 12px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+  .legend-note {
+    font-size: 11px; color: var(--muted); line-height: 1.4;
+    background: #141a17; border: 1px solid #25302a; border-radius: 6px; padding: 8px;
+  }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Forest Return — Room Sketcher</h1>
+    <span class="sub">4m × 4m Modular Grid · Stage 1 Ground → Stage 2 Walls</span>
+    <span class="spacer"></span>
+    <span class="pill" id="statBounds">Footprint: <strong>0m × 0m</strong></span>
+    <span class="pill" id="statCells">Walkable: <strong>0</strong> cells</span>
+    <button class="ctrl" id="btnLoad" title="Load an existing .room.json file">Load JSON</button>
+    <input type="file" id="fileInput" accept=".json,.room.json,.txt" style="display:none" />
+    <button class="ctrl primary" id="btnSave" title="Download .room.json blueprint">Save .room.json</button>
+  </header>
+
+  <aside>
+    <div>
+      <div class="section-title">Tile Palette</div>
+      <div class="palette" id="palette"></div>
+    </div>
+
+    <div>
+      <div class="section-title">Draw Tools</div>
+      <div class="btn-row">
+        <button class="ctrl active" data-tool="brush" title="Paint single cells (B)">Brush [B]</button>
+        <button class="ctrl" data-tool="rect" title="Drag rectangle (R)">Rect [R]</button>
+        <button class="ctrl" data-tool="fill" title="Flood fill region (G)">Fill [G]</button>
+      </div>
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="ctrl" id="btnMirror" title="Mirror horizontally across center (M)">Mirror X [M]</button>
+        <button class="ctrl active" id="btnWalls" title="Preview Stage 2 wall edges (W)">Wall Preview [W]</button>
+      </div>
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="ctrl" id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
+        <button class="ctrl" id="btnRedo" title="Redo (Ctrl+Y)">Redo</button>
+        <button class="ctrl danger" id="btnClear" title="Clear entire grid">Clear</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Starter Presets</div>
+      <div class="btn-row" id="presets"></div>
+    </div>
+
+    <div class="legend-note">
+      <div><span class="dot" style="background:#58a6ff"></span><strong>Blue edge</strong> = Tall Wall (North / West)</div>
+      <div><span class="dot" style="background:#e2a84b"></span><strong>Amber edge</strong> = Low Curb (South / East — camera safe)</div>
+      <div style="margin-top:4px;">Left-drag to paint · Right-drag to erase · Drop a <code>.room.json</code> anywhere to load.</div>
+    </div>
+  </aside>
+
+  <main id="dropZone">
+    <div id="canvasWrap">
+      <div class="compass n">NORTH (-Z) · TALL WALLS / EXITS</div>
+      <div class="compass s">SOUTH (+Z) · LOW CURBS / ENTRY</div>
+      <div class="compass w">WEST (-X) · TALL</div>
+      <div class="compass e">EAST (+X) · CURB</div>
+      <canvas id="gridCanvas"></canvas>
+    </div>
+  </main>
+
+  <aside class="right">
+    <div>
+      <div class="section-title">Room Settings</div>
+      <div class="field">
+        <label for="roomName">Room Name (scene filename)</label>
+        <input id="roomName" type="text" value="room_09_custom" />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="floorSelect">Floor Theme</label>
+          <select id="floorSelect">
+            <option value="1">Floor 1 — Trashbin</option>
+            <option value="2">Floor 2 — Bio-Lab</option>
+            <option value="3">Floor 3 — Glasshouse</option>
+            <option value="4">Floor 4 — Desert</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="zoomRange">Zoom</label>
+          <input id="zoomRange" type="range" min="22" max="54" value="36" />
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="gridCols">Grid Width (cells)</label>
+          <input id="gridCols" type="number" min="4" max="24" value="13" />
+        </div>
+        <div class="field">
+          <label for="gridRows">Grid Height (cells)</label>
+          <input id="gridRows" type="number" min="4" max="24" value="10" />
+        </div>
+      </div>
+      <button class="ctrl" id="btnResize" style="width:100%;">Apply Grid Size</button>
+    </div>
+
+    <div>
+      <div class="section-title">ASCII Preview (trimmed)</div>
+      <pre class="ascii-box" id="asciiPreview"></pre>
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="ctrl" id="btnCopyAscii" style="flex:1;">Copy ASCII</button>
+        <button class="ctrl" id="btnCopyJson" style="flex:1;">Copy JSON</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Build Commands</div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Stage 1 — Ground Only (walk around first):</div>
+      <div class="cmd-box" id="cmdGround"></div>
+      <button class="ctrl" id="btnCopyGround" style="width:100%; margin-top:4px;">Copy Stage 1 Command</button>
+
+      <div style="font-size:11px; color:var(--muted); margin:10px 0 4px;">Stage 2 — Full Room (after approval):</div>
+      <div class="cmd-box" id="cmdFull"></div>
+      <button class="ctrl" id="btnCopyFull" style="width:100%; margin-top:4px;">Copy Stage 2 Command</button>
+    </div>
+  </aside>
+
+  <footer>
+    <span id="hoverCoord">Cell: —</span>
+    <span>DevConsole preview: <code id="devCmd">room room_09_custom safe</code></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TILES = [
+  { ch: '#', name: 'Solid Floor',  sub: '4×4m ground slab',         color: '#4e5d52', text: '#fff', key: '1' },
+  { ch: '=', name: 'Metal Runner', sub: 'Floor + raised catwalk',   color: '#6d7773', text: '#fff', key: '2' },
+  { ch: 'O', name: 'Pit / Hazard', sub: 'Crusher Pit (F1)',         color: '#3a2224', text: '#ff8a8a', key: '3' },
+  { ch: 'H', name: 'Open Hole',    sub: 'Open void — no visual wall', color: '#1b2833', text: '#7cc6fe', key: '0' },
+  { ch: 'E', name: 'Entry Point',  sub: 'Player spawn (1 per room)',color: '#2e8540', text: '#fff', key: '4' },
+  { ch: 'D', name: 'Exit Door',    sub: 'Wall doorway + gate',      color: '#2c6aa0', text: '#fff', key: '5' },
+  { ch: 'P', name: 'Cover Pillar', sub: '2×2m cover (Stage 2)',     color: '#8a6838', text: '#fff', key: '6' },
+  { ch: 'X', name: 'Enemy Spawn',  sub: 'Wave drop marker (Stage 2)',color: '#9e3b46', text: '#fff', key: '7' },
+  { ch: 'T', name: 'Random Trap',  sub: 'Spawns random trap on run', color: '#a84a24', text: '#ffd27d', key: 'T' },
+  { ch: 'S', name: 'Story / NPC',  sub: 'Rat / puzzle spot',        color: '#7c4c9e', text: '#fff', key: '8' },
+  { ch: '.', name: 'Empty / Void', sub: 'Erase tile (Right-click)', color: '#171c19', text: '#6a7870', key: '9' },
+];
+const TILE_MAP = Object.fromEntries(TILES.map(t => [t.ch, t]));
+const SOLID_SET = new Set(['#', '=', 'E', 'D', 'P', 'X', 'T', 'S']);
+
+const PRESETS = {
+  'Square 16×16': [
+    '.#D#.',
+    '#####',
+    '#P#P#',
+    '#####',
+    '..E..',
+  ],
+  'Wide Hall': [
+    '..#D###D#..',
+    '###########',
+    '#==P===P==#',
+    '###########',
+    '....#E#....',
+  ],
+  'L-Shape': [
+    '##D##....',
+    '#####....',
+    '##=##....',
+    '##=#####D',
+    '##======#',
+    '..##E####',
+  ],
+  'Courtyard': [
+    '..##D###D##..',
+    '..#=======#..',
+    '###=#...#=###',
+    '#P#=#.O.#=#P#',
+    '###=#...#=###',
+    '..#===X===#..',
+    '..###===###..',
+    '....##E##....',
+  ],
+  'Dungeon Hub': [
+    '....#D#....',
+    '....###....',
+    '.####=####.',
+    'D#==#S#==#D',
+    '.#=#...#=#.',
+    '.#===X===#.',
+    '.####=####.',
+    '....#E#....',
+  ],
+};
+
+let cols = 13, rows = 10, cellPx = 36;
+let grid = [];
+let activeTile = '#';
+let activeTool = 'brush';
+let mirrorX = false;
+let showWalls = true;
+let isDrawing = false;
+let drawTile = '#';
+let rectStart = null;
+let hoverCell = null;
+let undoStack = [];
+let redoStack = [];
+
+const canvas = document.getElementById('gridCanvas');
+const ctx = canvas.getContext('2d');
+
+function makeEmptyGrid(c, r) {
+  return Array.from({ length: r }, () => Array(c).fill('.'));
+}
+function cloneGrid(g) { return g.map(row => row.slice()); }
+function pushUndo() {
+  undoStack.push(cloneGrid(grid));
+  if (undoStack.length > 60) undoStack.shift();
+  redoStack = [];
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function sanitizeName(raw) {
+  return raw.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'room_custom';
+}
+
+function applyPreset(lines) {
+  pushUndo();
+  const h = lines.length;
+  const w = Math.max(...lines.map(l => l.length));
+  cols = Math.max(w + 2, 11);
+  rows = Math.max(h + 2, 9);
+  document.getElementById('gridCols').value = cols;
+  document.getElementById('gridRows').value = rows;
+  grid = makeEmptyGrid(cols, rows);
+  const ox = Math.floor((cols - w) / 2);
+  const oy = Math.floor((rows - h) / 2);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < lines[y].length; x++) {
+      const ch = lines[y][x];
+      if (TILE_MAP[ch]) grid[oy + y][ox + x] = ch;
+    }
+  }
+  resizeCanvas();
+  render();
+  updateOutputs();
+}
+
+function setCell(x, y, ch) {
+  if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+  if (ch === 'E') {
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        if (grid[r][c] === 'E') grid[r][c] = '#';
+  }
+  grid[y][x] = ch;
+  if (mirrorX && ch !== 'E') {
+    const mx = cols - 1 - x;
+    if (mx >= 0 && mx < cols) grid[y][mx] = ch;
+  }
+}
+
+function floodFill(sx, sy, target, replacement) {
+  if (target === replacement) return;
+  const q = [[sx, sy]];
+  const seen = new Set();
+  while (q.length) {
+    const [x, y] = q.shift();
+    const k = `${x},${y}`;
+    if (seen.has(k) || x < 0 || y < 0 || x >= cols || y >= rows) continue;
+    if (grid[y][x] !== target) continue;
+    seen.add(k);
+    grid[y][x] = replacement;
+    q.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+  }
+}
+
+function getTrimmedLines() {
+  let minX = cols, maxX = -1, minY = rows, maxY = -1;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (grid[y][x] !== '.') {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
+    }
+  }
+  if (maxX < minX) return { lines: [], w: 0, h: 0 };
+  const lines = [];
+  for (let y = minY; y <= maxY; y++) {
+    lines.push(grid[y].slice(minX, maxX + 1).join(''));
+  }
+  return { lines, w: maxX - minX + 1, h: maxY - minY + 1 };
+}
+
+function buildBlueprint() {
+  const { lines } = getTrimmedLines();
+  return {
+    name: sanitizeName(document.getElementById('roomName').value),
+    floor: parseInt(document.getElementById('floorSelect').value, 10) || 1,
+    tile_size: 4.0,
+    grid: lines.length ? lines : ['...']
+  };
+}
+
+function updateOutputs() {
+  const { lines, w, h } = getTrimmedLines();
+  let walkable = 0;
+  for (let y = 0; y < rows; y++)
+    for (let x = 0; x < cols; x++)
+      if (SOLID_SET.has(grid[y][x])) walkable++;
+
+  document.getElementById('statBounds').innerHTML = `Footprint: <strong>${w * 4}m × ${h * 4}m</strong>`;
+  document.getElementById('statCells').innerHTML = `Walkable: <strong>${walkable}</strong> cells`;
+  document.getElementById('asciiPreview').textContent = lines.length ? lines.join('\n') : '(paint floor tiles to begin)';
+
+  const name = sanitizeName(document.getElementById('roomName').value);
+  const bpPath = `tools/room_sketcher/blueprints/${name}.room.json`;
+  document.getElementById('cmdGround').textContent = `python tools/room_builder.py ${bpPath} --stage ground`;
+  document.getElementById('cmdFull').textContent = `python tools/room_builder.py ${bpPath} --stage full`;
+  document.getElementById('devCmd').textContent = `room ${name} safe`;
+}
+
+function resizeCanvas() {
+  canvas.width = cols * cellPx;
+  canvas.height = rows * cellPx;
+}
+
+function isClosedVoid(x, y) {
+  if (x < 0 || y < 0 || x >= cols || y >= rows) return true;
+  return grid[y][x] === '.';
+}
+
+function render(previewRect = null) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      let ch = grid[y][x];
+      if (previewRect && x >= previewRect.x0 && x <= previewRect.x1 && y >= previewRect.y0 && y <= previewRect.y1) {
+        ch = drawTile;
+      }
+      const tile = TILE_MAP[ch] || TILE_MAP['.'];
+      const px = x * cellPx, py = y * cellPx;
+
+      ctx.fillStyle = tile.color;
+      ctx.fillRect(px, py, cellPx, cellPx);
+
+      // Subtle checkerboard on empty cells
+      if (ch === '.' && (x + y) % 2 === 1) {
+        ctx.fillStyle = 'rgba(255,255,255,0.02)';
+        ctx.fillRect(px, py, cellPx, cellPx);
+      }
+
+      // Dashed inner border for Open Hole (no-wall void)
+      if (ch === 'H') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(124, 198, 254, 0.55)';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(px + 3, py + 3, cellPx - 6, cellPx - 6);
+        ctx.restore();
+      }
+
+      // Grid line
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.5, py + 0.5, cellPx - 1, cellPx - 1);
+
+      // Symbol for special tiles
+      if (ch !== '.' && ch !== '#') {
+        ctx.fillStyle = tile.text;
+        ctx.font = `700 ${Math.max(11, Math.floor(cellPx * 0.42))}px Consolas, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ch, px + cellPx / 2, py + cellPx / 2);
+      }
+    }
+  }
+
+  // Mirror X center guide
+  if (mirrorX) {
+    const cx = (cols / 2) * cellPx;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(110, 207, 130, 0.55)';
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, canvas.height);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Wall edge preview overlay (only draws walls against closed exterior void '.', not H/O holes)
+  if (showWalls) {
+    ctx.lineWidth = 4;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        if (!SOLID_SET.has(grid[y][x])) continue;
+        const px = x * cellPx, py = y * cellPx;
+        const isDoor = grid[y][x] === 'D';
+        // North (-Z): Tall wall (blue) or Door (cyan)
+        if (isClosedVoid(x, y - 1)) {
+          ctx.strokeStyle = isDoor ? '#56d4dd' : '#58a6ff';
+          ctx.beginPath(); ctx.moveTo(px + 2, py + 2); ctx.lineTo(px + cellPx - 2, py + 2); ctx.stroke();
+        }
+        // West (-X): Tall wall (blue)
+        if (isClosedVoid(x - 1, y)) {
+          ctx.strokeStyle = isDoor ? '#56d4dd' : '#58a6ff';
+          ctx.beginPath(); ctx.moveTo(px + 2, py + 2); ctx.lineTo(px + 2, py + cellPx - 2); ctx.stroke();
+        }
+        // South (+Z): Low curb (amber)
+        if (isClosedVoid(x, y + 1)) {
+          ctx.strokeStyle = '#e2a84b';
+          ctx.beginPath(); ctx.moveTo(px + 2, py + cellPx - 2); ctx.lineTo(px + cellPx - 2, py + cellPx - 2); ctx.stroke();
+        }
+        // East (+X): Low curb (amber)
+        if (isClosedVoid(x + 1, y)) {
+          ctx.strokeStyle = '#e2a84b';
+          ctx.beginPath(); ctx.moveTo(px + cellPx - 2, py + 2); ctx.lineTo(px + cellPx - 2, py + cellPx - 2); ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // Hover highlight
+  if (hoverCell) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(hoverCell.x * cellPx + 1, hoverCell.y * cellPx + 1, cellPx - 2, cellPx - 2);
+  }
+}
+
+function getCellFromEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - rect.left) / cellPx);
+  const y = Math.floor((e.clientY - rect.top) / cellPx);
+  if (x < 0 || y < 0 || x >= cols || y >= rows) return null;
+  return { x, y };
+}
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('mousedown', e => {
+  const c = getCellFromEvent(e);
+  if (!c) return;
+  drawTile = e.button === 2 ? '.' : activeTile;
+  if (activeTool === 'fill') {
+    pushUndo();
+    floodFill(c.x, c.y, grid[c.y][c.x], drawTile);
+    render(); updateOutputs();
+    return;
+  }
+  pushUndo();
+  isDrawing = true;
+  if (activeTool === 'rect') {
+    rectStart = c;
+    render({ x0: c.x, y0: c.y, x1: c.x, y1: c.y });
+  } else {
+    setCell(c.x, c.y, drawTile);
+    render(); updateOutputs();
+  }
+});
+
+window.addEventListener('mousemove', e => {
+  const c = getCellFromEvent(e);
+  hoverCell = c;
+  if (c) {
+    document.getElementById('hoverCoord').textContent = `Cell: (${c.x}, ${c.y}) · World offset: (${(c.x - Math.floor(cols/2))*4}m, ${(c.y - Math.floor(rows/2))*4}m)`;
+  }
+  if (!isDrawing || !c) { render(); return; }
+  if (activeTool === 'rect' && rectStart) {
+    render({
+      x0: Math.min(rectStart.x, c.x), y0: Math.min(rectStart.y, c.y),
+      x1: Math.max(rectStart.x, c.x), y1: Math.max(rectStart.y, c.y)
+    });
+  } else if (activeTool === 'brush') {
+    setCell(c.x, c.y, drawTile);
+    render(); updateOutputs();
+  }
+});
+
+window.addEventListener('mouseup', e => {
+  if (!isDrawing) return;
+  if (activeTool === 'rect' && rectStart) {
+    const c = getCellFromEvent(e) || hoverCell || rectStart;
+    const x0 = Math.min(rectStart.x, c.x), y0 = Math.min(rectStart.y, c.y);
+    const x1 = Math.max(rectStart.x, c.x), y1 = Math.max(rectStart.y, c.y);
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++)
+        setCell(x, y, drawTile);
+  }
+  isDrawing = false;
+  rectStart = null;
+  render(); updateOutputs();
+});
+
+// Build Palette UI
+const palEl = document.getElementById('palette');
+TILES.forEach(t => {
+  const b = document.createElement('button');
+  b.className = 'tile-btn' + (t.ch === activeTile ? ' active' : '');
+  b.dataset.ch = t.ch;
+  b.innerHTML = `<span class="swatch" style="background:${t.color};color:${t.text}">${t.ch}</span>
+    <span class="tile-info"><strong>${t.name}</strong><small>${t.sub}</small></span>
+    <span class="tile-key">${t.key}</span>`;
+  b.onclick = () => selectTile(t.ch);
+  palEl.appendChild(b);
+});
+
+function selectTile(ch) {
+  activeTile = ch;
+  document.querySelectorAll('.tile-btn').forEach(b => b.classList.toggle('active', b.dataset.ch === ch));
+}
+function selectTool(tool) {
+  activeTool = tool;
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+}
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => selectTool(b.dataset.tool));
+
+// Build Presets UI
+const preEl = document.getElementById('presets');
+Object.entries(PRESETS).forEach(([label, lines]) => {
+  const b = document.createElement('button');
+  b.className = 'ctrl';
+  b.textContent = label;
+  b.onclick = () => { applyPreset(lines); showToast(`Loaded preset: ${label}`); };
+  preEl.appendChild(b);
+});
+
+document.getElementById('btnMirror').onclick = function() {
+  mirrorX = !mirrorX; this.classList.toggle('active', mirrorX); render();
+};
+document.getElementById('btnWalls').onclick = function() {
+  showWalls = !showWalls; this.classList.toggle('active', showWalls); render();
+};
+document.getElementById('btnUndo').onclick = () => {
+  if (!undoStack.length) return;
+  redoStack.push(cloneGrid(grid));
+  grid = undoStack.pop();
+  cols = grid[0].length; rows = grid.length;
+  resizeCanvas(); render(); updateOutputs();
+};
+document.getElementById('btnRedo').onclick = () => {
+  if (!redoStack.length) return;
+  undoStack.push(cloneGrid(grid));
+  grid = redoStack.pop();
+  cols = grid[0].length; rows = grid.length;
+  resizeCanvas(); render(); updateOutputs();
+};
+document.getElementById('btnClear').onclick = () => {
+  pushUndo(); grid = makeEmptyGrid(cols, rows); render(); updateOutputs();
+};
+document.getElementById('zoomRange').oninput = e => {
+  cellPx = parseInt(e.target.value, 10); resizeCanvas(); render();
+};
+document.getElementById('roomName').oninput = updateOutputs;
+document.getElementById('btnResize').onclick = () => {
+  const nc = Math.max(4, Math.min(24, parseInt(document.getElementById('gridCols').value, 10) || 13));
+  const nr = Math.max(4, Math.min(24, parseInt(document.getElementById('gridRows').value, 10) || 10));
+  pushUndo();
+  const next = makeEmptyGrid(nc, nr);
+  for (let y = 0; y < Math.min(rows, nr); y++)
+    for (let x = 0; x < Math.min(cols, nc); x++)
+      next[y][x] = grid[y][x];
+  cols = nc; rows = nr; grid = next;
+  resizeCanvas(); render(); updateOutputs();
+};
+
+// Save / Load / Copy
+document.getElementById('btnSave').onclick = () => {
+  const bp = buildBlueprint();
+  const blob = new Blob([JSON.stringify(bp, null, 2) + '\n'], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${bp.name}.room.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(`Saved ${bp.name}.room.json`);
+};
+
+function loadTextPayload(text) {
+  try {
+    const data = JSON.parse(text);
+    if (data.name) document.getElementById('roomName').value = data.name;
+    if (data.floor) document.getElementById('floorSelect').value = String(data.floor);
+    if (Array.isArray(data.grid)) { applyPreset(data.grid); showToast(`Loaded ${data.name || 'blueprint'}`); return; }
+  } catch (_) {}
+  const lines = text.split(/\r?\n/).map(l => l.trimEnd()).filter(l => l.length > 0);
+  if (lines.length) { applyPreset(lines); showToast('Loaded ASCII layout'); }
+}
+
+document.getElementById('btnLoad').onclick = () => document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => loadTextPayload(String(r.result));
+  r.readAsText(f);
+  e.target.value = '';
+};
+
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => e.preventDefault());
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => loadTextPayload(String(r.result));
+  r.readAsText(f);
+});
+
+async function copyText(str, label) {
+  try { await navigator.clipboard.writeText(str); showToast(`Copied ${label}`); }
+  catch (_) { showToast('Clipboard blocked — select text manually'); }
+}
+document.getElementById('btnCopyAscii').onclick = () => copyText(document.getElementById('asciiPreview').textContent, 'ASCII layout');
+document.getElementById('btnCopyJson').onclick = () => copyText(JSON.stringify(buildBlueprint(), null, 2), 'Blueprint JSON');
+document.getElementById('btnCopyGround').onclick = () => copyText(document.getElementById('cmdGround').textContent, 'Stage 1 command');
+document.getElementById('btnCopyFull').onclick = () => copyText(document.getElementById('cmdFull').textContent, 'Stage 2 command');
+
+window.addEventListener('keydown', e => {
+  if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); document.getElementById('btnUndo').click(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); document.getElementById('btnRedo').click(); return; }
+  const k = e.key.toLowerCase();
+  if (k === 'b') selectTool('brush');
+  else if (k === 'r') selectTool('rect');
+  else if (k === 'g') selectTool('fill');
+  else if (k === 'm') document.getElementById('btnMirror').click();
+  else if (k === 'w') document.getElementById('btnWalls').click();
+  else {
+    const found = TILES.find(t => t.key.toLowerCase() === k);
+    if (found) selectTile(found.ch);
+  }
+});
+
+// Start with Courtyard preset
+applyPreset(PRESETS['Courtyard']);
+undoStack = [];
+</script>
+</body>
+</html>

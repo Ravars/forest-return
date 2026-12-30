@@ -15,6 +15,10 @@ const SEED_DELAY := 1.6
 ## How far it reaches to the front, and how high its dome is.
 const HARVESTER_WRECK := Vector2(2.4, 2.3)
 const MAIN_MENU_SCENE := "res://scenes/temp_playtest/playtest_main_menu.tscn"
+const CURSOR_POINTER := preload("res://assets/ui/cursor_pointer.svg")
+const CURSOR_AIM := preload("res://assets/ui/cursor_aim.svg")
+const CURSOR_POINTER_HOTSPOT := Vector2(4.0, 4.0)
+const CURSOR_AIM_HOTSPOT := Vector2(20.0, 20.0)
 
 @export var player_path: NodePath
 @export var room_run_manager_path: NodePath
@@ -45,6 +49,7 @@ var _last_attacker_name: String = "The Trashbin"
 var _last_attacker_id: String = ""
 var _damage_by_source: Dictionary = {}
 var _vent_prompt_seq: int = 0
+var _cursor_state: int = -1 # -1 unset, 0 pointer, 1 aim, 2 hidden
 
 
 func _ready() -> void:
@@ -123,6 +128,52 @@ func _on_mobile_dev_toggled() -> void:
 func _process(delta: float) -> void:
 	if (_room_manager != null or _is_boss_scene()) and not death_screen.visible and not (demo_complete_screen != null and demo_complete_screen.visible):
 		RunStats.seconds += delta
+	_update_mouse_cursor()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_apply_cursor_state(0)
+
+
+func _exit_tree() -> void:
+	_apply_cursor_state(0)
+
+
+func _update_mouse_cursor() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var menu_open := (get_tree() != null and get_tree().paused) \
+		or (pause_menu != null and pause_menu.visible) \
+		or (death_screen != null and death_screen.visible) \
+		or (demo_complete_screen != null and demo_complete_screen.visible) \
+		or (story != null and story.is_open)
+	if not menu_open and get_tree() != null:
+		var boot := get_tree().root.get_node_or_null("DevBoot")
+		if boot != null and boot.get(&"console") != null and bool((boot.get(&"console") as Node).get(&"is_open")):
+			menu_open = true
+	if menu_open:
+		_apply_cursor_state(0)
+		return
+	if PlayerInputController.shows_joypad_hints(self, 0) and (mobile_controls == null or not mobile_controls.uses_touch()):
+		_apply_cursor_state(2)
+	else:
+		_apply_cursor_state(1)
+
+
+func _apply_cursor_state(next_state: int) -> void:
+	if DisplayServer.get_name() == "headless" or _cursor_state == next_state:
+		return
+	_cursor_state = next_state
+	match next_state:
+		1:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			Input.set_custom_mouse_cursor(CURSOR_AIM, Input.CURSOR_ARROW, CURSOR_AIM_HOTSPOT)
+		2:
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		_:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			Input.set_custom_mouse_cursor(CURSOR_POINTER, Input.CURSOR_ARROW, CURSOR_POINTER_HOTSPOT)
 
 
 func _is_boss_scene() -> bool:

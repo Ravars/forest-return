@@ -47,21 +47,28 @@ signal look_changed(unlocked: bool, color: Color)
 @export var destination: DoorDestination = DoorDestination.COMBAT_ROOM
 @export var trigger_size: Vector3 = Vector3(2.8, 2.5, 2.0)
 @export var required_form_id: StringName = &""
+@export var require_interact: bool = true
+
+const UNLOCK_GRACE := 0.45
 
 var is_unlocked: bool = false
 var requires_charged_heavy_break: bool = false
 var is_plate_broken: bool = false
 var bulkhead_dents: int = 0
 var _chosen: bool = false
+var _unlock_grace: float = 0.0
 var _beacon_mesh: MeshInstance3D = null
 var _beacon_material: StandardMaterial3D = null
 var _reward_sign: Node3D = null
+var _interact_label: Label3D = null
 var _vent_visuals: Node3D = null
 var _bulkhead_visuals: Node3D = null
 var _bulkhead_plate: Node3D = null
 var _bulkhead_hurtbox: Hurtbox3D = null
 var _sluice_visuals: Node3D = null
 var _blocked_bodies: Dictionary = {}
+var _standing_players: Array[PlayerBase] = []
+var _interact_source_id: StringName = &""
 
 
 func _ready() -> void:
@@ -69,12 +76,32 @@ func _ready() -> void:
 	collision_mask = 2 # Player layer
 	monitorable = false
 	monitoring = true
+	_interact_source_id = StringName("exit_door_%d" % get_instance_id())
 
 	_ensure_trigger_shape()
 	_ensure_beacon_visual()
+	_ensure_interact_prompt()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	set_unlocked(false)
+
+
+func _exit_tree() -> void:
+	_clear_all_standing_players()
+
+
+func _physics_process(delta: float) -> void:
+	if _unlock_grace > 0.0:
+		_unlock_grace = maxf(_unlock_grace - delta, 0.0)
+	if not _standing_players.is_empty():
+		var still_valid: Array[PlayerBase] = []
+		for p in _standing_players:
+			if is_instance_valid(p) and p.is_inside_tree() and (p.health == null or not p.health.is_dead):
+				still_valid.append(p)
+			elif is_instance_valid(p):
+				_unbind_standing_player(p)
+		_standing_players = still_valid
+		_refresh_interact_prompt()
 
 
 func configure_narrow_vent() -> void:
@@ -182,6 +209,9 @@ func shatter_bulkhead() -> void:
 	_blocked_bodies.clear()
 	show_sign(BULKHEAD_OPEN_SIGN)
 	bulkhead_shattered.emit(self)
+	if is_unlocked and is_inside_tree():
+		for body in get_overlapping_bodies():
+			_on_body_entered(body)
 
 
 func _shake_bulkhead() -> void:
@@ -249,12 +279,17 @@ func set_unlocked(unlocked: bool) -> void:
 		_reward_sign.visible = unlocked
 	_chosen = false
 	_blocked_bodies.clear()
+	_unlock_grace = UNLOCK_GRACE if unlocked else 0.0
+	if not unlocked:
+		_clear_all_standing_players()
 	_refresh_beacon_color()
 
-	# If player is already standing in the trigger when the door unlocks, trigger cleanly.
+	# If player is already standing in the trigger when the door unlocks, show the interact prompt
+	# (never auto-enter, so players don't accidentally leave before looting!).
 	if is_unlocked and is_inside_tree():
 		for body in get_overlapping_bodies():
-			_try_choose_for_body(body)
+			_on_body_entered(body)
+	_refresh_interact_prompt()
 
 
 func _refresh_beacon_color() -> void:
@@ -288,11 +323,108 @@ func _pick_beacon_color() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	_try_choose_for_body(body)
+	if not is_unlocked or _chosen or body == null or not body.is_in_group(&"player"):
+		return
+	var p := body as PlayerBase
+	if p == null:
+		return
+	if not require_interact:
+		_try_choose_for_body(p)
+		return
+	if _is_blocked_for_player(p):
+		if not _blocked_bodies.has(p):
+			_blocked_bodies[p] = true
+			door_blocked.emit(self, p)
+		return
+	_bind_standing_player(p)
+	_refresh_interact_prompt()
 
 
 func _on_body_exited(body: Node3D) -> void:
 	_blocked_bodies.erase(body)
+	if body is PlayerBase:
+		_unbind_standing_player(body as PlayerBase)
+		_refresh_interact_prompt()
+
+
+func interact(player: PlayerBase) -> bool:
+	if not is_unlocked or _chosen or player == null:
+		return false
+	if _is_blocked_for_player(player):
+		if not _blocked_bodies.has(player):
+			_blocked_bodies[player] = true
+			door_blocked.emit(self, player)
+		return false
+	_try_choose_for_body(player)
+	return _chosen
+
+
+func _on_player_interact(player: PlayerBase) -> void:
+	if _unlock_grace > 0.0 or not is_unlocked or _chosen:
+		return
+	if not _standing_players.has(player):
+		return
+	interact(player)
+
+
+func _is_blocked_for_player(p: PlayerBase) -> bool:
+	if required_form_id != &"":
+		if p == null or p.stats == null or p.stats.form_id != required_form_id:
+			return true
+	if requires_charged_heavy_break and not is_plate_broken:
+		return true
+	return false
+
+
+func _bind_standing_player(p: PlayerBase) -> void:
+	if _standing_players.has(p) or p.input_controller == null:
+		return
+	_standing_players.append(p)
+	p.input_controller.set_interact_source(_interact_source_id, true)
+	var cb := _on_player_interact.bind(p)
+	if not p.input_controller.interact_pressed.is_connected(cb):
+		p.input_controller.interact_pressed.connect(cb)
+
+
+func _unbind_standing_player(p: PlayerBase) -> void:
+	_standing_players.erase(p)
+	if not is_instance_valid(p) or p.input_controller == null:
+		return
+	p.input_controller.set_interact_source(_interact_source_id, false)
+	var cb := _on_player_interact.bind(p)
+	if p.input_controller.interact_pressed.is_connected(cb):
+		p.input_controller.interact_pressed.disconnect(cb)
+
+
+func _clear_all_standing_players() -> void:
+	for p in _standing_players.duplicate():
+		_unbind_standing_player(p)
+	_standing_players.clear()
+	_refresh_interact_prompt()
+
+
+func _refresh_interact_prompt() -> void:
+	if _interact_label == null:
+		return
+	var show := is_unlocked and not _chosen and require_interact and not _standing_players.is_empty()
+	_interact_label.visible = show
+	if not show:
+		return
+	var p := _standing_players[0]
+	var key_hint := "[E / CLICK]"
+	if is_instance_valid(p) and PlayerInputController.shows_joypad_hints(self, p.player_index):
+		key_hint = "[X / LB]"
+	_interact_label.text = "%s  ENTER" % key_hint
+
+
+func _ensure_interact_prompt() -> void:
+	if _interact_label != null:
+		return
+	_interact_label = WorldSign3D.make_label("[E / CLICK]  ENTER", Color("#FFD071"))
+	_interact_label.position = Vector3(0.0, 1.35, 0.35)
+	_interact_label.font_size = 38
+	_interact_label.visible = false
+	add_child(_interact_label)
 
 
 func _try_choose_for_body(body: Node3D) -> void:
@@ -300,20 +432,14 @@ func _try_choose_for_body(body: Node3D) -> void:
 		return
 	if not body.is_in_group(&"player"):
 		return
-	if required_form_id != &"":
-		var p := body as PlayerBase
-		if p == null or p.stats == null or p.stats.form_id != required_form_id:
-			if not _blocked_bodies.has(body):
-				_blocked_bodies[body] = true
-				door_blocked.emit(self, p)
-			return
-	if requires_charged_heavy_break and not is_plate_broken:
-		var p := body as PlayerBase
+	var p := body as PlayerBase
+	if _is_blocked_for_player(p):
 		if not _blocked_bodies.has(body):
 			_blocked_bodies[body] = true
 			door_blocked.emit(self, p)
 		return
 	_chosen = true
+	_clear_all_standing_players()
 	door_chosen.emit(self)
 
 

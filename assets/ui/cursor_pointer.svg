@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <!-- Brass stem tucked BEHIND the green leaf blade -->
+  <path d="M18 18 L28.5 28.5" stroke="#141210" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M18 18 L28 28" stroke="#C88A2E" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Green leaf-thorn pointer ON TOP (hotspot at tip: 4, 4) -->
+  <path d="M4 4 L30 13.5 L19.5 18 L15 29.5 Z" fill="#62E882" stroke="#141210" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Subtle inner leaf vein -->
+  <path d="M7.5 7.5 L18.5 17.5" stroke="#2D8A4E" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

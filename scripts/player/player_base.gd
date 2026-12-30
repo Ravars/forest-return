@@ -66,6 +66,10 @@ func _ready() -> void:
 		stats = PlayerStats.new()
 
 	health.initialize(stats.max_health + RunPowers.bonus_health(player_index))
+	var carried_hp := RunPowers.take_carried_health(player_index)
+	if carried_hp > 0.0:
+		health.current_health = clampf(carried_hp, 1.0, health.max_health)
+		health.health_changed.emit(health.current_health, health.max_health)
 	movement.setup(self, stats)
 	input_controller.player_index = player_index
 	input_controller.setup(self, stats.input_buffer_duration)

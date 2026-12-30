@@ -47,6 +47,8 @@ func _resolve_or_spawn_player(p_player_path: NodePath) -> PlayerBase:
 func _transition_to_scene(scene_path: String) -> void:
 	if scene_path.is_empty() or get_tree() == null:
 		return
+	if not scene_path.ends_with("base_level.tscn"):
+		RunPowers.snapshot_players_health(get_tree())
 	var perf := get_tree().root.get_node_or_null("PerformanceDirector")
 	if perf != null and perf.has_method(&"change_scene"):
 		perf.call_deferred(&"change_scene", scene_path)

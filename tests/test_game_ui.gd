@@ -44,6 +44,8 @@ func _run_tests() -> void:
 	_assert(ui.hud._context_pill.action_text.begins_with("CHOOSE EXIT DOOR"), "Context prompt says CHOOSE EXIT DOOR")
 
 	tank.global_position = run_root.active_doors[0].global_position
+	await _step_physics(3)
+	run_root.active_doors[0].interact(tank)
 	await _step_physics(6)
 	_assert_eq(ui.hud._room_label.text, "FL-01 · RM 02", "Room code updates to FL-01 · RM 02 on transition")
 	_assert(not ui.hud._context_pill.visible, "Context prompt hides in new combat room")

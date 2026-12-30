@@ -17,6 +17,9 @@ var touch_controls_active: bool = false
 var interact_ready: bool = false
 
 var _deaf_frames: int = 0
+var _last_attack_was_mouse: bool = false
+var _mouse_moved: bool = false
+var _interact_sources: Dictionary = {}
 var _simulated_move: Vector3 = Vector3.ZERO
 var _simulated_held: Dictionary = {}
 var _virtual_move: Vector2 = Vector2.ZERO
@@ -33,6 +36,33 @@ var _buffers: Dictionary = {
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_UNPAUSED:
 		_deaf_frames = 3
+
+
+func _input(event: InputEvent) -> void:
+	if use_simulated_input or touch_controls_active:
+		return
+	if event is InputEventMouseMotion:
+		if (event as InputEventMouseMotion).relative.length_squared() > 1.0:
+			_mouse_moved = true
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		_mouse_moved = true
+		_last_attack_was_mouse = true
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		var kc := (event as InputEventKey).keycode
+		if kc in [KEY_J, KEY_K, KEY_Q, KEY_E]:
+			_last_attack_was_mouse = false
+		if interact_ready and kc == KEY_F and _deaf_frames <= 0:
+			interact_pressed.emit()
+	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.35):
+		_last_attack_was_mouse = false
+
+
+func set_interact_source(source_id: StringName, active: bool) -> void:
+	if active:
+		_interact_sources[source_id] = true
+	else:
+		_interact_sources.erase(source_id)
+	interact_ready = not _interact_sources.is_empty()
 
 
 func setup(p_body: Node3D, p_buffer_duration: float) -> void:
@@ -80,10 +110,36 @@ func get_move_direction() -> Vector3:
 	return _project_to_camera_plane(raw)
 
 
+## Returns the horizontal direction from the player toward the mouse cursor when mouse aiming is active.
+## Returns Vector3.ZERO when using a controller, touch controls, or simulated test input.
+func get_pointer_direction() -> Vector3:
+	if not _uses_mouse_aim() or body == null or get_viewport() == null:
+		return Vector3.ZERO
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return Vector3.ZERO
+	var mouse_pos := get_viewport().get_mouse_position()
+	var ray_origin := cam.project_ray_origin(mouse_pos)
+	var ray_dir := cam.project_ray_normal(mouse_pos)
+	var plane := Plane(Vector3.UP, body.global_position.y)
+	var hit_pos: Variant = plane.intersects_ray(ray_origin, ray_dir)
+	if hit_pos is Vector3:
+		var delta_pos: Vector3 = (hit_pos as Vector3) - body.global_position
+		delta_pos.y = 0.0
+		if delta_pos.length_squared() > 0.01:
+			return delta_pos.normalized()
+	return Vector3.ZERO
+
+
+## Whether the player should passively rotate toward the mouse cursor while idle.
+func should_face_pointer() -> bool:
+	return _uses_mouse_aim() and _mouse_moved
+
+
 ## `prefer_pointer` keeps mouse aim while walking (charging with the right button held).
 func get_aim_direction(fallback_forward: Vector3, prefer_pointer: bool = false) -> Vector3:
 	# If this player uses a joypad and tilts the right stick, prioritize twin-stick aim.
-	var joy_id := _get_assigned_joypad_id()
+	var joy_id := _get_active_joypad_id()
 	if not use_simulated_input and not touch_controls_active and joy_id >= 0:
 		var rx := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_X)
 		var ry := Input.get_joy_axis(joy_id, JOY_AXIS_RIGHT_Y)
@@ -94,25 +150,25 @@ func get_aim_direction(fallback_forward: Vector3, prefer_pointer: bool = false) 
 				return projected
 
 	var move_dir := get_move_direction()
-	var pointer_first := prefer_pointer and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) \
-		and not use_simulated_input and not touch_controls_active and _is_using_keyboard()
-	if move_dir.length_squared() > 0.0001 and not pointer_first:
+	var mouse_active := _uses_mouse_aim()
+	var mouse_btn_held := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	var pointer_first := mouse_active and (
+		_last_attack_was_mouse
+		or mouse_btn_held
+		or (prefer_pointer and _mouse_moved)
+	)
+	if pointer_first:
+		var ptr_dir := get_pointer_direction()
+		if ptr_dir.length_squared() > 0.0001:
+			return ptr_dir
+
+	if move_dir.length_squared() > 0.0001:
 		return move_dir
 
-	# Only allow mouse-raycast aiming for the player assigned to Keyboard + Mouse!
-	if not use_simulated_input and not touch_controls_active and _is_using_keyboard() and body != null and get_viewport() != null:
-		var cam := get_viewport().get_camera_3d()
-		if cam != null:
-			var mouse_pos := get_viewport().get_mouse_position()
-			var ray_origin := cam.project_ray_origin(mouse_pos)
-			var ray_dir := cam.project_ray_normal(mouse_pos)
-			var plane := Plane(Vector3.UP, body.global_position.y)
-			var hit_pos: Variant = plane.intersects_ray(ray_origin, ray_dir)
-			if hit_pos is Vector3:
-				var delta_pos: Vector3 = (hit_pos as Vector3) - body.global_position
-				delta_pos.y = 0.0
-				if delta_pos.length_squared() > 0.01:
-					return delta_pos.normalized()
+	if mouse_active and _mouse_moved:
+		var ptr_dir := get_pointer_direction()
+		if ptr_dir.length_squared() > 0.0001:
+			return ptr_dir
 
 	return fallback_forward
 
@@ -138,11 +194,32 @@ func _resolve_action(base_action: StringName) -> StringName:
 	return base_action
 
 
+func _uses_mouse_aim() -> bool:
+	if use_simulated_input or touch_controls_active:
+		return false
+	var csm := _get_csm()
+	if csm != null and csm.has_method(&"shows_joypad_hints"):
+		return not bool(csm.call(&"shows_joypad_hints", player_index))
+	return _is_using_keyboard()
+
+
 func _is_using_keyboard() -> bool:
 	var csm := _get_csm()
 	if csm != null and csm.has_method(&"is_slot_using_keyboard"):
 		return bool(csm.call(&"is_slot_using_keyboard", player_index))
 	return player_index == 0
+
+
+func _get_active_joypad_id() -> int:
+	var assigned := _get_assigned_joypad_id()
+	if assigned >= 0:
+		return assigned
+	var csm := _get_csm()
+	if csm != null and csm.has_method(&"shows_joypad_hints") and bool(csm.call(&"shows_joypad_hints", player_index)):
+		var pads := Input.get_connected_joypads()
+		if not pads.is_empty():
+			return int(pads[0])
+	return -1
 
 
 func _get_assigned_joypad_id() -> int:

@@ -35,6 +35,7 @@ const GARDEN_DOOR_CHANCE := 0.35
 const P0_QUEST_R1_DAMAGE_SCALE := 0.65
 const COMPACTOR_SCENE := preload("res://scenes/enemies/compactor/compactor.tscn")
 const SCRAP_ISOPOD_SCENE := preload("res://scenes/enemies/scrap_isopod/scrap_isopod.tscn")
+const RoomTrapsScript := preload("res://scripts/environment/room_traps.gd")
 
 @export var room_pool: FloorRoomPool
 @export var player_path: NodePath
@@ -131,6 +132,7 @@ func reroll_current_room() -> void:
 func advance_room_or_boss() -> bool:
 	if is_final_room_before_boss():
 		var boss_path := room_pool.boss_scene_path
+		RunPowers.snapshot_players_health(get_tree())
 		boss_transition_requested.emit(boss_path)
 		if auto_change_scene_to_boss and get_tree() != null:
 			var perf := get_tree().root.get_node_or_null("PerformanceDirector")
@@ -165,6 +167,7 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	current_room_instance = room_scene.instantiate() as Node3D
 	room_container.add_child(current_room_instance)
 	PlantExperiments.fill(current_room_instance)
+	RoomTrapsScript.fill(current_room_instance, get_floor_code())
 
 	_place_player_at_entry()
 	if player is PlayerStalker:
@@ -185,6 +188,36 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 
 	# Configure multi-wave encounter (waits for player movement before Wave 1 drops from ceiling).
 	wave_director.configure_room(current_room_instance, player, current_encounter, room_pool)
+
+
+## Loads any specific room PackedScene for layout prototyping / walk-around preview.
+## When spawn_enemies is false (or the room has no EnemySpawns yet, e.g. Stage 1 ground-only),
+## combat waves are skipped and any exit doors unlock immediately.
+func load_preview_room(room_scene: PackedScene, spawn_enemies: bool = false) -> void:
+	if room_scene == null:
+		return
+	if spawn_enemies:
+		load_room(room_scene, false)
+		return
+
+	_transitioning = true
+	is_in_hideout = false
+	is_in_field_forge = false
+	is_in_overgrown_garden = false
+	PackPacing.reset()
+	_clear_current_room()
+
+	current_room_scene = room_scene
+	current_room_instance = room_scene.instantiate() as Node3D
+	room_container.add_child(current_room_instance)
+	_place_player_at_entry()
+	_setup_exit_doors()
+	_is_room_cleared = true
+	for door in active_doors:
+		if is_instance_valid(door):
+			door.set_unlocked(true)
+	_transitioning = false
+	room_loaded.emit(current_room_index, current_room_scene, current_room_instance)
 
 
 ## Loads a safe Rat Village Hideout room without incrementing current_room_index.
@@ -795,6 +828,7 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 
 	if is_final_room_before_boss():
 		var boss_path := room_pool.boss_scene_path
+		RunPowers.snapshot_players_health(get_tree())
 		door_selected.emit(door, current_room_index + 1)
 		boss_transition_requested.emit(boss_path)
 		if auto_change_scene_to_boss and get_tree() != null:
@@ -817,6 +851,7 @@ func _on_narrow_vent_chosen(door: RoomExitDoor) -> void:
 	if _transitioning or not _is_room_cleared:
 		return
 	_transitioning = true
+	RunPowers.snapshot_players_health(get_tree())
 	narrow_vent_entered.emit(door)
 	door_selected.emit(door, current_room_index)
 	if auto_change_scene_to_vent and get_tree() != null:
@@ -835,6 +870,7 @@ func _on_blast_bulkhead_chosen(door: RoomExitDoor) -> void:
 	if _transitioning or not _is_room_cleared:
 		return
 	_transitioning = true
+	RunPowers.snapshot_players_health(get_tree())
 	blast_bulkhead_entered.emit(door)
 	door_selected.emit(door, current_room_index)
 	if auto_change_scene_to_vent and get_tree() != null:
@@ -853,6 +889,7 @@ func _on_broken_sluice_chosen(door: RoomExitDoor) -> void:
 	if _transitioning or not _is_room_cleared:
 		return
 	_transitioning = true
+	RunPowers.snapshot_players_health(get_tree())
 	broken_sluice_entered.emit(door)
 	door_selected.emit(door, current_room_index)
 	if auto_change_scene_to_vent and get_tree() != null:

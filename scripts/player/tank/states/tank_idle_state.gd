@@ -34,6 +34,12 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to(&"Move_Run")
 		return
 
+	# When using Keyboard + Mouse in combat idle, smoothly face the mouse cursor so aim is always visible.
+	if not _resting and player.input_controller.should_face_pointer():
+		var ptr_dir := player.input_controller.get_pointer_direction()
+		if ptr_dir.length_squared() > 0.001:
+			player.movement.face_direction(ptr_dir, delta, 0.85)
+
 	_elapsed += delta
 	if _recover_remaining > 0.0:
 		_recover_remaining -= delta

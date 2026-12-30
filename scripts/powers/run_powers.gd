@@ -16,6 +16,7 @@ static var unclaimed: Array[Dictionary] = []
 
 static var _owned: Array[Dictionary] = [{}, {}] # per player: power id -> level
 static var _bonus_health: Array[float] = [0.0, 0.0]
+static var _carried_health: Array[float] = [-1.0, -1.0] # per player HP carried across mid-run scene transitions (-1 = full)
 static var _charms: Array[Dictionary] = [{}, {}] # per player: RunCharms id -> how many
 
 ## Money of this run. Players share it.
@@ -33,6 +34,7 @@ static func start_new_run() -> void:
 	RunStats.clear()
 	PackPacing.reset()
 	ClingingBurrs.reset_hints()
+	_carried_health = [-1.0, -1.0]
 	if not keep_between_runs:
 		clear_all()
 
@@ -40,6 +42,7 @@ static func start_new_run() -> void:
 static func clear_all() -> void:
 	_owned = [{}, {}]
 	_bonus_health = [0.0, 0.0]
+	_carried_health = [-1.0, -1.0]
 	_charms = [{}, {}]
 	revision += 1
 
@@ -82,6 +85,33 @@ static func add_heartwood(player_index: int) -> void:
 static func add_bonus_health(player_index: int, amount: float) -> void:
 	_bonus_health[player_index] += amount
 	revision += 1
+
+
+static func save_carried_health(player_index: int, hp: float) -> void:
+	if player_index < 0 or player_index >= _carried_health.size():
+		return
+	_carried_health[player_index] = maxf(hp, 1.0)
+
+
+## Consumes and returns the carried HP for this player slot (-1.0 if none was saved).
+static func take_carried_health(player_index: int) -> float:
+	if player_index < 0 or player_index >= _carried_health.size():
+		return -1.0
+	var hp := _carried_health[player_index]
+	_carried_health[player_index] = -1.0
+	return hp
+
+
+## Snapshots every active player's current HP right before a mid-run scene change (e.g. floor -> boss).
+static func snapshot_players_health(tree: SceneTree) -> void:
+	if tree == null:
+		return
+	for node in tree.get_nodes_in_group(&"player"):
+		var p := node as PlayerBase
+		if p == null or p.health == null:
+			continue
+		var hp := p.health.max_health * 0.5 if p.health.is_dead else p.health.current_health
+		save_carried_health(p.player_index, clampf(hp, 1.0, p.health.max_health))
 
 
 static func charm_count(player_index: int, id: StringName) -> int:

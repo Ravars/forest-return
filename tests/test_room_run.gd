@@ -65,9 +65,15 @@ func _run_tests() -> void:
 	for door in manager.active_doors:
 		_assert(door.is_unlocked, "Door %s unlocked after room clear" % String(door.door_id))
 
-	# 4. Walk player into an UNLOCKED door -> moves directly to next random room (different scene!)
+	# 4. Walk player into an UNLOCKED door -> must NOT auto-enter until player interacts!
 	var chosen_door := manager.active_doors[1]
 	manager.player.global_position = chosen_door.global_position
+	await _step_physics(6)
+	_assert_eq(door_events.size(), 0, "Walking into an unlocked door does NOT accidentally transition without interacting")
+	_assert_eq(manager.current_room_index, 1, "Still in Room #1 until player interacts with the door")
+
+	# Interact with the door -> moves directly to next random room (different scene!)
+	chosen_door.interact(manager.player)
 	await _step_physics(6)
 
 	_assert_eq(door_events.size(), 1, "Emitted door_selected signal when entering unlocked door")
@@ -81,7 +87,27 @@ func _run_tests() -> void:
 	_assert(entry2 != null, "Room #2 has EntryPoint")
 	_assert(manager.player.global_position.distance_to(entry2.global_position) < 0.5, "Player placed at Room #2 EntryPoint")
 
+	# ── Verify carried HP persists across floor -> boss scene transition ──
+	manager.auto_change_scene_to_boss = false
+	manager.current_room_index = manager.get_rooms_before_boss()
+	var damaged_hp := maxf(12.0, manager.player.health.max_health * 0.4)
+	manager.player.health.current_health = damaged_hp
+	manager.advance_room_or_boss()
 	manager.queue_free()
+	await _step_physics(2)
+
+	var boss_scene := load("res://scenes/rooms/floor1_boss_fight.tscn") as PackedScene
+	var boss_arena := boss_scene.instantiate() as HarvesterBossArenaController
+	root.add_child(boss_arena)
+	await _step_physics(4)
+	_assert(boss_arena.player != null, "Boss arena spawned player")
+	if boss_arena.player != null:
+		_assert(absf(boss_arena.player.health.current_health - damaged_hp) < 0.5,
+			"Boss fight preserves carried HP from previous room (got %.1f, expected %.1f)" % [boss_arena.player.health.current_health, damaged_hp])
+		_assert(boss_arena.player.health.current_health < boss_arena.player.health.max_health,
+			"Boss fight does NOT reset player to max health")
+	boss_arena.queue_free()
+	await _step_physics(2)
 
 	if _failures.is_empty():
 		print("=== ALL ROOM RUN TESTS PASSED ===")

@@ -1,0 +1,16 @@
+{
+  "name": "room_sample_courtyard",
+  "floor": 1,
+  "tile_size": 4.0,
+  "notes": "Sample symmetric courtyard with center pit, metal runners, cover pillars, and 2 North exit doors.",
+  "grid": [
+    "..##D###D##..",
+    "..#=======#..",
+    "###=#...#=###",
+    "#P#=#.O.#=#P#",
+    "###=#...#=###",
+    "..#===X===#..",
+    "..###===###..",
+    "....##E##...."
+  ]
+}

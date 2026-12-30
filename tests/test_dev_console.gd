@@ -408,6 +408,13 @@ func _test_step3_pages_pinning_and_mobile() -> void:
 	_check(not _console.is_pinned and paused, "Switching back to Console auto-unpins and pauses")
 	_console.select_page(&"story")
 	_check(_console.current_page == &"story", "select_page('story') switches to Story tab")
+	_console.select_page(&"enemies")
+	_check(_console.current_page == &"enemies", "select_page('enemies') switches to Enemies tab")
+	var enemies_page: Node = _console._pages.get(&"enemies")
+	if enemies_page != null:
+		var ec: int = int(enemies_page.call(&"get_enemy_count"))
+		_check(ec >= 15, "Enemies tab discovered enemy archetypes (%d)" % ec)
+		_check(bool(enemies_page.call(&"select_enemy", "compactor")), "Enemies tab loads compactor_stats.tres for live tuning")
 	_console.select_page(&"audio")
 	_check(_console.current_page == &"audio", "select_page('audio') switches to Audio tab")
 

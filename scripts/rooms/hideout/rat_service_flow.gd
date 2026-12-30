@@ -52,7 +52,7 @@ func _physics_process(_delta: float) -> void:
 	for player in CoopPlayerSpawner.get_all_players(self):
 		var rat := _find_rat(player, rats)
 		_at[player.player_index] = rat
-		player.input_controller.interact_ready = rat != null
+		player.input_controller.set_interact_source(&"rat_service", rat != null)
 		var cb := _on_interact.bind(player)
 		if not player.input_controller.interact_pressed.is_connected(cb):
 			player.input_controller.interact_pressed.connect(cb)

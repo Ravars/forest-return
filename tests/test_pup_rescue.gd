@@ -268,6 +268,7 @@ func _test_r3_narrow_vent_and_p0_progression() -> void:
 	run.force_win_current_room()
 	await _frames(4)
 	run.player.global_position = run.active_doors[0].global_position + Vector3.UP * 0.1
+	run.active_doors[0].interact(run.player)
 	await _until(func() -> bool: return run.current_room_index == 2, 60)
 	_check(run.current_room_index == 2 and run.narrow_vent_door == null, "Pre-quest Floor 1 Room 2 spawns no narrow_vent_door")
 	await _close(run)
@@ -282,6 +283,7 @@ func _test_r3_narrow_vent_and_p0_progression() -> void:
 		run.force_win_current_room()
 		await _frames(4)
 		run.player.global_position = run.active_doors[0].global_position + Vector3.UP * 0.1
+		run.active_doors[0].interact(run.player)
 		await _until(func() -> bool: return run.current_room_index == 2, 60)
 	_check(run.narrow_vent_door != null, "Active quest spawns narrow_vent_door by Room 1 or Room 2 for grown form")
 	run.force_win_current_room()
@@ -335,6 +337,7 @@ func _test_r3_narrow_vent_and_p0_progression() -> void:
 	run.force_win_current_room()
 	await _frames(4)
 	run.player.global_position = run.narrow_vent_door.global_position + Vector3.UP * 0.1
+	run.narrow_vent_door.interact(run.player)
 	await _frames(6)
 	_check(vent_entered[0] == 1 and door_selected[0] == 1, "SPROUT entering narrow_vent_door emits narrow_vent_entered & door_selected")
 	await _close(run)
@@ -407,6 +410,7 @@ func _test_r4_rescue_room_and_drop_chute() -> void:
 	rescue.returning_to_hub.connect(func(path: String) -> void: return_target[0] = path)
 	_check(RunPowers.scrap == 15 and RunPowers.seeds == 2, "Run scrap and seeds remain intact in rescue room")
 	p0.global_position = rescue.drop_chute.global_position + Vector3.UP * 0.1
+	rescue.drop_chute.interact(p0)
 	await _frames(6)
 	_check(return_target[0] == HUB, "Entering Drop-Chute routes back to base_level.tscn")
 	await _close(rescue)
