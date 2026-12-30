@@ -172,8 +172,8 @@ static func resolve_spawn(context: Node, player_path: NodePath = NodePath()) -> 
 
 
 ## Puts `form_id` where `old` stands, under the same name, and rebinds everything that watched it.
-static func swap(old: PlayerBase, form_id: StringName) -> PlayerBase:
-	if old == null or (old.stats != null and old.stats.form_id == form_id):
+static func swap(old: PlayerBase, form_id: StringName, even_if_same: bool = false) -> PlayerBase:
+	if old == null or (not even_if_same and old.stats != null and old.stats.form_id == form_id):
 		return old
 	var fresh := get_scene(form_id).instantiate() as PlayerBase
 	var parent := old.get_parent()

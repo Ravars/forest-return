@@ -28,6 +28,7 @@ const FORM_ALIASES := {
 	"sprout": PlayerForms.SPROUT,
 	"p0": PlayerForms.SPROUT,
 	"tank": PlayerForms.TANK,
+	"artist": PlayerForms.TANK,
 	"p1": PlayerForms.TANK,
 	"rose": PlayerForms.ROSE,
 	"p2": PlayerForms.ROSE,

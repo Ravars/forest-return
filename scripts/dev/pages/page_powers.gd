@@ -159,7 +159,7 @@ func setup(p_console: Node) -> void:
 	# Row 6: Forms + Hub controls
 	var forms := _flow(_controls_box)
 	_label(forms, "Form:", 12, UITokens.TEXT_SECONDARY)
-	for pair: Array in [["Sprout", "sprout"], ["Tank", "tank"], ["Stalker", "stalker"], ["Rose", "rose"]]:
+	for pair: Array in [["Sprout", "sprout"], ["Tank", "tank"], ["Tank (artist test)", "artist"], ["Stalker", "stalker"], ["Rose", "rose"]]:
 		_btn(forms, String(pair[0]), "form " + String(pair[1]))
 
 	_hub_row = _flow(_controls_box)

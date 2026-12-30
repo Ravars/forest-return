@@ -222,11 +222,11 @@ static func register_all(commands: Variant, console: Node) -> void:
 
 	commands.register(
 		"form",
-		"form <sprout|tank|stalker|rose>",
-		"Switch the active hero's form.",
+		"form <sprout|tank|artist|stalker|rose>",
+		"Switch the active hero's form. `artist` is the Tank with the 3D artist's test model.",
 		func(ctx: Dictionary) -> Dictionary: return _cmd_form(ctx, console),
 		func(idx: int, _p: String, _prev: Array[String]) -> Array:
-			return ["sprout", "tank", "stalker", "rose"] if idx == 0 else []
+			return ["sprout", "tank", "artist", "stalker", "rose"] if idx == 0 else []
 	)
 
 	commands.register(
@@ -334,18 +334,22 @@ static func _cmd_win(console: Node) -> Dictionary:
 static func _cmd_form(ctx: Dictionary, console: Node) -> Dictionary:
 	var args: Array = ctx["args"]
 	if args.is_empty():
-		return {"ok": false, "text": "Usage: form <sprout|tank|stalker|rose>"}
+		return {"ok": false, "text": "Usage: form <sprout|tank|artist|stalker|rose>"}
 	var alias := String(args[0]).to_lower()
 	if not DevPoints.FORM_ALIASES.has(alias):
-		return {"ok": false, "text": "Unknown form '%s'. Use sprout, tank, stalker, or rose." % args[0]}
+		return {"ok": false, "text": "Unknown form '%s'. Use sprout, tank, artist, stalker, or rose." % args[0]}
 	var form_id: StringName = DevPoints.FORM_ALIASES[alias]
+	var other_model := false
+	if form_id == PlayerForms.TANK:
+		other_model = PlayerTank.use_artist_model != (alias == "artist")
+		PlayerTank.use_artist_model = alias == "artist"
 	var targets: Array[PlayerBase] = console.resolve_players(String(ctx["target"]))
 	if targets.is_empty():
 		PlayerForms.select(0, form_id)
 		return {"ok": true, "text": "Selected form: %s." % alias}
 	for p in targets:
 		PlayerForms.select(p.player_index, form_id)
-		var swapped := PlayerForms.swap(p, form_id)
+		var swapped := PlayerForms.swap(p, form_id, other_model)
 		if swapped != null and console.god_mode:
 			swapped.hurtbox.ignores_hits = true
 	return {"ok": true, "text": "Switched %d player(s) to %s." % [targets.size(), alias]}

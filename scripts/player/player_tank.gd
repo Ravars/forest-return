@@ -4,6 +4,27 @@ extends PlayerBase
 
 ## Enemies at or below this much max health are popped off the ground by the dash uppercut.
 const LAUNCH_MAX_HEALTH := 90.0
+## Test: the artist's model on the same skeleton and clips. Built by ArtSource/01_Playable_Characters/Tank_Artist_Test.
+const ARTIST_MODEL := "res://assets/player/tank/Player_Tank_Artist.glb"
+
+## Tanks that appear from now on wear the artist's model. Lasts until the game closes; set by the dev console.
+static var use_artist_model: bool = false
+
+
+func _ready() -> void:
+	if use_artist_model:
+		_wear(load(ARTIST_MODEL) as PackedScene)
+	super()
+
+
+func _wear(model: PackedScene) -> void:
+	var old := visuals.get_node(^"Model") as Node3D
+	var fresh := model.instantiate() as Node3D
+	fresh.transform = old.transform
+	visuals.remove_child(old)
+	old.free()
+	fresh.name = "Model"
+	visuals.add_child(fresh)
 
 
 func _supports_shockwave() -> bool:

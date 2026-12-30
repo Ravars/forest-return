@@ -91,7 +91,7 @@ Built-in points: `new`, `intro.done`, `rescue.done`, `pup.ready`, `pup.active`, 
 | `god [on\|off]` | `god on` | Toggle persistent invulnerability (`hurtbox.ignores_hits`, survives form/scene swaps) |
 | `heal`, `die` | `heal @2` | Restore full health or defeat the player |
 | `hurt <amount\|%>` | `hurt 50%` | Deal non-lethal damage (leaves at least 1 HP) |
-| `form <sprout\|tank\|stalker\|rose>` | `form stalker` | Swap hero form immediately |
+| `form <sprout\|tank\|artist\|stalker\|rose>` | `form stalker` | Swap hero form immediately. `artist` is the Tank with the 3D artist's test model, until `form tank` or the game closes |
 | `kill [all\|boss]` | `kill boss` | Defeat active enemies or the current boss |
 | `spawn <enemy> [count]` | `spawn compactor 2` | Spawn enemies near the player |
 | `calm [on\|off]` | `calm on` | Toggle enemies holding their attacks |
