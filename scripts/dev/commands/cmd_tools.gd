@@ -63,6 +63,14 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"cam",
+		"cam [classic | iso | yaw <deg> | height <y> | dist <z> | reset]",
+		"Inspect or tune the gameplay isometric camera live (presets: classic / iso, or yaw/height/dist).",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_cam(ctx, console),
+		func(idx: int, _p: String, prev: Array[String]) -> Array: return _complete_cam(idx, prev)
+	)
+
+	commands.register(
 		"freecam",
 		"freecam [on|off|reset]",
 		"Toggle free-look 3D camera (works while paused: drag to look, WASD/QE to fly, Shift fast, Wheel speed, R reset).",
@@ -253,3 +261,52 @@ static func _cmd_bind(ctx: Dictionary, console: Node) -> Dictionary:
 	for i in range(1, args.size()):
 		cmd_parts.append(String(args[i]))
 	return console.bind_key(key_name, " ".join(cmd_parts))
+
+
+static func _cmd_cam(ctx: Dictionary, console: Node) -> Dictionary:
+	var cam := console.get_tree().get_first_node_in_group(&"main_camera") as IsometricFollowCamera
+	var args: Array = ctx["args"]
+	if args.is_empty():
+		if cam == null:
+			return {"ok": false, "text": "No IsometricFollowCamera in this scene."}
+		var eff := cam.get_effective_offset()
+		var yaw := cam.yaw_degrees if is_nan(IsometricFollowCamera.dev_yaw_override) else IsometricFollowCamera.dev_yaw_override
+		return {"ok": true, "text": "Camera: yaw=%.0f deg · height=%.1f · dist=%.1f · effective=(%.1f, %.1f, %.1f)" % [yaw, eff.y, Vector2(eff.x, eff.z).length(), eff.x, eff.y, eff.z]}
+	var sub := String(args[0]).to_lower()
+	if sub == "classic" or sub == "reset":
+		IsometricFollowCamera.reset_dev_overrides()
+		return {"ok": true, "text": "Camera preset: classic (default — yaw=0 deg, height=12.5, dist=11.5)."}
+	if sub == "iso":
+		IsometricFollowCamera.dev_yaw_override = 45.0
+		IsometricFollowCamera.dev_height_override = 16.0
+		IsometricFollowCamera.dev_dist_override = 14.5
+		return {"ok": true, "text": "Camera preset: iso (yaw=45 deg, height=16.0, dist=14.5)."}
+	if args.size() < 2 or not String(args[1]).is_valid_float():
+		return {"ok": false, "text": "Usage: cam [classic | iso | yaw <deg> | height <y> | dist <z> | reset]"}
+	var val := float(args[1])
+	match sub:
+		"yaw", "angle", "rot":
+			IsometricFollowCamera.dev_yaw_override = clampf(val, -180.0, 180.0)
+			return {"ok": true, "text": "Camera yaw set to %.0f deg." % IsometricFollowCamera.dev_yaw_override}
+		"height", "y":
+			IsometricFollowCamera.dev_height_override = clampf(val, 4.0, 40.0)
+			return {"ok": true, "text": "Camera height set to %.1f." % IsometricFollowCamera.dev_height_override}
+		"dist", "z", "distance":
+			IsometricFollowCamera.dev_dist_override = clampf(val, 4.0, 40.0)
+			return {"ok": true, "text": "Camera distance set to %.1f." % IsometricFollowCamera.dev_dist_override}
+		_:
+			return {"ok": false, "text": "Unknown option '%s'. Try: yaw, height, dist, reset." % sub}
+
+
+static func _complete_cam(idx: int, prev: Array[String]) -> Array:
+	if idx == 0:
+		return ["classic", "iso", "yaw", "height", "dist", "reset"]
+	if idx == 1 and not prev.is_empty():
+		match prev[0].to_lower():
+			"yaw":
+				return ["0", "30", "45", "-45"]
+			"height":
+				return ["12.5", "16", "18", "20"]
+			"dist":
+				return ["11.5", "14.5", "16", "18"]
+	return []

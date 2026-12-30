@@ -5,7 +5,13 @@ extends Camera3D
 
 @export var target_path: NodePath
 @export var offset: Vector3 = Vector3(0.0, 12.5, 11.5)
+@export_range(-180.0, 180.0, 1.0) var yaw_degrees: float = 0.0
 @export_range(1.0, 20.0, 0.5) var follow_smoothness: float = 8.0
+
+## Session-wide live overrides set by DevConsole `cam` command (NAN = use scene export).
+static var dev_yaw_override: float = NAN
+static var dev_height_override: float = NAN
+static var dev_dist_override: float = NAN
 
 @export_group("Co-op Framing")
 @export var enable_coop_framing: bool = true
@@ -51,8 +57,29 @@ func _ready() -> void:
 	if _target != null:
 		_smoothed_focus = _target.global_position
 		_has_focus = true
-		global_position = _smoothed_focus + offset
+		global_position = _smoothed_focus + get_effective_offset()
 		look_at(_smoothed_focus, Vector3.UP)
+
+
+func get_effective_offset() -> Vector3:
+	var base := offset
+	if not is_nan(dev_height_override):
+		base.y = dev_height_override
+	if not is_nan(dev_dist_override):
+		var horiz := Vector2(base.x, base.z)
+		var dir := horiz.normalized() if horiz.length_squared() > 0.0001 else Vector2(0.0, 1.0)
+		base.x = dir.x * dev_dist_override
+		base.z = dir.y * dev_dist_override
+	var active_yaw := yaw_degrees if is_nan(dev_yaw_override) else dev_yaw_override
+	if absf(active_yaw) > 0.001:
+		return base.rotated(Vector3.UP, deg_to_rad(active_yaw))
+	return base
+
+
+static func reset_dev_overrides() -> void:
+	dev_yaw_override = NAN
+	dev_height_override = NAN
+	dev_dist_override = NAN
 
 
 func set_target(target: Node3D) -> void:
@@ -85,7 +112,7 @@ func _physics_process(delta: float) -> void:
 		_smoothed_focus = _smoothed_focus.lerp(target_focus, clampf(follow_smoothness * delta, 0.0, 1.0))
 		_current_zoom_mult = lerpf(_current_zoom_mult, target_zoom, clampf(coop_zoom_smoothness * delta, 0.0, 1.0))
 
-	var desired := _smoothed_focus + offset * _current_zoom_mult
+	var desired := _smoothed_focus + get_effective_offset() * _current_zoom_mult
 	global_position = global_position.lerp(desired, clampf(follow_smoothness * delta, 0.0, 1.0))
 
 

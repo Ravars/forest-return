@@ -7,6 +7,8 @@
 7. **Deactivate Traps on Room Clear (Safe State + Visual Cue):** Once all enemies in a room are defeated, disable all active room traps (`CrusherPit`, `PressureVent`, `HeatVent`, `SandGeyser`, etc.) so they can no longer hurt the player, and switch them to an unmistakable safe visual state (e.g., stop crusher rollers rotating / close hatches / dim warning glow) so the player knows the floor is safe to walk across.
 8. **Camera Height & 45° Isometric Angle Test:** Current gameplay camera feels too close to the player and is straight-on (0° yaw). Test pulling the camera higher/farther back and rotating it to a 45° isometric yaw angle (note: also check movement input mapping & wall/curb visibility if rotated 45°).
 9. **Player Health & Enemy Damage Rebalance (Higher Difficulty to Boss):** Getting to the boss is currently too easy. Tune player HP / enemy damage so **5 strong enemy attacks kill the player** (20% max HP per heavy hit) and **small enemy attacks deal half of that** (~10% max HP per light hit, ~10 hits to kill), plus review player damage output alongside it.
+10. **Wall Camera-Occlusion Cutout Shader (Like Base Hub Trees):** Apply the same player-occlusion fade/cutout shader used on the Base Hub trees to room walls as well, so whenever the player walks behind a tall wall (especially with the 45° isometric camera or complex dungeon rooms) the wall smoothly fades/cuts out instead of hiding the player.
+
 
 
 
