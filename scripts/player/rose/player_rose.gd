@@ -13,6 +13,14 @@ extends PlayerBase
 @export_range(0.0, 1.0, 0.05) var bloom_splash: float = 0.5
 @export_range(0.0, 20.0, 0.5) var full_bloom_heal: float = 3.0
 
+const SELF_BLOOM := &"self_bloom"
+const THIRD_PETAL := &"third_petal"
+const SECOND_LANCE := &"second_lance"
+const SELF_BLOOM_DELAY := 0.18
+## With five, most robots fell before they bloomed.
+const SELF_BLOOM_BUDS := 3
+const LANCE_SPEED := 22.0
+
 var _charges: int = 2
 var _recharge: float = 0.0
 
@@ -23,13 +31,17 @@ func _supports_shockwave() -> bool:
 
 func _ready() -> void:
 	super()
-	_charges = dash_charges
-	perfect_dodge_performed.connect(func() -> void: _charges = mini(_charges + 1, dash_charges))
+	_charges = most_charges()
+	perfect_dodge_performed.connect(func() -> void: _charges = mini(_charges + 1, most_charges()))
+
+
+func most_charges() -> int:
+	return dash_charges + (1 if has_graft(THIRD_PETAL) else 0)
 
 
 func _process(delta: float) -> void:
 	super(delta)
-	if _charges < dash_charges:
+	if _charges < most_charges():
 		_recharge -= delta
 		if _recharge <= 0.0:
 			_charges += 1
@@ -42,19 +54,59 @@ func can_dash() -> bool:
 
 func start_dash_cooldown() -> void:
 	super()
-	if _charges == dash_charges:
+	if _charges >= most_charges():
 		_recharge = stats.dash_cooldown
 	_charges = maxi(_charges - 1, 0)
 
 
 func get_dash_pips() -> Vector2i:
-	return Vector2i(_charges, dash_charges)
+	return Vector2i(_charges, most_charges())
 
 
 func plant_buds(target_hurtbox: Hurtbox3D, amount: int) -> void:
 	var enemy := target_hurtbox.owner_entity as EnemyBase if target_hurtbox != null else null
 	if enemy != null and not enemy.health.is_dead:
-		RoseBudMark.plant(enemy, target_hurtbox, amount)
+		var mark := RoseBudMark.plant(enemy, target_hurtbox, amount, buds_for_full_bloom())
+		if mark.is_full() and has_graft(SELF_BLOOM):
+			_bloom_soon(enemy)
+
+
+func buds_for_full_bloom() -> int:
+	return SELF_BLOOM_BUDS if has_graft(SELF_BLOOM) else RoseBudMark.MAX_BUDS
+
+
+## Self-Bloom: the last bud sets them all off.
+func _bloom_soon(enemy: EnemyBase) -> void:
+	await get_tree().create_timer(SELF_BLOOM_DELAY, false).timeout
+	if not is_inside_tree() or not is_instance_valid(enemy):
+		return
+	var mark := RoseBudMark.find(enemy)
+	# Others may have bloomed them in between.
+	if mark == null or not mark.is_full() or enemy.health.is_dead:
+		return
+	note_graft(SELF_BLOOM)
+	bloom(enemy, PowerCatalog.find(SELF_BLOOM).value_at(1) / 100.0)
+
+
+## Second Lance: where the lunge ends, a lance of petals flies back along its line.
+func send_second_lance(start: Vector3, hit: HitData) -> void:
+	var back := start - global_position
+	back.y = 0.0
+	if back.length() < 0.5:
+		return
+	var direction := back.normalized()
+	hit.damage *= PowerCatalog.find(SECOND_LANCE).value_at(1) / 100.0
+	hit.knockback_direction = direction
+	var lance := FlyingStrike.launch(self, hit, global_position, direction, back.length() + 1.5, LANCE_SPEED, 0.9)
+	lance.rotation.y = atan2(-direction.x, -direction.z)
+	lance.hit_landed.connect(func(struck: Hurtbox3D, landed: HitData) -> void:
+		bloom(struck.owner_entity as EnemyBase, 0.75)
+		_on_attack_hit_landed(struck, landed))
+	RoseFx.thrust(lance, 0.1, 3.2, 1.0, RoseFx.PETAL, 0.45, 0.0, -1.6)
+	var trail := lance.create_tween().set_loops()
+	trail.tween_callback(func() -> void: RoseFx.petals(lance.get_parent(), lance.global_position, 6, 2.0, direction, 60.0))
+	trail.tween_interval(0.05)
+	note_graft(SECOND_LANCE)
 
 
 ## Level 3 Anvil weapon trait extends full bloom splash radius from 2.6 m to 3.2 m.
@@ -68,7 +120,7 @@ func bloom(target: EnemyBase, scale: float = 1.0) -> bool:
 	if mark == null:
 		return false
 	var count := mark.count
-	var full := count >= RoseBudMark.MAX_BUDS
+	var full := mark.is_full()
 	var at := mark.global_position
 	var struck := mark.hurtbox if is_instance_valid(mark.hurtbox) else target.hurtbox
 	mark.consume()
@@ -82,7 +134,8 @@ func bloom(target: EnemyBase, scale: float = 1.0) -> bool:
 				continue
 			other.hurtbox.receive_hit(_bloom_hit(damage * bloom_splash, other, false))
 			plant_buds(other.hurtbox, 1)
-		_heal(full_bloom_heal)
+		# A smaller set heals less, or Self-Bloom would keep the Rose alive by itself.
+		_heal(full_bloom_heal * count / RoseBudMark.MAX_BUDS)
 	emit_vfx_event(&"rose_bloom", {"position": at, "count": count, "full": full})
 	return true
 

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_grasping_blows.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"grasping_blows"
+title = "GRASPING BLOWS"
+family = "root"
+second_family = ""
+description = "Five basic hits on the same enemy root it for {v} s."
+values = Array[float]([0.7, 1.0, 1.3])
+needs_any = Array[StringName]([])
+forms_without_needs = Array[StringName]([])
+icon = ExtResource("2_icon")
+keyword_title = "ROOTED"
+keyword_text = "A rooted enemy cannot move or start an attack. Bosses cannot be rooted."

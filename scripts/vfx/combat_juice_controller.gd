@@ -210,6 +210,15 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 			_fx_heavy_release(fwd, bool(payload.get("perfect", false)))
 		&"timber_breaker_impact":
 			_fx_heavy_slam(origin + fwd * SLAM_REACH, fwd, float(payload.get("charge_ratio", 0.5)), bool(payload.get("perfect", false)))
+		&"maul_flung":
+			_play_sfx(SFX_UPPERCUT, 0.0, 0.85, &"SFX")
+			_apply_squash(Vector3(0.90, 1.08, 1.12), 0.22)
+			_shake(0.30, fwd, 0.30, 1.6)
+			CentipedeFx.dust_ring(_host(), origin + Vector3.UP * 0.1, 0.6, TankFx.DUST, 8, 2.4, 0.6)
+		&"maul_caught":
+			_play_sfx(SFX_IMPACT_MID, -5.0, 1.2, &"Impacts")
+			_apply_squash(Vector3(1.08, 0.92, 1.08), 0.16)
+			_shake(0.16, -fwd, 0.14, 0.0)
 		&"seismic_root_slam_windup":
 			_play_sfx(SFX_SPECIAL_WINDUP, -2.5, randf_range(0.95, 1.05), &"SFX")
 			_fx_special_windup(origin)
@@ -296,7 +305,7 @@ func _fx_combo_start(attack_name: String) -> void:
 	if not _is_slam(attack_name):
 		return
 	_play_sfx(SFX_COMBO3_WINDUP, -3.5, randf_range(0.95, 1.05), &"SFX")
-	var attack := _player.get_combo_attack(_player.combo_attacks.size() - 1)
+	var attack: PlayerAttackData = _player.combo_attacks.back()
 	_cue(attack.hitbox_start_time - SLAM_TRAIL_LEAD, func() -> void:
 		TankFx.overhead(_player, 1.0, 150.0, -170.0, TankFx.GOLD, 0.17, 2.3)
 	)

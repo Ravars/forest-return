@@ -96,6 +96,8 @@ func _give(player: PlayerBase, reward: Dictionary) -> void:
 	var offers: Array[Dictionary] = []
 	if id == RunRewards.GROWTH:
 		offers = RunPowers.roll_upgrades(index)
+	elif id == RunRewards.GRAFT:
+		offers = RunPowers.roll_grafts(index, player.stats.form_id)
 	if id != RunRewards.HEARTWOOD and offers.is_empty():
 		offers = RunPowers.roll_offers(index, player.stats.form_id, id if RunRewards.is_power(id) else &"", reward["min_level"])
 	if offers.is_empty():

@@ -129,6 +129,7 @@ func _strike(active_hitbox: Hitbox3D) -> void:
 	active_hitbox.activate(_hit_data)
 	if _is_finisher() and _hits_left == 0:
 		player.activate_shockwave(_attack, _attack_dir, _damage_scale * 0.5)
+		player.on_finisher(_attack_dir)
 	player.emit_vfx_event(&"combo_swing_active", {
 		"attack_name": _attack.attack_name,
 		"countered": _countered,
@@ -137,4 +138,4 @@ func _strike(active_hitbox: Hitbox3D) -> void:
 
 
 func _is_finisher() -> bool:
-	return not _is_dash_attack and _combo_index == player.combo_attacks.size() - 1
+	return not _is_dash_attack and player.is_finisher(_attack)

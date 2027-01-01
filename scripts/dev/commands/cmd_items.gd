@@ -11,7 +11,7 @@ static func register_all(commands: Variant, console: Node) -> void:
 		func(idx: int, _p: String, _prev: Array[String]) -> Array:
 			if idx == 0:
 				var list: Array = ["all", "none"]
-				for pd in PowerCatalog.all():
+				for pd in PowerCatalog.all() + PowerCatalog.all_grafts():
 					list.append({"value": String(pd.id), "hint": pd.title})
 				return list
 			if idx == 1:
@@ -28,7 +28,7 @@ static func register_all(commands: Variant, console: Node) -> void:
 			if idx != 0:
 				return []
 			var list: Array = []
-			for pd in PowerCatalog.all():
+			for pd in PowerCatalog.all() + PowerCatalog.all_grafts():
 				list.append({"value": String(pd.id), "hint": pd.title})
 			return list
 	)
@@ -42,7 +42,7 @@ static func register_all(commands: Variant, console: Node) -> void:
 
 	commands.register(
 		"reward",
-		"reward <thorn|sludge|sap|spore|root|heartwood|growth>",
+		"reward <thorn|sludge|sap|spore|root|heartwood|growth|graft>",
 		"Drop a reward pod in the current room.",
 		func(ctx: Dictionary) -> Dictionary: return _cmd_reward(ctx, console),
 		func(idx: int, _p: String, _prev: Array[String]) -> Array:
@@ -101,7 +101,7 @@ static func _cmd_power(ctx: Dictionary, console: Node) -> Dictionary:
 	var what := String(args[0]).to_lower()
 	if what == "none":
 		for idx in p_indices:
-			for pd in PowerCatalog.all():
+			for pd in PowerCatalog.all() + PowerCatalog.all_grafts():
 				RunPowers.set_level(idx, pd.id, 0)
 		return {"ok": true, "text": "Cleared all powers."}
 	var level := 1
@@ -141,6 +141,8 @@ static func _cmd_try(ctx: Dictionary, console: Node) -> Dictionary:
 	var targets: Array[PlayerBase] = console.resolve_players(String(ctx["target"]))
 	if targets.is_empty():
 		return {"ok": false, "text": "No player in this scene."}
+	if pd.is_graft() and targets[0].stats.form_id != pd.form:
+		return {"ok": false, "text": "%s is a graft for %s." % [pd.title, PlayerForms.get_title(pd.form)]}
 	console.close_console()
 	console.tryout.try_power(targets[0], pd.id)
 	return {"ok": true, "text": "Trying %s." % pd.title}

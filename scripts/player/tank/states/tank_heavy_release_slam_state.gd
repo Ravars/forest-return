@@ -69,11 +69,14 @@ func physics_update(delta: float) -> void:
 			dmg_scale *= player.stats.perfect_release_damage_multiplier
 		var hit_data := attack.build_hit_data(_attack_dir, player, dmg_scale)
 		hit_data.is_fully_charged = (_charge_ratio >= 0.95 or _perfect)
+		if hit_data.is_fully_charged and HubGarden.weapon_level(PlayerForms.TANK) >= HubGarden.WEAPON_MAX_LEVEL:
+			_trigger_level3_aftershock(attack, _attack_dir, dmg_scale * 0.35)
+		if player.has_graft(PlayerTank.FLUNG_MAUL):
+			(player as PlayerTank).fling_maul(_attack_dir, _charge_ratio, hit_data)
+			return
 		player.maul_hitbox.activate(hit_data)
 		if _charge_ratio >= SHOCKWAVE_MIN_CHARGE:
 			player.activate_shockwave(attack, _attack_dir, dmg_scale * 0.5)
-		if hit_data.is_fully_charged and HubGarden.weapon_level(PlayerForms.TANK) >= HubGarden.WEAPON_MAX_LEVEL:
-			_trigger_level3_aftershock(attack, _attack_dir, dmg_scale * 0.35)
 		player.emit_vfx_event(&"timber_breaker_impact", {
 			"charge_ratio": _charge_ratio,
 			"perfect": _perfect,

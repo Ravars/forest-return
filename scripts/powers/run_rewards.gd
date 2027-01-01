@@ -4,6 +4,7 @@ extends RefCounted
 
 const HEARTWOOD := &"heartwood"
 const GROWTH := &"growth"
+const GRAFT := &"graft"
 const INFO := {
 	&"thorn": {"title": "THORN", "color": Color("#FF9FBE"), "icon": preload("res://assets/ui/icon_power_thorn.svg")},
 	&"sludge": {"title": "SLUDGE", "color": Color("#D8E04A"), "icon": preload("res://assets/ui/icon_power_sludge.svg")},
@@ -12,6 +13,7 @@ const INFO := {
 	&"root": {"title": "ROOT", "color": Color("#66FFF0"), "icon": preload("res://assets/ui/icon_power_root.svg")},
 	HEARTWOOD: {"title": "HEARTWOOD", "color": Color("#8CFF7A"), "icon": preload("res://assets/ui/icon_power_heartwood.svg")},
 	GROWTH: {"title": "GROWTH", "color": Color("#F0EAD6"), "icon": preload("res://assets/ui/icon_power_growth.svg")},
+	GRAFT: {"title": "GRAFT", "color": Color("#FFA05C"), "icon": preload("res://assets/ui/icon_power_graft.svg")},
 }
 const HEARTWOOD_CHANCE := 0.16
 const GROWTH_CHANCE := 0.18
@@ -19,6 +21,11 @@ const GROWTH_CHANCE := 0.18
 
 static func is_power(id: StringName) -> bool:
 	return id in PowerData.FAMILIES
+
+
+## The door and card colours of the plant, or of the graft, a power belongs to.
+static func info_of(power: PowerData) -> Dictionary:
+	return INFO[GRAFT] if power.is_graft() else INFO[StringName(power.family)]
 
 
 static func random_family() -> StringName:

@@ -25,6 +25,8 @@ const COLOR_FORGE_UNLOCKED := Color(1.0, 0.54, 0.18, 0.90) # Warm Anvil Ember (F
 const COLOR_SLUICE_UNLOCKED := Color(0.26, 0.92, 0.68, 0.90) # Hydroponics Emerald-Cyan (Broken Sluice!)
 const COLOR_GARDEN_UNLOCKED := Color(0.32, 0.96, 0.52, 0.90) # Lush Greenhouse Emerald (Overgrown Garden!)
 
+const COLOR_DANGER_UNLOCKED := Color(1.0, 0.35, 0.24, 0.92) # Danger door: harder room, better reward
+
 const HIDEOUT_SIGN := {"title": "RATS", "color": Color("#FFD27D"), "icon": preload("res://assets/ui/icon_scrap.svg")}
 const VENT_SIGN := {"title": "NARROW VENT", "color": Color("#FFC04D"), "icon": preload("res://assets/ui/icon_ui_door.svg")}
 const BULKHEAD_SIGN := {"title": "BLAST BULKHEAD", "color": Color("#FF8A3D"), "icon": preload("res://assets/ui/icon_charm_whetstone.svg")}
@@ -44,6 +46,9 @@ signal look_changed(unlocked: bool, color: Color)
 
 @export var door_id: StringName = &"ExitDoor_A"
 @export var reward_id: StringName = &""
+## A RoomDanger rule that waits in the room behind, or empty.
+var danger_id: StringName = &""
+
 @export var destination: DoorDestination = DoorDestination.COMBAT_ROOM
 @export var trigger_size: Vector3 = Vector3(2.8, 2.5, 2.0)
 @export var required_form_id: StringName = &""
@@ -253,7 +258,21 @@ func set_destination(dest: DoorDestination) -> void:
 
 func set_reward(id: StringName) -> void:
 	reward_id = id
+	danger_id = &""
 	show_sign(RunRewards.INFO[id] if id != &"" else {})
+	_refresh_beacon_color()
+
+
+## Call after set_reward(): adds the rule and what it pays to the sign, and turns the door red.
+func set_danger(id: StringName) -> void:
+	danger_id = id
+	_refresh_beacon_color()
+	if id == &"" or _reward_sign == null:
+		return
+	var label := RewardPod.make_label("DANGER: %s\nPOWER OF LEVEL %d OR MORE\n+%d RUST" % [RoomDanger.INFO[id]["title"], RoomDanger.REWARD_LEVEL, RunRust.DANGER_DOOR], RoomDanger.COLOR)
+	label.font_size = 56
+	label.position.y = 1.3
+	_reward_sign.add_child(label)
 
 
 ## `info` holds title, color and icon. Empty takes the sign down.
@@ -324,7 +343,7 @@ func _pick_beacon_color() -> void:
 		DoorDestination.OVERGROWN_GARDEN:
 			_beacon_material.albedo_color = COLOR_GARDEN_UNLOCKED
 		_:
-			_beacon_material.albedo_color = COLOR_COMBAT_UNLOCKED
+			_beacon_material.albedo_color = COLOR_COMBAT_UNLOCKED if danger_id == &"" else COLOR_DANGER_UNLOCKED
 
 
 func _on_body_entered(body: Node3D) -> void:

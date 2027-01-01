@@ -81,7 +81,7 @@ func _fill() -> void:
 			var power: PowerData = entry["power"]
 			var row := preload("res://scenes/ui/components/power_row.tscn").instantiate()
 			_powers.add_child(row)
-			(row.get_node(^"Socket") as BoonSocket).configure(power.icon, UITokens.Rarity.SYMBIOSIS if power.is_combined() else entry["level"] - 1, entry["level"])
+			(row.get_node(^"Socket") as BoonSocket).configure(power.icon, power.rarity(entry["level"]), entry["level"])
 			(row.get_node(^"Text/Title") as Label).text = UITokens.as_name(power.title)
 			(row.get_node(^"Text/About") as Label).text = "Player %d" % (player.player_index + 1) if players.size() > 1 else "Level %d" % entry["level"]
 			count += 1

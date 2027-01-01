@@ -57,7 +57,9 @@ func _refresh() -> void:
 		return
 	var strength := UITokens.get_rarity_color(rarity)
 	_title_label.text = UITokens.as_name(boon_title)
-	_rarity_label.text = "%s · LEVEL %d" % [UITokens.get_rarity_label(rarity), level]
+	_rarity_label.text = UITokens.get_rarity_label(rarity)
+	if rarity != UITokens.Rarity.GRAFT:
+		_rarity_label.text += " · LEVEL %d" % level
 	_rarity_label.add_theme_color_override(&"font_color", strength)
 	_desc_label.text = description_text
 	_stat_label.text = stat_line

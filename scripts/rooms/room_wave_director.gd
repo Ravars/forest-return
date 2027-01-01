@@ -5,6 +5,14 @@ extends Node
 ## 2. Spawns waves 1..N sequentially using staggered ceiling drops via EnemyCeilingDropSpawner.
 ## 3. Emits `all_waves_cleared` only when every enemy in the final wave is defeated.
 
+## An ambush gives this much time between its cause and the first hatch.
+const AMBUSH_BEAT := 0.6
+const AMBUSH_WARNING := 0.9
+const AMBUSH_STAGGER := 0.35
+const AMBUSH_PLAYER_DISTANCE := 3.5
+## Long enough for a hatch to close before the same spot opens again.
+const AMBUSH_REUSE_DELAY := 2.6
+
 enum DirectorState {
 	IDLE,
 	WAITING_FOR_PLAYER_MOVE,
@@ -114,6 +122,39 @@ func trigger_encounter_now() -> void:
 		return
 	encounter_triggered.emit()
 	_start_wave(1)
+
+
+## A new fight in a room that was already cleared. Ends with `all_waves_cleared` like the first one.
+func start_ambush(encounter: RoomEncounterConfig) -> bool:
+	if encounter == null or state != DirectorState.ENCOUNTER_CLEARED or _spawn_markers.is_empty():
+		return false
+	_encounter = encounter
+	total_waves = encounter.waves.size()
+	current_wave_index = 1
+	state = DirectorState.WAVE_ACTIVE
+	_alive_in_wave = 0
+	_open_hatches(encounter.waves[0])
+	wave_started.emit(1, total_waves)
+	return true
+
+
+## Robots come up through the floor one after another, away from the players as far as the room allows.
+func _open_hatches(wave: EnemyWaveConfig) -> void:
+	var spots := _spawn_markers.filter(func(marker: Marker3D) -> bool:
+		return get_tree().get_nodes_in_group(&"player").all(func(p: Node) -> bool:
+			return not p is Node3D or (p as Node3D).global_position.distance_to(marker.global_position) >= AMBUSH_PLAYER_DISTANCE))
+	if spots.is_empty():
+		spots = _spawn_markers.duplicate()
+	spots.shuffle()
+	var i := 0
+	for entry in wave.entries:
+		if entry == null or entry.enemy_scene == null:
+			continue
+		for _n in entry.roll_count():
+			var delay := AMBUSH_BEAT + AMBUSH_STAGGER * (i % spots.size()) + AMBUSH_REUSE_DELAY * (i / spots.size())
+			var spot := spots[i % spots.size()] as Marker3D
+			spawner.spawn_from_floor(_spawn_parent if _spawn_parent != null else _room_instance, entry.enemy_scene, spot.global_position, delay, AMBUSH_WARNING)
+			i += 1
 
 
 func get_alive_or_dropping_count() -> int:

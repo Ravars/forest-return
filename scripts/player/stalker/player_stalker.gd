@@ -9,6 +9,11 @@ signal joints_changed(count: int)
 const MAX_JOINTS := 3
 ## Two strikes of one swing count as one tip hit when they land this close together.
 const JOINT_GAP := 0.08
+const SECOND_THRUST := &"second_thrust"
+const PLANTED_POLE := &"planted_pole"
+const EVERGREEN := &"evergreen"
+const ECHO_REACH := 5.5
+const ECHO_SPEED := 26.0
 
 @export_group("Bamboo Stalker")
 ## From here on, measured to the near side of the enemy, the spear hits with its tip.
@@ -31,6 +36,8 @@ var joints: int = 0
 var _joint_left: float = 0.0
 var _since_joint: float = 1.0
 var _grove: BambooGrove = null
+var _pole: BambooPole = null
+var _echo_wait: float = 0.0
 
 
 func _supports_shockwave() -> bool:
@@ -46,6 +53,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_since_joint += delta
+	_echo_wait = maxf(_echo_wait - delta, 0.0)
 	if joints > 0:
 		_joint_left -= delta
 		if _joint_left <= 0.0:
@@ -121,7 +129,58 @@ func burst_bamboo(at: Vector3) -> void:
 func grow_grove(at: Vector3, spent: int) -> void:
 	if is_instance_valid(_grove):
 		_grove.wither()
-	_grove = BambooGrove.grow(get_parent(), at, self, grove_time + grove_time_per_joint * spent)
+	# An evergreen grove stands as long as its room does.
+	var room := PlayerPowers.of(self).room_node()
+	_grove = BambooGrove.grow(room, at, self, 3600.0 if has_graft(EVERGREEN) else grove_time + grove_time_per_joint * spent)
+	if has_graft(EVERGREEN):
+		note_graft(EVERGREEN)
+
+
+## Beside a planted pole the vault is ready at once.
+func charge_head_start() -> float:
+	return stats.heavy_max_charge_time if _has_pole() else 0.0
+
+
+## Uses the pole up: bamboo bursts out of it. False when none is near.
+func take_pole() -> bool:
+	if not _has_pole():
+		return false
+	var at := _pole.global_position
+	_pole.queue_free()
+	_pole = null
+	burst_bamboo(at)
+	note_graft(PLANTED_POLE)
+	return true
+
+
+func plant_pole(at: Vector3) -> void:
+	if not has_graft(PLANTED_POLE):
+		return
+	if is_instance_valid(_pole):
+		_pole.queue_free()
+	_pole = BambooPole.plant(PlayerPowers.of(self).room_node(), at)
+
+
+func _has_pole() -> bool:
+	return is_instance_valid(_pole) and not _pole.is_queued_for_deletion() and _pole.is_near(self)
+
+
+## A tip hit sends a ghost of the thrust on through everyone behind.
+func _send_second_thrust(hit: HitData) -> void:
+	if not has_graft(SECOND_THRUST) or _echo_wait > 0.0:
+		return
+	_echo_wait = JOINT_GAP
+	var direction := hit.hit_position - global_position
+	direction.y = 0.0
+	direction = direction.normalized()
+	var damage := hit.damage * PowerCatalog.find(SECOND_THRUST).value_at(1) / 100.0
+	var echo_hit := HitData.create(damage, HitData.HitStrength.LIGHT, 2.0, direction, self, damage)
+	echo_hit.attack = hit.attack
+	var echo := FlyingStrike.launch(self, echo_hit, global_position + direction, direction, ECHO_REACH, ECHO_SPEED, 0.6)
+	echo.hit_landed.connect(_on_attack_hit_landed)
+	echo.rotation.y = atan2(-direction.x, -direction.z)
+	RoseFx.thrust(echo, 0.1, 3.0, 0.8, StalkerFx.SAP, 0.3, 0.0, -1.5)
+	note_graft(SECOND_THRUST)
 
 
 func _living_enemies() -> Array[EnemyBase]:
@@ -159,6 +218,7 @@ func _on_attack_hit_landed(target_hurtbox: Hurtbox3D, hit_data: HitData) -> void
 	if hit_data != null and hit_data.has_meta(&"tip"):
 		emit_vfx_event(&"stalker_tip_hit", {"position": hit_data.hit_position})
 		light_joint()
+		_send_second_thrust(hit_data)
 
 
 func _apply_hit_rewards(target_hurtbox: Hurtbox3D) -> void:

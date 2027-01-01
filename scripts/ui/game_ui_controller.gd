@@ -9,6 +9,7 @@ signal main_menu_requested(target_scene_path: String)
 
 const BASE_HUB_SCENE := "res://scenes/rooms/base_level.tscn"
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
+const FAULT_BANNER_DELAY := 2.4
 const BOSS_SCRAP := 80
 ## On top of that when the plant was already freed on an earlier run.
 const REPEAT_BOSS_SCRAP := 40
@@ -63,6 +64,11 @@ func _ready() -> void:
 	hud.set_context_prompt("", "", false)
 	hud.set_room_code(default_room_code)
 	death_screen.visible = false
+	var blackout := BlackoutOverlay.new()
+	blackout.is_dark_here = func() -> bool:
+		return _boss_arena != null or (_room_manager != null and not (_room_manager.is_in_hideout or _room_manager.is_in_field_forge or _room_manager.is_in_overgrown_garden))
+	add_child(blackout)
+
 	rewards = RunRewardFlow.new()
 	rewards.name = "RunRewardFlow"
 	add_child(rewards)
@@ -214,6 +220,9 @@ func _bind_scene_systems() -> void:
 			_room_manager.wave_started.connect(_on_wave_started)
 		if not _room_manager.room_cleared.is_connected(_on_room_cleared):
 			_room_manager.room_cleared.connect(_on_room_cleared)
+			_room_manager.ambush_started.connect(_on_ambush_started)
+			_room_manager.ambush_won.connect(_on_ambush_won)
+			_room_manager.rust_gained.connect(_on_rust_gained)
 		if not _room_manager.hideout_entered.is_connected(_on_hideout_entered):
 			_room_manager.hideout_entered.connect(_on_hideout_entered)
 		if not _room_manager.field_forge_entered.is_connected(_on_field_forge_entered):
@@ -305,6 +314,9 @@ func _on_room_loaded(room_index: int, _room_scene: PackedScene, _room_instance: 
 	hud.set_room_progress(room_index, _room_manager.get_rooms_before_boss() if in_run else 0)
 	if in_run and room_index == 1:
 		_announce_floor(_room_manager.get_floor_code())
+	elif _room_manager.room_danger != &"":
+		var danger: Dictionary = RoomDanger.INFO[_room_manager.room_danger]
+		hud.banner.announce(UITokens.as_name(danger["title"]), danger["about"], RoomDanger.COLOR, 1.8)
 	rewards.respawn_unclaimed()
 	story.on_room_loaded(room_index)
 
@@ -326,11 +338,34 @@ func _get_room_code(room_index: int) -> String:
 	return "%s · RM %02d" % [_room_manager.get_floor_code(), room_index]
 
 
+func _on_rust_gained(amount: int, fault: StringName) -> void:
+	if is_instance_valid(_player):
+		FloatingDamageNumber3D.spawn_text(get_parent(), _player.global_position + Vector3.UP * 2.3, "+%d RUST" % amount, RunRust.COLOR, 1.2)
+	if fault == &"":
+		return
+	# The danger or the ambush has the banner first.
+	await get_tree().create_timer(FAULT_BANNER_DELAY, false).timeout
+	if RunRust.has(fault):
+		UIAudioHelper.play(self, UIAudioHelper.SFX_DENIED, -2.0)
+		hud.banner.announce("Fault: " + UITokens.as_name(RunRust.INFO[fault]["title"]), RunRust.INFO[fault]["about"], RunRust.COLOR, 2.2)
+
+
+func _on_ambush_started() -> void:
+	hud.banner.announce("Ambush", "They heard the glass", RoomDanger.COLOR, 1.4)
+	hud.set_context_prompt("", "", false)
+
+
+func _on_ambush_won(family: StringName) -> void:
+	hud.banner.announce("Freed", "The plant gives you its strength", UITokens.ACCENT_VITAL_HP, 1.4)
+	rewards.add_reward(family, RoomDanger.REWARD_LEVEL)
+	hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
+
+
 func _on_room_cleared(_room_index: int) -> void:
 	_vent_prompt_seq += 1
 	hud.banner.announce("Room Cleared", "", UITokens.ACCENT_VITAL_HP, 0.9)
 	if _room_manager != null and _room_manager.room_reward != &"":
-		rewards.add_reward(_room_manager.room_reward)
+		rewards.add_reward(_room_manager.room_reward, _room_manager.get_reward_level())
 	if _room_manager != null and _room_manager.narrow_vent_door != null and _room_manager.narrow_vent_door.is_unlocked and _room_manager.is_player_sprout():
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT OR ENTER NARROW VENT", true)
 	elif _room_manager != null and _room_manager.blast_bulkhead_door != null and _room_manager.blast_bulkhead_door.is_unlocked and _room_manager.is_player_tank():
@@ -483,18 +518,23 @@ func _on_boss_fight_completed(boss: EnemyBase) -> void:
 	_give_boss_scrap(boss)
 
 
+func _cleaned_note(cleaned: String) -> String:
+	return "" if cleaned == "" else " · " + cleaned.to_lower()
+
+
 ## Every boss ends here.
 func _give_boss_scrap(boss: EnemyBase) -> void:
 	RunStats.bosses += 1
+	var cleaned := RunRust.clean()
 	RunStats.kills += 1
 	hud.hide_boss()
 	var salvage := BOSS_SCRAP
 	if is_instance_valid(boss) and not boss.frees_plant:
 		# Its plant already grows at home: what is left is a good machine to take apart.
 		salvage += REPEAT_BOSS_SCRAP
-		hud.banner.announce("Shut Down", "Good parts in this one", COLOR_SHUT_DOWN, 2.0)
+		hud.banner.announce("Shut Down", "Good parts in this one" + _cleaned_note(cleaned), COLOR_SHUT_DOWN, 2.0)
 	else:
-		hud.banner.announce("Freed", "The plant inside can breathe again", UITokens.ACCENT_VITAL_HP, 2.0)
+		hud.banner.announce("Freed", "The plant inside can breathe again" + _cleaned_note(cleaned), UITokens.ACCENT_VITAL_HP, 2.0)
 	var found := RunPowers.find_scrap(salvage)
 	if is_instance_valid(boss):
 		PickupDrop.spawn(get_parent(), boss.global_position, found)

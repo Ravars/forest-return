@@ -129,6 +129,57 @@ func _run_drop_sequence(
 	enemy_landed.emit(enemy)
 
 
+## An ambush: the robot rides up through a FloorHatch instead of falling.
+func spawn_from_floor(parent: Node3D, enemy_scene: PackedScene, at: Vector3, initial_delay: float, warning: float) -> void:
+	if parent == null or enemy_scene == null:
+		return
+	_active_drops += 1
+	_run_lift_sequence(_generation_id, parent, enemy_scene, at, initial_delay, warning)
+
+
+func _run_lift_sequence(gen: int, parent: Node3D, enemy_scene: PackedScene, at: Vector3, initial_delay: float, warning: float) -> void:
+	var tree := get_tree()
+	if initial_delay > 0.001:
+		await tree.create_timer(initial_delay, false).timeout
+		if not _is_valid_run(gen, parent):
+			return
+	var hatch := FloorHatch.new()
+	parent.add_child(hatch)
+	hatch.global_position = at
+	_active_temp_nodes.append(hatch)
+	hatch.warn(warning)
+	await tree.create_timer(warning, false).timeout
+	if not _is_valid_run(gen, parent):
+		return
+	var enemy := enemy_scene.instantiate() as EnemyBase
+	if enemy == null:
+		hatch.queue_free()
+		_finish_drop_counter(gen)
+		return
+	# Out of play until it is up: it neither acts, nor is hit, nor pushes anybody.
+	var mode := enemy.process_mode
+	enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	enemy.position = parent.to_local(at + Vector3.DOWN * FloorHatch.LIFT_DEPTH)
+	parent.add_child(enemy)
+	hatch.open()
+	var rise := create_tween()
+	rise.tween_interval(FloorHatch.OPEN_TIME * 0.6)
+	rise.tween_property(enemy, ^"global_position", at, FloorHatch.RISE_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await rise.finished
+	if not _is_valid_run(gen, parent) or not is_instance_valid(enemy):
+		if is_instance_valid(enemy):
+			enemy.queue_free()
+		return
+	enemy.global_position = at
+	enemy.process_mode = mode
+	enemy.start_state_delay(0.6)
+	hatch.close()
+	_spawn_impact_vfx(parent, at)
+	_apply_camera_impact_juice()
+	_finish_drop_counter(gen)
+	enemy_landed.emit(enemy)
+
+
 func _is_valid_run(gen: int, parent: Variant) -> bool:
 	return gen == _generation_id and is_inside_tree() and is_instance_valid(parent)
 

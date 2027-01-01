@@ -19,6 +19,17 @@ const PUDDLE_RADIUS := 1.8
 const WALL_WATCH_TIME := 0.6
 const ROSE_BIND_BASE := 0.5
 const SCAN_INTERVAL := 0.1
+const BLEED_TIME := 3.0
+const BLEED_TICK := 0.5
+const TAR_TIME := 2.0
+const RIPE_HITS := 5
+const GRASP_HITS := 5
+const RANK_SLOW_TIME := 3.0
+const SPORE_BRIAR_LIFE := 2.5
+const QUICKSAND_DELAY := 2.0
+const QUICKSAND_PAUSE := 5.0
+const CAGE_TICK := 0.6
+const MOST_POLLEN := 4
 const SLUDGE: MulchSpitterAttackData = preload("res://resources/powers/slick_step_puddle.tres")
 
 var player: PlayerBase
@@ -30,6 +41,11 @@ var _thornskin_ready_at: float = 0.0
 var _sap_ready_at: float = 0.0
 var _clock: float = 0.0
 var _charms_revision: int = -1
+var _marks: Dictionary = {} # EnemyBase instance id -> what powers left on it, see _mark()
+var _ripe: int = 0 # basic hits since the last Ripe Spores burst
+var _graft_health: float = 0.0
+var _ward := RefCounted.new() # holds Deep Sap's armour apart from the charms'
+var _is_warded: bool = false
 
 
 static func of(p: PlayerBase) -> PlayerPowers:
@@ -46,6 +62,14 @@ func _ready() -> void:
 	player.combat_vfx_event.connect(_on_player_event)
 	player.perfect_dodge_performed.connect(_on_perfect_dodge)
 	player.health.damaged.connect(_on_player_damaged)
+	_graft_health = RunPowers.graft_health(player.player_index)
+
+
+func _exit_tree() -> void:
+	for id: int in _marks:
+		var enemy := instance_from_id(id) as EnemyBase
+		if enemy != null and enemy.movement != null:
+			enemy.movement.remove_slow(self)
 
 
 func level(id: StringName) -> int:
@@ -66,6 +90,7 @@ func _physics_process(delta: float) -> void:
 	if _scan > 0.0:
 		return
 	_scan = SCAN_INTERVAL
+	var anyone_rooted := false
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy := node as EnemyBase
 		if enemy == null or enemy.health.is_dead:
@@ -74,12 +99,21 @@ func _physics_process(delta: float) -> void:
 			_watched[enemy.get_instance_id()] = true
 			enemy.health.died.connect(_on_enemy_killed.bind(enemy))
 		_update_weakness(enemy)
+		_tend_marks(enemy)
+		anyone_rooted = anyone_rooted or _is_rooted(enemy)
+	_update_ward(anyone_rooted and level(&"deep_sap") > 0)
 
 
 ## Whetstones work through PlayerBase.damage_bonus(), Phoenix Seeds through its death.
 func _wear_charms() -> void:
 	player.movement.speed_bonus = RunPowers.charm_bonus(player.player_index, RunCharms.OILED_ROOTS)
 	player.health.set_damage_modifier(self, &"charm", 1.0 - RunPowers.charm_bonus(player.player_index, RunCharms.TAR_BARK))
+	var graft_health := RunPowers.graft_health(player.player_index)
+	if graft_health != _graft_health and not player.health.is_dead:
+		player.health.max_health += graft_health - _graft_health
+		player.health.current_health = clampf(player.health.current_health, 1.0, player.health.max_health)
+		player.health.health_changed.emit(player.health.current_health, player.health.max_health)
+		_graft_health = graft_health
 
 
 # --- Shared by the powers -------------------------------------------------
@@ -99,6 +133,11 @@ func enemies_near(at: Vector3, radius: float, skip: EnemyBase = null) -> Array[E
 ## Thorn damage that does not make the enemy flinch.
 func prick(enemy: EnemyBase, damage: float, id: StringName) -> void:
 	_drink(enemy)
+	sting(enemy, damage, id)
+
+
+## Damage over time: no flinch, and not from thorns.
+func sting(enemy: EnemyBase, damage: float, id: StringName) -> void:
 	enemy.health.apply_damage(HitData.create(damage, HitData.HitStrength.LIGHT, 0.0, Vector3.ZERO, player))
 	power_triggered.emit(id)
 
@@ -112,7 +151,7 @@ func _strike(enemy: EnemyBase, from: Vector3, damage: float, knockback: float) -
 
 
 ## Things left on the floor belong to the room, so they go away with it.
-func _host() -> Node:
+func room_node() -> Node:
 	var parent := player.get_parent()
 	if parent is RoomRunManager and is_instance_valid((parent as RoomRunManager).current_room_instance):
 		return (parent as RoomRunManager).current_room_instance
@@ -138,19 +177,46 @@ func _on_attack_landed(hurtbox: Hurtbox3D, hit: HitData) -> void:
 	var enemy := hurtbox.owner_entity as EnemyBase
 	if enemy == null:
 		return
-	var state := player.state_machine.get_current_state_name()
-	if state == &"Heavy_ReleaseSlam" and level(&"bramble_blow") > 0:
+	# Asked from the hit and not from the player's state: a thrown weapon lands later.
+	var move := hit.attack if hit != null else null
+	if move != null and move != player.heavy_attack and move != player.special_attack:
+		_on_basic_hit(enemy, move)
+	if move != null and move == player.heavy_attack and level(&"bramble_blow") > 0:
 		var now := Engine.get_physics_frames()
 		# One patch per blow, however many enemies it hits.
 		if now - _last_heavy_frame > 20:
 			_grow_bramble_later(enemy)
 		_last_heavy_frame = now
-	if state == &"Special_RootSlam" and level(&"deep_roots") > 0:
+	if move != null and move == player.special_attack and level(&"deep_roots") > 0:
 		var base := 0.0 if player is PlayerRose else player.stats.root_bind_duration
 		if RootBindEffect.apply(enemy, maxf(base, ROSE_BIND_BASE) + value(&"deep_roots")) != null:
 			power_triggered.emit(&"deep_roots")
 	if level(&"wall_bloom") > 0 and hit != null and hit.knockback_force > 0.0 and not enemy.health.is_dead:
 		_launched[enemy.get_instance_id()] = WALL_WATCH_TIME
+
+
+func _on_basic_hit(enemy: EnemyBase, move: PlayerAttackData) -> void:
+	if level(&"sweet_sting") > 0 and player.refund_special_cooldown(value(&"sweet_sting")):
+		power_triggered.emit(&"sweet_sting")
+	if level(&"ripe_spores") > 0:
+		_ripe += 1
+		if _ripe >= RIPE_HITS:
+			_ripe = 0
+			_spore_burst(enemy.global_position, value(&"ripe_spores"), null, &"ripe_spores")
+	if enemy.health.is_dead:
+		return
+	var mark := _mark(enemy)
+	if level(&"tar_touch") > 0:
+		_slow(enemy, value(&"tar_touch"), TAR_TIME)
+		power_triggered.emit(&"tar_touch")
+	if level(&"barbed_edge") > 0 and player.is_finisher(move):
+		mark["bleed_until"] = _clock + BLEED_TIME
+	if level(&"grasping_blows") > 0 and not _is_rooted(enemy):
+		mark["hits"] += 1
+		if mark["hits"] >= GRASP_HITS:
+			mark["hits"] = 0
+			if RootBindEffect.apply(enemy, value(&"grasping_blows")) != null:
+				power_triggered.emit(&"grasping_blows")
 
 
 func _on_perfect_dodge() -> void:
@@ -174,6 +240,7 @@ func _on_player_damaged(_amount: float, _hit: HitData) -> void:
 ## Kills by traps and hazards count too. In co-op, a kill made by the other player does not.
 func _on_enemy_killed(hit: HitData, enemy: EnemyBase) -> void:
 	_watched.erase(enemy.get_instance_id())
+	_marks.erase(enemy.get_instance_id())
 	if not is_instance_valid(player) or not player.is_inside_tree() or player.health.is_dead:
 		return
 	if hit != null and hit.source is PlayerBase and hit.source != player:
@@ -181,6 +248,9 @@ func _on_enemy_killed(hit: HitData, enemy: EnemyBase) -> void:
 	if level(&"sap_harvest") > 0:
 		_heal(value(&"sap_harvest"))
 		power_triggered.emit(&"sap_harvest")
+	if level(&"honeyed_tar") > 0 and enemy.movement.get_slow_multiplier() < 1.0:
+		_heal(value(&"honeyed_tar"))
+		power_triggered.emit(&"honeyed_tar")
 	if level(&"quick_growth") > 0 and player.refund_special_cooldown(value(&"quick_growth")):
 		power_triggered.emit(&"quick_growth")
 	if level(&"last_breath") > 0:
@@ -202,7 +272,7 @@ func _thorn_step() -> void:
 
 func _grow_bramble_later(enemy: EnemyBase) -> void:
 	var at := enemy.global_position
-	var room := _host()
+	var room := room_node()
 	var waited := 0.0
 	while waited < BRAMBLE_MAX_WAIT:
 		await get_tree().physics_frame
@@ -218,9 +288,9 @@ func _grow_bramble_later(enemy: EnemyBase) -> void:
 		at = enemy.global_position
 		if waited > 0.1 and moved < 0.04:
 			break
-	if room != _host() or level(&"bramble_blow") == 0:
+	if room != room_node() or level(&"bramble_blow") == 0:
 		return
-	BramblePatch.grow(_host(), _on_floor(at), self, &"bramble_blow", value(&"bramble_blow"), BRAMBLE_LIFE)
+	BramblePatch.grow(room_node(), _on_floor(at), self, &"bramble_blow", value(&"bramble_blow"), BRAMBLE_LIFE)
 
 
 func _thorn_burst(radius: float) -> void:
@@ -232,20 +302,29 @@ func _thorn_burst(radius: float) -> void:
 func _slick_step() -> void:
 	var life := value(&"slick_step")
 	var at := _on_floor(player.global_position)
-	AcidMossPuddle.spawn(_host(), at, SLUDGE, PUDDLE_RADIUS, life, true)
+	AcidMossPuddle.spawn(room_node(), at, SLUDGE, PUDDLE_RADIUS, life, true)
 	power_triggered.emit(&"slick_step")
 	if level(&"swamp_briar") > 0:
-		BramblePatch.grow(_host(), at, self, &"swamp_briar", value(&"swamp_briar"), life, PUDDLE_RADIUS)
+		BramblePatch.grow(room_node(), at, self, &"swamp_briar", value(&"swamp_briar"), life, PUDDLE_RADIUS)
 
 
 func _spore_burst(at: Vector3, damage: float, skip: EnemyBase, id: StringName) -> void:
-	var host := _host()
+	var host := room_node()
 	SharedFx.shockwave(host, at, SPORE_RADIUS, COLOR_GOLD, 0.35)
 	SharedFx.burst(host, at + Vector3.UP * 0.7, SharedFx.PETAL, COLOR_GOLD, 16, 5.0, 0.6, 0.2, 2.0)
-	for enemy in enemies_near(at, SPORE_RADIUS, skip):
+	var struck := enemies_near(at, SPORE_RADIUS, skip)
+	for enemy in struck:
+		if level(&"rank_bloom") > 0:
+			_slow(enemy, value(&"rank_bloom"), RANK_SLOW_TIME)
+			power_triggered.emit(&"rank_bloom")
 		if level(&"rooting_spores") > 0 and RootBindEffect.apply(enemy, value(&"rooting_spores")) != null:
 			power_triggered.emit(&"rooting_spores")
 		_strike(enemy, at, damage, 0.0)
+	if level(&"seed_thorns") > 0:
+		BramblePatch.grow(host, _on_floor(at), self, &"seed_thorns", value(&"seed_thorns"), SPORE_BRIAR_LIFE)
+	if level(&"pollen_gift") > 0 and not struck.is_empty() and not player.health.is_dead:
+		_heal(value(&"pollen_gift") * mini(struck.size(), MOST_POLLEN))
+		power_triggered.emit(&"pollen_gift")
 	power_triggered.emit(id)
 
 
@@ -283,6 +362,61 @@ func _touches_world(enemy: EnemyBase) -> bool:
 	return false
 
 
+## What lasts on one enemy. Times are on this node's own clock.
+func _mark(enemy: EnemyBase) -> Dictionary:
+	return _marks.get_or_add(enemy.get_instance_id(), {
+		"bleed_until": 0.0, "bleed_next": 0.0, "slow_until": 0.0, "slow": 0.0, "hits": 0,
+		"slow_since": -1.0, "quicksand_at": 0.0, "cage_next": 0.0,
+	})
+
+
+## Of two slows from powers, the stronger one counts until both are over.
+func _slow(enemy: EnemyBase, percent: float, time: float) -> void:
+	var mark := _mark(enemy)
+	mark["slow"] = maxf(mark["slow"], percent)
+	mark["slow_until"] = maxf(mark["slow_until"], _clock + time)
+	enemy.movement.apply_slow(1.0 - float(mark["slow"]) / 100.0, self)
+
+
+func _is_rooted(enemy: EnemyBase) -> bool:
+	return enemy.has_node(NodePath(RootBindEffect.NODE_NAME))
+
+
+func _tend_marks(enemy: EnemyBase) -> void:
+	var mark := _mark(enemy)
+	if mark["slow"] > 0.0 and _clock >= mark["slow_until"]:
+		mark["slow"] = 0.0
+		enemy.movement.remove_slow(self)
+	if level(&"quicksand") > 0:
+		if enemy.movement.get_slow_multiplier() >= 1.0:
+			mark["slow_since"] = -1.0
+		elif mark["slow_since"] < 0.0:
+			mark["slow_since"] = _clock
+		elif _clock - mark["slow_since"] >= QUICKSAND_DELAY and _clock >= mark["quicksand_at"]:
+			mark["quicksand_at"] = _clock + QUICKSAND_PAUSE
+			if RootBindEffect.apply(enemy, value(&"quicksand")) != null:
+				power_triggered.emit(&"quicksand")
+	# The damage comes last: it can kill.
+	if level(&"briar_cage") > 0 and _clock >= mark["cage_next"] and _is_rooted(enemy):
+		mark["cage_next"] = _clock + CAGE_TICK
+		prick(enemy, value(&"briar_cage"), &"briar_cage")
+	if not enemy.health.is_dead and _clock < mark["bleed_until"] and _clock >= mark["bleed_next"]:
+		mark["bleed_next"] = _clock + BLEED_TICK
+		SharedFx.burst(enemy.get_parent(), enemy.global_position + Vector3.UP * 0.8, SharedFx.SHARD, BramblePatch.COLOR_THORN, 3, 3.0, 0.3, 0.14, 8.0)
+		prick(enemy, value(&"barbed_edge") * BLEED_TICK / BLEED_TIME, &"barbed_edge")
+
+
+func _update_ward(wanted: bool) -> void:
+	if wanted == _is_warded:
+		return
+	_is_warded = wanted
+	if wanted:
+		player.health.set_damage_modifier(_ward, &"deep_sap", 1.0 - value(&"deep_sap") / 100.0)
+		power_triggered.emit(&"deep_sap")
+	else:
+		player.health.clear_damage_modifier(_ward)
+
+
 ## Caustic and Root Grip both make an enemy take more damage while it is held up.
 func _update_weakness(enemy: EnemyBase) -> void:
 	var product := 1.0
@@ -291,7 +425,7 @@ func _update_weakness(enemy: EnemyBase) -> void:
 		_note_weakness(enemy, &"caustic")
 	else:
 		enemy.remove_meta(&"weak_caustic")
-	if level(&"root_grip") > 0 and enemy.has_node(NodePath(RootBindEffect.NODE_NAME)):
+	if level(&"root_grip") > 0 and _is_rooted(enemy):
 		product *= 1.0 + value(&"root_grip") / 100.0
 		_note_weakness(enemy, &"root_grip")
 	else:

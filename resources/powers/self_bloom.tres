@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_self_bloom.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"self_bloom"
+title = "SELF-BLOOM"
+family = "root"
+second_family = ""
+form = &"rose_fast"
+description = "Three buds are enough for a full bloom, and they bloom by themselves."
+values = Array[float]([100.0])
+needs_any = Array[StringName]([])
+forms_without_needs = Array[StringName]([])
+icon = ExtResource("2_icon")
+keyword_title = "BUDS"
+keyword_text = "Every hit plants one. A full bloom hits everyone near, spreads and heals."

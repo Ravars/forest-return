@@ -10,6 +10,8 @@ const FAMILIES: Array[StringName] = [&"thorn", &"sludge", &"sap", &"spore", &"ro
 @export_enum("thorn", "sludge", "sap", "spore", "root") var family: String = "thorn"
 ## Set only on combined powers, to another plant: owning one power of each unlocks it.
 @export var second_family: String = ""
+## Set only on grafts: the form whose weapon it changes. Grafts have one level and no plant.
+@export var form: StringName = &""
 ## {v} is replaced by the value of the current level.
 @export_multiline var description: String = ""
 ## One number per level. The number of entries is the highest level.
@@ -33,6 +35,17 @@ func value_at(level: int) -> float:
 
 func is_combined() -> bool:
 	return second_family != ""
+
+
+func is_graft() -> bool:
+	return form != &""
+
+
+## Which UITokens.Rarity colour it wears at this level.
+func rarity(level: int) -> int:
+	if is_graft():
+		return UITokens.Rarity.GRAFT
+	return UITokens.Rarity.SYMBIOSIS if is_combined() else level - 1
 
 
 func describe(level: int) -> String:

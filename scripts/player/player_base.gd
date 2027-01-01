@@ -309,6 +309,29 @@ func get_combo_attack(step_index: int) -> PlayerAttackData:
 	return null
 
 
+## The last swing of the combo; some powers and grafts wait for it.
+func is_finisher(attack: PlayerAttackData) -> bool:
+	return not combo_attacks.is_empty() and attack == combo_attacks.back()
+
+
+## Called when the last swing of a combo comes down.
+func on_finisher(_direction: Vector3) -> void:
+	pass
+
+
+## Seconds of charging the heavy attack can skip.
+func charge_head_start() -> float:
+	return 0.0
+
+
+func has_graft(id: StringName) -> bool:
+	return RunPowers.level_of(player_index, id) > 0
+
+
+func note_graft(id: StringName) -> void:
+	PlayerPowers.of(self).power_triggered.emit(id)
+
+
 func emit_vfx_event(event_name: StringName, payload: Dictionary = {}) -> void:
 	combat_vfx_event.emit(event_name, payload)
 
@@ -377,7 +400,8 @@ func _update_shockwave(delta: float) -> void:
 	_shockwave_delay -= delta
 	if _shockwave_delay > 0.0:
 		return
-	var struck: Array[Hurtbox3D] = maul_hitbox._already_hit.duplicate()
+	var swung := radial_slam_hitbox if _shockwave_hit.attack != null and _shockwave_hit.attack.use_radial_hitbox else maul_hitbox
+	var struck: Array[Hurtbox3D] = swung._already_hit.duplicate()
 	_shockwave_hitbox.activate(_shockwave_hit)
 	_shockwave_hitbox._already_hit.append_array(struck)
 	_shockwave_hit = null

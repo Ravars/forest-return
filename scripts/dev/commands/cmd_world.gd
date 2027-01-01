@@ -153,6 +153,68 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"danger",
+		"danger <%s|off>" % "|".join(RoomDanger.INFO.keys()),
+		"Start the current room again with a danger rule.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			var mgr: RoomRunManager = console.find_room_manager()
+			if mgr == null or mgr.current_room_scene == null:
+				return {"ok": false, "text": "No RoomRunManager in this scene."}
+			var id := StringName(String(args[0]).to_lower()) if not args.is_empty() else &""
+			if id != &"off" and not RoomDanger.INFO.has(id):
+				return {"ok": false, "text": "Usage: danger <%s|off>" % "|".join(RoomDanger.INFO.keys())}
+			console.close_console()
+			mgr.room_danger = id if id != &"off" else &""
+			mgr.load_room(mgr.current_room_scene, false)
+			return {"ok": true, "text": "Room danger: %s." % id},
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return RoomDanger.INFO.keys().map(func(k: StringName) -> String: return String(k)) + ["off"] if idx == 0 else []
+	)
+
+	commands.register(
+		"rust",
+		"rust <amount|clean|off|%s>" % "|".join(RunRust.INFO.keys()),
+		"Add rust, clean it like a boss does, remove all of it, or switch one Fault on or off.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			var what := String(args[0]).to_lower() if not args.is_empty() else ""
+			if what == "off":
+				RunRust.clear()
+			elif what == "clean":
+				RunRust.clean()
+			elif RunRust.INFO.has(StringName(what)):
+				if RunRust.has(StringName(what)):
+					RunRust.faults.erase(StringName(what))
+				else:
+					RunRust.faults.append(StringName(what))
+				RunPowers.revision += 1
+			elif what.is_valid_int() and what.to_int() > 0:
+				RunRust.add(what.to_int())
+			else:
+				return {"ok": false, "text": "Usage: rust <amount|clean|off|%s>" % "|".join(RunRust.INFO.keys())}
+			return {"ok": true, "text": "Rust %d, faults: %s." % [RunRust.level, ", ".join(RunRust.faults) if not RunRust.faults.is_empty() else "none"]},
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			return RunRust.INFO.keys().map(func(k: StringName) -> String: return String(k)) + ["35", "clean", "off"] if idx == 0 else []
+	)
+
+	commands.register(
+		"cage",
+		"cage",
+		"Clear the room and raise a sealed cage in it.",
+		func(_ctx: Dictionary) -> Dictionary:
+			var mgr: RoomRunManager = console.find_room_manager()
+			if mgr == null:
+				return {"ok": false, "text": "No RoomRunManager in this scene."}
+			if not mgr.is_room_cleared():
+				mgr.force_win_current_room()
+			if mgr.place_cage() == null:
+				return {"ok": false, "text": "No free spot for a cage here, or there is one already."}
+			console.close_console()
+			return {"ok": true, "text": "A sealed cage rises."}
+	)
+
+	commands.register(
 		"die",
 		"die [@1|@2|@all]",
 		"Defeat targeted player(s) immediately.",

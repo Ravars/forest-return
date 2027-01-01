@@ -12,7 +12,7 @@ var _aim_dir: Vector3 = Vector3.FORWARD
 
 
 func enter(_context: Dictionary = {}) -> void:
-	_elapsed = 0.0
+	_elapsed = player.charge_head_start()
 	_loop_started = false
 	_max_ping_emitted = false
 	_aim_dir = player.input_controller.get_aim_direction(player.movement.get_forward())

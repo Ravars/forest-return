@@ -43,7 +43,7 @@ func present(reward: Dictionary, offers: Array[Dictionary], owned: Array[Diction
 		var socket := SOCKET.instantiate() as BoonSocket
 		_owned_row.add_child(socket)
 		var power: PowerData = entry["power"]
-		socket.configure(power.icon, UITokens.Rarity.SYMBIOSIS if power.is_combined() else entry["level"] - 1, entry["level"])
+		socket.configure(power.icon, power.rarity(entry["level"]), entry["level"])
 
 	var cards := _cards_container.get_children()
 	for i in cards.size():
@@ -84,17 +84,19 @@ func _card_data(power: PowerData, level: int, owned: Array[Dictionary]) -> Dicti
 		stat = "Grows from level %d to %d" % [was, level]
 	elif power.is_combined():
 		stat = "%s and %s together" % [power.family.capitalize(), power.second_family.capitalize()]
+	elif power.is_graft():
+		stat = "Changes your weapon until the run ends"
 	var keywords: Array[Dictionary] = []
 	if power.keyword_title != "":
 		keywords.append({"title": power.keyword_title, "body": power.keyword_text})
 	return {
 		"title": power.title,
-		"rarity": UITokens.Rarity.SYMBIOSIS if power.is_combined() else level - 1,
+		"rarity": power.rarity(level),
 		"description": power.describe(level),
 		"stat": stat,
 		"icon": power.icon,
 		"level": level,
-		"accent": RunRewards.INFO[StringName(power.family)]["color"],
+		"accent": RunRewards.info_of(power)["color"],
 		"keywords": keywords,
 	}
 

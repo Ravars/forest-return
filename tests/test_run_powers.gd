@@ -44,17 +44,19 @@ func _wait_game_time(seconds: float, done: Callable = Callable()) -> bool:
 
 func _run_tests() -> void:
 	seed(7)
-	# `-- tank`, `-- rose` or `-- loop` runs one part, so they can run side by side.
+	# `-- tank`, `-- stalker`, `-- rose` or `-- loop` runs one part, so they can run side by side.
 	var parts := OS.get_cmdline_user_args()
 	if parts.is_empty() or "tank" in parts:
 		await _test_every_power(PlayerForms.TANK)
+	if parts.is_empty() or "stalker" in parts:
+		await _test_every_power(PlayerForms.STALKER)
 	if parts.is_empty() or "rose" in parts:
 		await _test_every_power(PlayerForms.ROSE)
 	if parts.is_empty() or "loop" in parts:
 		_test_offers()
 		await _test_reward_loop()
 		await _test_two_players()
-	_assert(_checks >= MIN_CHECKS * (3 if parts.is_empty() else 1), "Every part of the test ran (%d checks)" % _checks)
+	_assert(_checks >= MIN_CHECKS * (4 if parts.is_empty() else 1), "Every part of the test ran (%d checks)" % _checks)
 	print("=== %s ===" % ("ALL PASSED" if _failures == 0 else "%d FAILED" % _failures))
 	printerr("quitting")
 	quit(1 if _failures > 0 else 0)
@@ -76,7 +78,9 @@ func _test_every_power(form: StringName) -> void:
 	var triggers := {}
 	var powers_comp := PlayerPowers.of(player)
 	powers_comp.power_triggered.connect(func(id: StringName) -> void: triggers[id] = int(triggers.get(id, 0)) + 1)
-	for power in PowerCatalog.all():
+	for power in PowerCatalog.all() + PowerCatalog.all_grafts():
+		if power.is_graft() and power.form != form:
+			continue
 		RunPowers.clear_all()
 		triggers.clear()
 		player.global_position = Vector3(0.0, 0.1, 0.0)
@@ -109,6 +113,7 @@ func _test_offers() -> void:
 		var offers := RunPowers.roll_offers(0, PlayerForms.TANK, &"thorn")
 		var ids := offers.map(func(o: Dictionary) -> StringName: return o["power"].id)
 		clean = clean and offers.size() == 3 and ids[0] != ids[1] and ids[1] != ids[2] and ids[0] != ids[2]
+		clean = clean and not offers.any(func(o: Dictionary) -> bool: return o["power"].is_graft())
 		favoured = favoured and offers[0]["power"].family == "thorn" and offers[1]["power"].family == "thorn"
 		clean = clean and not offers.any(func(o: Dictionary) -> bool: return o["power"].is_combined() or o["power"].id == &"caustic")
 	_assert(clean, "Three different powers, none that would do nothing yet")

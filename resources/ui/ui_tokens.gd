@@ -52,6 +52,7 @@ enum Rarity {
 	CANOPY,    # Epic
 	SYMBIOSIS, # Synergy / Duo
 	BLIGHT,    # Corrupted / Risk
+	GRAFT,     # Changes a weapon
 }
 
 const RARITY_DATA := {
@@ -60,6 +61,7 @@ const RARITY_DATA := {
 	Rarity.CANOPY: {"label": "CANOPY", "color": Color("#B26BFF"), "border": Color("#6E35B8")},
 	Rarity.SYMBIOSIS: {"label": "SYMBIOSIS", "color": Color("#4DFFBE"), "border": Color("#E5B526")},
 	Rarity.BLIGHT: {"label": "BLIGHT", "color": Color("#FF2A5F"), "border": Color("#8F1414")},
+	Rarity.GRAFT: {"label": "GRAFT", "color": Color("#FFA05C"), "border": Color("#A8552A")},
 }
 
 # Fonts: names and titles, reading, small stencilled labels

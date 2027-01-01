@@ -131,13 +131,18 @@ func _fill_build() -> void:
 			_powers.add_child(who)
 		for entry in RunPowers.get_owned(index):
 			var power: PowerData = entry["power"]
-			_add_row(power.icon, UITokens.as_name(power.title), power.describe(entry["level"]), entry["level"], UITokens.Rarity.SYMBIOSIS if power.is_combined() else entry["level"] - 1)
+			_add_row(power.icon, UITokens.as_name(power.title), power.describe(entry["level"]), entry["level"], power.rarity(entry["level"]))
 			nothing = false
 		for id: StringName in RunCharms.INFO:
 			var count := RunPowers.charm_count(index, id)
 			if count > 0:
 				_add_row(RunCharms.INFO[id]["icon"], UITokens.as_name(RunCharms.INFO[id]["title"]) + (" ×%d" % count if count > 1 else ""), RunCharms.describe(id), 0, UITokens.Rarity.SPROUT)
 				nothing = false
+	if _btn_leave.visible and not RunRust.is_clean():
+		nothing = false
+		_add_row(RunRust.ICON, "Rust %d / %d" % [RunRust.level, RunRust.FULL], "Danger doors and cages add to it. Full, it brings a Fault. Bosses and rat tea clean it.", 0, UITokens.Rarity.SPROUT)
+		for fault in RunRust.faults:
+			_add_row(RunRust.INFO[fault]["icon"], "Fault: " + UITokens.as_name(RunRust.INFO[fault]["title"]), RunRust.INFO[fault]["about"], 0, UITokens.Rarity.SPROUT)
 	_empty.visible = nothing
 	(_powers.get_parent() as Control).visible = not nothing
 	_run_line.visible = _btn_leave.visible

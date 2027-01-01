@@ -9,6 +9,8 @@ const LIFETIME := 7.0
 const WITHER_TIME := 1.5
 
 var count: int = 0
+## Buds that make a full set. The Self-Bloom graft needs fewer.
+var full_at: int = MAX_BUDS
 var hurtbox: Hurtbox3D = null
 
 var _enemy: EnemyBase = null
@@ -24,7 +26,7 @@ static func find(enemy: EnemyBase) -> RoseBudMark:
 	return mark if mark != null and mark.count > 0 else null
 
 
-static func plant(enemy: EnemyBase, struck: Hurtbox3D, amount: int) -> RoseBudMark:
+static func plant(enemy: EnemyBase, struck: Hurtbox3D, amount: int, needed: int = MAX_BUDS) -> RoseBudMark:
 	var mark := enemy.get_node_or_null(NODE_NAME) as RoseBudMark
 	if mark == null:
 		mark = RoseBudMark.new()
@@ -35,9 +37,14 @@ static func plant(enemy: EnemyBase, struck: Hurtbox3D, amount: int) -> RoseBudMa
 		mark._measure()
 	mark.hurtbox = struck
 	mark._remaining = LIFETIME
-	mark.count = mini(mark.count + amount, MAX_BUDS)
+	mark.full_at = needed
+	mark.count = mini(mark.count + amount, needed)
 	mark._sync_buds()
 	return mark
+
+
+func is_full() -> bool:
+	return count >= full_at
 
 
 func consume() -> void:
@@ -70,7 +77,7 @@ func _sync_buds() -> void:
 		bud.scale = Vector3.ONE * 0.05
 		bud.create_tween().tween_property(bud, ^"scale", Vector3.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_buds.append(bud)
-	var full := count >= MAX_BUDS
+	var full := is_full()
 	for bud in _buds:
 		var mat := bud.material_override as ShaderMaterial
 		CentipedeFx.tween_param(bud.create_tween(), mat, &"open", 0.5 if not full else 0.7, 0.72 if not full else 1.0, 0.25)
@@ -89,6 +96,6 @@ func _process(delta: float) -> void:
 	var time := Time.get_ticks_msec() * 0.001
 	var fade := clampf(_remaining / WITHER_TIME, 0.0, 1.0)
 	for i in _buds.size():
-		var a := TAU * float(i) / float(_buds.size()) + time * (2.6 if count >= MAX_BUDS else 1.3)
+		var a := TAU * float(i) / float(_buds.size()) + time * (2.6 if is_full() else 1.3)
 		_buds[i].position = Vector3(cos(a) * _radius, sin(time * 2.4 + i * 1.7) * 0.07, sin(a) * _radius)
 		(_buds[i].material_override as ShaderMaterial).set_shader_parameter(&"alpha", fade)

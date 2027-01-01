@@ -84,6 +84,9 @@ Built-in points: `new`, `intro.done`, `rescue.done`, `pup.ready`, `pup.active`, 
 | `win`, `next`, `reroll` | `win` | Force-win current room, advance room, or reroll current room |
 | `room <1-5>` | `room 5` | Jump directly to a room index in the current floor run |
 | `door <hideout\|garden>` | `door hideout` | Load a Rat Hideout or Overgrown Greenhouse room |
+| `danger <swarm\|plated\|overclocked\|unstable\|off>` | `danger unstable` | Start the current room again with a danger rule |
+| `cage` | `cage` | Clear the room and raise a sealed cage |
+| `rust <amount\|clean\|off\|blackout\|leaks\|alarm>` | `rust blackout` | Add rust, clean it, remove all, or switch one Fault on or off |
 
 ### Player & Combat
 | Command | Example | Description |
@@ -104,7 +107,7 @@ Built-in points: `new`, `intro.done`, `rescue.done`, `pup.ready`, `pup.active`, 
 | `power <name\|all\|none> [0-3\|max]` | `power all max` | Set one or all powers, or clear with `none` |
 | `try <power>` | `try wall_bloom` | Close console and demonstrate a power via `PowerTryout` |
 | `build [count]` | `build 5` | Roll a random build of run powers |
-| `reward <type>` | `reward heartwood` | Drop a reward pod (`thorn`, `sludge`, `sap`, `spore`, `root`, `heartwood`, `growth`) |
+| `reward <type>` | `reward heartwood` | Drop a reward pod (`thorn`, `sludge`, `sap`, `spore`, `root`, `heartwood`, `growth`, `graft`) |
 | `charm <name\|none> [count]` | `charm whetstone 2` | Add run charms or clear with `none` |
 | `keep [on\|off]` | `keep on` | Keep run powers across deaths |
 

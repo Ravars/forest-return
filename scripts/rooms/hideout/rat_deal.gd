@@ -71,6 +71,7 @@ var kind: Kind
 var price: int = 0
 var seed_price: int = 0
 var used: bool = false
+var _cleaned: String = "" # what the tea washed off
 var power: PowerData = null # what the player gets
 var level: int = 0
 var given: PowerData = null # what the player hands over
@@ -209,7 +210,10 @@ func blocked_reason(player: PlayerBase) -> String:
 		return "" if HubGarden.scrap >= price else "NOT ENOUGH SCRAP"
 	match kind:
 		Kind.SNACK, Kind.TEA:
-			if health.current_health >= health.max_health:
+			# Tea also cleans rust, so it can be worth it unhurt.
+			if kind == Kind.TEA and not RunRust.is_clean():
+				pass
+			elif health.current_health >= health.max_health:
 				return "FULL HEALTH"
 		Kind.GRAFT:
 			if health.max_health - GRAFT_HEALTH < LOWEST_MAX_HEALTH:
@@ -250,6 +254,7 @@ func take(player: PlayerBase) -> bool:
 			player.health.heal(player.health.max_health * SNACK_HEAL)
 		Kind.TEA:
 			player.health.heal(player.health.max_health)
+			_cleaned = RunRust.clean()
 		Kind.SELL_POWER:
 			RunPowers.scrap += POWER_WORTH[given_level - 1]
 		Kind.SELL_BLOOD:
@@ -329,7 +334,7 @@ func _describe() -> Dictionary:
 				"effects": ["▸ " + RunCharms.describe(charm)], "flavor": info["flavor"]}
 		Kind.TEA:
 			return {"title": "HOT TEA", "tier": "REST", "subtitle": "SIT BY THE STOVE", "icon": ICON_SAP,
-				"effects": ["▸ Heals you to full health"], "flavor": "\"Sit. The robots will still be there after.\""}
+				"effects": ["▸ Heals you to full health", "▸ Removes your newest Fault" if not RunRust.faults.is_empty() else "▸ Takes off %d rust" % RunRust.CLEAN_AMOUNT], "flavor": "\"Sit. The robots will still be there after.\""}
 		Kind.TONIC:
 			return {"title": "BITTER TONIC", "tier": "REST", "subtitle": "FOR THIS RUN", "icon": ICON_HEART,
 				"effects": ["▸ +%d max health" % int(TONIC_HEALTH), "▸ Does not heal your wounds"], "flavor": "\"If it burns, it's bark growing.\""}
@@ -377,4 +382,6 @@ func thanks() -> String:
 			return "+%d SCRAP" % POWER_WORTH[given_level - 1]
 		Kind.SELL_BLOOD:
 			return "+%d SCRAP" % BLOOD_WORTH
-	return "FULL HEAL!" if kind == Kind.TEA else "HEALED"
+	if kind == Kind.TEA:
+		return _cleaned if _cleaned != "" else "FULL HEAL!"
+	return "HEALED"

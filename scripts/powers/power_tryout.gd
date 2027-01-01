@@ -43,9 +43,15 @@ func try_power(player: PlayerBase, id: StringName) -> void:
 		&"wall_bloom":
 			forward = _face_nearest_wall(player)
 			_add_dummy(player, forward, 1.7, 0.0)
-		&"slick_step", &"caustic", &"swamp_briar":
+		&"slick_step", &"caustic", &"swamp_briar", &"quicksand":
 			_add_dummy(player, -forward, 1.5)
 			_add_dummy(player, -forward.rotated(Vector3.UP, 0.9), 1.6)
+		&"root_hedge":
+			for distance: float in [2.2, 3.4, 4.6]:
+				_add_dummy(player, forward, distance)
+		&"third_petal", &"second_thrust":
+			_add_dummy(player, forward, 2.2)
+			_add_dummy(player, forward, 4.0)
 		_:
 			_add_dummy(player, forward, 1.6)
 			_add_dummy(player, forward.rotated(Vector3.UP, 1.1), 1.9)
@@ -54,11 +60,11 @@ func try_power(player: PlayerBase, id: StringName) -> void:
 	if not is_instance_valid(player) or player.health.is_dead or _dummies.is_empty():
 		return
 	match id:
-		&"bramble_blow", &"hungry_thorns", &"wall_bloom":
+		&"bramble_blow", &"hungry_thorns", &"wall_bloom", &"flung_maul", &"second_lance":
 			if id == &"hungry_thorns":
 				_wound(player)
 			_do(player, &"Heavy_ReleaseSlam", {"charge_ratio": 1.0, "aim_direction": forward})
-		&"thorn_step", &"slick_step", &"caustic", &"swamp_briar":
+		&"thorn_step", &"slick_step", &"caustic", &"swamp_briar", &"quicksand", &"third_petal":
 			_do(player, &"Dash_RootStep")
 		&"thornskin":
 			player.hurtbox.receive_hit(HitData.create(8.0, HitData.HitStrength.LIGHT, 2.0, -forward, _dummies[0]))
@@ -67,8 +73,35 @@ func try_power(player: PlayerBase, id: StringName) -> void:
 			_do(player, &"Dash_RootStep")
 			await get_tree().create_timer(0.06, false).timeout
 			player.hurtbox.receive_hit(HitData.create(10.0, HitData.HitStrength.MID, 2.0, -forward, _dummies[0]))
-		&"deep_roots", &"root_grip":
+		&"deep_roots", &"root_grip", &"briar_cage", &"deep_sap", &"evergreen":
 			_do(player, &"Special_RootSlam")
+		&"barbed_edge", &"root_hedge", &"one_great_swing":
+			var last := 0 if id == PlayerTank.ONE_GREAT_SWING else player.combo_attacks.size() - 1
+			_do(player, &"Combo_Attack", {"combo_index": last})
+		&"tar_touch", &"second_thrust":
+			_do(player, &"Combo_Attack", {"combo_index": 0})
+		&"sweet_sting":
+			player._special_cooldown_remaining = 4.0
+			_do(player, &"Combo_Attack", {"combo_index": 0})
+		&"ripe_spores", &"rank_bloom", &"seed_thorns", &"pollen_gift":
+			_wound(player)
+			PlayerPowers.of(player)._ripe = PlayerPowers.RIPE_HITS - 1
+			_do(player, &"Combo_Attack", {"combo_index": 0})
+		&"grasping_blows":
+			PlayerPowers.of(player)._mark(_dummies[0])["hits"] = PlayerPowers.GRASP_HITS - 1
+			_do(player, &"Combo_Attack", {"combo_index": 0})
+		&"honeyed_tar":
+			_wound(player)
+			PlayerPowers.of(player)._slow(_dummies[0], 30.0, 2.0)
+			_dummies[0].health.current_health = 1.0
+			_do(player, &"Combo_Attack", {"combo_index": 0})
+		&"self_bloom":
+			(player as PlayerRose).plant_buds(_dummies[0].hurtbox, PlayerRose.SELF_BLOOM_BUDS - 1)
+			_do(player, &"Combo_Attack", {"combo_index": 0})
+		&"planted_pole":
+			var stalker := player as PlayerStalker
+			stalker.plant_pole(player.global_position - forward)
+			_do(player, &"Heavy_ReleaseSlam", {"charge_ratio": 1.0, "aim_direction": forward})
 		_: # Everything that starts with a kill.
 			_wound(player)
 			player._special_cooldown_remaining = 4.0

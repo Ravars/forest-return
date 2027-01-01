@@ -23,6 +23,11 @@ signal blast_bulkhead_blocked(door: RoomExitDoor, player: PlayerBase)
 signal blast_bulkhead_entered(door: RoomExitDoor)
 signal broken_sluice_blocked(door: RoomExitDoor, player: PlayerBase)
 signal broken_sluice_entered(door: RoomExitDoor)
+signal ambush_started
+## `fault` is empty when the meter did not fill up.
+signal rust_gained(amount: int, fault: StringName)
+## The ambush of a broken cage is beaten; `family` is the plant that was inside.
+signal ambush_won(family: StringName)
 
 const ROOM_CLEAR_SCRAP := 10
 const PUP_RESCUE_SCENE := "res://scenes/rooms/floor1_pup_rescue.tscn"
@@ -32,6 +37,12 @@ const FIELD_FORGE_SCENE := "res://scenes/rooms/floor1/room_special_field_forge.t
 const OVERGROWN_GARDEN_SCENE := "res://scenes/rooms/floor2/room_special_overgrown_garden.tscn"
 const FORGE_DOOR_CHANCE := 0.35
 const GARDEN_DOOR_CHANCE := 0.35
+const CAGE_CHANCE := 0.25
+## Clear of the doors and of the players when it rises.
+const CAGE_DOOR_DISTANCE := 4.0
+const CAGE_PLAYER_DISTANCE := 3.0
+## Its bars must not stand in front of a reward.
+const CAGE_POD_DISTANCE := 2.8
 const P0_QUEST_R1_DAMAGE_SCALE := 0.65
 const COMPACTOR_SCENE := preload("res://scenes/enemies/compactor/compactor.tscn")
 const SCRAP_ISOPOD_SCENE := preload("res://scenes/enemies/scrap_isopod/scrap_isopod.tscn")
@@ -66,6 +77,12 @@ var overgrown_garden_visits_this_floor: int = 0
 ## What the current room gives when cleared: a RunRewards id, chosen by the door that led here.
 var room_reward: StringName = &""
 var _next_reward: StringName = &""
+## The RoomDanger rule of the current room, or empty.
+var room_danger: StringName = &""
+var _next_danger: StringName = &""
+var active_cage: SealedCage = null
+var cages_this_floor: int = 0
+var _ambush_family: StringName = &"" # set while an ambush is on
 
 var _is_room_cleared: bool = false
 var _transitioning: bool = false
@@ -157,9 +174,17 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	_clear_current_room()
 	if _next_reward != &"":
 		room_reward = _next_reward
+		if room_reward == RunRewards.GRAFT:
+			RunPowers.grafts_found += 1
 	elif increment_index or room_reward == &"":
 		room_reward = RunRewards.random_family()
 	_next_reward = &""
+	if increment_index:
+		room_danger = _next_danger
+	_next_danger = &""
+	# Before the waves are made, so that a new Alarm already counts here.
+	var has_risk := increment_index and room_danger != &""
+	var fault := RunRust.add(RunRust.DANGER_DOOR) if has_risk else &""
 
 	if increment_index or current_room_index <= 0:
 		current_room_index += 1
@@ -182,12 +207,15 @@ func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 		if player != null and player.health != null:
 			player.health.clear_damage_modifier(_pup_quest_damage_source)
 		current_encounter = room_pool.pick_random_encounter(current_encounter) if room_pool != null else null
+	var encounter := RunRust.shape_encounter(RoomDanger.shape_encounter(current_encounter, room_danger))
 	_transitioning = false
 	room_loaded.emit(current_room_index, current_room_scene, current_room_instance)
+	if has_risk:
+		rust_gained.emit(RunRust.DANGER_DOOR, fault)
 	_preload_upcoming_scene()
 
 	# Configure multi-wave encounter (waits for player movement before Wave 1 drops from ceiling).
-	wave_director.configure_room(current_room_instance, player, current_encounter, room_pool)
+	wave_director.configure_room(current_room_instance, player, encounter, room_pool)
 
 
 ## Loads any specific room PackedScene for layout prototyping / walk-around preview.
@@ -481,6 +509,8 @@ func _clear_current_room() -> void:
 	narrow_vent_door = null
 	blast_bulkhead_door = null
 	broken_sluice_door = null
+	active_cage = null
+	_ambush_family = &""
 	_is_room_cleared = false
 
 	if current_room_instance != null and is_instance_valid(current_room_instance):
@@ -696,6 +726,9 @@ func _on_wave_cleared(wave_index: int, total_waves: int) -> void:
 
 func _on_wave_enemy_spawned(enemy: EnemyBase) -> void:
 	active_enemies.append(enemy)
+	if _ambush_family == &"":
+		RoomDanger.shape_enemy(enemy, room_danger)
+	enemy.died.connect(RunRust.leak)
 	enemy.died.connect(_on_enemy_died)
 
 
@@ -714,7 +747,10 @@ static func scrap_worth(enemy: EnemyBase) -> int:
 func _on_all_waves_cleared() -> void:
 	if _transitioning:
 		return
-	_unlock_room_doors()
+	if _ambush_family != &"":
+		_end_ambush()
+	else:
+		_unlock_room_doors()
 
 
 func _unlock_room_doors() -> void:
@@ -725,7 +761,7 @@ func _unlock_room_doors() -> void:
 	if wave_director != null and wave_director.total_waves > 0:
 		RoomClearBeat.play(self)
 	CoopPlayerSpawner.revive_downed_players(self, 0.5)
-	RunPowers.find_scrap(ROOM_CLEAR_SCRAP)
+	RunPowers.find_scrap(ROOM_CLEAR_SCRAP + (RoomDanger.SCRAP if room_danger != &"" else 0))
 
 	var offer_hideout := can_offer_hideout_door() and _rolls_hideout()
 	var hideout_door_idx := (active_doors.size() - 1) if offer_hideout else -1
@@ -763,6 +799,84 @@ func _unlock_room_doors() -> void:
 
 	RunStats.rooms += 1
 	room_cleared.emit(current_room_index)
+	if can_offer_cage() and randf() < CAGE_CHANCE:
+		place_cage()
+
+
+## Danger doors and cages wait until the player knows the game: not in the intro, and not in the first room.
+func offers_risks() -> bool:
+	if room_pool == null or not room_pool.room_code.is_empty() or is_player_sprout():
+		return false
+	return get_floor_code() != "FL-01" or current_room_index >= 2
+
+
+## At least what the door promised.
+func get_reward_level() -> int:
+	return RoomDanger.REWARD_LEVEL if room_danger != &"" else 1
+
+
+func can_offer_cage() -> bool:
+	return offers_risks() and cages_this_floor == 0 and room_danger == &"" and wave_director.total_waves > 0 \
+		and narrow_vent_door == null and blast_bulkhead_door == null and broken_sluice_door == null
+
+
+## Puts a cage where robots landed before, which is always open floor. Null when no spot is free.
+func place_cage() -> SealedCage:
+	if current_room_instance == null or is_instance_valid(active_cage):
+		return null
+	var spawns := current_room_instance.get_node_or_null(^"InteriorSlots/EnemySpawns")
+	if spawns == null:
+		return null
+	var players := CoopPlayerSpawner.get_all_players(self)
+	var pods := get_tree().get_nodes_in_group(&"reward_pod")
+	var best: Node3D = null
+	for spot: Node3D in spawns.get_children():
+		var free := active_doors.all(func(d: RoomExitDoor) -> bool: return d.global_position.distance_to(spot.global_position) >= CAGE_DOOR_DISTANCE) \
+			and players.all(func(p: PlayerBase) -> bool: return p.global_position.distance_to(spot.global_position) >= CAGE_PLAYER_DISTANCE) \
+			and pods.all(func(pod: Node3D) -> bool: return pod.global_position.distance_to(spot.global_position) >= CAGE_POD_DISTANCE)
+		if free and (best == null or spot.global_position.length() < best.global_position.length()):
+			best = spot
+	if best == null:
+		return null
+	cages_this_floor += 1
+	active_cage = SealedCage.new()
+	active_cage.family = RunRewards.random_family()
+	active_cage.position = current_room_instance.to_local(best.global_position)
+	active_cage.broken.connect(_on_cage_broken)
+	current_room_instance.add_child(active_cage)
+	return active_cage
+
+
+func _on_cage_broken(cage: SealedCage) -> void:
+	active_cage = null
+	if _transitioning or not _is_room_cleared:
+		return
+	# Set first: the robots of an ambush do not follow the room's own rule.
+	_ambush_family = cage.family
+	var fault := RunRust.add(RunRust.CAGE)
+	rust_gained.emit(RunRust.CAGE, fault)
+	if not wave_director.start_ambush(RunRust.shape_encounter(RoomDanger.build_ambush(current_encounter))):
+		_ambush_family = &""
+		ambush_won.emit(cage.family)
+		return
+	_is_room_cleared = false
+	for door in active_doors:
+		if is_instance_valid(door):
+			door.set_unlocked(false)
+	ambush_started.emit()
+
+
+func _end_ambush() -> void:
+	var family := _ambush_family
+	_ambush_family = &""
+	_is_room_cleared = true
+	RoomClearBeat.play(self)
+	CoopPlayerSpawner.revive_downed_players(self, 0.5)
+	# The doors still lead where they did before.
+	for door in active_doors:
+		if is_instance_valid(door):
+			door.set_unlocked(true)
+	ambush_won.emit(family)
 
 
 func _rolls_hideout() -> bool:
@@ -772,9 +886,21 @@ func _rolls_hideout() -> bool:
 	return last_chance or randf() < room_pool.hideout_door_chance
 
 
+func _can_offer_graft() -> bool:
+	if not RunPowers.graft_is_due(get_floor_code(), current_room_index + 1):
+		return false
+	return CoopPlayerSpawner.get_all_players(self).any(func(p: PlayerBase) -> bool:
+		return not RunPowers.roll_grafts(p.player_index, p.stats.form_id).is_empty())
+
+
 ## Doors to another fight show what that room will give. Hideouts and the boss have their own look.
 func _roll_door_rewards() -> void:
 	var rewards := RunRewards.roll_for_doors(active_doors.size())
+	var fights := range(active_doors.size()).filter(func(i: int) -> bool:
+		return is_instance_valid(active_doors[i]) and active_doors[i].destination == RoomExitDoor.DoorDestination.COMBAT_ROOM)
+	# Offered again at every choice until somebody takes it.
+	if not fights.is_empty() and _can_offer_graft():
+		rewards[fights.pick_random()] = RunRewards.GRAFT
 	for i in range(active_doors.size()):
 		var door := active_doors[i]
 		if is_instance_valid(door):
@@ -785,6 +911,10 @@ func _roll_door_rewards() -> void:
 				door.show_sign(RoomExitDoor.FORGE_SIGN)
 			elif door.destination == RoomExitDoor.DoorDestination.OVERGROWN_GARDEN:
 				door.show_sign(RoomExitDoor.GARDEN_SIGN)
+	# At most one danger door, so there is always a calmer way on.
+	var risky := fights.filter(func(i: int) -> bool: return RunRewards.is_power(rewards[i]))
+	if active_doors.size() > 1 and not risky.is_empty() and offers_risks() and randf() < RoomDanger.DOOR_CHANCE:
+		active_doors[risky.pick_random()].set_danger(RoomDanger.pick())
 
 
 func _on_door_chosen(door: RoomExitDoor) -> void:
@@ -792,6 +922,7 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 		return
 	_transitioning = true
 	_next_reward = door.reward_id if door != null else &""
+	_next_danger = door.danger_id if door != null else &""
 
 	if is_in_hideout:
 		is_in_hideout = false

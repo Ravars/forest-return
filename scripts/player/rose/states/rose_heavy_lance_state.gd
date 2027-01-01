@@ -12,6 +12,8 @@ var _perfect: bool = false
 var _dir: Vector3 = Vector3.FORWARD
 var _struck: bool = false
 var _landed: bool = false
+var _start: Vector3 = Vector3.ZERO
+var _scale: float = 1.0
 
 
 ## How hard buds burst: weak on a tap, strongest on a perfect release.
@@ -24,6 +26,7 @@ func enter(context: Dictionary = {}) -> void:
 	_elapsed = 0.0
 	_struck = false
 	_landed = false
+	_start = player.global_position
 	_charge = clampf(float(context.get("charge_ratio", 0.0)), 0.0, 1.0)
 	_perfect = bool(context.get("perfect", false))
 	_dir = context.get("aim_direction", player.movement.get_forward())
@@ -54,6 +57,7 @@ func physics_update(delta: float) -> void:
 		var scale := lerpf(1.0, player.stats.heavy_max_charge_damage_multiplier, _charge) * player.consume_counter()
 		if _perfect:
 			scale *= player.stats.perfect_release_damage_multiplier
+		_scale = scale
 		player.maul_hitbox.activate(attack.build_hit_data(_dir, player, scale))
 	if player.maul_hitbox.is_active() and _elapsed >= attack.hitbox_end_time:
 		player.deactivate_all_hitboxes()
@@ -63,6 +67,8 @@ func physics_update(delta: float) -> void:
 		player.hurtbox.invulnerable = false
 		player.movement.brake_impulse(player.stats.dash_end_brake_friction, 1.5)
 		player.emit_vfx_event(&"timber_breaker_impact", {"charge_ratio": _charge, "perfect": _perfect})
+		if player.has_graft(PlayerRose.SECOND_LANCE):
+			(player as PlayerRose).send_second_lance(_start, attack.build_hit_data(_dir, player, _scale))
 
 	if _elapsed >= attack.dash_cancel_window_start and player.can_dash() and player.input_controller.consume_buffer(&"dash"):
 		state_machine.transition_to(&"Dash_RootStep")

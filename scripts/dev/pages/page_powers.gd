@@ -274,7 +274,7 @@ func refresh() -> void:
 func apply_example_build(preset_name: String) -> bool:
 	for preset: Dictionary in EXAMPLE_BUILDS:
 		if String(preset["name"]).to_lower() == preset_name.to_lower():
-			for pd in PowerCatalog.all():
+			for pd in PowerCatalog.all() + PowerCatalog.all_grafts():
 				RunPowers.set_level(_player_index, pd.id, 0)
 			var powers_map: Dictionary = preset["powers"]
 			for pid: StringName in powers_map.keys():
@@ -316,11 +316,13 @@ func _on_power_triggered(id: StringName) -> void:
 
 func _build_power_list() -> void:
 	var section := ""
-	for power in PowerCatalog.all():
+	for power in PowerCatalog.all() + PowerCatalog.all_grafts():
 		var name_of := "COMBINED" if power.is_combined() else power.family.to_upper()
+		if power.is_graft():
+			name_of = "GRAFTS · " + PlayerForms.get_title(power.form).to_upper()
 		if name_of != section:
 			section = name_of
-			var col: Color = UITokens.ACCENT_SEED if power.is_combined() else RunRewards.INFO[StringName(power.family)]["color"]
+			var col: Color = UITokens.ACCENT_SEED if power.is_combined() else RunRewards.info_of(power)["color"]
 			_label(_list, section, 13, col)
 		_add_power_row(power)
 

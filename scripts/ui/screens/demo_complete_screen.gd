@@ -253,7 +253,7 @@ func _fill() -> void:
 			_powers.add_child(row)
 			(row.get_node(^"Socket") as BoonSocket).configure(
 				power.icon,
-				UITokens.Rarity.SYMBIOSIS if power.is_combined() else entry["level"] - 1,
+				power.rarity(entry["level"]),
 				entry["level"]
 			)
 			(row.get_node(^"Text/Title") as Label).text = UITokens.as_name(power.title)

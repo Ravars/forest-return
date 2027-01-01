@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_one_great_swing.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"one_great_swing"
+title = "ONE GREAT SWING"
+family = "root"
+second_family = ""
+form = &"tank_strong"
+description = "No more combo. Every swing is the great one: it hits all around and cannot be interrupted. Each one that lands makes the next faster, up to three times."
+values = Array[float]([1.0])
+needs_any = Array[StringName]([])
+forms_without_needs = Array[StringName]([])
+icon = ExtResource("2_icon")
+keyword_title = ""
+keyword_text = ""

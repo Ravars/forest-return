@@ -14,6 +14,9 @@ static var revision: int = 0
 ## Rewards earned but not picked up yet. They follow the players into the next room.
 static var unclaimed: Array[Dictionary] = []
 
+## Graft rewards opened up so far; see graft_is_due().
+static var grafts_found: int = 0
+
 static var _owned: Array[Dictionary] = [{}, {}] # per player: power id -> level
 static var _bonus_health: Array[float] = [0.0, 0.0]
 static var _carried_health: Array[float] = [-1.0, -1.0] # per player HP carried across mid-run scene transitions (-1 = full)
@@ -31,12 +34,14 @@ static func start_new_run() -> void:
 	unclaimed.clear()
 	scrap = 0
 	seeds = 0
+	grafts_found = 0
 	RunStats.clear()
 	PackPacing.reset()
 	ClingingBurrs.reset_hints()
 	_carried_health = [-1.0, -1.0]
 	if not keep_between_runs:
 		clear_all()
+	RunRust.clear()
 
 
 static func clear_all() -> void:
@@ -74,7 +79,28 @@ static func get_owned(player_index: int) -> Array[Dictionary]:
 
 
 static func bonus_health(player_index: int) -> float:
-	return _bonus_health[player_index]
+	return _bonus_health[player_index] + graft_health(player_index)
+
+
+## Third Petal is paid for with health.
+static func graft_health(player_index: int) -> float:
+	return -PowerCatalog.find(&"third_petal").value_at(1) if level_of(player_index, &"third_petal") > 0 else 0.0
+
+
+## One graft waits from the third room of Floor 1, a second one from Floor 3.
+static func graft_is_due(floor_code: String, next_room: int) -> bool:
+	var floor_number := maxi(floor_code.trim_prefix("FL-").to_int(), 1)
+	var due := 2 if floor_number >= 3 else (1 if floor_number > 1 or next_room >= 3 else 0)
+	return grafts_found < due
+
+
+static func roll_grafts(player_index: int, form_id: StringName) -> Array[Dictionary]:
+	var offers: Array[Dictionary] = []
+	for graft in PowerCatalog.all_grafts():
+		if graft.form == form_id and level_of(player_index, graft.id) == 0:
+			offers.append({"power": graft, "level": 1})
+	offers.shuffle()
+	return offers.slice(0, OFFER_COUNT)
 
 
 static func add_heartwood(player_index: int) -> void:
@@ -155,7 +181,7 @@ static func spend_scrap(amount: int) -> bool:
 static func owns_family(player_index: int, family: String) -> bool:
 	for id: StringName in _owned[player_index]:
 		var power := PowerCatalog.find(id)
-		if not power.is_combined() and power.family == family:
+		if not power.is_combined() and not power.is_graft() and power.family == family:
 			return true
 	return false
 
@@ -178,6 +204,8 @@ static func _has_what_it_needs(player_index: int, power: PowerData, form_id: Str
 static func get_loose(player_index: int, form_id: StringName) -> Array[Dictionary]:
 	var loose: Array[Dictionary] = []
 	for entry in get_owned(player_index):
+		if (entry["power"] as PowerData).is_graft():
+			continue
 		var works := func() -> bool:
 			return get_owned(player_index).all(func(other: Dictionary) -> bool:
 				return _has_what_it_needs(player_index, other["power"], form_id))

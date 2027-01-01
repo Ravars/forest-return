@@ -18,6 +18,7 @@ var _distance: float = 0.0
 var _joints: int = 0
 var _in_air: bool = false
 var _landed: bool = false
+var _from_pole: bool = false
 
 
 func enter(context: Dictionary = {}) -> void:
@@ -31,6 +32,7 @@ func enter(context: Dictionary = {}) -> void:
 		_dir = player.movement.get_forward()
 	_dir = player.get_assisted_aim(_dir.normalized())
 	var stalker := player as PlayerStalker
+	_from_pole = stalker.take_pole()
 	_joints = stalker.take_joints()
 	_distance = lerpf(SHORT_VAULT, LONG_VAULT, _charge)
 	var target := stalker.nearest_ahead(_dir, _distance + STRIKE_REACH, player.stats.aim_assist_half_angle)
@@ -99,5 +101,8 @@ func _strike() -> void:
 	if _charge >= SHOCKWAVE_MIN_CHARGE:
 		player.activate_shockwave(attack, _dir, scale * 0.4)
 	player.emit_vfx_event(&"timber_breaker_impact", {"charge_ratio": _charge, "perfect": _perfect})
+	# One vault plants, the next one uses it up.
+	if not _from_pole:
+		stalker.plant_pole(player.global_position + _dir * STRIKE_REACH)
 	if _joints >= PlayerStalker.MAX_JOINTS:
 		stalker.burst_bamboo(player.global_position + _dir * STRIKE_REACH)

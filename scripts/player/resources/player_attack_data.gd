@@ -52,4 +52,5 @@ func build_hit_data(direction: Vector3, source: Node, damage_scale: float = 1.0)
 		can_break_armor or hit_strength == HitData.HitStrength.HEAVY
 	)
 	data.hit_stop_duration = hit_stop_duration
+	data.attack = self
 	return data

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_deep_sap.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"deep_sap"
+title = "DEEP SAP"
+family = "sap"
+second_family = "root"
+description = "While any enemy is rooted, you take {v}% less damage."
+values = Array[float]([25.0])
+needs_any = Array[StringName]([&"deep_roots", &"grasping_blows", &"rooting_spores", &"quicksand"])
+forms_without_needs = Array[StringName]([&"tank_strong"])
+icon = ExtResource("2_icon")
+keyword_title = "COMBINED"
+keyword_text = "Unlocked by owning a Sap and a Root power."

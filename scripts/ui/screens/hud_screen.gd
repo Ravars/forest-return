@@ -59,6 +59,7 @@ var _at_home: bool = false
 var _touch: bool = false
 var _room_now: int = 0
 var _room_count: int = 0
+var _rust_meter := RustMeter.new()
 
 
 func _ready() -> void:
@@ -74,6 +75,8 @@ func _ready() -> void:
 	banner.visible = false
 	for socket in _boon_col.get_children():
 		(socket as Control).visible = false
+	_rust_meter.visible = false
+	$Root/TopRight/Place.add_child(_rust_meter)
 
 
 ## Scrap and seeds of the run. New finds are counted up.
@@ -89,6 +92,7 @@ func show_run_money() -> void:
 ## In the hub: what was brought home so far.
 func show_home_money() -> void:
 	_at_home = true
+	_rust_meter.queue_free() # Rust belongs to a run.
 	_shown_scrap = HubGarden.scrap
 	_scrap_counter.amount = HubGarden.scrap
 	_seed_counter.amount = HubGarden.seeds
@@ -189,7 +193,7 @@ func show_powers(owned: Array[Dictionary]) -> void:
 			var power: PowerData = owned[i]["power"]
 			var level: int = owned[i]["level"]
 			if socket.icon_texture != power.icon or socket.level != level or not socket.filled:
-				socket.configure(power.icon, UITokens.Rarity.SYMBIOSIS if power.is_combined() else level - 1, level, true)
+				socket.configure(power.icon, power.rarity(level), level, true)
 		else:
 			socket.filled = false
 
