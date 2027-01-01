@@ -2,7 +2,7 @@
 
 The Mother Tree's home is a level of eleven places joined by doors. Six start buried in trash. Scrap clears them for good; seeds plant trees; trees grow with every run, and the Mother Tree comes alive with them.
 
-> **State:** the plain version. Layout, doors and every feature are in; the walls are simple boxes. Final models, the practice robot, the Archive's wall and the practice yard come in later steps.
+> **State:** the Heart, the Root Hollow and the Way Up are finished. The other places still have simple boxes for walls. The Archive's wall and the practice yard come in later steps.
 
 ## The places
 
@@ -16,7 +16,7 @@ The Mother Tree's home is a level of eleven places joined by doors. Six start bu
 | Place (node name) | Opens with | What is there |
 | :--- | :--- | :--- |
 | The Heart (`heart`) | | The Mother Tree, her rings, 2 beds, where you wake up. The Pup, until the rats' door opens |
-| Root Hollow (`root_hollow`) | | The four forms, the weapon cradle |
+| Root Hollow (`root_hollow`) | | The four forms, the weapon cradle, the practice robot |
 | The Way Up (`way_up`) | | The tunnel to Floor 1, the Pressure Gauge |
 | The Garden (`garden`) | | 10 beds in rows by tree, the 3 rare trees, the Gardener |
 | The Spill (`spill`) | 40 scrap | The hall in front of the rats' door, 1 bed |
@@ -36,6 +36,9 @@ A buried place can be cleared from any door a player can stand at. The ring lies
 - **Plant:** stand in a bed, pay seeds. Lumen Willow, Ember Maple or Moon Blossom, depending on the bed.
 - **Grow:** sapling, *young* after 1 run, *grown* after 3. A run counts once a robot was broken or a room cleared.
 - **The Mother Tree** has four looks (bare, then three stages of leaves, flowers and light). A new stage gets a short camera shot.
+
+- **Find the way:** slices of fallen trees lead from the spot where you wake up, through the Root Hollow, to the tunnel.
+- **Practice robot:** stands in the Root Hollow beside the weapon cradle. It takes every blow, never bites and never breaks. Above it stands the damage and the number of hits since you started; after 2 seconds of calm it starts again. Nothing you do to it counts as a feat. Script: `practice_robot.gd`.
 
 ## Her rings
 
@@ -95,7 +98,7 @@ The save is `user://garden.cfg`. Rings and rare trees: `tests/test_tree_rings.gd
 - **Doors:** every place has a marker in `Doors` for each neighbour, with the neighbour's node name. Signs, rings and the question "can a player get there" all come from these. The gap in the wall must be at the same spot in both places.
 - **New place:** an instance below `Places`, a marker in `Doors` on both sides, and inside `HALL` in `hub_life.gd` (the floor material has the same numbers).
 - **New area or bed:** also raise `AREAS` / `BEDS` in `hub_garden.gd`. The id (node name) is what is saved: do not rename it later. A bed may stand in any place.
-- **Models:** `ClaudeModels/Source/hub_kit/run.sh tree|heaps|plants|village|shell|textures`; Blender files are in `ClaudeModels/Hub/`.
+- **Models:** `ArtSource/05_Generators_Source/hub_kit/run.sh tree|heaps|plants|rare|village|places|textures`; Blender files are in `ArtSource/Hub/`. `places` are the finished shells (walls, doorways, floor pieces); the collision of the walls is in the scenes.
 - **Story:** the facts `area_cleared` (about the area id) and `tree_planted` are counted for story beats.
 
 ## Parts (`scripts/hub`)

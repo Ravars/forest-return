@@ -115,6 +115,10 @@ func _find_places() -> void:
 		_by_id[place.name] = place
 		for bed in place.beds():
 			bed.planted.connect(_on_planted)
+		for part: String in ["Back", "Floor", "Glow", "Sap"]:
+			var mesh := place.get_node_or_null("Shell/" + part) as MeshInstance3D
+			if mesh != null: # Flat, shining or against the back wall: nobody would miss these shadows, and phones pay for them.
+				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if place is HubArea:
 			areas.append(place)
 			(place as HubArea).cleared.connect(_on_area_cleared)

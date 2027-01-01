@@ -16,6 +16,9 @@ const MODELS := {
 @export var form_id: StringName = &"rose_fast"
 @export_range(0.2, 3.0, 0.1) var hold_time: float = 0.9
 @export var radius: float = 1.0
+## What the statue stands on is this high.
+@export var stand_height: float = 0.0
+@export var label_at: Vector3 = Vector3(0.0, 2.3, -1.9)
 
 var _visitor: PlayerBase = null
 var _progress: float = 0.0
@@ -126,13 +129,15 @@ func _build_visuals() -> void:
 	var model: Array = MODELS[form_id]
 	var statue := (load(model[0]) as PackedScene).instantiate() as Node3D
 	_visuals_root.add_child(statue)
-	statue.position = Vector3(0.0, 0.0, -1.9)
+	statue.position = Vector3(0.0, stand_height, -1.9)
 	statue.scale = Vector3.ONE * float(model[2])
+	for part: MeshInstance3D in statue.find_children("*", "MeshInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # Four whole heroes drawn twice is too much for a phone.
 	var anim := statue.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	anim.get_animation(model[1]).loop_mode = Animation.LOOP_LINEAR
 	anim.play(model[1])
 
-	_add_label("%s\n%s" % [PlayerForms.INFO[form_id]["title"], PlayerForms.INFO[form_id]["role"]], color, Vector3(0.0, 2.3, -1.9))
+	_add_label("%s\n%s" % [PlayerForms.INFO[form_id]["title"], PlayerForms.INFO[form_id]["role"]], color, label_at)
 
 
 func _add_label(text: String, color: Color, at: Vector3) -> void:
