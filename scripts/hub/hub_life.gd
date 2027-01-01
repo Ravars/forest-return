@@ -9,6 +9,9 @@ const FLOOR := preload("res://assets/environment/hub/materials/hub_floor.tres")
 const FOLIAGE := preload("res://assets/environment/hub/materials/hub_foliage.tres")
 const TUFT := preload("res://assets/environment/hub/Hub_Tuft.glb")
 const RatDoorSpotScript := preload("res://scripts/hub/rat_door_spot.gd")
+const RING_SPOT := Vector3(0.0, 0.0, 1.1)
+## Right of the Mother Tree, in the order of Grove.RARE.
+const RARE_BEDS: Array[Vector3] = [Vector3(6.4, 0.0, 0.9), Vector3(10.6, 0.0, 0.3), Vector3(12.9, 0.0, 4.4)]
 const MOST_TUFTS := 420
 ## The hall in metres, one cell of the life map per metre: x, z, width, depth. The floor material uses the same.
 const HALL := Rect2i(-34, -14, 68, 44)
@@ -28,6 +31,8 @@ const TREE_OFFSET := Vector3(0.0, 9.4, 14.0)
 
 var areas: Array[HubArea] = []
 var rat_door: Area3D = null
+var ring_spot: HubRingSpot = null
+var rare_beds: Array[HubRareBed] = []
 
 var _core_beds: Array[HubBed] = []
 var _moss := PackedFloat32Array()
@@ -70,6 +75,9 @@ func _ready() -> void:
 	_plant_grass()
 	_ui.hud.show_home_money.call_deferred()
 	_setup_rat_door()
+	_setup_rings()
+	_setup_rare_beds()
+	HubGarden.save() # The beds have noted which tree each of them holds.
 	refresh_pup_and_pedestals()
 	if _ui != null and _ui.story != null:
 		if not _ui.story.beat_told.is_connected(_on_story_beat_told):
@@ -113,6 +121,41 @@ func _setup_rat_door() -> void:
 	rat_door.position = Vector3(2.0, 0.0, 21.0)
 	host.add_child.call_deferred(rat_door)
 	rat_door.connect(&"door_opened", _on_rat_door_opened)
+
+
+func _setup_rings() -> void:
+	ring_spot = HubRingSpot.new()
+	ring_spot.name = "TreeRings"
+	ring_spot.position = RING_SPOT
+	get_parent().add_child.call_deferred(ring_spot)
+	ring_spot.chosen.connect(_on_ring_chosen)
+	ring_spot.screen_toggled.connect(func(open: bool) -> void:
+		_ui.hud.visible = not open
+		if _ui.mobile_controls != null:
+			_ui.mobile_controls.set_suppressed(open))
+
+
+func _setup_rare_beds() -> void:
+	for i in Grove.RARE.size():
+		var bed := HubRareBed.new()
+		bed.name = String(Grove.RARE[i]).to_pascal_case()
+		bed.tree_id = Grove.RARE[i]
+		bed.position = RARE_BEDS[i]
+		get_parent().add_child.call_deferred(bed)
+		bed.planted.connect(_on_rare_planted)
+		rare_beds.append(bed)
+
+
+func _on_rare_planted(bed: HubRareBed) -> void:
+	tree.rejoice()
+	_look_at(bed.global_position, 2.4)
+	_ui.hud.banner.announce(UITokens.as_name(Grove.INFO[bed.tree_id]["title"]), "%s can now turn up in runs" % Grove.power_names(bed.tree_id), Grove.INFO[bed.tree_id]["color"], 3.2)
+
+
+func _on_ring_chosen(_ring: StringName, was_new: bool) -> void:
+	if was_new:
+		tree.rejoice()
+	_ui.hud.show_home_money()
 
 
 func _on_rat_door_opened() -> void:
@@ -259,9 +302,13 @@ func show_garden(lively: bool) -> void:
 		area.refresh()
 	for bed in open_beds():
 		bed.refresh(lively)
+	for bed in rare_beds:
+		if bed.is_node_ready():
+			bed.refresh(lively)
 	if tree.show_life(HubGarden.life(), lively):
 		_celebrate()
 	_spread_moss()
+	ring_spot.refresh()
 	refresh_pup_and_pedestals()
 
 

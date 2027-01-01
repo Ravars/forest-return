@@ -32,6 +32,7 @@ func _run_tests() -> void:
 	_assert(run.room_pool.get_hideout_room_count() == 2, "Floor 1 pool has both Rat Hideout rooms (count=%d)" % run.room_pool.get_hideout_room_count())
 	_assert(run.room_pool.hideout_door_chance > 0.0, "Floor 1 pool has positive hideout_door_chance (%.2f)" % run.room_pool.hideout_door_chance)
 	run.room_pool.hideout_door_chance = 1.0
+	run.room_pool.chamber_scene_path = ""
 
 	root.add_child(run)
 	await _step_physics(6)

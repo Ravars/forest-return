@@ -16,6 +16,7 @@ const BOSS_MET := &"boss_met"
 const BOSS_BEATEN := &"boss_beaten"
 const ROOMS_CLEARED := &"rooms_cleared" ## About the floor, such as "FL-01".
 const HIDEOUTS := &"hideouts" ## About the floor.
+const CLUE_PLANTS_INSIDE := &"clue_plants_inside" ## Seen in the Sorting Annex: the machines have plants in them.
 const RAT_PUP_QUEST_ACTIVE := &"rat_pup_quest_active"
 const RAT_PUP_RESCUED := &"rat_pup_rescued"
 const RAT_DOOR_OPEN := &"rat_door_open"

@@ -106,6 +106,11 @@ func _show_price() -> void:
 	_ring.set_shader_parameter(&"color", color)
 	_ring.set_shader_parameter(&"sap", color.lightened(0.4))
 	_price.modulate = Color(color, _price.modulate.a)
+	_icon.visible = price > 0
+	if price == 0:
+		_price.text = "PLANT"
+		_price.position.x = 0.0
+		return
 	_price.text = str(price) if short == 0 else "%d / %d" % [price - short, price]
 	# Icon and number together stay centred over the ring.
 	var half := _price.text.length() * 0.085

@@ -23,6 +23,7 @@ var _stage: int = -1
 
 
 func _ready() -> void:
+	HubGarden.note_kind(name, kind)
 	_spot = HubSpot.new()
 	_spot.money = HubSpot.Money.SEEDS
 	_spot.price = price
@@ -63,7 +64,7 @@ func refresh(lively: bool) -> void:
 		for part in _plant.find_children("*", "MeshInstance3D", true, false):
 			(part as Node3D).visible = String(part.name).begins_with("Young") == (stage == 1)
 	if lively:
-		_spring_up()
+		spring_up(self, _plant, _stage, INFO[kind]["color"])
 
 
 func _on_paid() -> void:
@@ -72,20 +73,19 @@ func _on_paid() -> void:
 		planted.emit(self)
 
 
-func _spring_up() -> void:
-	var color: Color = INFO[kind]["color"]
-	_plant.scale = Vector3(0.1, 0.02, 0.1)
-	var grow := create_tween()
-	grow.tween_property(_plant, ^"scale", Vector3.ONE, 1.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	var top := global_position + Vector3.UP * (0.8 + 1.2 * _stage)
-	CentipedeFx.dust_ring(self, global_position + Vector3.UP * 0.1, 0.8, Color(0.30, 0.22, 0.14, 0.8), 9, 2.2)
-	CentipedeFx.burst(self, top, CentipedeFx.PETAL, color, 16, 3.0, 1.4, 0.24, 1.6)
-	CentipedeFx.burst(self, global_position + Vector3.UP * 0.5, CentipedeFx.GLOW, Color("#A8F070"), 12, 1.6, 1.3, 0.22, -1.4)
+static func spring_up(bed: Node3D, plant: Node3D, stage: int, color: Color) -> void:
+	plant.scale = Vector3(0.1, 0.02, 0.1)
+	var grow := bed.create_tween()
+	grow.tween_property(plant, ^"scale", Vector3.ONE, 1.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	var top := bed.global_position + Vector3.UP * (0.8 + 1.2 * stage)
+	CentipedeFx.dust_ring(bed, bed.global_position + Vector3.UP * 0.1, 0.8, Color(0.30, 0.22, 0.14, 0.8), 9, 2.2)
+	CentipedeFx.burst(bed, top, CentipedeFx.PETAL, color, 16, 3.0, 1.4, 0.24, 1.6)
+	CentipedeFx.burst(bed, bed.global_position + Vector3.UP * 0.5, CentipedeFx.GLOW, Color("#A8F070"), 12, 1.6, 1.3, 0.22, -1.4)
 	var sound := AudioStreamPlayer3D.new()
 	sound.stream = GROW_SOUND
 	sound.volume_db = -8.0
 	sound.pitch_scale = randf_range(1.05, 1.2)
 	sound.bus = &"SFX"
-	add_child(sound)
+	bed.add_child(sound)
 	sound.finished.connect(sound.queue_free)
 	sound.play()

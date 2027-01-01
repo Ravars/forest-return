@@ -67,6 +67,13 @@ mouse_filter = 2
 
 [node name="Card3" parent="Root/Column/Cards" instance=ExtResource("r4")]
 
+[node name="Look" type="Button" parent="Root/Column"]
+visible = false
+custom_minimum_size = Vector2(300, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "New cards"
+
 [node name="Owned" type="VBoxContainer" parent="Root/Column"]
 theme_override_constants/separation = 8
 mouse_filter = 2

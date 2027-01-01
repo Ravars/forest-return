@@ -26,7 +26,7 @@ import argparse
 import json
 import math
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Callable, Dict, List, Optional, Set, Tuple
 
 WALKABLE_TILES: Set[str] = {"#", "=", "E", "D", "P", "X", "T", "S"}
 
@@ -216,7 +216,8 @@ class TscnWriter:
         return "\n".join(out)
 
 
-def build_tscn(bp: dict, stage: str) -> str:
+def build_tscn(bp: dict, stage: str, add_more: Optional[Callable[[TscnWriter], None]] = None) -> str:
+    """`add_more` can put further nodes into a full room before it is written."""
     floor_num: int = bp["floor"]
     theme = FLOOR_THEMES[floor_num]
     grid: List[str] = bp["grid"]
@@ -712,6 +713,8 @@ def build_tscn(bp: dict, stage: str) -> str:
             props=[f"transform = {transform_rot_y(0, sx, 0.0, sz)}"],
         )
 
+    if add_more is not None:
+        add_more(w)
     return w.render()
 
 

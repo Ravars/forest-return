@@ -29,6 +29,7 @@ func _run_tests() -> void:
 	# Hideout doors have their own suite; a random one here would not advance the room index.
 	manager.room_pool = manager.room_pool.duplicate() as FloorRoomPool
 	manager.room_pool.hideout_door_chance = 0.0
+	manager.room_pool.chamber_scene_path = ""
 	root.add_child(manager)
 	await _step_physics(4)
 

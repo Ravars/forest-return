@@ -137,6 +137,7 @@ func _test_scrap() -> void:
 	_check(worth > 2 and RunPowers.scrap == worth, "A fallen enemy leaves scrap (%d)" % RunPowers.scrap)
 	var before := RunPowers.scrap
 	run.room_pool.hideout_door_chance = 0.4
+	run.room_pool.chamber_scene_path = ""
 	run.current_room_index = run.get_rooms_before_boss() - 1
 	run.force_win_current_room()
 	await _frames(3)

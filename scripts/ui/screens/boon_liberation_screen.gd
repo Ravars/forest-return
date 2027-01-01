@@ -3,16 +3,19 @@ extends CanvasLayer
 ## Three powers, choose one. RunRewardFlow opens it for each player in turn.
 
 signal boon_chosen(boon_title: String)
+## The card taken, or LOOK_AGAIN for new ones.
 signal offer_chosen(index: int)
 
 ## Cards ignore presses for this long, so a swing still being mashed does not pick one.
 const INPUT_GUARD := 0.45
+const LOOK_AGAIN := -1
 const SOCKET := preload("res://scenes/ui/components/boon_socket.tscn")
 
 @onready var _header_icon: TextureRect = $Root/Column/Header/Icon
 @onready var _header_label: Label = $Root/Column/Header/Title
 @onready var _sub_label: Label = $Root/Column/Sub
 @onready var _cards_container: HBoxContainer = $Root/Column/Cards
+@onready var _look: Button = $Root/Column/Look
 @onready var _owned_row: HBoxContainer = $Root/Column/Owned/Sockets
 @onready var _owned_label: Label = $Root/Column/Owned/Label
 
@@ -24,13 +27,16 @@ func _ready() -> void:
 	for card: BoonChoiceCard in _cards_container.get_children():
 		card.boon_hovered.connect(_on_card_hovered)
 		card.boon_selected.connect(_on_card_selected)
+	_look.pressed.connect(_on_look_again)
 	visibility_changed.connect(func() -> void:
 		if visible:
 			UIAudioHelper.play(self, UIAudioHelper.SFX_BOON_OPEN, -2.5))
 
 
 ## `reward` is a RunRewards.INFO entry; offers and owned are {"power", "level"}.
-func present(reward: Dictionary, offers: Array[Dictionary], owned: Array[Dictionary], player_label: String = "") -> void:
+func present(reward: Dictionary, offers: Array[Dictionary], owned: Array[Dictionary], player_label: String = "", looks: int = 0) -> void:
+	_look.visible = looks > 0
+	_look.text = "New cards  ·  %d left" % looks
 	_header_icon.texture = reward["icon"]
 	_header_label.text = UITokens.as_name(reward["title"])
 	_header_label.add_theme_color_override(&"font_color", reward["color"])
@@ -56,6 +62,8 @@ func present(reward: Dictionary, offers: Array[Dictionary], owned: Array[Diction
 		var card := shown[i] as Control
 		card.focus_neighbor_left = card.get_path_to(shown[posmod(i - 1, shown.size())])
 		card.focus_neighbor_right = card.get_path_to(shown[(i + 1) % shown.size()])
+		if _look.visible:
+			card.focus_neighbor_bottom = card.get_path_to(_look)
 	_guard = INPUT_GUARD
 	_answered = false
 	(cards[0] as Control).grab_focus()
@@ -123,6 +131,14 @@ func _on_card_hovered(card: BoonChoiceCard, audible: bool = true) -> void:
 		UIAudioHelper.play(self, UIAudioHelper.SFX_HOVER, -5.0)
 	for child: BoonChoiceCard in _cards_container.get_children():
 		child.is_highlighted = child == card
+
+
+func _on_look_again() -> void:
+	if _guard > 0.0 or _answered:
+		return
+	_answered = true
+	UIAudioHelper.play(self, UIAudioHelper.SFX_BOON_OPEN, -3.0)
+	offer_chosen.emit(LOOK_AGAIN)
 
 
 func _on_card_selected(card: BoonChoiceCard) -> void:

@@ -129,12 +129,12 @@ static func register_all(commands: Variant, console: Node) -> void:
 
 	commands.register(
 		"door",
-		"door <hideout|garden>",
-		"Enter a Rat Hideout or Overgrown Greenhouse immediately.",
+		"door <hideout|garden|annex>",
+		"Enter a Rat Hideout, the Overgrown Greenhouse or the floor's big room immediately.",
 		func(ctx: Dictionary) -> Dictionary:
 			var args: Array = ctx["args"]
 			if args.is_empty():
-				return {"ok": false, "text": "Usage: door <hideout|garden>"}
+				return {"ok": false, "text": "Usage: door <hideout|garden|annex>"}
 			var mgr: RoomRunManager = console.find_room_manager()
 			if mgr == null:
 				return {"ok": false, "text": "No RoomRunManager in this scene."}
@@ -147,9 +147,15 @@ static func register_all(commands: Variant, console: Node) -> void:
 				console.close_console()
 				mgr.load_overgrown_garden_room()
 				return {"ok": true, "text": "Entered Overgrown Greenhouse."}
-			return {"ok": false, "text": "Usage: door <hideout|garden>"},
+			if kind == "annex":
+				if mgr.room_pool == null or mgr.room_pool.chamber_scene_path.is_empty():
+					return {"ok": false, "text": "This floor has no big room."}
+				console.close_console()
+				mgr.load_chamber_room()
+				return {"ok": true, "text": "Entered the big room of this floor."}
+			return {"ok": false, "text": "Usage: door <hideout|garden|annex>"},
 		func(idx: int, _p: String, _prev: Array[String]) -> Array:
-			return ["hideout", "garden"] if idx == 0 else []
+			return ["hideout", "garden", "annex"] if idx == 0 else []
 	)
 
 	commands.register(

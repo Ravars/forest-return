@@ -36,11 +36,12 @@ func _ready() -> void:
 
 
 func most_charges() -> int:
-	return dash_charges + (1 if has_graft(THIRD_PETAL) else 0)
+	return dash_charges + int(has_graft(THIRD_PETAL)) + int(has_second_step())
 
 
 func _process(delta: float) -> void:
 	super(delta)
+	_charges = mini(_charges, most_charges()) # A ring may have been turned.
 	if _charges < most_charges():
 		_recharge -= delta
 		if _recharge <= 0.0:

@@ -98,16 +98,26 @@ func _give(player: PlayerBase, reward: Dictionary) -> void:
 		offers = RunPowers.roll_upgrades(index)
 	elif id == RunRewards.GRAFT:
 		offers = RunPowers.roll_grafts(index, player.stats.form_id)
-	if id != RunRewards.HEARTWOOD and offers.is_empty():
-		offers = RunPowers.roll_offers(index, player.stats.form_id, id if RunRewards.is_power(id) else &"", reward["min_level"])
+	var family := id if RunRewards.is_power(id) else &""
+	var level := maxi(reward["min_level"], TreeRings.lowest_level(index))
+	var are_new := id != RunRewards.HEARTWOOD and offers.is_empty()
+	if are_new:
+		offers = RunPowers.roll_offers(index, player.stats.form_id, family, level)
 	if offers.is_empty():
 		_give_heartwood(player)
 		return
 
 	_open_screen()
 	var coop := CoopPlayerSpawner.get_all_players(self).size() > 1
-	screen.present(info, offers, RunPowers.get_owned(index), "PLAYER %d" % (index + 1) if coop else "")
-	var picked: int = await screen.offer_chosen
+	var picked := -1
+	var seen: Array[PowerData] = []
+	while picked < 0:
+		screen.present(info, offers, RunPowers.get_owned(index), "PLAYER %d" % (index + 1) if coop else "", TreeRings.looks_left(index) if are_new else 0)
+		picked = await screen.offer_chosen
+		if picked == BoonLiberationScreen.LOOK_AGAIN:
+			RunPowers.looks_used[index] += 1
+			seen.assign(seen + offers.map(func(o: Dictionary) -> PowerData: return o["power"]))
+			offers = RunPowers.roll_offers(index, player.stats.form_id, family, level, seen)
 	RunPowers.set_level(index, offers[picked]["power"].id, offers[picked]["level"])
 	# The press that chose the card must not also swing or dash.
 	await get_tree().process_frame

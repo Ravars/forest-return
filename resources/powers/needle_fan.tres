@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_needle_fan.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"needle_fan"
+title = "NEEDLE FAN"
+family = "thorn"
+second_family = ""
+description = "The last hit of your combo throws needles ahead: {v} damage to everyone in front of you, up to 7 m."
+values = Array[float]([9.0, 14.0, 19.0])
+needs_any = Array[StringName]([])
+forms_without_needs = Array[StringName]([])
+needs_tree = &"needle_pine"
+icon = ExtResource("2_icon")
+keyword_title = ""
+keyword_text = ""

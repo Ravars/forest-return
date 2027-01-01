@@ -10,6 +10,8 @@ signal main_menu_requested(target_scene_path: String)
 const BASE_HUB_SCENE := "res://scenes/rooms/base_level.tscn"
 const FLOOR1_RUN_SCENE := "res://scenes/rooms/floor1_run.tscn"
 const FAULT_BANNER_DELAY := 2.4
+## Long enough to read the clue that came with it.
+const RARE_SEED_DELAY := 3.6
 const BOSS_SCRAP := 80
 ## On top of that when the plant was already freed on an earlier run.
 const REPEAT_BOSS_SCRAP := 40
@@ -222,6 +224,8 @@ func _bind_scene_systems() -> void:
 			_room_manager.room_cleared.connect(_on_room_cleared)
 			_room_manager.ambush_started.connect(_on_ambush_started)
 			_room_manager.ambush_won.connect(_on_ambush_won)
+			_room_manager.chamber_entered.connect(_on_chamber_entered)
+			_room_manager.rare_seed_found.connect(_on_rare_seed_found)
 			_room_manager.rust_gained.connect(_on_rust_gained)
 		if not _room_manager.hideout_entered.is_connected(_on_hideout_entered):
 			_room_manager.hideout_entered.connect(_on_hideout_entered)
@@ -239,6 +243,8 @@ func _bind_scene_systems() -> void:
 		story.watch_rooms(_room_manager)
 		if _room_manager.current_room_index > 0:
 			_on_room_loaded(_room_manager.current_room_index, _room_manager.current_room_scene, _room_manager.current_room_instance)
+			if _room_manager.chamber != null:
+				_on_chamber_entered(_room_manager.chamber)
 
 	if not boss_arena_path.is_empty():
 		_boss_arena = get_node_or_null(boss_arena_path) as BossArenaController
@@ -350,6 +356,29 @@ func _on_rust_gained(amount: int, fault: StringName) -> void:
 		hud.banner.announce("Fault: " + UITokens.as_name(RunRust.INFO[fault]["title"]), RunRust.INFO[fault]["about"], RunRust.COLOR, 2.2)
 
 
+func _on_chamber_entered(chamber: DungeonChamber) -> void:
+	hud.set_room_code("%s · %s" % [_get_room_code(_room_manager.current_room_index), chamber.title.to_upper()])
+	hud.banner.announce(chamber.title, chamber.about, Color(RoomExitDoor.COLOR_CHAMBER_UNLOCKED, 1.0), 2.0)
+	_show_objective(chamber.objective)
+	chamber.objective_changed.connect(_show_objective)
+	chamber.clue_found.connect(_on_clue_found)
+
+
+func _show_objective(text: String) -> void:
+	hud.set_context_prompt("", text, not text.is_empty())
+
+
+func _on_clue_found(clue: DungeonClue, _first_time: bool) -> void:
+	hud.banner.announce(clue.title, clue.text, DungeonClue.COLOR, 3.2)
+
+
+func _on_rare_seed_found(tree: StringName) -> void:
+	# What the seed came from has the banner first.
+	await get_tree().create_timer(RARE_SEED_DELAY, false).timeout
+	UIAudioHelper.play(self, UIAudioHelper.SFX_BOON_OPEN, -3.0)
+	hud.banner.announce("Rare Seed", "%s  ·  plant it beside the Mother Tree" % UITokens.as_name(Grove.INFO[tree]["title"]), Grove.INFO[tree]["color"], 3.0)
+
+
 func _on_ambush_started() -> void:
 	hud.banner.announce("Ambush", "They heard the glass", RoomDanger.COLOR, 1.4)
 	hud.set_context_prompt("", "", false)
@@ -376,6 +405,8 @@ func _on_room_cleared(_room_index: int) -> void:
 		hud.set_context_prompt("MOVE", _room_manager.room_pool.final_exit_prompt, true)
 	elif _room_manager != null and _room_manager.has_hideout_door_offered():
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR · GOLD LEADS TO THE RATS", true)
+	elif _room_manager != null and _room_manager.has_chamber_door_offered():
+		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR · VIOLET LEADS TO THE %s" % _room_manager.room_pool.chamber_title, true)
 	elif _room_manager != null and _room_manager.has_forge_door_offered():
 		hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR · EMBER LEADS TO THE FORGE", true)
 	elif _room_manager != null and _room_manager.has_garden_door_offered():

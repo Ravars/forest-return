@@ -1,6 +1,7 @@
 # Dungeon Chambers Plan: Making the Game Feel Bigger Without Empty Space or Grind
 
 > **Goal:** Expand *Forest Return*'s sense of scale, adventure, and story **without** stretching combat arenas into empty walking simulators or bloating runs from 5 to 10 repetitive combat rooms.
+> **Status:** Phase 1 (Floor 1) is built, see [BigRoomsGuide.md](../guides/BigRoomsGuide.md). The other floors wait until it was played.
 > **Fits alongside:** [RatsComeHome_Plan.md](RatsComeHome_Plan.md) and the existing `RoomRunManager` special-room architecture.
 
 ---

@@ -31,5 +31,7 @@ boss_scene_path = "res://scenes/rooms/floor1_boss_fight.tscn"
 room_scene_paths = Array[String](["res://scenes/rooms/floor1/room_01_square.tscn", "res://scenes/rooms/floor1/room_02_wide_rect.tscn", "res://scenes/rooms/floor1/room_03_l_shape.tscn", "res://scenes/rooms/floor1/room_04_cross.tscn", "res://scenes/rooms/floor1/room_05_t_shape.tscn", "res://scenes/rooms/floor1/room_06_crusher_hall.tscn", "res://scenes/rooms/floor1/room_07_trashbin_expanse.tscn"])
 hideout_room_scene_paths = Array[String](["res://scenes/rooms/floor1/room_hideout_01_cozy_camp.tscn", "res://scenes/rooms/floor1/room_hideout_02_supply_alley.tscn"])
 hideout_door_chance = 0.4
+chamber_scene_path = "res://scenes/rooms/floor1/room_chamber_sorting_annex.tscn"
+chamber_title = "SORTING ANNEX"
 encounter_pool = Array[ExtResource("1_1gnuu")]([ExtResource("12_enc1"), ExtResource("13_enc2"), ExtResource("14_enc3"), ExtResource("15_enc4"), ExtResource("20_enc5"), ExtResource("21_enc6"), ExtResource("24_enc7"), ExtResource("26_enc8"), ExtResource("28_enc9"), ExtResource("30_enc10")])
 enemy_pool = Array[PackedScene]([ExtResource("7_e1"), ExtResource("8_e2"), ExtResource("9_e3"), ExtResource("10_e4"), ExtResource("11_e5"), ExtResource("18_n1"), ExtResource("19_n3"), ExtResource("23_n6"), ExtResource("25_n8"), ExtResource("27_n15"), ExtResource("29_n13")])

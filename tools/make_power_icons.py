@@ -126,6 +126,13 @@ ICONS = {
     "pollen_gift": spore(25, 38, 11) + fill("M46 30C40 22 34 18 38 11C41 6 45 9 46 12C47 9 51 6 54 11C58 18 52 22 46 30Z", LEAF) + line("M46 13V21M42 17H50", BONE, 2.6, 0) + dot(50, 46, 4, SPORE) + dot(56, 36, 2.8, BONE, 2.2),
     "deep_sap": fill("M32 5L56 13V31C56 45 45 55 32 60C19 55 8 45 8 31V13Z", ROOT_D) + shade("M32 9L52 16V31C52 42 43 51 32 55Z", "#15726C")
         + drop(32, 31, 9) + root_arm("M32 41V52M32 45C28 46 25 48 23 51M32 45C36 46 39 48 41 51", 2.8),
+    # --- powers of the rare trees
+    "needle_fan": "".join(at(fill("M-2.600 0L0 -44L2.600 0Z", THORN, 2.6) + shade("M.4 -2L.2 -36L2 -2Z", THORN_D), 32, 58, 1, r) for r in (-52, 52, -26, 26, 0)) + dot(32, 56, 5, LEAF),
+    "root_thread": line("M17 40C22 54 42 54 47 40", ROOT, 4) + "".join(dot(x, 26, 10, STEEL) + line(f"M{x - 11} 38q11 8 22 0", ROOT, 4) for x in (17, 47)),
+    "overflow": drop(32, 26, 9) + fill("M8 34H56L50 58H14Z", LEAF) + shade("M44 36H54L49 56H40Z", LEAF_D) + line("M8 34C14 28 20 40 27 34C34 28 40 40 47 34C51 31 54 32 56 34", SAP, 4) + drop(7, 50, 4) + drop(58, 48, 4),
+    "drifting_spore": line("M6 54C14 34 20 52 28 38", SPORE_D, 3) + spore(42, 24, 12) + dot(16, 30, 3, SPORE) + dot(50, 50, 3.4, SPORE),
+    "tar_grave": puddle() + fill("M20 48V26C20 10 44 10 44 26V48Z", STEEL) + shade("M37 16C43 20 42 28 42 47H37Z", STEEL_D) + line("M26 26L32 32M32 26L26 32", SLUDGE, 3),
+    "undertow": line("M32 54C10 54 8 24 30 20C48 18 52 40 36 42C28 42 28 34 33 33", SLUDGE, 5) + fill("M24 20L36 10L37 29Z", SLUDGE) + dot(54, 14, 5, STEEL) + dot(56, 52, 5, STEEL),
     # --- grafts
     "graft": line("M14 60C16 48 22 42 30 34", WOOD, 7) + line("M30 34C38 28 42 20 42 10", LEAF_D, 6) + leaf(44, 24, .75, 62) + leaf(38, 16, .7, -48)
         + at(fill("M-9 -5H9V5H-9Z", GRAFT) + thin("M-4 -5V5M1 -5V5M6 -5V5", INK, 2, 1), 29, 35, 1.1, 42),

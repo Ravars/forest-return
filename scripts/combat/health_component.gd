@@ -6,6 +6,8 @@ extends Node
 signal health_changed(current_health: float, max_health: float)
 signal damaged(amount: float, hit_data: HitData)
 signal threshold_crossed(threshold_ratio: float)
+## Healing that found no wound to close.
+signal overhealed(amount: float)
 signal died(killing_hit: HitData)
 
 @export var max_health: float = 40.0
@@ -21,6 +23,8 @@ var damage_multiplier: float:
 		_own_multiplier = value
 var _own_multiplier: float = 1.0
 var _damage_modifiers: Dictionary = {} # source instance id -> {"kind", "value"}
+## Share added to every heal.
+var healing_bonus: float = 0.0
 var is_dead: bool = false
 var _crossed_thresholds: Dictionary = {}
 
@@ -86,11 +90,14 @@ func apply_damage(hit_data: HitData) -> float:
 func heal(amount: float) -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
+	amount *= 1.0 + healing_bonus
 	var previous := current_health
 	current_health = minf(current_health + amount, max_health)
 	var gained := current_health - previous
 	if gained > 0.0:
 		health_changed.emit(current_health, max_health)
+	if amount - gained > 0.01:
+		overhealed.emit(amount - gained)
 	return gained
 
 

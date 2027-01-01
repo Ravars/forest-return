@@ -9,6 +9,8 @@ signal room_loaded(room_index: int, room_scene: PackedScene, room_instance: Node
 signal wave_started(wave_index: int, total_waves: int)
 signal wave_cleared(wave_index: int, total_waves: int)
 signal room_cleared(room_index: int)
+## The seed of a rare tree, a Grove id. It is at home already.
+signal rare_seed_found(tree: StringName)
 signal door_selected(door: RoomExitDoor, next_room_index: int)
 signal boss_transition_requested(boss_scene_path: String)
 signal hideout_entered(room_instance: Node3D)
@@ -17,6 +19,8 @@ signal field_forge_entered(room_instance: Node3D)
 signal field_forge_exited
 signal overgrown_garden_entered(room_instance: Node3D)
 signal overgrown_garden_exited
+## A big room to explore was loaded: a DungeonChamber runs it instead of the waves.
+signal chamber_entered(chamber: DungeonChamber)
 signal narrow_vent_blocked(door: RoomExitDoor, player: PlayerBase)
 signal narrow_vent_entered(door: RoomExitDoor)
 signal blast_bulkhead_blocked(door: RoomExitDoor, player: PlayerBase)
@@ -38,6 +42,9 @@ const OVERGROWN_GARDEN_SCENE := "res://scenes/rooms/floor2/room_special_overgrow
 const FORGE_DOOR_CHANCE := 0.35
 const GARDEN_DOOR_CHANCE := 0.35
 const CAGE_CHANCE := 0.25
+## The way into the floor's big room shows up once: maybe earlier, and for sure after this room.
+const CHAMBER_LAST_ROOM := 2
+const CHAMBER_SCRAP := 35
 ## Clear of the doors and of the players when it rises.
 const CAGE_DOOR_DISTANCE := 4.0
 const CAGE_PLAYER_DISTANCE := 3.0
@@ -80,6 +87,9 @@ var _next_reward: StringName = &""
 ## The RoomDanger rule of the current room, or empty.
 var room_danger: StringName = &""
 var _next_danger: StringName = &""
+## The big room we are in, or null.
+var chamber: DungeonChamber = null
+var _chamber_offered: bool = false
 var active_cage: SealedCage = null
 var cages_this_floor: int = 0
 var _ambush_family: StringName = &"" # set while an ambush is on
@@ -164,6 +174,9 @@ func advance_room_or_boss() -> bool:
 
 func load_room(room_scene: PackedScene, increment_index: bool = true) -> void:
 	if room_scene == null:
+		return
+	if room_pool != null and not room_pool.chamber_scene_path.is_empty() and room_scene.resource_path == room_pool.chamber_scene_path:
+		load_chamber_room(increment_index)
 		return
 
 	_transitioning = true
@@ -347,6 +360,64 @@ func load_overgrown_garden_room(override_scene: PackedScene = null) -> void:
 	overgrown_garden_entered.emit(current_room_instance)
 
 
+## Loads the floor's big room. It counts as one of the rooms before the boss.
+func load_chamber_room(increment_index: bool = true) -> void:
+	var scene := FloorRoomPool.load_scene_path(room_pool.chamber_scene_path) if room_pool != null else null
+	if scene == null:
+		load_next_random_room()
+		return
+
+	_transitioning = true
+	is_in_hideout = false
+	is_in_field_forge = false
+	is_in_overgrown_garden = false
+	PackPacing.reset()
+	_clear_current_room()
+	room_reward = _next_reward if _next_reward != &"" else RunRewards.random_family()
+	_next_reward = &""
+	room_danger = &""
+	_next_danger = &""
+	_chamber_offered = true
+	if player != null and player.health != null:
+		player.health.clear_damage_modifier(_pup_quest_damage_source)
+	if increment_index or current_room_index <= 0:
+		current_room_index += 1
+	current_room_scene = scene
+	current_room_instance = scene.instantiate() as Node3D
+	chamber = DungeonChamber.find_in(current_room_instance)
+	# The director only hands the robots on, so that kills, scrap and rust count like everywhere else.
+	chamber.enemy_spawned.connect(wave_director.enemy_spawned.emit)
+	chamber.cleared.connect(_unlock_room_doors)
+	chamber.clue_found.connect(func(_clue: DungeonClue, _first_time: bool) -> void: _find_rare_seed(Grove.HONEY_FIG))
+	room_container.add_child(current_room_instance)
+	FloorDrawOrder.apply(current_room_instance)
+	PlantExperiments.fill(current_room_instance)
+	RoomTrapsScript.fill(current_room_instance, get_floor_code())
+
+	_place_player_at_entry()
+	if player is PlayerStalker:
+		(player as PlayerStalker).grant_starting_joint_if_upgraded()
+	_setup_exit_doors()
+
+	_transitioning = false
+	room_loaded.emit(current_room_index, current_room_scene, current_room_instance)
+	chamber_entered.emit(chamber)
+	_preload_upcoming_scene()
+
+
+func can_offer_chamber_door() -> bool:
+	if _chamber_offered or room_pool == null or room_pool.chamber_scene_path.is_empty() or not room_pool.room_code.is_empty():
+		return false
+	# The rats' own doors come first, and there must be a plain door beside it.
+	if narrow_vent_door != null or blast_bulkhead_door != null or broken_sluice_door != null or active_doors.size() < 2:
+		return false
+	return current_room_index <= CHAMBER_LAST_ROOM and not is_final_room_before_boss()
+
+
+func has_chamber_door_offered() -> bool:
+	return active_doors.any(func(d: RoomExitDoor) -> bool: return is_instance_valid(d) and d.destination == RoomExitDoor.DoorDestination.DUNGEON_CHAMBER)
+
+
 func can_offer_hideout_door() -> bool:
 	if is_in_hideout or is_in_field_forge or is_in_overgrown_garden or room_pool == null or is_final_room_before_boss():
 		return false
@@ -491,11 +562,15 @@ func is_player_stalker() -> bool:
 
 
 func get_alive_enemy_count() -> int:
+	if is_instance_valid(chamber):
+		return chamber.get_alive_count()
 	return wave_director.get_alive_or_dropping_count() if wave_director != null else 0
 
 
 func force_win_current_room() -> void:
-	if wave_director != null:
+	if is_instance_valid(chamber):
+		chamber.force_clear()
+	elif wave_director != null:
 		wave_director.force_clear_all_waves()
 	else:
 		_unlock_room_doors()
@@ -510,6 +585,7 @@ func _clear_current_room() -> void:
 	blast_bulkhead_door = null
 	broken_sluice_door = null
 	active_cage = null
+	chamber = null
 	_ambush_family = &""
 	_is_room_cleared = false
 
@@ -758,15 +834,21 @@ func _unlock_room_doors() -> void:
 		return
 	_is_room_cleared = true
 	RoomTraps.shut_down(current_room_instance)
-	if wave_director != null and wave_director.total_waves > 0:
+	if chamber != null or (wave_director != null and wave_director.total_waves > 0):
 		RoomClearBeat.play(self)
 	CoopPlayerSpawner.revive_downed_players(self, 0.5)
-	RunPowers.find_scrap(ROOM_CLEAR_SCRAP + (RoomDanger.SCRAP if room_danger != &"" else 0))
+	for each in CoopPlayerSpawner.get_all_players(self):
+		PlayerPowers.of(each).on_room_cleared()
+	RunPowers.find_scrap(ROOM_CLEAR_SCRAP + (RoomDanger.SCRAP if room_danger != &"" else 0) + (CHAMBER_SCRAP if chamber != null else 0))
 
-	var offer_hideout := can_offer_hideout_door() and _rolls_hideout()
+	var offer_chamber := can_offer_chamber_door() and (current_room_index >= CHAMBER_LAST_ROOM or randf() < room_pool.chamber_door_chance)
+	_chamber_offered = _chamber_offered or offer_chamber
+	var offer_hideout := not offer_chamber and can_offer_hideout_door() and _rolls_hideout()
 	var hideout_door_idx := (active_doors.size() - 1) if offer_hideout else -1
 	var special_dest := RoomExitDoor.DoorDestination.COMBAT_ROOM
-	if not offer_hideout:
+	if offer_chamber:
+		special_dest = RoomExitDoor.DoorDestination.DUNGEON_CHAMBER
+	elif not offer_hideout:
 		var special_pool: Array[RoomExitDoor.DoorDestination] = []
 		if can_offer_forge_door():
 			special_pool.append(RoomExitDoor.DoorDestination.FIELD_FORGE)
@@ -799,6 +881,8 @@ func _unlock_room_doors() -> void:
 
 	RunStats.rooms += 1
 	room_cleared.emit(current_room_index)
+	if room_danger != &"" and get_floor_code() != "FL-01":
+		_find_rare_seed(Grove.TAR_CYPRESS)
 	if can_offer_cage() and randf() < CAGE_CHANCE:
 		place_cage()
 
@@ -812,7 +896,7 @@ func offers_risks() -> bool:
 
 ## At least what the door promised.
 func get_reward_level() -> int:
-	return RoomDanger.REWARD_LEVEL if room_danger != &"" else 1
+	return RoomDanger.REWARD_LEVEL if room_danger != &"" or chamber != null else 1
 
 
 func can_offer_cage() -> bool:
@@ -877,6 +961,15 @@ func _end_ambush() -> void:
 		if is_instance_valid(door):
 			door.set_unlocked(true)
 	ambush_won.emit(family)
+	_find_rare_seed(Grove.NEEDLE_PINE)
+
+
+func _find_rare_seed(tree: StringName) -> void:
+	# Without the hub, in tests and single rooms, there is nobody to keep it for.
+	if player == null or not HubGarden.find_rare_seed(tree):
+		return
+	PickupDrop.spawn(current_room_instance, player.global_position + player.movement.get_forward() * 2.0 + Vector3.UP * 0.8, 1, PickupDrop.Look.SEED)
+	rare_seed_found.emit(tree)
 
 
 func _rolls_hideout() -> bool:
@@ -911,6 +1004,8 @@ func _roll_door_rewards() -> void:
 				door.show_sign(RoomExitDoor.FORGE_SIGN)
 			elif door.destination == RoomExitDoor.DoorDestination.OVERGROWN_GARDEN:
 				door.show_sign(RoomExitDoor.GARDEN_SIGN)
+			elif door.destination == RoomExitDoor.DoorDestination.DUNGEON_CHAMBER:
+				door.set_chamber(rewards[i] if RunRewards.is_power(rewards[i]) else RunRewards.random_family(), room_pool.chamber_title)
 	# At most one danger door, so there is always a calmer way on.
 	var risky := fights.filter(func(i: int) -> bool: return RunRewards.is_power(rewards[i]))
 	if active_doors.size() > 1 and not risky.is_empty() and offers_risks() and randf() < RoomDanger.DOOR_CHANCE:
@@ -958,6 +1053,11 @@ func _on_door_chosen(door: RoomExitDoor) -> void:
 	if door != null and door.destination == RoomExitDoor.DoorDestination.OVERGROWN_GARDEN:
 		door_selected.emit(door, current_room_index)
 		call_deferred(&"load_overgrown_garden_room")
+		return
+
+	if door != null and door.destination == RoomExitDoor.DoorDestination.DUNGEON_CHAMBER:
+		door_selected.emit(door, current_room_index + 1)
+		call_deferred(&"load_chamber_room")
 		return
 
 	if is_final_room_before_boss():

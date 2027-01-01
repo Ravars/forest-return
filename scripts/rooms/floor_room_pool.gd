@@ -45,6 +45,13 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var hideout_door_chance: float = 0.0
 @export_range(0, 5, 1) var max_hideouts_per_floor: int = 1
 
+@export_group("Big Room")
+## The floor's one big room to explore (a DungeonChamber scene). Empty = none.
+@export_file("*.tscn") var chamber_scene_path: String = ""
+@export var chamber_title: String = ""
+## Chance that its door is there after room 1. Otherwise it is there after room 2.
+@export_range(0.0, 1.0, 0.05) var chamber_door_chance: float = 0.5
+
 @export_group("Encounters")
 ## Resource-based multi-wave encounter presets (2-3 balanced waves per room).
 @export var encounter_pool: Array[RoomEncounterConfig] = []

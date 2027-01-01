@@ -34,6 +34,7 @@ signal attack_landed(hurtbox: Hurtbox3D, hit_data: HitData)
 @onready var visuals: Node3D = $Visuals
 
 var _dash_cooldown_remaining: float = 0.0
+var _second_step_remaining: float = 0.0 # the extra dash of the ring Second Step
 var _special_cooldown_remaining: float = 0.0
 var _light_flinch_remaining: float = 0.0
 var _coop_ring: MeshInstance3D = null
@@ -172,6 +173,7 @@ func revive_at(pos: Vector3, hp_ratio: float = 0.5) -> void:
 func _process(delta: float) -> void:
 	if _dash_cooldown_remaining > 0.0:
 		_dash_cooldown_remaining = maxf(_dash_cooldown_remaining - delta, 0.0)
+	_second_step_remaining = maxf(_second_step_remaining - delta, 0.0)
 	if _special_cooldown_remaining > 0.0:
 		_special_cooldown_remaining = maxf(_special_cooldown_remaining - delta, 0.0)
 	if _counter_remaining > 0.0:
@@ -245,21 +247,42 @@ func lunge_speed(attack: PlayerAttackData, _direction: Vector3) -> float:
 ## What the player's own hits are multiplied by.
 func damage_bonus() -> float:
 	var form := stats.form_id if stats != null else &""
-	return 1.0 + RunPowers.charm_bonus(player_index, RunCharms.WHETSTONE) + HubGarden.weapon_damage_bonus(form)
+	return 1.0 + RunPowers.charm_bonus(player_index, RunCharms.WHETSTONE) + HubGarden.weapon_damage_bonus(form) + _ring_damage()
+
+
+func _ring_damage() -> float:
+	var bonus := 0.0
+	if state_machine.get_current_state_name() == &"Special_RootSlam" and TreeRings.is_worn(player_index, TreeRings.RICH_SAP):
+		bonus += TreeRings.RICH_DAMAGE
+	if health.get_health_ratio() < TreeRings.THORNS_BELOW and TreeRings.is_worn(player_index, TreeRings.BARE_THORNS):
+		bonus += TreeRings.THORNS_DAMAGE
+	return bonus
+
+
+func has_second_step() -> bool:
+	return TreeRings.is_worn(player_index, TreeRings.SECOND_STEP)
 
 
 func can_dash() -> bool:
-	return _dash_cooldown_remaining <= 0.0
+	return _dash_cooldown_remaining <= 0.0 or (has_second_step() and _second_step_remaining <= 0.0)
 
 
 ## Dash pips shown on the HUD: x = ready, y = total.
 func get_dash_pips() -> Vector2i:
+	if has_second_step():
+		return Vector2i(int(_dash_cooldown_remaining <= 0.0) + int(_second_step_remaining <= 0.0), 2)
 	return Vector2i(3 if can_dash() else 1, 3)
 
 
 func start_dash_cooldown() -> void:
 	_perfect_dodge_used = false
-	_dash_cooldown_remaining = stats.dash_cooldown
+	if not has_second_step():
+		_dash_cooldown_remaining = stats.dash_cooldown
+	# The two come back one after the other, not together.
+	elif _dash_cooldown_remaining <= 0.0:
+		_dash_cooldown_remaining = stats.dash_cooldown + _second_step_remaining
+	else:
+		_second_step_remaining = stats.dash_cooldown + _dash_cooldown_remaining
 
 
 func can_use_special() -> bool:
@@ -271,7 +294,7 @@ func get_special_cooldown_remaining() -> float:
 
 
 func start_special_cooldown() -> void:
-	_special_cooldown_remaining = stats.special_cooldown
+	_special_cooldown_remaining = stats.special_cooldown * (TreeRings.QUICK_COOLDOWN if TreeRings.is_worn(player_index, TreeRings.QUICK_SAP) else 1.0)
 
 
 func refund_special_cooldown(seconds: float) -> bool:
@@ -481,7 +504,10 @@ func _on_hurtbox_hit_received(hit_data: HitData) -> void:
 	if _mercy_remaining > 0.0 and hit_data.damage < LETHAL_DAMAGE:
 		return
 	hit_flash.trigger_flash()
-	health.apply_damage(rate_hit(hit_data))
+	var rated := rate_hit(hit_data)
+	if hit_data.damage < LETHAL_DAMAGE:
+		rated.damage *= PlayerPowers.of(self).soften_hit()
+	health.apply_damage(rated)
 	if health.is_dead or _spared_remaining > 0.0:
 		return
 	if hit_data.damage >= STRONG_HIT_DAMAGE:

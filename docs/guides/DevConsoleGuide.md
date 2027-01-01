@@ -74,6 +74,8 @@ Built-in points: `new`, `intro.done`, `rescue.done`, `pup.ready`, `pup.active`, 
 | `area <name\|next\|all>` | `area next` | Clear Hub garden trash areas |
 | `plant`, `grow [runs]`, `bury` | `grow 2` | Plant all Hub beds, advance tree growth, or reset Hub garden |
 | `weapon <form> <0-3>` | `weapon tank 2` | Set permanent Blacksmith Anvil weapon upgrade level |
+| `ring <ring\|all> <1\|2\|off>` | `ring step 1` | Grow a ring of the Mother Tree on its first or second side, or remove it |
+| `rare <tree\|all> <seed\|plant\|grown\|off>` | `rare honey_fig seed` | Find, plant or remove a rare tree |
 | `reset story` | `reset story` | Wipe story & garden state (requires sandbox or `!`) |
 
 ### Places & Rooms
@@ -83,7 +85,7 @@ Built-in points: `new`, `intro.done`, `rescue.done`, `pup.ready`, `pup.active`, 
 | `restart` | `restart` | Reload the current scene |
 | `win`, `next`, `reroll` | `win` | Force-win current room, advance room, or reroll current room |
 | `room <1-5>` | `room 5` | Jump directly to a room index in the current floor run |
-| `door <hideout\|garden>` | `door hideout` | Load a Rat Hideout or Overgrown Greenhouse room |
+| `door <hideout\|garden\|annex>` | `door annex` | Load a Rat Hideout, the Overgrown Greenhouse or the floor's big room |
 | `danger <swarm\|plated\|overclocked\|unstable\|off>` | `danger unstable` | Start the current room again with a danger rule |
 | `cage` | `cage` | Clear the room and raise a sealed cage |
 | `rust <amount\|clean\|off\|blackout\|leaks\|alarm>` | `rust blackout` | Add rust, clean it, remove all, or switch one Fault on or off |

@@ -13,6 +13,7 @@ enum DoorDestination {
 	FIELD_FORGE,
 	BROKEN_SLUICE,
 	OVERGROWN_GARDEN,
+	DUNGEON_CHAMBER,
 }
 
 const COLOR_LOCKED := Color(1.0, 0.164706, 0.372549, 0.45) # Crimson
@@ -24,6 +25,7 @@ const COLOR_BULKHEAD_UNLOCKED := Color(1.0, 0.45, 0.14, 0.90) # Ember Forge Oran
 const COLOR_FORGE_UNLOCKED := Color(1.0, 0.54, 0.18, 0.90) # Warm Anvil Ember (Field Forge!)
 const COLOR_SLUICE_UNLOCKED := Color(0.26, 0.92, 0.68, 0.90) # Hydroponics Emerald-Cyan (Broken Sluice!)
 const COLOR_GARDEN_UNLOCKED := Color(0.32, 0.96, 0.52, 0.90) # Lush Greenhouse Emerald (Overgrown Garden!)
+const COLOR_CHAMBER_UNLOCKED := Color(0.72, 0.52, 1.0, 0.92) # Violet: a big room to explore
 
 const COLOR_DANGER_UNLOCKED := Color(1.0, 0.35, 0.24, 0.92) # Danger door: harder room, better reward
 
@@ -269,7 +271,17 @@ func set_danger(id: StringName) -> void:
 	_refresh_beacon_color()
 	if id == &"" or _reward_sign == null:
 		return
-	var label := RewardPod.make_label("DANGER: %s\nPOWER OF LEVEL %d OR MORE\n+%d RUST" % [RoomDanger.INFO[id]["title"], RoomDanger.REWARD_LEVEL, RunRust.DANGER_DOOR], RoomDanger.COLOR)
+	_add_note("DANGER: %s\nPOWER OF LEVEL %d OR MORE\n+%d RUST" % [RoomDanger.INFO[id]["title"], RoomDanger.REWARD_LEVEL, RunRust.DANGER_DOOR], RoomDanger.COLOR)
+
+
+## The door to the floor's big room: what it gives, and that it is a longer way.
+func set_chamber(reward: StringName, title: String) -> void:
+	set_reward(reward)
+	_add_note("%s\nBIG ROOM TO EXPLORE\nPOWER OF LEVEL %d OR MORE" % [title, RoomDanger.REWARD_LEVEL], Color(COLOR_CHAMBER_UNLOCKED, 1.0))
+
+
+func _add_note(text: String, color: Color) -> void:
+	var label := RewardPod.make_label(text, color)
 	label.font_size = 56
 	label.position.y = 1.3
 	_reward_sign.add_child(label)
@@ -342,6 +354,8 @@ func _pick_beacon_color() -> void:
 			_beacon_material.albedo_color = COLOR_SLUICE_UNLOCKED
 		DoorDestination.OVERGROWN_GARDEN:
 			_beacon_material.albedo_color = COLOR_GARDEN_UNLOCKED
+		DoorDestination.DUNGEON_CHAMBER:
+			_beacon_material.albedo_color = COLOR_CHAMBER_UNLOCKED
 		_:
 			_beacon_material.albedo_color = COLOR_COMBAT_UNLOCKED if danger_id == &"" else COLOR_DANGER_UNLOCKED
 

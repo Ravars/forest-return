@@ -205,6 +205,7 @@ func _test_doors() -> void:
 	run.auto_change_scene_to_boss = false
 	run.room_pool = run.room_pool.duplicate() as FloorRoomPool
 	run.room_pool.hideout_door_chance = 0.0
+	run.room_pool.chamber_scene_path = ""
 	root.add_child(run)
 	current_scene = run
 	await _wait(0.2)

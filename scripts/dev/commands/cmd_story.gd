@@ -195,6 +195,28 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"ring",
+		"ring <bark|step|core|bud|scar|all> <1|2|off>",
+		"Grow a ring of the Mother Tree on its first or second side, or take it away.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_ring(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			if idx == 0:
+				return TreeRings.ORDER.map(func(id: StringName) -> String: return String(id)) + ["all"]
+			return ["1", "2", "off"] if idx == 1 else []
+	)
+
+	commands.register(
+		"rare",
+		"rare <needle_pine|honey_fig|tar_cypress|all> <seed|plant|grown|off>",
+		"Find, plant or take away a rare tree. Planted ones add two powers to the pool.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_rare(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			if idx == 0:
+				return Grove.RARE.map(func(id: StringName) -> String: return String(id)) + ["all"]
+			return ["seed", "plant", "grown", "off"] if idx == 1 else []
+	)
+
+	commands.register(
 		"reset",
 		"reset story",
 		"Reset story and hub garden to a fresh game.",
@@ -515,6 +537,46 @@ static func _cmd_weapon(ctx: Dictionary, console: Node) -> Dictionary:
 	var form_id: StringName = DevPoints.FORM_ALIASES[form_alias]
 	HubGarden.set_weapon_level(form_id, lvl)
 	return {"ok": true, "text": "Set %s weapon to level %d (+%d%% damage)." % [form_alias, lvl, int(HubGarden.weapon_damage_bonus(form_id) * 100)]}
+
+
+static func _cmd_ring(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	var ring := StringName(String(args[0]).to_lower()) if args.size() > 0 else &""
+	var side: int = {"1": 0, "2": 1, "off": -1}.get(String(args[1]).to_lower(), -2) if args.size() > 1 else -2
+	if side == -2 or (ring != &"all" and not ring in TreeRings.ORDER):
+		return {"ok": false, "text": "Usage: ring <bark|step|core|bud|scar|all> <1|2|off>"}
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	console.sandbox.push_undo()
+	var names: Array[String] = []
+	for id in TreeRings.ORDER:
+		if ring == &"all" or ring == id:
+			HubGarden.set_ring(id, side)
+			names.append("%s off" % id if side < 0 else String(TreeRings.INFO[id]["sides"][side]["title"]).capitalize())
+	RunPowers.revision += 1
+	for node in console.get_tree().get_nodes_in_group(&"hub_life"):
+		(node as HubLife).ring_spot.refresh()
+	return {"ok": true, "text": "Rings: %s." % ", ".join(names)}
+
+
+static func _cmd_rare(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	var tree := StringName(String(args[0]).to_lower()) if args.size() > 0 else &""
+	var ages := {"seed": HubGarden.RARE_SEED, "plant": 0, "grown": HubGarden.GROWN_AGE, "off": HubGarden.RARE_UNKNOWN}
+	var what := String(args[1]).to_lower() if args.size() > 1 else ""
+	if not ages.has(what) or (tree != &"all" and not tree in Grove.RARE):
+		return {"ok": false, "text": "Usage: rare <needle_pine|honey_fig|tar_cypress|all> <seed|plant|grown|off>"}
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	console.sandbox.push_undo()
+	for id in Grove.RARE:
+		if tree == &"all" or tree == id:
+			HubGarden.set_rare(id, ages[what])
+	for node in console.get_tree().get_nodes_in_group(&"hub_life"):
+		(node as HubLife).show_garden(true)
+	return {"ok": true, "text": "Rare trees (%s): %s." % [tree, what]}
 
 
 static func _beat_names() -> Array:

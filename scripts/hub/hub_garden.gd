@@ -7,6 +7,9 @@ const DEFAULT_PATH := "user://garden.cfg"
 ## Runs a tree needs to reach its Young and its Grown shape.
 const YOUNG_AGE := 1
 const GROWN_AGE := 3
+## What rare_age() says before a rare tree is planted.
+const RARE_UNKNOWN := -2
+const RARE_SEED := -1
 const AREAS := 6
 const BEDS := 25
 const WEAPON_MAX_LEVEL := 3
@@ -22,6 +25,9 @@ static var seeds: int = 0
 static var _cleared: Dictionary = {} # area id -> true
 static var _trees: Dictionary = {} # bed id -> how many runs old
 static var _weapons: Dictionary = {} # form id -> weapon level (0..3)
+static var _kinds: Dictionary = {} # bed id -> HubBed.Kind, noted by the beds so that a run knows too
+static var _rare: Dictionary = {} # Grove id -> how many runs old, or RARE_SEED
+static var _rings: Dictionary = {} # TreeRings id -> [the side each player wears]
 static var _was_away: bool = false # A run was started since the last visit.
 static var _loaded: bool = false
 
@@ -60,6 +66,7 @@ static func come_back() -> bool:
 	RunStats.clear()
 	for bed: String in _trees:
 		_trees[bed] = int(_trees[bed]) + 1
+	_grow_rare(1)
 	save()
 	return true
 
@@ -105,6 +112,65 @@ static func plant(bed: StringName, price: int) -> bool:
 static func tree_count() -> int:
 	load_once()
 	return _trees.size()
+
+
+static func note_kind(bed: StringName, kind: int) -> void:
+	load_once()
+	_kinds[String(bed)] = kind
+
+
+## Grown trees of one HubBed.Kind.
+static func grown_count(kind: int) -> int:
+	load_once()
+	var count := 0
+	for bed: String in _trees:
+		if int(_trees[bed]) >= GROWN_AGE and int(_kinds.get(bed, -1)) == kind:
+			count += 1
+	return count
+
+
+static func rare_age(tree: StringName) -> int:
+	load_once()
+	return int(_rare.get(String(tree), RARE_UNKNOWN))
+
+
+static func has_rare_tree(tree: StringName) -> bool:
+	return rare_age(tree) >= 0
+
+
+## Goes home at once, so falling later in the run does not lose it. False when it was found before.
+static func find_rare_seed(tree: StringName) -> bool:
+	if rare_age(tree) != RARE_UNKNOWN:
+		return false
+	_rare[String(tree)] = RARE_SEED
+	save()
+	return true
+
+
+static func plant_rare(tree: StringName) -> bool:
+	if rare_age(tree) != RARE_SEED:
+		return false
+	_rare[String(tree)] = 0
+	StoryState.record(&"rare_tree_planted", tree)
+	save()
+	StoryState.save()
+	return true
+
+
+## For the console and tests: RARE_UNKNOWN takes it away.
+static func set_rare(tree: StringName, age: int) -> void:
+	load_once()
+	if age == RARE_UNKNOWN:
+		_rare.erase(String(tree))
+	else:
+		_rare[String(tree)] = age
+	save()
+
+
+static func _grow_rare(runs: int) -> void:
+	for tree: String in _rare:
+		if int(_rare[tree]) >= 0:
+			_rare[tree] = int(_rare[tree]) + runs
 
 
 static func area_count() -> int:
@@ -171,6 +237,40 @@ static func set_weapon_level(form_id: StringName, level: int) -> void:
 	save()
 
 
+## The side of a ring this player wears, or -1 while the ring has not grown.
+static func ring_side(ring: StringName, player_index: int) -> int:
+	load_once()
+	var sides: Array = _rings.get(String(ring), [])
+	return int(sides[player_index]) if player_index < sides.size() else -1
+
+
+## Both players start on the side it was grown for.
+static func grow_ring(ring: StringName, price: int, side: int) -> bool:
+	if ring_side(ring, 0) >= 0 or seeds < price:
+		return false
+	seeds -= price
+	_rings[String(ring)] = [side, side]
+	save()
+	return true
+
+
+static func turn_ring(ring: StringName, player_index: int, side: int) -> void:
+	if ring_side(ring, player_index) in [-1, side]:
+		return
+	_rings[String(ring)][player_index] = side
+	save()
+
+
+## For the console and tests. Side -1 takes the ring away.
+static func set_ring(ring: StringName, side: int) -> void:
+	load_once()
+	if side < 0:
+		_rings.erase(String(ring))
+	else:
+		_rings[String(ring)] = [side, side]
+	save()
+
+
 ## How alive the hub is, from 0 to 1. Trees count for more as they grow.
 static func life() -> float:
 	load_once()
@@ -185,6 +285,7 @@ static func grow_all(runs: int = 1) -> void:
 	load_once()
 	for bed: String in _trees:
 		_trees[bed] = int(_trees[bed]) + runs
+	_grow_rare(runs)
 	save()
 
 
@@ -213,6 +314,9 @@ static func load_save() -> void:
 	_cleared = file.get_value("garden", "cleared", {})
 	_trees = file.get_value("garden", "trees", {})
 	_weapons = file.get_value("garden", "weapons", {})
+	_kinds = file.get_value("garden", "kinds", {})
+	_rare = file.get_value("garden", "rare", {})
+	_rings = file.get_value("garden", "rings", {})
 	_was_away = file.get_value("garden", "was_away", false)
 
 
@@ -226,6 +330,9 @@ static func save() -> void:
 	file.set_value("garden", "cleared", _cleared)
 	file.set_value("garden", "trees", _trees)
 	file.set_value("garden", "weapons", _weapons)
+	file.set_value("garden", "kinds", _kinds)
+	file.set_value("garden", "rare", _rare)
+	file.set_value("garden", "rings", _rings)
 	file.set_value("garden", "was_away", _was_away)
 	SafeConfig.save_atomic(file, path, "HubGarden")
 
@@ -236,4 +343,7 @@ static func _clear() -> void:
 	_cleared = {}
 	_trees = {}
 	_weapons = {}
+	_kinds = {}
+	_rare = {}
+	_rings = {}
 	_was_away = false

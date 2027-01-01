@@ -12,7 +12,8 @@
 7. A red **danger door** leads to a harder room that pays a power of level 2 or more and 15 extra scrap.
 8. Sometimes a **sealed cage** rises in a cleared room. Three hits break it: the doors lock, robots come up through hatches in the floor, and the plant inside gives a power of level 2 or more. You can leave it alone.
 9. Danger doors and cages add **rust**. A full meter brings a **Fault** for the rest of the run.
-10. Powers last until everyone dies, or until a new Floor 1 run starts. Each co-op player chooses their own.
+10. On Floor 1 a violet door leads to the **Sorting Annex**, a big room to explore. See [BigRoomsGuide.md](BigRoomsGuide.md).
+11. Powers last until everyone dies, or until a new Floor 1 run starts. Each co-op player chooses their own.
 
 Powers can also be bought, swapped and sold in the rat rooms: see [RatRoomsGuide.md](RatRoomsGuide.md).
 
@@ -46,6 +47,17 @@ Powers can also be bought, swapped and sold in the rat rooms: see [RatRoomsGuide
 | Sludge + Root | Quicksand | Slowed for 2 s, then rooted for 1.2 s |
 | Sap + Spore | Pollen Gift | Spore bursts heal 1 per enemy, up to 4 |
 | Sap + Root | Deep Sap | 25% less damage taken while any enemy is rooted |
+
+**Six more need a rare tree planted at home** (see [HubGardenGuide.md](HubGardenGuide.md)):
+
+| Tree | Plant | Power | Effect (levels 1 / 2 / 3) |
+|:--|:--|:--|:--|
+| Needle Pine | Thorn | Needle Fan | The last hit of the combo throws needles up to 7 m ahead: 9 / 14 / 19 |
+| Needle Pine | Root | Root Thread | Rooting an enemy also roots the closest one within 5 m: 0.7 / 1.0 / 1.3 s |
+| Honey Fig | Sap | Overflow | Healing past full health is stored, up to 20; the next heavy attack adds it x1 / 1.5 / 2 |
+| Honey Fig | Spore | Drifting Spore | Every 4 s a spore bursts on the closest enemy: 10 / 15 / 20 |
+| Tar Cypress | Sludge | Tar Grave | An enemy that falls while slowed leaves a gold puddle: 3 / 4 / 5 s |
+| Tar Cypress | Sludge | Undertow | The Special first pulls in slowed enemies within 6 / 8 / 10 m |
 
 ## The grafts
 One level each. They cannot be sold or swapped, and they do not count as a plant for combined powers.
@@ -96,4 +108,4 @@ A beaten boss or the rats' **Hot Tea** removes the newest Fault, or 50 rust when
 - **Rust:** amounts, Faults and cleaning in `run_rust.gd`; how far you see in `blackout_overlay.gd`.
 - **Icons** of the newer powers, grafts and Faults: `python tools/make_power_icons.py`.
 - **A new graft:** the same as a power, but with `form` set and listed under `grafts` in the catalog.
-- **A new power:** add a `.tres`, list it in `power_catalog.tres`, write its effect in `player_powers.gd` and its setup in `power_tryout.gd`. The test then covers it by itself.
+- **A new power:** add a `.tres` (with `needs_tree` if a rare tree must be planted first), list it in `power_catalog.tres`, write its effect in `player_powers.gd` and its setup in `power_tryout.gd`. The test then covers it by itself.

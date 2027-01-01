@@ -92,7 +92,8 @@ func show_run_money() -> void:
 ## In the hub: what was brought home so far.
 func show_home_money() -> void:
 	_at_home = true
-	_rust_meter.queue_free() # Rust belongs to a run.
+	if is_instance_valid(_rust_meter):
+		_rust_meter.queue_free() # Rust belongs to a run.
 	_shown_scrap = HubGarden.scrap
 	_scrap_counter.amount = HubGarden.scrap
 	_seed_counter.amount = HubGarden.seeds

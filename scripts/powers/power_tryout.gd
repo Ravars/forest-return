@@ -49,6 +49,12 @@ func try_power(player: PlayerBase, id: StringName) -> void:
 		&"root_hedge":
 			for distance: float in [2.2, 3.4, 4.6]:
 				_add_dummy(player, forward, distance)
+		&"root_thread": # One in reach of the special, one only in reach of the thread.
+			_add_dummy(player, forward, 1.8)
+			_add_dummy(player, forward, 6.4)
+		&"undertow":
+			for turn: float in [-0.9, 0.0, 0.9]:
+				_add_dummy(player, forward.rotated(Vector3.UP, turn), 4.5)
 		&"third_petal", &"second_thrust":
 			_add_dummy(player, forward, 2.2)
 			_add_dummy(player, forward, 4.0)
@@ -60,6 +66,15 @@ func try_power(player: PlayerBase, id: StringName) -> void:
 	if not is_instance_valid(player) or player.health.is_dead or _dummies.is_empty():
 		return
 	match id:
+		&"undertow":
+			for dummy in _dummies:
+				PlayerPowers.of(player)._slow(dummy, 30.0, 2.0)
+			_do(player, &"Special_RootSlam")
+		&"overflow":
+			player.health.heal(player.health.max_health + PlayerPowers.MOST_OVERFLOW)
+			_do(player, &"Heavy_ReleaseSlam", {"charge_ratio": 1.0, "aim_direction": forward})
+		&"drifting_spore":
+			pass # It comes by itself.
 		&"bramble_blow", &"hungry_thorns", &"wall_bloom", &"flung_maul", &"second_lance":
 			if id == &"hungry_thorns":
 				_wound(player)
@@ -73,9 +88,9 @@ func try_power(player: PlayerBase, id: StringName) -> void:
 			_do(player, &"Dash_RootStep")
 			await get_tree().create_timer(0.06, false).timeout
 			player.hurtbox.receive_hit(HitData.create(10.0, HitData.HitStrength.MID, 2.0, -forward, _dummies[0]))
-		&"deep_roots", &"root_grip", &"briar_cage", &"deep_sap", &"evergreen":
+		&"deep_roots", &"root_grip", &"briar_cage", &"deep_sap", &"evergreen", &"root_thread":
 			_do(player, &"Special_RootSlam")
-		&"barbed_edge", &"root_hedge", &"one_great_swing":
+		&"barbed_edge", &"needle_fan", &"root_hedge", &"one_great_swing":
 			var last := 0 if id == PlayerTank.ONE_GREAT_SWING else player.combo_attacks.size() - 1
 			_do(player, &"Combo_Attack", {"combo_index": last})
 		&"tar_touch", &"second_thrust":
@@ -90,7 +105,7 @@ func try_power(player: PlayerBase, id: StringName) -> void:
 		&"grasping_blows":
 			PlayerPowers.of(player)._mark(_dummies[0])["hits"] = PlayerPowers.GRASP_HITS - 1
 			_do(player, &"Combo_Attack", {"combo_index": 0})
-		&"honeyed_tar":
+		&"honeyed_tar", &"tar_grave":
 			_wound(player)
 			PlayerPowers.of(player)._slow(_dummies[0], 30.0, 2.0)
 			_dummies[0].health.current_health = 1.0

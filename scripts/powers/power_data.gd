@@ -20,6 +20,8 @@ const FAMILIES: Array[StringName] = [&"thorn", &"sludge", &"sap", &"spore", &"ro
 @export var needs_any: Array[StringName] = []
 ## These forms can use it without `needs_any`.
 @export var forms_without_needs: Array[StringName] = []
+## A Grove.INFO id: only in the pool once that rare tree is planted at home. Empty means from the start.
+@export var needs_tree: StringName = &""
 @export var icon: Texture2D
 @export var keyword_title: String = ""
 @export_multiline var keyword_text: String = ""

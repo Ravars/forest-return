@@ -42,6 +42,7 @@ func _run_tests() -> void:
 	_run.auto_change_scene_to_boss = false
 	_run.room_pool = _run.room_pool.duplicate() as FloorRoomPool
 	_run.room_pool.hideout_door_chance = 0.0
+	_run.room_pool.chamber_scene_path = ""
 	root.add_child(_run)
 	current_scene = _run
 	await _wait(0.2)
@@ -147,6 +148,8 @@ func _hatches() -> Array:
 func _test_cage() -> void:
 	print("--- Cage")
 	_run.room_danger = &""
+	# Rewards nobody took pile up around the player, and touching one pauses the game.
+	RunPowers.unclaimed.clear()
 	_run.load_room(_run.current_room_scene, false)
 	_run.cages_this_floor = 1
 	await _wait(0.1)

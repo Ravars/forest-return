@@ -30,6 +30,16 @@ const QUICKSAND_DELAY := 2.0
 const QUICKSAND_PAUSE := 5.0
 const CAGE_TICK := 0.6
 const MOST_POLLEN := 4
+const NEEDLE_REACH := 7.0
+const NEEDLE_ANGLE := 28.0
+const NEEDLE_TIME := 0.24
+const THREAD_REACH := 5.0
+const MOST_OVERFLOW := 20.0
+const DRIFT_PAUSE := 4.0
+const DRIFT_REACH := 8.0
+const DRIFT_TIME := 0.5
+const PULL_STOP := 1.6
+const PULL_FRICTION := 50.0
 const SLUDGE: MulchSpitterAttackData = preload("res://resources/powers/slick_step_puddle.tres")
 
 var player: PlayerBase
@@ -43,9 +53,15 @@ var _clock: float = 0.0
 var _charms_revision: int = -1
 var _marks: Dictionary = {} # EnemyBase instance id -> what powers left on it, see _mark()
 var _ripe: int = 0 # basic hits since the last Ripe Spores burst
-var _graft_health: float = 0.0
+var _lasting_health: float = 0.0
 var _ward := RefCounted.new() # holds Deep Sap's armour apart from the charms'
 var _is_warded: bool = false
+var _ram_left: float = 0.0
+var _rammed: Array[EnemyBase] = []
+var _overflow: float = 0.0 # healing stored for the next heavy attack
+var _drift_at: float = 0.0
+var _last_needles_frame: int = -1000
+var _shell_room: Node = null # where Hard Shell has softened a hit already
 
 
 static func of(p: PlayerBase) -> PlayerPowers:
@@ -62,7 +78,8 @@ func _ready() -> void:
 	player.combat_vfx_event.connect(_on_player_event)
 	player.perfect_dodge_performed.connect(_on_perfect_dodge)
 	player.health.damaged.connect(_on_player_damaged)
-	_graft_health = RunPowers.graft_health(player.player_index)
+	player.health.overhealed.connect(_on_overhealed)
+	_lasting_health = RunPowers.lasting_health(player.player_index)
 
 
 func _exit_tree() -> void:
@@ -86,6 +103,7 @@ func _physics_process(delta: float) -> void:
 		_charms_revision = RunPowers.revision
 		_wear_charms()
 	_check_walls(delta)
+	_ram(delta)
 	_scan -= delta
 	if _scan > 0.0:
 		return
@@ -101,6 +119,7 @@ func _physics_process(delta: float) -> void:
 		_update_weakness(enemy)
 		_tend_marks(enemy)
 		anyone_rooted = anyone_rooted or _is_rooted(enemy)
+	_drift()
 	_update_ward(anyone_rooted and level(&"deep_sap") > 0)
 
 
@@ -108,12 +127,14 @@ func _physics_process(delta: float) -> void:
 func _wear_charms() -> void:
 	player.movement.speed_bonus = RunPowers.charm_bonus(player.player_index, RunCharms.OILED_ROOTS)
 	player.health.set_damage_modifier(self, &"charm", 1.0 - RunPowers.charm_bonus(player.player_index, RunCharms.TAR_BARK))
-	var graft_health := RunPowers.graft_health(player.player_index)
-	if graft_health != _graft_health and not player.health.is_dead:
-		player.health.max_health += graft_health - _graft_health
-		player.health.current_health = clampf(player.health.current_health, 1.0, player.health.max_health)
+	player.health.healing_bonus = Grove.healing()
+	var lasting := RunPowers.lasting_health(player.player_index)
+	if lasting != _lasting_health and not player.health.is_dead:
+		var gained := lasting - _lasting_health
+		player.health.max_health += gained
+		player.health.current_health = clampf(player.health.current_health + maxf(gained, 0.0), 1.0, player.health.max_health)
 		player.health.health_changed.emit(player.health.current_health, player.health.max_health)
-		_graft_health = graft_health
+		_lasting_health = lasting
 
 
 # --- Shared by the powers -------------------------------------------------
@@ -163,14 +184,50 @@ func _heal(amount: float) -> void:
 		FloatingDamageNumber3D.spawn_text(player.get_parent(), player.global_position + Vector3.UP * 2.2, "+%d" % ceili(amount), Color("#8CFF7A"), 0.9)
 
 
+# --- The Mother Tree's rings ----------------------------------------------
+
+func on_room_cleared() -> void:
+	if TreeRings.is_worn(player.player_index, TreeRings.MORNING_DEW):
+		_heal(TreeRings.DEW_HEAL)
+
+
+## What is left of a hit. Hard Shell takes half of the first one in every room.
+func soften_hit() -> float:
+	if _shell_room == room_node() or not TreeRings.is_worn(player.player_index, TreeRings.HARD_SHELL):
+		return 1.0
+	_shell_room = room_node()
+	SharedFx.shockwave(player.get_parent(), player.global_position, 1.5, COLOR_GOLD, 0.3)
+	power_triggered.emit(TreeRings.HARD_SHELL)
+	return TreeRings.SHELL_SHARE
+
+
+## Ramming Step strikes everyone the dash passes, once.
+func _ram(delta: float) -> void:
+	if _ram_left <= 0.0:
+		return
+	_ram_left -= delta
+	for enemy in enemies_near(player.global_position, TreeRings.RAM_REACH):
+		if enemy in _rammed:
+			continue
+		_rammed.append(enemy)
+		SharedFx.burst(player.get_parent(), enemy.global_position + Vector3.UP * 0.8, SharedFx.SHARD, COLOR_GOLD, 8, 5.0, 0.3, 0.16, 6.0)
+		_strike(enemy, player.global_position, TreeRings.RAM_DAMAGE, TreeRings.RAM_PUSH)
+		power_triggered.emit(TreeRings.RAMMING_STEP)
+
+
 # --- Triggers -------------------------------------------------------------
 
 func _on_player_event(event_name: StringName, _payload: Dictionary) -> void:
 	if event_name == &"root_step_dash":
+		if TreeRings.is_worn(player.player_index, TreeRings.RAMMING_STEP):
+			_ram_left = player.stats.dash_duration
+			_rammed.clear()
 		if level(&"thorn_step") > 0:
 			_thorn_step()
 		if level(&"slick_step") > 0:
 			_slick_step()
+	elif event_name == &"seismic_root_slam_windup" and level(&"undertow") > 0:
+		_undertow()
 
 
 func _on_attack_landed(hurtbox: Hurtbox3D, hit: HitData) -> void:
@@ -187,6 +244,10 @@ func _on_attack_landed(hurtbox: Hurtbox3D, hit: HitData) -> void:
 		if now - _last_heavy_frame > 20:
 			_grow_bramble_later(enemy)
 		_last_heavy_frame = now
+	if move != null and move == player.heavy_attack and level(&"overflow") > 0 and _overflow >= 1.0:
+		SharedFx.shockwave(player.get_parent(), enemy.global_position, 1.6, COLOR_GOLD, 0.35)
+		sting(enemy, _overflow * value(&"overflow"), &"overflow")
+		_overflow = 0.0
 	if move != null and move == player.special_attack and level(&"deep_roots") > 0:
 		var base := 0.0 if player is PlayerRose else player.stats.root_bind_duration
 		if RootBindEffect.apply(enemy, maxf(base, ROSE_BIND_BASE) + value(&"deep_roots")) != null:
@@ -203,6 +264,12 @@ func _on_basic_hit(enemy: EnemyBase, move: PlayerAttackData) -> void:
 		if _ripe >= RIPE_HITS:
 			_ripe = 0
 			_spore_burst(enemy.global_position, value(&"ripe_spores"), null, &"ripe_spores")
+	if level(&"needle_fan") > 0 and player.is_finisher(move):
+		# One fan per swing, however many enemies it hits.
+		var now := Engine.get_physics_frames()
+		if now - _last_needles_frame > 20:
+			_last_needles_frame = now
+			_needle_fan()
 	if enemy.health.is_dead:
 		return
 	var mark := _mark(enemy)
@@ -251,6 +318,9 @@ func _on_enemy_killed(hit: HitData, enemy: EnemyBase) -> void:
 	if level(&"honeyed_tar") > 0 and enemy.movement.get_slow_multiplier() < 1.0:
 		_heal(value(&"honeyed_tar"))
 		power_triggered.emit(&"honeyed_tar")
+	if level(&"tar_grave") > 0 and enemy.movement.get_slow_multiplier() < 1.0:
+		AcidMossPuddle.spawn(room_node(), _on_floor(enemy.global_position), SLUDGE, PUDDLE_RADIUS, value(&"tar_grave"), true)
+		power_triggered.emit(&"tar_grave")
 	if level(&"quick_growth") > 0 and player.refund_special_cooldown(value(&"quick_growth")):
 		power_triggered.emit(&"quick_growth")
 	if level(&"last_breath") > 0:
@@ -268,6 +338,109 @@ func _thorn_step() -> void:
 		_drink(enemy)
 		_strike(enemy, player.global_position, value(&"thorn_step"), 5.0)
 		power_triggered.emit(&"thorn_step")
+
+
+func _needle_fan() -> void:
+	var forward := player.movement.get_forward()
+	var from := player.global_position + Vector3.UP * 0.9
+	for i in 5:
+		var dir := forward.rotated(Vector3.UP, deg_to_rad(NEEDLE_ANGLE) * (i - 2) * 0.5)
+		var needle := _glowing(PrismMesh.new(), COLOR_GOLD)
+		(needle.mesh as PrismMesh).size = Vector3(0.16, 1.1, 0.16)
+		needle.basis = Basis(Vector3.UP.cross(dir).normalized(), PI * 0.5) # lies down, point first
+		needle.global_position = from + dir * 0.8
+		var flight := needle.create_tween()
+		flight.tween_property(needle, ^"global_position", from + dir * NEEDLE_REACH, NEEDLE_TIME)
+		flight.tween_callback(needle.queue_free)
+	power_triggered.emit(&"needle_fan")
+	for enemy in enemies_near(player.global_position, NEEDLE_REACH):
+		var toward := enemy.global_position - player.global_position
+		toward.y = 0.0
+		if rad_to_deg(forward.angle_to(toward)) <= NEEDLE_ANGLE or toward.length() < 1.2:
+			prick(enemy, value(&"needle_fan"), &"needle_fan")
+
+
+## Slides slowed enemies up to the player, just before the special lands.
+func _undertow() -> void:
+	for enemy in enemies_near(player.global_position, value(&"undertow")):
+		if enemy.movement.get_slow_multiplier() >= 1.0 or enemy.is_immune_to_root_bind():
+			continue
+		var toward := player.global_position - enemy.global_position
+		toward.y = 0.0
+		var way := toward.length() - PULL_STOP
+		power_triggered.emit(&"undertow")
+		if way <= 0.0:
+			continue
+		SharedFx.burst(player.get_parent(), enemy.global_position + Vector3.UP * 0.4, SharedFx.DROP, Color("#D8E04A"), 12, way * 2.2, 0.4, 0.3, 4.0, toward.normalized(), 14.0)
+		enemy.movement.apply_impulse(toward.normalized() * sqrt(2.0 * PULL_FRICTION * way), 0.0, PULL_FRICTION)
+
+
+func _on_overhealed(amount: float) -> void:
+	if level(&"overflow") == 0 or _overflow >= MOST_OVERFLOW:
+		return
+	_overflow = minf(_overflow + amount, MOST_OVERFLOW)
+	FloatingDamageNumber3D.spawn_text(player.get_parent(), player.global_position + Vector3.UP * 2.2, "Overflow %d" % ceili(_overflow), COLOR_GOLD, 0.8)
+
+
+## Every few seconds a spore leaves for the closest enemy.
+func _drift() -> void:
+	if level(&"drifting_spore") == 0 or _clock < _drift_at or player.health.is_dead:
+		return
+	var closest: EnemyBase = null
+	for enemy in enemies_near(player.global_position, DRIFT_REACH):
+		if closest == null or enemy.global_position.distance_squared_to(player.global_position) < closest.global_position.distance_squared_to(player.global_position):
+			closest = enemy
+	if closest == null:
+		return
+	_drift_at = _clock + DRIFT_PAUSE
+	var room := room_node()
+	var spore := _glowing(SphereMesh.new(), COLOR_GOLD)
+	(spore.mesh as SphereMesh).radius = 0.16
+	(spore.mesh as SphereMesh).height = 0.32
+	var from := player.global_position + Vector3.UP * 1.4
+	spore.global_position = from
+	var aim := {"at": closest.global_position}
+	var flight := spore.create_tween()
+	flight.tween_method(func(way: float) -> void:
+		if is_instance_valid(closest):
+			aim["at"] = closest.global_position
+		spore.global_position = from.lerp(aim["at"] + Vector3.UP * 0.7, way) + Vector3.UP * sin(way * PI) * 0.9, 0.0, 1.0, DRIFT_TIME)
+	flight.tween_callback(func() -> void:
+		spore.queue_free()
+		if is_instance_valid(self) and is_inside_tree() and room == room_node() and level(&"drifting_spore") > 0:
+			_spore_burst(aim["at"], value(&"drifting_spore"), null, &"drifting_spore"))
+
+
+func _glowing(mesh: Mesh, color: Color) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var look := StandardMaterial3D.new()
+	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	look.albedo_color = color
+	part.material_override = look
+	room_node().add_child(part)
+	return part
+
+
+## Root Thread: whoever is rooted pulls the nearest one in too. Those do not pull others, or a whole room would hang.
+func _thread_root(enemy: EnemyBase) -> void:
+	var mark := _mark(enemy)
+	var rooted := _is_rooted(enemy)
+	if rooted and not mark["rooted"] and not mark["threaded"]:
+		var closest: EnemyBase = null
+		for other in enemies_near(enemy.global_position, THREAD_REACH, enemy):
+			if _is_rooted(other) or other.is_immune_to_root_bind():
+				continue
+			if closest == null or other.global_position.distance_squared_to(enemy.global_position) < closest.global_position.distance_squared_to(enemy.global_position):
+				closest = other
+		if closest != null and RootBindEffect.apply(closest, value(&"root_thread")) != null:
+			_mark(closest)["threaded"] = true
+			SharedFx.arc(player.get_parent(), enemy.global_position + Vector3.UP * 0.2, closest.global_position + Vector3.UP * 0.2, Color("#66FFF0"), 0.1, 0.4)
+			power_triggered.emit(&"root_thread")
+	elif not rooted:
+		mark["threaded"] = false
+	mark["rooted"] = rooted
 
 
 func _grow_bramble_later(enemy: EnemyBase) -> void:
@@ -366,7 +539,7 @@ func _touches_world(enemy: EnemyBase) -> bool:
 func _mark(enemy: EnemyBase) -> Dictionary:
 	return _marks.get_or_add(enemy.get_instance_id(), {
 		"bleed_until": 0.0, "bleed_next": 0.0, "slow_until": 0.0, "slow": 0.0, "hits": 0,
-		"slow_since": -1.0, "quicksand_at": 0.0, "cage_next": 0.0,
+		"slow_since": -1.0, "quicksand_at": 0.0, "cage_next": 0.0, "rooted": false, "threaded": false,
 	})
 
 
@@ -396,6 +569,8 @@ func _tend_marks(enemy: EnemyBase) -> void:
 			mark["quicksand_at"] = _clock + QUICKSAND_PAUSE
 			if RootBindEffect.apply(enemy, value(&"quicksand")) != null:
 				power_triggered.emit(&"quicksand")
+	if level(&"root_thread") > 0:
+		_thread_root(enemy)
 	# The damage comes last: it can kill.
 	if level(&"briar_cage") > 0 and _clock >= mark["cage_next"] and _is_rooted(enemy):
 		mark["cage_next"] = _clock + CAGE_TICK

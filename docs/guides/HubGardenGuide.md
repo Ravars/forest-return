@@ -20,11 +20,36 @@ The Mother Tree's hall starts buried in trash. Scrap clears it for good, area by
 | Cold Store (`cold_store`) | 200 | 4, 7 | |
 | The Long Yard (`long_yard`) | 260 | 5, 8 | The Spill |
 
+## Her rings
+
+In front of the Mother Tree lie five rings. Press interact there. Seeds grow a ring **once**; each has **two sides**, and changing sides is **free**. In co-op a ring is paid for once and each player wears their own side.
+
+| Ring | Seeds | Opens | One side | Other side |
+| :--- | :--- | :--- | :--- | :--- |
+| Bark | 4 | from the start | Thick Bark: +15 max health | Morning Dew: heal 5 per cleared room |
+| Step | 6 | she has leaves | Second Step: one more dash | Ramming Step: the dash hits for 12 and throws back |
+| Core | 8 | she has leaves | Quick Sap: special 20% sooner | Rich Sap: special +30% damage |
+| Bud | 10 | she has flowers | Second Look: new cards twice per run | Early Bloom: first power is level 2 or higher |
+| Scar | 14 | full bloom | Bare Thorns: +30% damage below 35% health | Hard Shell: first hit in a room is halved |
+
+## Trees that help
+
+- **Grown trees**, once the **Gardener** is home: each Lumen Willow +2 max health, each Ember Maple +2% healing, each Moon Blossom +1% chance of a level 2 power. The total is at the bottom of the rings screen.
+- **Rare trees** have three beds of their own beside her. Planting is free, and from then on two new powers can turn up in runs. A seed found in a run goes home at once, even if you fall later.
+
+| Tree | Where its seed is | Adds |
+| :--- | :--- | :--- |
+| Needle Pine | The first sealed cage you win | Needle Fan, Root Thread |
+| Honey Fig | The clue in the Sorting Annex | Overflow, Drifting Spore |
+| Tar Cypress | The first danger room cleared on Floor 2 or higher | Tar Grave, Undertow |
+
+Their models are the three common trees in other colours, until they get their own.
+
 ## Try it in the engine
 
-Open `scenes/rooms/base_level.tscn`, press **F6**, then **F1** (or `` ` ``) for the Dev Console (**Powers** / **Story** tabs or commands: `area next`, `plant`, `grow 1`, `bury`, `scrap 100`, `seeds 10`, `reset story`).
+Open `scenes/rooms/base_level.tscn`, press **F6**, then **F1** (or `` ` ``) for the Dev Console (**Powers** / **Story** tabs or commands: `area next`, `plant`, `grow 1`, `bury`, `scrap 100`, `seeds 10`, `reset story`, `ring all 1`, `rare all seed`).
 
-The save is `user://garden.cfg`. Automated check: `tests/test_hub_garden.gd` (also walks a grid over the hall to prove that buried areas are closed and every bed can be reached).
+The save is `user://garden.cfg`. Rings and rare trees: `tests/test_tree_rings.gd`. Automated check: `tests/test_hub_garden.gd` (also walks a grid over the hall to prove that buried areas are closed and every bed can be reached).
 
 ## Change it
 
@@ -43,4 +68,6 @@ The save is `user://garden.cfg`. Automated check: `tests/test_hub_garden.gd` (al
 | `hub_area.gd` | A buried area and how it comes down |
 | `hub_bed.gd` | A bed and its tree |
 | `hub_spot.gd` | The ring that takes scrap or seeds |
+| `tree_rings.gd`, `hub_ring_spot.gd` | The rings: prices, sides and numbers; the spot where they are turned |
+| `grove.gd`, `hub_rare_bed.gd` | What trees give to a run, and the beds of the rare ones |
 | `mother_tree.gd` | Her stages and sap light |

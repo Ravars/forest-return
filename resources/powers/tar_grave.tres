@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PowerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/power_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_power_tar_grave.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"tar_grave"
+title = "TAR GRAVE"
+family = "sludge"
+second_family = ""
+description = "An enemy that falls while slowed leaves a gold puddle for {v} s."
+values = Array[float]([3.0, 4.0, 5.0])
+needs_any = Array[StringName]([&"slick_step", &"tar_touch", &"rank_bloom"])
+forms_without_needs = Array[StringName]([])
+needs_tree = &"tar_cypress"
+icon = ExtResource("2_icon")
+keyword_title = "SLOWED"
+keyword_text = "Slowed enemies move at about half speed."

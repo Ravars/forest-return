@@ -9,6 +9,8 @@ const HEARTWOOD_HEALTH := 20.0
 
 ## Test option: powers survive death and restarts.
 static var keep_between_runs: bool = false
+## How often each player has used Second Look this run.
+static var looks_used: Array[int] = [0, 0]
 ## Goes up with every change, so the HUD knows when to redraw.
 static var revision: int = 0
 ## Rewards earned but not picked up yet. They follow the players into the next room.
@@ -35,6 +37,7 @@ static func start_new_run() -> void:
 	scrap = 0
 	seeds = 0
 	grafts_found = 0
+	looks_used = [0, 0]
 	RunStats.clear()
 	PackPacing.reset()
 	ClingingBurrs.reset_hints()
@@ -79,7 +82,12 @@ static func get_owned(player_index: int) -> Array[Dictionary]:
 
 
 static func bonus_health(player_index: int) -> float:
-	return _bonus_health[player_index] + graft_health(player_index)
+	return _bonus_health[player_index] + lasting_health(player_index)
+
+
+## What comes from a graft, a ring or the trees at home, apart from what was won in the run.
+static func lasting_health(player_index: int) -> float:
+	return graft_health(player_index) + TreeRings.health(player_index) + Grove.health()
 
 
 ## Third Petal is paid for with health.
@@ -189,6 +197,8 @@ static func owns_family(player_index: int, family: String) -> bool:
 static func can_offer(player_index: int, power: PowerData, form_id: StringName) -> bool:
 	if level_of(player_index, power.id) >= power.max_level():
 		return false
+	if power.needs_tree != &"" and not HubGarden.has_rare_tree(power.needs_tree):
+		return false
 	return _has_what_it_needs(player_index, power, form_id)
 
 
@@ -235,8 +245,9 @@ static func _without(player_index: int, id: StringName, question: Callable) -> V
 	return answer
 
 
+## Powers in `seen` only come back when there is nothing else left.
 ## Up to three choices as [{"power", "level"}]. The first two come from `family` when it still has some.
-static func roll_offers(player_index: int, form_id: StringName, family: StringName = &"", min_level: int = 1) -> Array[Dictionary]:
+static func roll_offers(player_index: int, form_id: StringName, family: StringName = &"", min_level: int = 1, seen: Array[PowerData] = []) -> Array[Dictionary]:
 	var favoured: Array[PowerData] = []
 	var others: Array[PowerData] = []
 	for power in PowerCatalog.all():
@@ -248,9 +259,15 @@ static func roll_offers(player_index: int, form_id: StringName, family: StringNa
 			others.append(power)
 	favoured.shuffle()
 	others.shuffle()
+	var was_seen := func(power: PowerData) -> bool: return power in seen
+	var fresh := favoured.filter(func(power: PowerData) -> bool: return not power in seen)
 	var picked: Array[PowerData] = []
-	picked.append_array(favoured.slice(0, 2))
-	for power: PowerData in others + favoured.slice(2):
+	picked.append_array(fresh.slice(0, 2))
+	var rest: Array[PowerData] = []
+	rest.append_array(others)
+	rest.append_array(fresh.slice(2))
+	# Seen ones go to the back of the queue.
+	for power: PowerData in rest.filter(func(p: PowerData) -> bool: return not p in seen) + favoured.filter(was_seen) + others.filter(was_seen):
 		if picked.size() < OFFER_COUNT:
 			picked.append(power)
 	var offers: Array[Dictionary] = []
@@ -275,5 +292,5 @@ static func _roll_level(player_index: int, power: PowerData, min_level: int) -> 
 	if owned > 0:
 		return owned + 1
 	var roll := randf()
-	var level := 3 if roll < LEVEL_3_CHANCE else (2 if roll < LEVEL_3_CHANCE + LEVEL_2_CHANCE else 1)
+	var level := 3 if roll < LEVEL_3_CHANCE else (2 if roll < LEVEL_3_CHANCE + LEVEL_2_CHANCE + Grove.level_2_chance() else 1)
 	return clampi(level, min_level, power.max_level()) if min_level <= power.max_level() else power.max_level()

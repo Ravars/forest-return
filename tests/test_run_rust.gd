@@ -38,6 +38,7 @@ func _run_tests() -> void:
 	_run.auto_change_scene_to_boss = false
 	_run.room_pool = _run.room_pool.duplicate() as FloorRoomPool
 	_run.room_pool.hideout_door_chance = 0.0
+	_run.room_pool.chamber_scene_path = ""
 	RunRust.add(50)
 	root.add_child(_run)
 	current_scene = _run

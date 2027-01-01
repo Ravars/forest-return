@@ -160,6 +160,7 @@ func _test_reward_loop() -> void:
 	run.auto_change_scene_to_boss = false
 	run.room_pool = run.room_pool.duplicate() as FloorRoomPool
 	run.room_pool.hideout_door_chance = 0.0
+	run.room_pool.chamber_scene_path = ""
 	root.add_child(run)
 	await _step(8)
 	_assert(RunPowers.get_owned(0).is_empty(), "A new run starts without powers")

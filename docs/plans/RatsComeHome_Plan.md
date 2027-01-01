@@ -249,7 +249,7 @@ Every rat owns a different part of the game, so none of them compete.
 
 One weapon costs 380 scrap, all three 1,140. The total is only +18% damage, less than two Whetstones. Run powers must stay the exciting part.
 
-**Living trees (Gardener).** Every *grown* tree helps. There are 8 or 9 beds of each kind:
+**Living trees (Gardener)** *(built, `scripts/hub/grove.gd`)*. Every *grown* tree helps. There are 8 or 9 beds of each kind:
 
 | Tree | Each one gives | All of them |
 |:--|:--|:--|
