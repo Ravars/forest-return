@@ -7,6 +7,7 @@ extends Area3D
 signal door_opened
 
 const RING_SHADER := preload("res://assets/vfx/tank/shaders/fx_charge_ring.gdshader")
+const WALL := preload("res://assets/environment/hub/Hub_LanternWall.glb")
 const SFX_CLANK := preload("res://assets/audio/hub/hub_elevator_clank.wav")
 const SFX_CHIME := preload("res://assets/audio/hub/plant_liberate_chime.wav")
 
@@ -180,35 +181,15 @@ func _build_lantern_wall() -> void:
 	_wall_root.position = wall_offset
 	add_child(_wall_root)
 
-	var wood_mat := StandardMaterial3D.new()
-	wood_mat.albedo_color = Color("#4E3929")
-	wood_mat.roughness = 0.9
-
-	for sx: float in [-1.8, 1.8]:
-		var post := MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(0.18, 2.5, 0.18)
-		post.mesh = pm
-		post.material_override = wood_mat
-		post.position = Vector3(sx, 1.25, 0.0)
-		_wall_root.add_child(post)
-
-	var beam := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(4.0, 0.16, 0.22)
-	beam.mesh = bm
-	beam.material_override = wood_mat
-	beam.position = Vector3(0.0, 2.45, 0.0)
-	_wall_root.add_child(beam)
-
+	_wall_root.add_child(WALL.instantiate())
 	_lantern_bulbs.clear()
 	for i in LANTERNS.size():
 		var bulb := MeshInstance3D.new()
 		var sm := SphereMesh.new()
-		sm.radius = 0.13
-		sm.height = 0.30
+		sm.radius = 0.10
+		sm.height = 0.26
 		bulb.mesh = sm
-		bulb.position = Vector3(-1.55 + float(i) * 0.44, 2.15, 0.0)
+		bulb.position = Vector3(-1.55 + float(i) * 0.44, 2.10, 0.0) # In the cages of the model.
 		_wall_root.add_child(bulb)
 		_lantern_bulbs.append(bulb)
 

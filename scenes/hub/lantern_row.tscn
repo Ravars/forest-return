@@ -1,7 +1,7 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://scripts/hub/hub_area.gd" id="1"]
-[ext_resource type="Material" path="res://assets/environment/hub/materials/hub_wall_plain.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Place_LanternRow.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_L3.glb" id="3"]
 [ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_L1.glb" id="4"]
 [ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_M1.glb" id="5"]
@@ -9,17 +9,18 @@
 [ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_M2.glb" id="7"]
 [ext_resource type="Script" path="res://scripts/hub/hub_bed.gd" id="8"]
 [ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Bed.glb" id="9"]
-[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_TentSmall.glb" id="10"]
-[ext_resource type="Resource" path="res://resources/allies/rats/rat_seamstress.tres" id="11"]
-[ext_resource type="PackedScene" path="res://scenes/allies/rats/rat_npc.tscn" id="12"]
-[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_ShamanTable.glb" id="13"]
-[ext_resource type="Resource" path="res://resources/allies/rats/rat_shaman.tres" id="14"]
-[ext_resource type="PackedScene" path="res://assets/environment/floor1/kit/F1H_Station_HideoutTraderCart.glb" id="15"]
-[ext_resource type="Resource" path="res://resources/allies/rats/rat_trader.tres" id="16"]
+[ext_resource type="Script" path="res://scripts/hub/hub_home.gd" id="10"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Home_Seamstress.glb" id="11"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_seamstress.tres" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/allies/rats/rat_npc.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Home_Shaman.glb" id="14"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_shaman.tres" id="15"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Home_Sentinel.glb" id="16"]
 [ext_resource type="Resource" path="res://resources/allies/rats/rat_sentinel.tres" id="17"]
-[ext_resource type="PackedScene" path="res://assets/environment/floor1/kit/F1H_Prop_HamperHammock.glb" id="18"]
-[ext_resource type="PackedScene" path="res://assets/environment/floor1/kit/F1H_Light_StringBulbs_4m.glb" id="19"]
-[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_LanternPost.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Home_Trader.glb" id="18"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_trader.tres" id="19"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/kit/F1H_Station_HideoutTraderCart.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_LanternPost.glb" id="21"]
 
 [sub_resource type="BoxMesh" id="S1"]
 size = Vector3(16.000, 3.200, 1.000)
@@ -50,18 +51,21 @@ height = 3.000
 radius = 0.420
 
 [sub_resource type="BoxShape3D" id="S10"]
-size = Vector3(2.300, 2.000, 2.200)
+size = Vector3(3.500, 2.600, 2.800)
 
 [sub_resource type="BoxShape3D" id="S11"]
-size = Vector3(2.200, 1.600, 1.100)
+size = Vector3(3.100, 2.600, 2.800)
 
 [sub_resource type="BoxShape3D" id="S12"]
-size = Vector3(2.400, 2.100, 1.200)
+size = Vector3(3.100, 3.200, 2.600)
 
 [sub_resource type="BoxShape3D" id="S13"]
-size = Vector3(2.500, 1.500, 0.700)
+size = Vector3(3.400, 2.100, 2.300)
 
-[sub_resource type="CylinderShape3D" id="S14"]
+[sub_resource type="BoxShape3D" id="S14"]
+size = Vector3(2.400, 2.100, 1.200)
+
+[sub_resource type="CylinderShape3D" id="S15"]
 height = 2.400
 radius = 0.200
 
@@ -71,13 +75,15 @@ title = "LANTERN ROW"
 floor_size = Vector2(14, 18)
 price = 80
 
+[node name="Shell" parent="." instance=ExtResource("2")]
+
 [node name="Walls" type="StaticBody3D" parent="."]
 collision_mask = 0
 
 [node name="Wall_0" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.600, -9.500)
 mesh = SubResource("S1")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_0" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, -9.500)
@@ -86,7 +92,7 @@ shape = SubResource("S2")
 [node name="Wall_1" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.500, 9.500)
 mesh = SubResource("S3")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_1" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, 9.500)
@@ -95,7 +101,7 @@ shape = SubResource("S2")
 [node name="Wall_2" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.500, 0.850, -4.000)
 mesh = SubResource("S4")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_2" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.500, 4.000, -4.000)
@@ -104,7 +110,7 @@ shape = SubResource("S5")
 [node name="Wall_3" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.500, 0.850, 7.000)
 mesh = SubResource("S6")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_3" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.500, 4.000, 7.000)
@@ -113,7 +119,7 @@ shape = SubResource("S7")
 [node name="Wall_4" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 7.500, 0.850, -7.000)
 mesh = SubResource("S6")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_4" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 7.500, 4.000, -7.000)
@@ -122,7 +128,7 @@ shape = SubResource("S7")
 [node name="Wall_5" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 7.500, 0.850, 4.000)
 mesh = SubResource("S4")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_5" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 7.500, 4.000, 4.000)
@@ -220,94 +226,93 @@ price = 5
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
 shape = SubResource("S9")
 
-[node name="TentSmall" parent="Revealed" instance=ExtResource("10")]
-transform = Transform3D(0.95534, 0, 0.29552, 0, 1, 0, -0.29552, 0, 0.95534, -4.000, 0.000, -5.800)
+[node name="SeamstressHome" type="Node3D" parent="Revealed"]
+transform = Transform3D(0.99500, 0, 0.09983, 0, 1, 0, -0.09983, 0, 0.99500, -4.300, 0.000, -6.500)
+script = ExtResource("10")
+rat_name = &"Seamstress"
 
-[node name="TentSmall" type="CollisionShape3D" parent="Revealed/Body"]
-transform = Transform3D(0.95534, 0, 0.29552, 0, 1, 0, -0.29552, 0, 0.95534, -4.000, 1.000, -5.800)
+[node name="Model" parent="Revealed/SeamstressHome" instance=ExtResource("11")]
+
+[node name="SeamstressHome" type="CollisionShape3D" parent="Revealed/Body"]
+transform = Transform3D(0.99500, 0, 0.09983, 0, 1, 0, -0.09983, 0, 0.99500, -4.300, 1.300, -6.500)
 shape = SubResource("S10")
 
-[node name="Seamstress" parent="Revealed" instance=ExtResource("12") groups=["hub_rats"]]
-transform = Transform3D(-0.75258, 0, -0.65850, 0, 1, 0, 0.65850, 0, -0.75258, -2.100, 0.000, -4.400)
-outfit = ExtResource("11")
+[node name="Seamstress" parent="Revealed" instance=ExtResource("13") groups=["hub_rats"]]
+transform = Transform3D(-0.58124, 0, -0.81373, 0, 1, 0, 0.81373, 0, -0.58124, -2.800, 0.000, -4.000)
+outfit = ExtResource("12")
 
-[node name="ShamanTable" parent="Revealed" instance=ExtResource("13")]
-transform = Transform3D(0.98007, 0, -0.19867, 0, 1, 0, 0.19867, 0, 0.98007, 3.400, 0.000, -6.400)
+[node name="ShamanHome" type="Node3D" parent="Revealed"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -6.600)
+script = ExtResource("10")
+rat_name = &"Shaman"
+light_color = Color(0.72, 0.6, 1, 1)
 
-[node name="ShamanTable" type="CollisionShape3D" parent="Revealed/Body"]
-transform = Transform3D(0.98007, 0, -0.19867, 0, 1, 0, 0.19867, 0, 0.98007, 3.400, 0.800, -6.400)
+[node name="Model" parent="Revealed/ShamanHome" instance=ExtResource("14")]
+
+[node name="ShamanHome" type="CollisionShape3D" parent="Revealed/Body"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.300, -6.600)
 shape = SubResource("S11")
 
-[node name="Shaman" parent="Revealed" instance=ExtResource("12") groups=["hub_rats"]]
-transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 3.000, 0.000, -5.000)
-outfit = ExtResource("14")
+[node name="Shaman" parent="Revealed" instance=ExtResource("13") groups=["hub_rats"]]
+transform = Transform3D(-0.87790, 0, 0.47885, 0, 1, 0, -0.47885, 0, -0.87790, 1.200, 0.000, -4.200)
+outfit = ExtResource("15")
 
-[node name="TraderCart" parent="Revealed" instance=ExtResource("15")]
-transform = Transform3D(0.87758, 0, -0.47943, 0, 1, 0, 0.47943, 0, 0.87758, 3.600, 0.000, 4.400)
+[node name="SentinelHome" type="Node3D" parent="Revealed"]
+transform = Transform3D(0.99680, 0, -0.07991, 0, 1, 0, 0.07991, 0, 0.99680, 4.500, 0.000, -6.600)
+script = ExtResource("10")
+rat_name = &"Sentinel"
+light_at = Vector3(0, 2.2, 2.2)
 
-[node name="TraderCart" type="CollisionShape3D" parent="Revealed/Body"]
-transform = Transform3D(0.87758, 0, -0.47943, 0, 1, 0, 0.47943, 0, 0.87758, 3.600, 1.050, 4.400)
+[node name="Model" parent="Revealed/SentinelHome" instance=ExtResource("16")]
+
+[node name="SentinelHome" type="CollisionShape3D" parent="Revealed/Body"]
+transform = Transform3D(0.99680, 0, -0.07991, 0, 1, 0, 0.07991, 0, 0.99680, 4.500, 1.600, -6.600)
 shape = SubResource("S12")
 
-[node name="Trader" parent="Revealed" instance=ExtResource("12") groups=["hub_rats"]]
-transform = Transform3D(0.77002, 0, 0.63802, 0, 1, 0, -0.63802, 0, 0.77002, 1.900, 0.000, 5.500)
-outfit = ExtResource("16")
-
-[node name="Sentinel" parent="Revealed" instance=ExtResource("12") groups=["hub_rats"]]
-transform = Transform3D(0.25242, 0, 0.96762, 0, 1, 0, -0.96762, 0, 0.25242, 5.600, 0.000, 0.200)
+[node name="Sentinel" parent="Revealed" instance=ExtResource("13") groups=["hub_rats"]]
+transform = Transform3D(-0.80310, 0, 0.59585, 0, 1, 0, -0.59585, 0, -0.80310, 3.300, 0.000, -4.100)
 outfit = ExtResource("17")
 
-[node name="Hammock" parent="Revealed" instance=ExtResource("18")]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -7.800)
+[node name="TraderHome" type="Node3D" parent="Revealed"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.600, 0.000, 2.200)
+script = ExtResource("10")
+rat_name = &"Trader"
+light_at = Vector3(0, 1.6, 2.4)
 
-[node name="Hammock" type="CollisionShape3D" parent="Revealed/Body"]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.750, -7.800)
+[node name="Model" parent="Revealed/TraderHome" instance=ExtResource("18")]
+
+[node name="TraderHome" type="CollisionShape3D" parent="Revealed/Body"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.600, 1.050, 2.200)
 shape = SubResource("S13")
 
-[node name="Bulbs_1" parent="Revealed" instance=ExtResource("19")]
-transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, -2.200, 2.700, -1.400)
+[node name="Trader" parent="Revealed" instance=ExtResource("13") groups=["hub_rats"]]
+transform = Transform3D(-0.35465, 0, 0.93500, 0, 1, 0, -0.93500, 0, -0.35465, 2.900, 0.000, 4.900)
+outfit = ExtResource("19")
 
-[node name="Bulbs_2" parent="Revealed" instance=ExtResource("19")]
-transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, 2.200, 2.700, 1.200)
+[node name="TraderCart" parent="Revealed" instance=ExtResource("20")]
+transform = Transform3D(0.96891, 0, 0.24740, 0, 1, 0, -0.24740, 0, 0.96891, 1.000, 0.000, 7.500)
 
-[node name="Lamp_1" parent="Revealed" instance=ExtResource("20")]
-transform = Transform3D(0.92106, 0, 0.38942, 0, 1, 0, -0.38942, 0, 0.92106, -5.800, 0.000, -0.600)
+[node name="TraderCart" type="CollisionShape3D" parent="Revealed/Body"]
+transform = Transform3D(0.96891, 0, 0.24740, 0, 1, 0, -0.24740, 0, 0.96891, 1.000, 1.050, 7.500)
+shape = SubResource("S14")
+
+[node name="Lamp_1" parent="Revealed" instance=ExtResource("21")]
+transform = Transform3D(0.92106, 0, 0.38942, 0, 1, 0, -0.38942, 0, 0.92106, -5.800, 0.000, -1.000)
 
 [node name="Lamp_1" type="CollisionShape3D" parent="Revealed/Body"]
-transform = Transform3D(0.92106, 0, 0.38942, 0, 1, 0, -0.38942, 0, 0.92106, -5.800, 1.200, -0.600)
-shape = SubResource("S14")
+transform = Transform3D(0.92106, 0, 0.38942, 0, 1, 0, -0.38942, 0, 0.92106, -5.800, 1.200, -1.000)
+shape = SubResource("S15")
 
-[node name="Lamp_2" parent="Revealed" instance=ExtResource("20")]
-transform = Transform3D(-0.85689, 0, 0.51550, 0, 1, 0, -0.51550, 0, -0.85689, 5.800, 0.000, 7.600)
+[node name="Lamp_2" parent="Revealed" instance=ExtResource("21")]
+transform = Transform3D(-0.85689, 0, 0.51550, 0, 1, 0, -0.51550, 0, -0.85689, 5.900, 0.000, 7.600)
 
 [node name="Lamp_2" type="CollisionShape3D" parent="Revealed/Body"]
-transform = Transform3D(-0.85689, 0, 0.51550, 0, 1, 0, -0.51550, 0, -0.85689, 5.800, 1.200, 7.600)
-shape = SubResource("S14")
+transform = Transform3D(-0.85689, 0, 0.51550, 0, 1, 0, -0.51550, 0, -0.85689, 5.900, 1.200, 7.600)
+shape = SubResource("S15")
 
-[node name="Lamp_3" parent="Revealed" instance=ExtResource("20")]
-transform = Transform3D(-0.02920, 0, 0.99957, 0, 1, 0, -0.99957, 0, -0.02920, 1.400, 0.000, 8.000)
-
-[node name="Lamp_3" type="CollisionShape3D" parent="Revealed/Body"]
-transform = Transform3D(-0.02920, 0, 0.99957, 0, 1, 0, -0.99957, 0, -0.02920, 1.400, 1.200, 8.000)
-shape = SubResource("S14")
-
-[node name="Tents" type="OmniLight3D" parent="Revealed"]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.800, 2.600, -4.000)
+[node name="Street" type="OmniLight3D" parent="Revealed"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 3.400, -0.400)
 light_color = Color(1.000, 0.660, 0.340, 1)
-light_energy = 4.00
-omni_range = 8.5
-omni_attenuation = 1.2
-
-[node name="Cart" type="OmniLight3D" parent="Revealed"]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.600, 2.600, 4.000)
-light_color = Color(1.000, 0.660, 0.340, 1)
-light_energy = 4.00
-omni_range = 8.5
-omni_attenuation = 1.2
-
-[node name="Masks" type="OmniLight3D" parent="Revealed"]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.000, 2.400, -4.400)
-light_color = Color(0.700, 0.600, 1.000, 1)
 light_energy = 2.40
-omni_range = 6.0
+omni_range = 10.0
 omni_attenuation = 1.2

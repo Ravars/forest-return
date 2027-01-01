@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/hub/hub_place.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Place_RootHollow.glb" id="2"]
@@ -6,25 +6,43 @@
 [ext_resource type="Script" path="res://scripts/hub/hub_root_spot.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/hub/practice_robot.gd" id="5"]
 
-[sub_resource type="BoxShape3D" id="S1"]
-size = Vector3(14.000, 8.000, 1.000)
+[sub_resource type="BoxMesh" id="S1"]
+size = Vector3(14.000, 4.600, 1.000)
 
 [sub_resource type="BoxShape3D" id="S2"]
-size = Vector3(1.000, 8.000, 10.000)
+size = Vector3(14.000, 8.000, 1.000)
 
-[sub_resource type="BoxShape3D" id="S3"]
-size = Vector3(1.000, 8.000, 5.000)
+[sub_resource type="BoxMesh" id="S3"]
+size = Vector3(14.000, 1.000, 1.000)
 
-[sub_resource type="BoxShape3D" id="S4"]
-size = Vector3(1.000, 8.000, 9.500)
+[sub_resource type="BoxMesh" id="S4"]
+size = Vector3(1.000, 1.700, 10.000)
 
 [sub_resource type="BoxShape3D" id="S5"]
+size = Vector3(1.000, 8.000, 10.000)
+
+[sub_resource type="BoxMesh" id="S6"]
+size = Vector3(1.000, 1.700, 5.000)
+
+[sub_resource type="BoxShape3D" id="S7"]
+size = Vector3(1.000, 8.000, 5.000)
+
+[sub_resource type="BoxMesh" id="S8"]
+size = Vector3(1.000, 1.700, 9.500)
+
+[sub_resource type="BoxShape3D" id="S9"]
+size = Vector3(1.000, 8.000, 9.500)
+
+[sub_resource type="BoxMesh" id="S10"]
+size = Vector3(1.000, 1.700, 5.500)
+
+[sub_resource type="BoxShape3D" id="S11"]
 size = Vector3(1.000, 8.000, 5.500)
 
-[sub_resource type="BoxShape3D" id="S6"]
+[sub_resource type="BoxShape3D" id="S12"]
 size = Vector3(12.000, 4.000, 3.000)
 
-[sub_resource type="CylinderShape3D" id="S7"]
+[sub_resource type="CylinderShape3D" id="S13"]
 height = 3.000
 radius = 0.380
 
@@ -39,29 +57,59 @@ sign_title = "ROOT HOLLOW · WAY UP"
 [node name="Walls" type="StaticBody3D" parent="."]
 collision_mask = 0
 
+[node name="Wall_0" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 2.300, -10.000)
+mesh = SubResource("S1")
+cast_shadow = 3
+
 [node name="Shape_0" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, -10.000)
-shape = SubResource("S1")
+shape = SubResource("S2")
+
+[node name="Wall_1" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.500, 10.000)
+mesh = SubResource("S3")
+cast_shadow = 3
 
 [node name="Shape_1" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, 10.000)
-shape = SubResource("S1")
+shape = SubResource("S2")
+
+[node name="Wall_2" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -6.500, 0.850, -4.500)
+mesh = SubResource("S4")
+cast_shadow = 3
 
 [node name="Shape_2" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -6.500, 4.000, -4.500)
-shape = SubResource("S2")
+shape = SubResource("S5")
+
+[node name="Wall_3" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -6.500, 0.850, 7.000)
+mesh = SubResource("S6")
+cast_shadow = 3
 
 [node name="Shape_3" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -6.500, 4.000, 7.000)
-shape = SubResource("S3")
+shape = SubResource("S7")
+
+[node name="Wall_4" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.500, 0.850, -4.750)
+mesh = SubResource("S8")
+cast_shadow = 3
 
 [node name="Shape_4" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.500, 4.000, -4.750)
-shape = SubResource("S4")
+shape = SubResource("S9")
+
+[node name="Wall_5" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.500, 0.850, 6.750)
+mesh = SubResource("S10")
+cast_shadow = 3
 
 [node name="Shape_5" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.500, 4.000, 6.750)
-shape = SubResource("S5")
+shape = SubResource("S11")
 
 [node name="Doors" type="Node3D" parent="."]
 
@@ -133,24 +181,24 @@ omni_attenuation = 1.2
 
 [node name="Bank" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 2.000, -8.500)
-shape = SubResource("S6")
+shape = SubResource("S12")
 
 [node name="Trunk_0" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -5.550, 1.500, -5.200)
-shape = SubResource("S7")
+shape = SubResource("S13")
 
 [node name="Trunk_1" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.750, 1.500, -5.200)
-shape = SubResource("S7")
+shape = SubResource("S13")
 
 [node name="Trunk_2" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, -5.200)
-shape = SubResource("S7")
+shape = SubResource("S13")
 
 [node name="Trunk_3" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 2.750, 1.500, -5.200)
-shape = SubResource("S7")
+shape = SubResource("S13")
 
 [node name="Trunk_4" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 5.550, 1.500, -5.200)
-shape = SubResource("S7")
+shape = SubResource("S13")

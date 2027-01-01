@@ -115,9 +115,9 @@ func _find_places() -> void:
 		_by_id[place.name] = place
 		for bed in place.beds():
 			bed.planted.connect(_on_planted)
-		for part: String in ["Back", "Floor", "Glow", "Sap"]:
+		for part: String in ["Back", "Walls", "Floor", "Glow", "Sap"]:
 			var mesh := place.get_node_or_null("Shell/" + part) as MeshInstance3D
-			if mesh != null: # Flat, shining or against the back wall: nobody would miss these shadows, and phones pay for them.
+			if mesh != null: # Phones pay for every shadow. The boxes of the place (Walls/Wall_*) cast those of its walls.
 				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if place is HubArea:
 			areas.append(place)
@@ -292,6 +292,9 @@ func refresh_pup_and_pedestals() -> void:
 				rat_npc.thank.call_deferred()
 		if rat_npc.name == &"Blacksmith":
 			rat_npc.set_service_runtime(RatNpc.Service.ANVIL if (rescued and show_rat) else RatNpc.Service.NONE)
+	for home: HubHome in get_tree().get_nodes_in_group(&"hub_homes"):
+		var owner_rat := find_rat(home.rat_name)
+		home.refresh(owner_rat != null and owner_rat.visible)
 	if rat_door != null:
 		rat_door.refresh()
 	for node in get_tree().get_nodes_in_group(&"form_pedestals"):

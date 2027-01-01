@@ -99,7 +99,11 @@ func _run_tests() -> void:
 	await _reset(boss, player, Vector3(0.0, 0.0, 6.5))
 	boss.current_phase = 2
 	sm.transition_to(&"P1_CraneSweep_Slash", {}, true)
-	await _step_physics(36)
+	# States count drawn frames, which a busy computer squeezes between the physics steps: wait for the change itself.
+	for i in 60:
+		await _step_physics(1)
+		if sm.get_current_state_name() != &"P1_CraneSweep_Slash":
+			break
 	_assert_eq(sm.get_current_state_name(), &"P1_CraneSweep_Reverse", "Phase 2 crane follows up with the backhand")
 
 	# 5. Missile Barrage

@@ -31,11 +31,19 @@ func _ready() -> void:
 		_heaps.queue_free()
 		_block.queue_free()
 	else:
-		_revealed.visible = false
+		_show_ground(false)
 		for bed in beds():
 			bed.is_buried = true
 			bed.refresh(false)
 		_batch_heaps()
+
+
+## What was underneath, and the paths a finished place has in its shell.
+func _show_ground(shown: bool) -> void:
+	_revealed.visible = shown
+	var paths := get_node_or_null(^"Shell/Floor") as Node3D
+	if paths != null:
+		paths.visible = shown
 
 
 func is_free() -> bool:
@@ -96,7 +104,7 @@ func _bring_down(from: Vector3) -> void:
 	_unbatch_heaps()
 	var heaps := _heaps.get_children()
 	heaps.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(from) < b.global_position.distance_squared_to(from))
-	_revealed.visible = true # HubLife opens the beds once the dust has settled.
+	_show_ground(true) # HubLife opens the beds once the dust has settled.
 	var delay := 0.15
 	for heap: Node3D in heaps:
 		_collapse(heap, delay)

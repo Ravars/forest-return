@@ -1,7 +1,7 @@
 [gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/hub/hub_area.gd" id="1"]
-[ext_resource type="Material" path="res://assets/environment/hub/materials/hub_wall_plain.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Place_Spill.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_L3.glb" id="3"]
 [ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_L1.glb" id="4"]
 [ext_resource type="Script" path="res://scripts/hub/hub_bed.gd" id="5"]
@@ -44,13 +44,15 @@ title = "THE SPILL"
 floor_size = Vector2(14, 6)
 price = 40
 
+[node name="Shell" parent="." instance=ExtResource("2")]
+
 [node name="Walls" type="StaticBody3D" parent="."]
 collision_mask = 0
 
 [node name="Wall_0" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -5.500, 0.600, -3.500)
 mesh = SubResource("S1")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_0" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -5.500, 4.000, -3.500)
@@ -59,7 +61,7 @@ shape = SubResource("S2")
 [node name="Wall_1" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 5.500, 0.600, -3.500)
 mesh = SubResource("S1")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_1" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 5.500, 4.000, -3.500)
@@ -68,7 +70,7 @@ shape = SubResource("S2")
 [node name="Wall_2" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -5.000, 0.600, 3.500)
 mesh = SubResource("S3")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_2" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -5.000, 4.000, 3.500)
@@ -77,7 +79,7 @@ shape = SubResource("S4")
 [node name="Wall_3" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 5.000, 0.600, 3.500)
 mesh = SubResource("S3")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_3" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 5.000, 4.000, 3.500)
@@ -86,7 +88,7 @@ shape = SubResource("S4")
 [node name="Wall_4" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.500, 0.750, 0.000)
 mesh = SubResource("S5")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_4" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.500, 4.000, 0.000)
@@ -95,7 +97,7 @@ shape = SubResource("S6")
 [node name="Wall_5" type="MeshInstance3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 7.500, 0.750, 0.000)
 mesh = SubResource("S5")
-surface_material_override/0 = ExtResource("2")
+cast_shadow = 3
 
 [node name="Shape_5" type="CollisionShape3D" parent="Walls"]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 7.500, 4.000, 0.000)

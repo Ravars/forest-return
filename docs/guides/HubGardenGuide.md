@@ -2,7 +2,7 @@
 
 The Mother Tree's home is a level of eleven places joined by doors. Six start buried in trash. Scrap clears them for good; seeds plant trees; trees grow with every run, and the Mother Tree comes alive with them.
 
-> **State:** the Heart, the Root Hollow and the Way Up are finished. The other places still have simple boxes for walls. The Archive's wall and the practice yard come in later steps.
+> **State:** everything around the Mother Tree and the rats' quarter is finished. The Garden, the Archive, the Greenhouse, the Orchard and the Old Dock still have simple boxes for walls. The Archive's wall and the practice yard come in later steps.
 
 ## The places
 
@@ -39,6 +39,9 @@ A buried place can be cleared from any door a player can stand at. The ring lies
 
 - **Find the way:** slices of fallen trees lead from the spot where you wake up, through the Root Hollow, to the tunnel.
 - **Practice robot:** stands in the Root Hollow beside the weapon cradle. It takes every blow, never bites and never breaks. Above it stands the damage and the number of hits since you started; after 2 seconds of calm it starts again. Nothing you do to it counts as a feat. Script: `practice_robot.gd`.
+
+- **Homes:** every rat has one, dark until that rat is home; then its windows light up. Near a dark home you read where its rat may be found (the same hints as on the lantern wall). In the village: Elder, Blacksmith, Pup. In Lantern Row: Seamstress, Shaman, Sentinel, Trader. Script: `hub_home.gd`; the model needs a part called `Glow`.
+- **The rats' gates** (`hub_door.gd`) swing open together once the Rat Door is opened, and stay open.
 
 ## Her rings
 
@@ -98,7 +101,7 @@ The save is `user://garden.cfg`. Rings and rare trees: `tests/test_tree_rings.gd
 - **Doors:** every place has a marker in `Doors` for each neighbour, with the neighbour's node name. Signs, rings and the question "can a player get there" all come from these. The gap in the wall must be at the same spot in both places.
 - **New place:** an instance below `Places`, a marker in `Doors` on both sides, and inside `HALL` in `hub_life.gd` (the floor material has the same numbers).
 - **New area or bed:** also raise `AREAS` / `BEDS` in `hub_garden.gd`. The id (node name) is what is saved: do not rename it later. A bed may stand in any place.
-- **Models:** `ArtSource/05_Generators_Source/hub_kit/run.sh tree|heaps|plants|rare|village|places|textures`; Blender files are in `ArtSource/Hub/`. `places` are the finished shells (walls, doorways, floor pieces); the collision of the walls is in the scenes.
+- **Models:** `ArtSource/05_Generators_Source/hub_kit/run.sh tree|heaps|plants|rare|village|places|homes|textures`; Blender files are in `ArtSource/Hub/`. `places` are the finished shells (walls, doorways, floor pieces); `homes` has those of the rats' quarter and every home. Collision is in the scenes, and so are the plain boxes that cast the shadow of the walls.
 - **Story:** the facts `area_cleared` (about the area id) and `tree_planted` are counted for story beats.
 
 ## Parts (`scripts/hub`)

@@ -1,15 +1,16 @@
 class_name HubDoor
 extends StaticBody3D
-## A door of the rats' village. Shut until the story opens it; then it sinks into the floor for good.
+## A gate of the rats' village. Shut until the story opens it; then its two leaves swing away from you for good.
 
-const WOOD := Color("#6C503B")
-const IRON := Color("#4A3A2E")
-const HEIGHT := 2.3
+const GATE := preload("res://assets/environment/hub/Hub_RatGate.glb")
+## The model fills a doorway this wide.
+const MODEL_WIDTH := 4.0
+const OPEN_ANGLE := 1.68
 
 @export var needs_fact: StringName = StoryState.RAT_DOOR_OPEN
 @export var width: float = 4.0
 
-var _leaf: Node3D = null
+var _leaves: Array[Node3D] = [] # left, right; each turns around its hinge
 var _shape: CollisionShape3D = null
 var _is_open: bool = false
 
@@ -17,11 +18,16 @@ var _is_open: bool = false
 func _ready() -> void:
 	add_to_group(&"hub_doors")
 	collision_mask = 0
-	_leaf = Node3D.new()
-	add_child(_leaf)
-	_box(Vector3(width, HEIGHT, 0.3), Vector3(0.0, HEIGHT * 0.5, 0.0), WOOD)
-	for y: float in [0.5, HEIGHT - 0.4]:
-		_box(Vector3(width, 0.2, 0.4), Vector3(0.0, y, 0.0), IRON)
+	var model := GATE.instantiate() as Node3D
+	add_child(model)
+	for side: String in ["L", "R"]:
+		var hinge := Node3D.new()
+		hinge.position.x = width * (-0.5 if side == "L" else 0.5)
+		hinge.scale = Vector3(width / MODEL_WIDTH, 1.0, 1.0)
+		add_child(hinge)
+		for part: Node3D in model.find_children("Leaf%s*" % side, "MeshInstance3D", true, false):
+			part.reparent(hinge, false)
+		_leaves.append(hinge)
 	_shape = CollisionShape3D.new()
 	var block := BoxShape3D.new()
 	block.size = Vector3(width, 6.0, 0.6)
@@ -41,22 +47,14 @@ func refresh(lively: bool) -> void:
 		return
 	_is_open = open_now
 	_shape.set_deferred(&"disabled", open_now)
-	var depth := -HEIGHT - 0.2 if open_now else 0.0
-	if lively:
-		create_tween().tween_property(_leaf, ^"position:y", depth, 1.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		CentipedeFx.dust_ring(self, global_position + Vector3.UP * 0.15, 1.6, Color(0.35, 0.28, 0.22, 0.85), 14, 2.8, 0.8)
-	else:
-		_leaf.position.y = depth
+	var angle := OPEN_ANGLE if open_now else 0.0
+	if not lively:
+		_turn(angle)
+		return
+	create_tween().tween_method(_turn, OPEN_ANGLE - angle, angle, 1.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	CentipedeFx.dust_ring(self, global_position + Vector3.UP * 0.15, 1.6, Color(0.35, 0.28, 0.22, 0.85), 14, 2.8, 0.8)
 
 
-func _box(size: Vector3, at: Vector3, color: Color) -> void:
-	var part := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	part.mesh = mesh
-	part.position = at
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = color
-	paint.roughness = 0.85
-	part.material_override = paint
-	_leaf.add_child(part)
+func _turn(angle: float) -> void:
+	_leaves[0].rotation.y = -angle
+	_leaves[1].rotation.y = angle
