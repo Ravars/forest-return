@@ -217,6 +217,17 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"pressure",
+		"pressure <unlock|lock|fast|hard|lean|crowd|shift|boiler|all> [level]",
+		"Unlock the Pressure Gauge, or open a valve. 'all' without a level opens everything.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_pressure(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			if idx == 0:
+				return ["unlock", "lock", "all"] + RunPressure.ORDER.map(func(id: StringName) -> String: return String(id))
+			return ["0", "1", "2"] if idx == 1 else []
+	)
+
+	commands.register(
 		"reset",
 		"reset story",
 		"Reset story and hub garden to a fresh game.",
@@ -577,6 +588,26 @@ static func _cmd_rare(ctx: Dictionary, console: Node) -> Dictionary:
 	for node in console.get_tree().get_nodes_in_group(&"hub_life"):
 		(node as HubLife).show_garden(true)
 	return {"ok": true, "text": "Rare trees (%s): %s." % [tree, what]}
+
+
+static func _cmd_pressure(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	var what := StringName(String(args[0]).to_lower()) if args.size() > 0 else &""
+	var level := String(args[1]).to_int() if args.size() > 1 else 2
+	if not (what in [&"unlock", &"lock", &"all"] or what in RunPressure.ORDER):
+		return {"ok": false, "text": "Usage: pressure <unlock|lock|fast|hard|lean|crowd|shift|boiler|all> [level]"}
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	console.sandbox.push_undo()
+	StoryState.set_count(StoryState.BOSS_BEATEN, 0 if what == &"lock" else maxi(StoryState.count(StoryState.BOSS_BEATEN, RunPressure.LAST_BOSS), 1), RunPressure.LAST_BOSS)
+	for valve in RunPressure.ORDER:
+		if what == &"all" or what == valve:
+			HubGarden.set_valve(valve, clampi(level, 0, RunPressure.most(valve)))
+	RunPowers.revision += 1
+	for node in console.get_tree().get_nodes_in_group(&"hub_life"):
+		(node as HubLife).refresh_gauge()
+	return {"ok": true, "text": "The gauge is locked." if what == &"lock" else "Pressure is %d." % RunPressure.total()}
 
 
 static func _beat_names() -> Array:

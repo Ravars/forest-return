@@ -221,6 +221,31 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"collector",
+		"collector [meeting 1-4]",
+		"Bring the Collector into this room, at its next meeting or at the one you name.",
+		func(ctx: Dictionary) -> Dictionary:
+			var args: Array = ctx["args"]
+			var mgr: RoomRunManager = console.find_room_manager()
+			if mgr == null:
+				return {"ok": false, "text": "No RoomRunManager in this scene."}
+			if mgr.is_room_cleared() or mgr.chamber != null:
+				return {"ok": false, "text": "Use it in a room whose fight is not over yet."}
+			var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+			if not err.is_empty():
+				return {"ok": false, "text": err}
+			console.sandbox.push_undo()
+			if not args.is_empty() or CollectorHunt.is_finished():
+				var meeting := clampi(String(args[0]).to_int() if not args.is_empty() else 1, 1, CollectorHunt.LAST + 1)
+				StoryState.set_count(CollectorHunt.STAGE, meeting - 1)
+				StoryState.set_count(CollectorHunt.HURT, 0)
+			mgr.skip_to_hunt()
+			console.close_console()
+			return {"ok": true, "text": "Meeting %d with the Collector." % (CollectorHunt.stage() + 1)},
+		func(idx: int, _p: String, _prev: Array[String]) -> Array: return ["1", "2", "3", "4"] if idx == 0 else []
+	)
+
+	commands.register(
 		"die",
 		"die [@1|@2|@all]",
 		"Defeat targeted player(s) immediately.",

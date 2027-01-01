@@ -12,6 +12,8 @@ const RatDoorSpotScript := preload("res://scripts/hub/rat_door_spot.gd")
 const RING_SPOT := Vector3(0.0, 0.0, 1.1)
 ## Right of the Mother Tree, in the order of Grove.RARE.
 const RARE_BEDS: Array[Vector3] = [Vector3(6.4, 0.0, 0.9), Vector3(10.6, 0.0, 0.3), Vector3(12.9, 0.0, 4.4)]
+## Beside the way up, out of its path.
+const GAUGE_SPOT := Vector3(17.2, 0.0, -0.9)
 const MOST_TUFTS := 420
 ## The hall in metres, one cell of the life map per metre: x, z, width, depth. The floor material uses the same.
 const HALL := Rect2i(-34, -14, 68, 44)
@@ -32,6 +34,7 @@ const TREE_OFFSET := Vector3(0.0, 9.4, 14.0)
 var areas: Array[HubArea] = []
 var rat_door: Area3D = null
 var ring_spot: HubRingSpot = null
+var gauge: HubGaugeSpot = null
 var rare_beds: Array[HubRareBed] = []
 
 var _core_beds: Array[HubBed] = []
@@ -77,6 +80,7 @@ func _ready() -> void:
 	_setup_rat_door()
 	_setup_rings()
 	_setup_rare_beds()
+	refresh_gauge()
 	HubGarden.save() # The beds have noted which tree each of them holds.
 	refresh_pup_and_pedestals()
 	if _ui != null and _ui.story != null:
@@ -123,16 +127,36 @@ func _setup_rat_door() -> void:
 	rat_door.connect(&"door_opened", _on_rat_door_opened)
 
 
+## The gauge comes with the first win, and the console can give or take it while the hub is open.
+func refresh_gauge() -> void:
+	if not RunPressure.is_unlocked():
+		if gauge != null:
+			gauge.queue_free()
+			gauge = null
+		return
+	if gauge != null:
+		gauge.refresh()
+		return
+	gauge = HubGaugeSpot.new()
+	gauge.name = "PressureGauge"
+	gauge.position = GAUGE_SPOT
+	get_parent().add_child.call_deferred(gauge)
+	gauge.screen_toggled.connect(_on_spot_screen_toggled)
+
+
+func _on_spot_screen_toggled(open: bool) -> void:
+	_ui.hud.visible = not open
+	if _ui.mobile_controls != null:
+		_ui.mobile_controls.set_suppressed(open)
+
+
 func _setup_rings() -> void:
 	ring_spot = HubRingSpot.new()
 	ring_spot.name = "TreeRings"
 	ring_spot.position = RING_SPOT
 	get_parent().add_child.call_deferred(ring_spot)
 	ring_spot.chosen.connect(_on_ring_chosen)
-	ring_spot.screen_toggled.connect(func(open: bool) -> void:
-		_ui.hud.visible = not open
-		if _ui.mobile_controls != null:
-			_ui.mobile_controls.set_suppressed(open))
+	ring_spot.screen_toggled.connect(_on_spot_screen_toggled)
 
 
 func _setup_rare_beds() -> void:

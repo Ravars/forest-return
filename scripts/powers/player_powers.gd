@@ -55,6 +55,7 @@ var _marks: Dictionary = {} # EnemyBase instance id -> what powers left on it, s
 var _ripe: int = 0 # basic hits since the last Ripe Spores burst
 var _lasting_health: float = 0.0
 var _ward := RefCounted.new() # holds Deep Sap's armour apart from the charms'
+var _pressure := RefCounted.new() # holds the valve Heavy Hands
 var _is_warded: bool = false
 var _ram_left: float = 0.0
 var _rammed: Array[EnemyBase] = []
@@ -127,7 +128,8 @@ func _physics_process(delta: float) -> void:
 func _wear_charms() -> void:
 	player.movement.speed_bonus = RunPowers.charm_bonus(player.player_index, RunCharms.OILED_ROOTS)
 	player.health.set_damage_modifier(self, &"charm", 1.0 - RunPowers.charm_bonus(player.player_index, RunCharms.TAR_BARK))
-	player.health.healing_bonus = Grove.healing()
+	player.health.healing_bonus = (1.0 + Grove.healing()) * (1.0 - RunPressure.HEALING_LOST[RunPressure.level(RunPressure.LEAN)]) - 1.0
+	player.health.set_damage_modifier(_pressure, &"pressure", RunPressure.HURT[RunPressure.level(RunPressure.HARD)])
 	var lasting := RunPowers.lasting_health(player.player_index)
 	if lasting != _lasting_health and not player.health.is_dead:
 		var gained := lasting - _lasting_health

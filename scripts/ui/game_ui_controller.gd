@@ -139,7 +139,23 @@ func _on_mobile_dev_toggled() -> void:
 func _process(delta: float) -> void:
 	if (_room_manager != null or _is_boss_scene()) and not death_screen.visible and not (demo_complete_screen != null and demo_complete_screen.visible):
 		RunStats.seconds += delta
+		_run_shift_clock(delta)
 	_update_mouse_cursor()
+
+
+## The valve Shift Clock. Rat rooms and the boss are not on the clock, and neither is a room that is already won.
+func _run_shift_clock(delta: float) -> void:
+	if _room_manager == null or _room_manager.is_in_hideout or _room_manager.is_in_field_forge or _room_manager.is_in_overgrown_garden \
+			or _room_manager.is_room_cleared():
+		return
+	var was_late := RunPressure.shift_left() <= 0.0
+	var rust := RunPressure.tick(delta)
+	if rust == 0:
+		return
+	var fault := RunRust.add(rust)
+	if not was_late:
+		hud.banner.announce("Shift Over", "Rust keeps rising until the next floor", RunPressure.COLOR, 2.0)
+	_on_rust_gained(rust, fault)
 
 
 func _notification(what: int) -> void:
@@ -224,6 +240,9 @@ func _bind_scene_systems() -> void:
 			_room_manager.room_cleared.connect(_on_room_cleared)
 			_room_manager.ambush_started.connect(_on_ambush_started)
 			_room_manager.ambush_won.connect(_on_ambush_won)
+			_room_manager.collector_coming.connect(_on_collector_coming)
+			_room_manager.collector_arrived.connect(_on_collector_arrived)
+			_room_manager.collector_beaten.connect(_on_collector_beaten)
 			_room_manager.chamber_entered.connect(_on_chamber_entered)
 			_room_manager.rare_seed_found.connect(_on_rare_seed_found)
 			_room_manager.rust_gained.connect(_on_rust_gained)
@@ -390,6 +409,28 @@ func _on_ambush_won(family: StringName) -> void:
 	hud.set_context_prompt("MOVE", "CHOOSE EXIT DOOR", true)
 
 
+func _on_collector_coming() -> void:
+	hud.banner.announce("Something Is Coming", "It is not one of theirs", CollectorHunt.COLOR, 1.6)
+	hud.set_context_prompt("", "", false)
+	UIAudioHelper.play(self, UIAudioHelper.SFX_DENIED, -2.0)
+
+
+func _on_collector_arrived(collector: CollectorEnemy) -> void:
+	hud.bind_boss("The Collector", collector.health, [CollectorEnemy.RAGE_AT] as Array[float], ["IT RAGES"] as Array[String], "collector")
+	var meeting := "MEETING %d" % (collector.stage + 1)
+	hud.set_boss_note(meeting)
+	collector.note_changed.connect(func(text: String) -> void: hud.set_boss_note(text if text != "" else meeting))
+	hud.banner.announce("The Collector", CollectorHunt.GREETINGS[collector.stage], CollectorHunt.COLOR, 1.8)
+
+
+func _on_collector_beaten(stage: int) -> void:
+	hud.hide_boss()
+	var is_over := stage >= CollectorHunt.LAST
+	if is_over:
+		rewards.add_reward(RunRewards.random_family(), CollectorHunt.LAST_REWARD_LEVEL)
+	hud.banner.announce("The Hunt Is Over" if is_over else "Driven Off", CollectorHunt.LOSSES[stage], UITokens.ACCENT_VITAL_HP, 2.4)
+
+
 func _on_room_cleared(_room_index: int) -> void:
 	_vent_prompt_seq += 1
 	hud.banner.announce("Room Cleared", "", UITokens.ACCENT_VITAL_HP, 0.9)
@@ -536,6 +577,8 @@ func _on_boss_fight_started(boss: EnemyBase) -> void:
 	hud.banner.announce(_boss_arena.get_boss_title(), _boss_arena.get_boss_subtitle(), UITokens.ACCENT_LANTERN_GLOW)
 	hud.set_context_prompt("", "", false)
 	story.on_boss_met(boss)
+	if RunPressure.level(RunPressure.BOILER) > 0 and not boss.has_node(^"BossSteam"):
+		BossSteam.attach(boss)
 	if SeedFilm.form_inside(StoryDirector.id_of(boss)) != &"":
 		SeedFilm.prepare()
 
@@ -569,6 +612,8 @@ func _give_boss_scrap(boss: EnemyBase) -> void:
 	var found := RunPowers.find_scrap(salvage)
 	if is_instance_valid(boss):
 		PickupDrop.spawn(get_parent(), boss.global_position, found)
+	if StoryDirector.id_of(boss) == RunPressure.LAST_BOSS:
+		_announce_win()
 	var form := SeedFilm.form_inside(StoryDirector.id_of(boss)) # Asked before the story counts it as beaten.
 	if form == &"":
 		story.on_boss_beaten(boss)
@@ -582,6 +627,24 @@ func _give_boss_scrap(boss: EnemyBase) -> void:
 	await play_seed_film(form, boss)
 	for door: RoomExitDoor in doors:
 		door.set_unlocked(true)
+
+
+## The whole run is won. Called before the story counts the boss as beaten.
+func _announce_win() -> void:
+	var is_first := not RunPressure.is_unlocked()
+	var forms: Array[StringName] = []
+	for each in CoopPlayerSpawner.get_all_players(self):
+		if not each.stats.form_id in forms:
+			forms.append(each.stats.form_id)
+	var pressure := RunPressure.total()
+	var paid := RunPressure.win(forms)
+	if not is_first and paid == 0:
+		return
+	await get_tree().create_timer(FAULT_BANNER_DELAY, false).timeout
+	if is_first:
+		hud.banner.announce("The Gauge Is Yours", "A new valve board waits beside the way up, at home", RunPressure.COLOR, 3.2)
+	else:
+		hud.banner.announce("Won at Pressure %d" % pressure, "+%d seeds" % paid, RunPressure.COLOR, 3.2)
 
 
 ## Shows the form's seed on its way to the Mother Tree, wherever the players are.

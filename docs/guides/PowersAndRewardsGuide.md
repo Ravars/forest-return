@@ -95,10 +95,45 @@ A danger door adds 35 rust when you enter, a cage adds 35 when it breaks. Both s
 
 A beaten boss or the rats' **Hot Tea** removes the newest Fault, or 50 rust when there is none. The meter is under the floor's name; the pause menu explains it.
 
+## The Pressure Gauge
+Beating the Oasis Engine for the first time puts the gauge beside the way up in the hub. Its valves stay as you leave them, for every run.
+
+| Valve | Pressure | What it does |
+|:--|:--|:--|
+| Hot Gears | 1 / 2 | Robots are 12% / 24% faster and wait less between attacks |
+| Heavy Hands | 1 / 2 | You take 20% / 40% more damage |
+| Dry Sap | 1 / 2 | All healing is 25% / 50% weaker |
+| Full Crew | 2 | One more robot in every wave, on top of the Alarm |
+| Shift Clock | 1 / 2 | After 8 / 6 minutes of fighting on a floor: 10 rust every 12 s until the next floor. Won rooms, rat rooms and bosses do not count |
+| Open Boiler | 2 | Bosses blast steam up through the floor: three blasts that follow you, a ring, or a row |
+
+Every point gives 5% more scrap. Winning with more pressure than that form ever won with pays 5 seeds for each new point.
+
+## The Collector
+The Steward sends it once the Conduit-Centipede was beaten: at most once a run, on Floors 2 to 4, from room 2, in 3 of 10 won rooms. It drops in before the doors open.
+
+It is a sub-boss: each meeting it has lost a piece and the move that came with it, and it has learned another.
+
+| Move | Meetings | What to do |
+|---|---|---|
+| **Combo** | all | Two slashes and a slam. Move away after a slash and it stops; after the slam it is bent over. |
+| **Lunge** | all | Along a lane. Then its saw is **stuck**: every hit counts 50% more. Twice in a row from the third meeting. |
+| **Sweep** | all | A full turn when you are close. |
+| **Hook** | 1, 2 | Catches you and pulls you into the combo. Missed, the claw is **stuck**. Gone with the arm. |
+| **Thrown saw** | 2, 3, 4 | Flies out and comes back. |
+| **Hat bombs** | 2, 3 | One at you, four around you. Gone with the hat. |
+| **Leap** | 4 | Its mark follows you, stops, and it lands there. |
+
+- **Cage:** at 70% and 35% health it kneels and drinks from the sprout it carries, to heal 16%. Hit it to break the cage; hits from behind count double. Broken, it is helpless for 3.2 s and every player heals 12.
+- **Stagger:** enough poise damage leaves it open for 2.6 s. Then its gold guard goes up and it sweeps, like the bosses.
+- **Rage:** at half health. It pushes you away and everything goes further: one more lunge, a crack along the floor after the slam, a third flight of the saw, a second round of bombs, a second leap, and a sweep that chases you until it is dizzy.
+
+Without health it flees and loses a piece: its coat, an arm, its hat. At the fourth meeting it is finished and leaves a level 3 power. Damage is kept when you fall. It pays 60 to 200 scrap and 3 to 12 seeds.
+
 ## Testing in the engine
 - **Power Test Arena:** open `scenes/test/power_test_arena.tscn` and press **F6**, or pick it in the main menu.
 - **F1** (or `` ` ``) opens the unified Dev Console in every scene — switch to the **Powers** tab (and click **Pin** to keep it open while playing) or type commands like `power thornskin 3`, `try wall_bloom`, `build 6`, `reward graft`, `try flung_maul`, `danger unstable`, `cage`, `rust 35`, `rust blackout`, `form rose`, `keep on`, `calm on`, or `win`.
-- **Automated:** `godot --headless --path . --script res://tests/test_run_powers.gd` (add `-- tank`, `-- stalker`, `-- rose` or `-- loop` for one part). Also `test_grafts.gd`, `test_room_risks.gd` and `test_run_rust.gd`.
+- **Automated:** `godot --headless --path . --script res://tests/test_run_powers.gd` (add `-- tank`, `-- stalker`, `-- rose` or `-- loop` for one part). Also `test_grafts.gd`, `test_room_risks.gd`, `test_run_rust.gd`, `test_run_pressure.gd` and `test_collector.gd`.
 
 ## Changing things
 - **Numbers and text:** the `.tres` files in `resources/powers/`, in the Inspector. `{v}` in the text becomes the level's value.
@@ -106,6 +141,8 @@ A beaten boss or the rats' **Hot Tea** removes the newest Fault, or 50 rust when
 - **Odds:** level odds in `run_powers.gd`, Heartwood and Growth odds in `run_rewards.gd`.
 - **Danger and cages:** `room_danger.gd` (odds, rules, pay), `sealed_cage.gd`, and `CAGE_CHANCE` in `room_run_manager.gd`.
 - **Rust:** amounts, Faults and cleaning in `run_rust.gd`; how far you see in `blackout_overlay.gd`.
+- **Pressure:** valves, numbers and pay in `run_pressure.gd`; the bosses' steam in `boss_steam.gd`.
+- **The Collector:** odds, health, pay and words in `collector_hunt.gd`; which attack, when and how often in `collector_brain.gd`; numbers of an attack at the top of its state; lost pieces in `collector_rig.gd`. The model and its 32 clips are made by `ArtSource/05_Generators_Source/collector_kit`.
 - **Icons** of the newer powers, grafts and Faults: `python tools/make_power_icons.py`.
 - **A new graft:** the same as a power, but with `form` set and listed under `grafts` in the catalog.
 - **A new power:** add a `.tres` (with `needs_tree` if a rare tree must be planted first), list it in `power_catalog.tres`, write its effect in `player_powers.gd` and its setup in `power_tryout.gd`. The test then covers it by itself.

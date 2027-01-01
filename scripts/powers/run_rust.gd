@@ -71,14 +71,25 @@ static func clean() -> String:
 	return "-%d RUST" % (before - level) if before > 0 else ""
 
 
-## Alarm: every wave brings one more. The original is shared by every room and stays as it is.
+## How many robots the Alarm and the valve Full Crew add to a wave.
+static func extra_robots() -> int:
+	return int(has(ALARM)) + RunPressure.level(RunPressure.CROWD)
+
+
+static func shape_wave(wave: EnemyWaveConfig) -> EnemyWaveConfig:
+	for i in extra_robots():
+		wave = RoomDanger.with_one_more(wave)
+	return wave
+
+
+## The original is shared by every room and stays as it is.
 static func shape_encounter(encounter: RoomEncounterConfig) -> RoomEncounterConfig:
-	if not has(ALARM) or encounter == null:
+	if extra_robots() == 0 or encounter == null:
 		return encounter
 	var louder := encounter.duplicate() as RoomEncounterConfig
 	louder.waves = []
 	for wave in encounter.waves:
-		louder.waves.append(RoomDanger.with_one_more(wave))
+		louder.waves.append(shape_wave(wave))
 	return louder
 
 

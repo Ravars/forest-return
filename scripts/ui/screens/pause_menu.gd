@@ -143,6 +143,12 @@ func _fill_build() -> void:
 		_add_row(RunRust.ICON, "Rust %d / %d" % [RunRust.level, RunRust.FULL], "Danger doors and cages add to it. Full, it brings a Fault. Bosses and rat tea clean it.", 0, UITokens.Rarity.SPROUT)
 		for fault in RunRust.faults:
 			_add_row(RunRust.INFO[fault]["icon"], "Fault: " + UITokens.as_name(RunRust.INFO[fault]["title"]), RunRust.INFO[fault]["about"], 0, UITokens.Rarity.SPROUT)
+	if _btn_leave.visible:
+		for valve in RunPressure.ORDER:
+			var level := RunPressure.level(valve)
+			if level > 0:
+				nothing = false
+				_add_row(RunPressure.INFO[valve]["icon"], "Valve: " + UITokens.as_name(RunPressure.INFO[valve]["title"]), RunPressure.INFO[valve]["about"][level - 1], 0, UITokens.Rarity.SPROUT)
 	_empty.visible = nothing
 	(_powers.get_parent() as Control).visible = not nothing
 	_run_line.visible = _btn_leave.visible

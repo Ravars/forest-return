@@ -28,6 +28,8 @@ static var _weapons: Dictionary = {} # form id -> weapon level (0..3)
 static var _kinds: Dictionary = {} # bed id -> HubBed.Kind, noted by the beds so that a run knows too
 static var _rare: Dictionary = {} # Grove id -> how many runs old, or RARE_SEED
 static var _rings: Dictionary = {} # TreeRings id -> [the side each player wears]
+static var _valves: Dictionary = {} # RunPressure id -> how far it is open
+static var _pressure: Dictionary = {} # form id -> the most pressure it has won with
 static var _was_away: bool = false # A run was started since the last visit.
 static var _loaded: bool = false
 
@@ -271,6 +273,28 @@ static func set_ring(ring: StringName, side: int) -> void:
 	save()
 
 
+static func valve_level(valve: StringName) -> int:
+	load_once()
+	return int(_valves.get(String(valve), 0))
+
+
+static func set_valve(valve: StringName, level: int) -> void:
+	load_once()
+	_valves[String(valve)] = level
+	save()
+
+
+static func best_pressure(form: StringName) -> int:
+	load_once()
+	return int(_pressure.get(String(form), 0))
+
+
+static func set_best_pressure(form: StringName, pressure: int) -> void:
+	load_once()
+	_pressure[String(form)] = pressure
+	save()
+
+
 ## How alive the hub is, from 0 to 1. Trees count for more as they grow.
 static func life() -> float:
 	load_once()
@@ -317,6 +341,8 @@ static func load_save() -> void:
 	_kinds = file.get_value("garden", "kinds", {})
 	_rare = file.get_value("garden", "rare", {})
 	_rings = file.get_value("garden", "rings", {})
+	_valves = file.get_value("garden", "valves", {})
+	_pressure = file.get_value("garden", "pressure", {})
 	_was_away = file.get_value("garden", "was_away", false)
 
 
@@ -333,6 +359,8 @@ static func save() -> void:
 	file.set_value("garden", "kinds", _kinds)
 	file.set_value("garden", "rare", _rare)
 	file.set_value("garden", "rings", _rings)
+	file.set_value("garden", "valves", _valves)
+	file.set_value("garden", "pressure", _pressure)
 	file.set_value("garden", "was_away", _was_away)
 	SafeConfig.save_atomic(file, path, "HubGarden")
 
@@ -346,4 +374,6 @@ static func _clear() -> void:
 	_kinds = {}
 	_rare = {}
 	_rings = {}
+	_valves = {}
+	_pressure = {}
 	_was_away = false

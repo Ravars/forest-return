@@ -28,6 +28,7 @@ const HIT_CUES := {
 	"cholla_burr": preload("res://assets/audio/enemies_f4/cholla_burr/cholla_hit.wav"),
 	"tumble_drone": preload("res://assets/audio/enemies_f4/tumble_drone/tumble_hit.wav"),
 	"saguaro_bruiser": preload("res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_hit.wav"),
+	"collector": preload("res://assets/audio/enemies_f2/pruner/pruner_hit.wav"),
 	"night_cereus": preload("res://assets/audio/enemies_f4/night_cereus/cereus_hit.wav"),
 }
 
@@ -214,6 +215,22 @@ const ARCHETYPE_MAP := {
 		&"Kicked": "res://assets/audio/enemies_f1/care_pod/carepod_hop_takeoff.wav",
 		&"Steam_Out": "res://assets/audio/enemies_f1/care_pod/carepod_hop_land.wav",
 		&"Death": "res://assets/audio/enemies_f1/care_pod/carepod_death.wav",
+	},
+	"collector": {
+		&"Lunge_Windup": "res://assets/audio/enemies_f2/pruner/pruner_doublesnap_cue.wav",
+		&"Lunge_Dash": "res://assets/audio/enemies_f2/pruner/pruner_dash_xslash.wav",
+		&"Lunge_Stuck": "res://assets/audio/enemies_f2/pruner/pruner_bladelock.wav",
+		&"Sweep": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_charge_windup.wav",
+		&"Intro": "res://assets/audio/bosses/harvester/harvester_crane_windup.wav",
+		&"Combo": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_hook_windup.wav",
+		&"Hook": "res://assets/audio/enemies_f1/magnet_wench/magnetwench_hook_windup.wav",
+		&"Disc": "res://assets/audio/enemies_f2/pruner/pruner_doublesnap_cue.wav",
+		&"Leap": "res://assets/audio/enemies_f4/saguaro_bruiser/bruiser_slam_windup.wav",
+		&"Drain": "loop:res://assets/audio/bosses/oasis/oasis_pump_loop.wav",
+		&"Stagger": "res://assets/audio/bosses/harvester/harvester_stagger_overheat.wav",
+		&"Rage": "res://assets/audio/bosses/harvester/harvester_p2_open_furnace.wav",
+		&"Flee": "res://assets/audio/enemies_f1/weed_wacker/weedwacker_wallcrash.wav",
+		&"Death": "res://assets/audio/enemies_f2/pruner/pruner_death.wav",
 	},
 	"harvester": {
 		&"Intro_Awaken": "res://assets/audio/bosses/harvester/harvester_intro_awaken.wav",

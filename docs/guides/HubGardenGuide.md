@@ -45,6 +45,10 @@ In front of the Mother Tree lie five rings. Press interact there. Seeds grow a r
 
 Their models are the three common trees in other colours, until they get their own.
 
+## The Pressure Gauge
+
+It stands right of the way up once the last boss was beaten (`hub_gauge_spot.gd`, placed by `GAUGE_SPOT` in `hub_life.gd`). Its valves are explained in `PowersAndRewardsGuide.md`. Try it with `pressure unlock`.
+
 ## Try it in the engine
 
 Open `scenes/rooms/base_level.tscn`, press **F6**, then **F1** (or `` ` ``) for the Dev Console (**Powers** / **Story** tabs or commands: `area next`, `plant`, `grow 1`, `bury`, `scrap 100`, `seeds 10`, `reset story`, `ring all 1`, `rare all seed`).

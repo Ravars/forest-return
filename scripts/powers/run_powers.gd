@@ -45,6 +45,7 @@ static func start_new_run() -> void:
 	if not keep_between_runs:
 		clear_all()
 	RunRust.clear()
+	CollectorHunt.came_this_run = false
 
 
 static func clear_all() -> void:
@@ -168,7 +169,7 @@ static func charm_bonus(player_index: int, id: StringName) -> float:
 
 ## Money found in the rooms; magnet rings of either player raise it. Returns what was really added.
 static func find_scrap(amount: int) -> int:
-	var found := roundi(amount * (1.0 + charm_bonus(0, RunCharms.MAGNET) + charm_bonus(1, RunCharms.MAGNET)))
+	var found := roundi(amount * (1.0 + charm_bonus(0, RunCharms.MAGNET) + charm_bonus(1, RunCharms.MAGNET) + RunPressure.scrap_bonus()))
 	scrap += found
 	RunStats.scrap_found += found
 	return found

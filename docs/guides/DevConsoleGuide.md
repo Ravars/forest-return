@@ -76,6 +76,7 @@ Built-in points: `new`, `intro.done`, `rescue.done`, `pup.ready`, `pup.active`, 
 | `weapon <form> <0-3>` | `weapon tank 2` | Set permanent Blacksmith Anvil weapon upgrade level |
 | `ring <ring\|all> <1\|2\|off>` | `ring step 1` | Grow a ring of the Mother Tree on its first or second side, or remove it |
 | `rare <tree\|all> <seed\|plant\|grown\|off>` | `rare honey_fig seed` | Find, plant or remove a rare tree |
+| `pressure <unlock\|lock\|valve\|all> [level]` | `pressure boiler 1` | Unlock the Pressure Gauge or open a valve (`fast`, `hard`, `lean`, `crowd`, `shift`, `boiler`) |
 | `reset story` | `reset story` | Wipe story & garden state (requires sandbox or `!`) |
 
 ### Places & Rooms
@@ -88,6 +89,7 @@ Built-in points: `new`, `intro.done`, `rescue.done`, `pup.ready`, `pup.active`, 
 | `door <hideout\|garden\|annex>` | `door annex` | Load a Rat Hideout, the Overgrown Greenhouse or the floor's big room |
 | `danger <swarm\|plated\|overclocked\|unstable\|off>` | `danger unstable` | Start the current room again with a danger rule |
 | `cage` | `cage` | Clear the room and raise a sealed cage |
+| `collector [1-4]` | `collector 3` | Win the waves of this room and bring the Collector, at its next meeting or the one named |
 | `rust <amount\|clean\|off\|blackout\|leaks\|alarm>` | `rust blackout` | Add rust, clean it, remove all, or switch one Fault on or off |
 
 ### Player & Combat

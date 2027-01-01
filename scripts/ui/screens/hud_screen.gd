@@ -60,6 +60,7 @@ var _touch: bool = false
 var _room_now: int = 0
 var _room_count: int = 0
 var _rust_meter := RustMeter.new()
+var _pressure_tag := PressureTag.new()
 
 
 func _ready() -> void:
@@ -77,6 +78,7 @@ func _ready() -> void:
 		(socket as Control).visible = false
 	_rust_meter.visible = false
 	$Root/TopRight/Place.add_child(_rust_meter)
+	$Root/TopRight/Place.add_child(_pressure_tag)
 
 
 ## Scrap and seeds of the run. New finds are counted up.
@@ -94,6 +96,8 @@ func show_home_money() -> void:
 	_at_home = true
 	if is_instance_valid(_rust_meter):
 		_rust_meter.queue_free() # Rust belongs to a run.
+	if is_instance_valid(_pressure_tag):
+		_pressure_tag.queue_free()
 	_shown_scrap = HubGarden.scrap
 	_scrap_counter.amount = HubGarden.scrap
 	_seed_counter.amount = HubGarden.seeds
@@ -239,6 +243,10 @@ func bind_boss_guard(boss: Node, broken: Signal, line: String, left: Callable, t
 	broken.connect(func(_which: int) -> void:
 		if is_instance_valid(boss) and _boss_container.visible:
 			_boss_note.text = line % [left.call(), total])
+
+
+func set_boss_note(text: String) -> void:
+	_boss_note.text = text
 
 
 func hide_boss() -> void:

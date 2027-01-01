@@ -74,7 +74,7 @@ func wake() -> void:
 	woken.emit(self)
 	if not fights.is_empty():
 		var wave := fights.pick_random() as EnemyWaveConfig
-		_drop(RoomDanger.with_one_more(wave) if RunRust.has(RunRust.ALARM) else wave)
+		_drop(RunRust.shape_wave(wave))
 	_check_beaten()
 
 

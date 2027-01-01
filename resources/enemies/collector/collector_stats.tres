@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/resources/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+enemy_id = &"collector"
+display_name = "The Collector"
+audio_archetype_id = &"collector"
+is_boss = true
+immune_to_root_bind = true
+max_health = 420.0
+move_speed = 4.2
+acceleration = 20.0
+friction = 22.0
+turn_speed = 9.0
+detection_range = 50.0
+leash_range = 60.0
+pack_aggro_radius = 0.0
+knockback_resistance = 0.95
+state_transition_delay = 0.4

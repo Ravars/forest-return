@@ -32,6 +32,10 @@ signal ambush_started
 signal rust_gained(amount: int, fault: StringName)
 ## The ambush of a broken cage is beaten; `family` is the plant that was inside.
 signal ambush_won(family: StringName)
+## The hunter of CollectorHunt: on its way, in the room, and beaten, for now or for good.
+signal collector_coming
+signal collector_arrived(collector: CollectorEnemy)
+signal collector_beaten(stage: int)
 
 const ROOM_CLEAR_SCRAP := 10
 const PUP_RESCUE_SCENE := "res://scenes/rooms/floor1_pup_rescue.tscn"
@@ -50,6 +54,10 @@ const CAGE_DOOR_DISTANCE := 4.0
 const CAGE_PLAYER_DISTANCE := 3.0
 ## Its bars must not stand in front of a reward.
 const CAGE_POD_DISTANCE := 2.8
+const COLLECTOR_SCENE := "res://scenes/enemies/collector/collector.tscn"
+const COLLECTOR_BEAT := 1.3
+const COLLECTOR_WARNING := 1.5
+const COLLECTOR_DISTANCE := 4.5
 const P0_QUEST_R1_DAMAGE_SCALE := 0.65
 const COMPACTOR_SCENE := preload("res://scenes/enemies/compactor/compactor.tscn")
 const SCRAP_ISOPOD_SCENE := preload("res://scenes/enemies/scrap_isopod/scrap_isopod.tscn")
@@ -100,12 +108,18 @@ var _preloaded_next_room_path: String = ""
 var _vent_offered_in_run: bool = false
 var _bulkhead_offered_in_run: bool = false
 var _sluice_offered_in_run: bool = false
+enum Hunt { MAYBE, YES, NO }
+
+var _hunt_asked := Hunt.MAYBE
+var _hunt: EnemyCeilingDropSpawner = null # While the Collector is coming or here.
+var _collector: CollectorEnemy = null
 var _pup_quest_damage_source: RefCounted = RefCounted.new()
 
 
 func _ready() -> void:
 	if (room_pool != null and room_pool.resets_run_state) or (room_pool == null and get_floor_code() == "FL-01"):
 		RunPowers.start_new_run()
+	RunPressure.start_floor()
 	player = PlayerForms.resolve_spawn(self, player_path)
 	if player != null:
 		CoopPlayerSpawner.ensure_coop_players(self, player)
@@ -568,10 +582,18 @@ func get_alive_enemy_count() -> int:
 
 
 func force_win_current_room() -> void:
-	if is_instance_valid(chamber):
+	if _hunt != null:
+		if is_instance_valid(_collector):
+			_collector.health.apply_damage(HitData.create(99999.0, HitData.HitStrength.HEAVY))
+		else:
+			_stop_hunt()
+			_unlock_room_doors()
+	elif is_instance_valid(chamber):
 		chamber.force_clear()
 	elif wave_director != null:
+		_hunt_asked = Hunt.NO
 		wave_director.force_clear_all_waves()
+		_hunt_asked = Hunt.MAYBE
 	else:
 		_unlock_room_doors()
 
@@ -579,6 +601,7 @@ func force_win_current_room() -> void:
 func _clear_current_room() -> void:
 	if wave_director != null:
 		wave_director.reset()
+	_stop_hunt()
 	active_enemies.clear()
 	active_doors.clear()
 	narrow_vent_door = null
@@ -804,6 +827,7 @@ func _on_wave_enemy_spawned(enemy: EnemyBase) -> void:
 	active_enemies.append(enemy)
 	if _ambush_family == &"":
 		RoomDanger.shape_enemy(enemy, room_danger)
+	RunPressure.shape_enemy(enemy)
 	enemy.died.connect(RunRust.leak)
 	enemy.died.connect(_on_enemy_died)
 
@@ -825,8 +849,88 @@ func _on_all_waves_cleared() -> void:
 		return
 	if _ambush_family != &"":
 		_end_ambush()
+	elif _hunt_asked != Hunt.NO and (_hunt_asked == Hunt.YES or _rolls_hunt()):
+		start_hunt()
 	else:
 		_unlock_room_doors()
+
+
+func _rolls_hunt() -> bool:
+	return chamber == null and room_danger == &"" and room_pool != null and room_pool.room_code.is_empty() \
+		and not is_final_room_before_boss() and CollectorHunt.rolls(get_floor_code(), current_room_index)
+
+
+## For the console: beats the waves and brings the Collector straight away.
+func skip_to_hunt() -> void:
+	_hunt_asked = Hunt.YES
+	wave_director.force_clear_all_waves()
+	_hunt_asked = Hunt.MAYBE
+
+
+## The Collector drops into a room whose waves are beaten; the doors stay shut until it is, too.
+func start_hunt() -> void:
+	if _hunt != null or _is_room_cleared or current_room_instance == null:
+		return
+	CollectorHunt.came_this_run = true
+	CollectorHunt.floor_code = get_floor_code()
+	_hunt = EnemyCeilingDropSpawner.new()
+	add_child(_hunt)
+	_hunt.enemy_landed.connect(_on_collector_landed)
+	var entry := EnemyWaveEntry.new()
+	entry.telegraph_duration = COLLECTOR_WARNING
+	entry.drop_height = 14.0
+	collector_coming.emit()
+	var hunt := _hunt
+	await get_tree().create_timer(COLLECTOR_BEAT, false).timeout
+	if hunt == _hunt and is_instance_valid(hunt):
+		hunt.spawn_with_ceiling_drop(current_room_instance, load(COLLECTOR_SCENE), _find_hunt_spot(), entry)
+
+
+## Open floor near the middle of the room, not on top of anybody.
+func _find_hunt_spot() -> Vector3:
+	var players := CoopPlayerSpawner.get_all_players(self)
+	var best := Vector3.ZERO
+	var best_rank := INF
+	var spawns := current_room_instance.get_node_or_null(^"InteriorSlots/EnemySpawns")
+	for spot: Node3D in (spawns.get_children() if spawns != null else []):
+		var at := spot.global_position
+		var crowded := players.any(func(p: PlayerBase) -> bool: return p.global_position.distance_to(at) < COLLECTOR_DISTANCE)
+		var rank := at.distance_to(current_room_instance.global_position) + (100.0 if crowded else 0.0)
+		if rank < best_rank:
+			best = at
+			best_rank = rank
+	return best
+
+
+func _on_collector_landed(enemy: EnemyBase) -> void:
+	_collector = enemy as CollectorEnemy
+	active_enemies.append(enemy)
+	RunPressure.shape_enemy(enemy)
+	enemy.sensor.set_target(player, true)
+	StoryState.record(CollectorHunt.MET)
+	StoryState.save()
+	_collector.driven_off.connect(_end_hunt)
+	_collector.died.connect(_end_hunt)
+	collector_arrived.emit(_collector)
+
+
+func _end_hunt(enemy: EnemyBase) -> void:
+	var at := enemy.global_position
+	var stage := _collector.stage
+	_stop_hunt()
+	PickupDrop.spawn(current_room_instance, at, RunPowers.find_scrap(CollectorHunt.SCRAP[stage]))
+	RunPowers.find_seeds(CollectorHunt.SEEDS[stage])
+	PickupDrop.spawn(current_room_instance, at + Vector3.UP * 0.8, CollectorHunt.SEEDS[stage], PickupDrop.Look.SEED)
+	_unlock_room_doors()
+	collector_beaten.emit(stage)
+
+
+func _stop_hunt() -> void:
+	if _hunt != null:
+		_hunt.cancel_all()
+		_hunt.queue_free()
+	_hunt = null
+	_collector = null
 
 
 func _unlock_room_doors() -> void:

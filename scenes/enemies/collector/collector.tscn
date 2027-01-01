@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/collector/collector_enemy.gd" id="enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/collector/collector_stats.tres" id="stats"]
+[ext_resource type="PackedScene" path="res://assets/enemies/collector/H1_TheCollector.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox_3d.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox_3d.gd" id="hitbox"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/collector_rig.gd" id="rig"]
+[ext_resource type="Script" path="res://scripts/enemies/state_machine/enemy_state_machine.gd" id="sm"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_movement.gd" id="movement"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_animation_controller.gd" id="animation_controller"]
+[ext_resource type="Script" path="res://scripts/enemies/components/enemy_target_sensor.gd" id="target_sensor"]
+[ext_resource type="Script" path="res://scripts/enemies/components/hit_flash_controller.gd" id="flash"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/collector_brain.gd" id="brain"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_intro_state.gd" id="intro"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_stalk_state.gd" id="stalk"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_combo_state.gd" id="combo"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_lunge_windup_state.gd" id="lunge_windup"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_lunge_dash_state.gd" id="lunge_dash"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_lunge_stuck_state.gd" id="lunge_stuck"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_sweep_state.gd" id="sweep"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_hook_state.gd" id="hook"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_disc_state.gd" id="disc"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_bombs_state.gd" id="bombs"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_leap_state.gd" id="leap"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_drain_state.gd" id="drain"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_stagger_state.gd" id="stagger"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_rage_state.gd" id="rage"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_flee_state.gd" id="flee"]
+[ext_resource type="Script" path="res://scripts/enemies/collector/states/collector_death_state.gd" id="death"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.65
+height = 2.8
+
+[sub_resource type="BoxShape3D" id="hurt"]
+size = Vector3(2, 3.4, 1.8)
+
+[sub_resource type="BoxShape3D" id="lunge"]
+size = Vector3(1.8, 1.6, 2.4)
+
+[node name="Collector" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("enemy")
+stats = ExtResource("stats")
+show_overhead_health_bar = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("body")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Model" parent="Visuals" instance=ExtResource("model")]
+transform = Transform3D(-1.22, 0, 0, 0, 1.22, 0, 0, 0, -1.22, 0, 0, 0)
+
+[node name="Hurtbox3D" type="Area3D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+shape = SubResource("hurt")
+
+[node name="LungeHitbox3D" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.9)
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LungeHitbox3D"]
+shape = SubResource("lunge")
+disabled = true
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="EnemyMovement" type="Node" parent="."]
+script = ExtResource("movement")
+
+[node name="EnemyAnimationController" type="Node" parent="."]
+script = ExtResource("animation_controller")
+clip_prefix = "Collector_"
+looping_clips = Array[StringName]([&"Idle", &"Walk", &"Lunge_Dash", &"Lunge_Stuck", &"Whirl", &"Hook_Hold", &"Disc_Wait", &"Fall", &"Drain", &"Stagger", &"Hang"])
+blend_forced_restarts = true
+
+[node name="EnemyTargetSensor" type="Node" parent="."]
+script = ExtResource("target_sensor")
+
+[node name="HitFlashController" type="Node" parent="."]
+script = ExtResource("flash")
+
+[node name="CollectorRig" type="Node" parent="."]
+script = ExtResource("rig")
+
+[node name="CollectorBrain" type="Node" parent="."]
+script = ExtResource("brain")
+
+[node name="EnemyStateMachine" type="Node" parent="."]
+script = ExtResource("sm")
+initial_state_path = NodePath("Intro")
+
+[node name="Intro" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("intro")
+
+[node name="Stalk" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("stalk")
+
+[node name="Combo" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("combo")
+
+[node name="Lunge_Windup" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("lunge_windup")
+
+[node name="Lunge_Dash" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("lunge_dash")
+
+[node name="Lunge_Stuck" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("lunge_stuck")
+
+[node name="Sweep" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("sweep")
+
+[node name="Hook" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("hook")
+
+[node name="Disc" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("disc")
+
+[node name="Bombs" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("bombs")
+
+[node name="Leap" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("leap")
+
+[node name="Drain" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("drain")
+
+[node name="Stagger" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("stagger")
+
+[node name="Rage" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("rage")
+
+[node name="Flee" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("flee")
+
+[node name="Death" type="Node" parent="EnemyStateMachine"]
+script = ExtResource("death")
