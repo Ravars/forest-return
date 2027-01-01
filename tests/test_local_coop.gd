@@ -200,7 +200,7 @@ func _run_tests() -> void:
 	await _step_physics(8)
 	var hub_players := CoopPlayerSpawner.get_all_players(hub)
 	_assert(hub_players.size() == 2 and hub_players[0] is PlayerSprout and hub_players[1] is PlayerSprout, "Hub spawns 2 Sprouts in co-op before rescue (count=%d)" % hub_players.size())
-	var exit := hub.get_node_or_null(^"SubterraneanExit") as BaseLevelExit
+	var exit := hub.find_child("SubterraneanExit", true, false) as BaseLevelExit
 	_assert(exit != null and exit.next_scene_path == IntroState.RESCUE, "Hub tunnel leads to RescueRun in co-op before rescue")
 	hub.queue_free()
 	current_scene = null

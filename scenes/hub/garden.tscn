@@ -1,0 +1,358 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/hub_place.gd" id="1"]
+[ext_resource type="Material" path="res://assets/environment/hub/materials/hub_wall_plain.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/hub/hub_bed.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Bed.glb" id="4"]
+[ext_resource type="Script" path="res://scripts/hub/hub_rare_bed.gd" id="5"]
+[ext_resource type="Resource" path="res://resources/allies/rats/rat_gardener.tres" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/allies/rats/rat_npc.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/kit/F1H_Plant_CrateHerbBed.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_LanternPost.glb" id="9"]
+
+[sub_resource type="BoxMesh" id="S1"]
+size = Vector3(22.000, 4.600, 1.000)
+
+[sub_resource type="BoxShape3D" id="S2"]
+size = Vector3(22.000, 8.000, 1.000)
+
+[sub_resource type="BoxMesh" id="S3"]
+size = Vector3(8.000, 1.200, 1.000)
+
+[sub_resource type="BoxShape3D" id="S4"]
+size = Vector3(8.000, 8.000, 1.000)
+
+[sub_resource type="BoxMesh" id="S5"]
+size = Vector3(10.000, 1.200, 1.000)
+
+[sub_resource type="BoxShape3D" id="S6"]
+size = Vector3(10.000, 8.000, 1.000)
+
+[sub_resource type="BoxMesh" id="S7"]
+size = Vector3(1.000, 1.700, 5.000)
+
+[sub_resource type="BoxShape3D" id="S8"]
+size = Vector3(1.000, 8.000, 5.000)
+
+[sub_resource type="BoxMesh" id="S9"]
+size = Vector3(1.000, 1.700, 8.500)
+
+[sub_resource type="BoxShape3D" id="S10"]
+size = Vector3(1.000, 8.000, 8.500)
+
+[sub_resource type="BoxMesh" id="S11"]
+size = Vector3(1.000, 1.700, 1.500)
+
+[sub_resource type="BoxShape3D" id="S12"]
+size = Vector3(1.000, 8.000, 1.500)
+
+[sub_resource type="BoxMesh" id="S13"]
+size = Vector3(1.000, 1.700, 10.000)
+
+[sub_resource type="BoxShape3D" id="S14"]
+size = Vector3(1.000, 8.000, 10.000)
+
+[sub_resource type="BoxMesh" id="S15"]
+size = Vector3(1.000, 1.700, 9.000)
+
+[sub_resource type="BoxShape3D" id="S16"]
+size = Vector3(1.000, 8.000, 9.000)
+
+[sub_resource type="CylinderShape3D" id="S17"]
+height = 3.000
+radius = 0.420
+
+[sub_resource type="BoxShape3D" id="S18"]
+size = Vector3(1.800, 0.700, 0.900)
+
+[sub_resource type="CylinderShape3D" id="S19"]
+height = 2.400
+radius = 0.200
+
+[node name="garden" type="Node3D"]
+script = ExtResource("1")
+title = "THE GARDEN"
+floor_size = Vector2(20, 23)
+
+[node name="Walls" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Wall_0" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 2.300, -12.000)
+mesh = SubResource("S1")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_0" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, -12.000)
+shape = SubResource("S2")
+
+[node name="Wall_1" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.000, 0.600, 12.000)
+mesh = SubResource("S3")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_1" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.000, 4.000, 12.000)
+shape = SubResource("S4")
+
+[node name="Wall_2" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.000, 0.600, 12.000)
+mesh = SubResource("S5")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_2" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.000, 4.000, 12.000)
+shape = SubResource("S6")
+
+[node name="Wall_3" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -10.500, 0.850, -9.000)
+mesh = SubResource("S7")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_3" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -10.500, 4.000, -9.000)
+shape = SubResource("S8")
+
+[node name="Wall_4" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -10.500, 0.850, 1.750)
+mesh = SubResource("S9")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_4" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -10.500, 4.000, 1.750)
+shape = SubResource("S10")
+
+[node name="Wall_5" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -10.500, 0.850, 10.750)
+mesh = SubResource("S11")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_5" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -10.500, 4.000, 10.750)
+shape = SubResource("S12")
+
+[node name="Wall_6" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 10.500, 0.850, -6.500)
+mesh = SubResource("S13")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_6" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 10.500, 4.000, -6.500)
+shape = SubResource("S14")
+
+[node name="Wall_7" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 10.500, 0.850, 7.000)
+mesh = SubResource("S15")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_7" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 10.500, 4.000, 7.000)
+shape = SubResource("S16")
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="heart" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 8.100, 0.000, 0.500)
+
+[node name="west_gallery" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -1.000, 0.000, 9.600)
+
+[node name="long_yard" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -8.100, 0.000, -4.500)
+
+[node name="cold_store" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -8.100, 0.000, 8.000)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="spill_3" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -7.000, 0.000, 1.900)
+collision_mask = 0
+script = ExtResource("3")
+kind = 2
+price = 5
+
+[node name="Model" parent="spill_3" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="spill_3"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="lantern_row_3" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -2.800, 0.000, 1.900)
+collision_mask = 0
+script = ExtResource("3")
+kind = 2
+price = 5
+
+[node name="Model" parent="lantern_row_3" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="lantern_row_3"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="old_dock_2" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 1.400, 0.000, 1.900)
+collision_mask = 0
+script = ExtResource("3")
+kind = 2
+price = 6
+
+[node name="Model" parent="old_dock_2" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="old_dock_2"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="west_gallery_2" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 5.600, 0.000, 1.900)
+collision_mask = 0
+script = ExtResource("3")
+kind = 2
+price = 7
+
+[node name="Model" parent="west_gallery_2" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="west_gallery_2"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="spill_2" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -5.000, 0.000, 5.800)
+collision_mask = 0
+script = ExtResource("3")
+kind = 1
+price = 5
+
+[node name="Model" parent="spill_2" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="spill_2"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="lantern_row_2" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -0.800, 0.000, 5.800)
+collision_mask = 0
+script = ExtResource("3")
+kind = 1
+price = 5
+
+[node name="Model" parent="lantern_row_2" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="lantern_row_2"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="west_gallery_4" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.400, 0.000, 5.800)
+collision_mask = 0
+script = ExtResource("3")
+kind = 1
+price = 7
+
+[node name="Model" parent="west_gallery_4" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="west_gallery_4"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="lantern_row_4" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -5.600, 0.000, 9.800)
+collision_mask = 0
+script = ExtResource("3")
+kind = 0
+price = 5
+
+[node name="Model" parent="lantern_row_4" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="lantern_row_4"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="old_dock_3" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 3.800, 0.000, 9.800)
+collision_mask = 0
+script = ExtResource("3")
+kind = 0
+price = 6
+
+[node name="Model" parent="old_dock_3" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="old_dock_3"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="west_gallery_3" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 8.000, 0.000, 9.800)
+collision_mask = 0
+script = ExtResource("3")
+kind = 0
+price = 7
+
+[node name="Model" parent="west_gallery_3" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="west_gallery_3"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S17")
+
+[node name="NeedlePine" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -6.000, 0.000, -8.300)
+script = ExtResource("5")
+tree_id = &"needle_pine"
+
+[node name="HoneyFig" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -8.700)
+script = ExtResource("5")
+tree_id = &"honey_fig"
+
+[node name="TarCypress" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.000, 0.000, -8.300)
+script = ExtResource("5")
+tree_id = &"tar_cypress"
+
+[node name="Gardener" parent="." instance=ExtResource("7") groups=["hub_rats"]]
+transform = Transform3D(0.73994, 0, 0.67267, 0, 1, 0, -0.67267, 0, 0.73994, 8.000, 0.000, 4.900)
+outfit = ExtResource("6")
+
+[node name="HerbBed" parent="." instance=ExtResource("8")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 8.800, 0.000, 6.400)
+
+[node name="HerbBed" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 8.800, 0.350, 6.400)
+shape = SubResource("S18")
+
+[node name="Lamp_1" parent="." instance=ExtResource("9")]
+transform = Transform3D(0.95534, 0, 0.29552, 0, 1, 0, -0.29552, 0, 0.95534, -9.000, 0.000, -1.300)
+
+[node name="Lamp_1" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.95534, 0, 0.29552, 0, 1, 0, -0.29552, 0, 0.95534, -9.000, 1.200, -1.300)
+shape = SubResource("S19")
+
+[node name="Lamp_2" parent="." instance=ExtResource("9")]
+transform = Transform3D(0.95534, 0, 0.29552, 0, 1, 0, -0.29552, 0, 0.95534, -9.000, 0.000, 10.500)
+
+[node name="Lamp_2" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.95534, 0, 0.29552, 0, 1, 0, -0.29552, 0, 0.95534, -9.000, 1.200, 10.500)
+shape = SubResource("S19")
+
+[node name="Lamp_3" parent="." instance=ExtResource("9")]
+transform = Transform3D(-0.94222, 0, 0.33499, 0, 1, 0, -0.33499, 0, -0.94222, 9.000, 0.000, -3.100)
+
+[node name="Lamp_3" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(-0.94222, 0, 0.33499, 0, 1, 0, -0.33499, 0, -0.94222, 9.000, 1.200, -3.100)
+shape = SubResource("S19")
+
+[node name="Rows" type="OmniLight3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -1.000, 4.000, 3.500)
+light_color = Color(0.850, 1.000, 0.600, 1)
+light_energy = 3.20
+omni_range = 13.0
+omni_attenuation = 1.2
+
+[node name="South" type="OmniLight3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -1.000, 4.000, 8.500)
+light_color = Color(0.850, 1.000, 0.600, 1)
+light_energy = 2.40
+omni_range = 10.0
+omni_attenuation = 1.2

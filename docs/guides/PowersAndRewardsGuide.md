@@ -48,7 +48,7 @@ Powers can also be bought, swapped and sold in the rat rooms: see [RatRoomsGuide
 | Sap + Spore | Pollen Gift | Spore bursts heal 1 per enemy, up to 4 |
 | Sap + Root | Deep Sap | 25% less damage taken while any enemy is rooted |
 
-**Six more need a rare tree planted at home** (see [HubGardenGuide.md](HubGardenGuide.md)):
+**Six more need a rare tree planted at home** (see [HubGardenGuide.md](HubGardenGuide.md)). Whoever carries the fruit of a tree always finds one of its two powers in the first choice of a run:
 
 | Tree | Plant | Power | Effect (levels 1 / 2 / 3) |
 |:--|:--|:--|:--|

@@ -3,8 +3,6 @@ render_mode cull_disabled;
 // Leaves: sway in the draught, and thin out when they stand between the camera and a player.
 uniform vec3 player_spot = vec3(0.0, -50.0, 0.0);
 uniform float sway = 0.045;
-// Rare trees borrow the leaves of a common one in another colour; alpha is how much of it.
-instance uniform vec4 recolor : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 varying vec3 world_spot;
 varying float back;
 
@@ -29,8 +27,7 @@ void fragment() {
 	if (hide * 0.85 > dither) {
 		discard;
 	}
-	float light = dot(COLOR.rgb, vec3(0.35, 0.5, 0.15));
-	vec3 leaf = mix(COLOR.rgb, recolor.rgb * (0.35 + light * 1.3), recolor.a);
+	vec3 leaf = COLOR.rgb;
 	ALBEDO = leaf * 1.05;
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.2;

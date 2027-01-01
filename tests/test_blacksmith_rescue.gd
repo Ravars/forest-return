@@ -145,7 +145,7 @@ func _test_hub_blacksmith_visibility_and_anvil_service() -> void:
 	StoryState.mark_told(IntroState.RESCUED)
 	var hub := await _open(HUB)
 	var life := hub.get_node(^"HubLife") as HubLife
-	var smith := hub.get_node_or_null(^"Rats/Blacksmith") as RatNpc
+	var smith := hub.find_child("Blacksmith", true, false) as RatNpc
 	_check(smith != null, "Hub has Rats/Blacksmith node")
 	_check(not smith.visible, "Blacksmith is hidden before rescue (empty base)")
 	_check(smith.service == RatNpc.Service.NONE, "Blacksmith has no Anvil service before rescue")

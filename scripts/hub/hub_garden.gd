@@ -28,6 +28,7 @@ static var _weapons: Dictionary = {} # form id -> weapon level (0..3)
 static var _kinds: Dictionary = {} # bed id -> HubBed.Kind, noted by the beds so that a run knows too
 static var _rare: Dictionary = {} # Grove id -> how many runs old, or RARE_SEED
 static var _rings: Dictionary = {} # TreeRings id -> [the side each player wears]
+static var _fruit: Array = ["", ""] # the Grove id of the fruit each player carries, or empty
 static var _valves: Dictionary = {} # RunPressure id -> how far it is open
 static var _pressure: Dictionary = {} # form id -> the most pressure it has won with
 static var _roots: Dictionary = {} # form id -> [the WeaponRoots id each player picked, or empty]
@@ -168,6 +169,17 @@ static func set_rare(tree: StringName, age: int) -> void:
 		_rare.erase(String(tree))
 	else:
 		_rare[String(tree)] = age
+	save()
+
+
+static func fruit(player_index: int) -> StringName:
+	load_once()
+	return StringName(_fruit[player_index])
+
+
+static func set_fruit(player_index: int, tree: StringName) -> void:
+	load_once()
+	_fruit[player_index] = String(tree)
 	save()
 
 
@@ -368,6 +380,7 @@ static func load_save() -> void:
 	_kinds = file.get_value("garden", "kinds", {})
 	_rare = file.get_value("garden", "rare", {})
 	_rings = file.get_value("garden", "rings", {})
+	_fruit = file.get_value("garden", "fruit", ["", ""])
 	_valves = file.get_value("garden", "valves", {})
 	_pressure = file.get_value("garden", "pressure", {})
 	_roots = file.get_value("garden", "roots", {})
@@ -388,6 +401,7 @@ static func save() -> void:
 	file.set_value("garden", "kinds", _kinds)
 	file.set_value("garden", "rare", _rare)
 	file.set_value("garden", "rings", _rings)
+	file.set_value("garden", "fruit", _fruit)
 	file.set_value("garden", "valves", _valves)
 	file.set_value("garden", "pressure", _pressure)
 	file.set_value("garden", "roots", _roots)
@@ -405,6 +419,7 @@ static func _clear() -> void:
 	_kinds = {}
 	_rare = {}
 	_rings = {}
+	_fruit = ["", ""]
 	_valves = {}
 	_pressure = {}
 	_roots = {}

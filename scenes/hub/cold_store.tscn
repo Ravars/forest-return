@@ -1,0 +1,242 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/hub_area.gd" id="1"]
+[ext_resource type="Material" path="res://assets/environment/hub/materials/hub_wall_plain.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_L3.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_L1.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_M3.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_M1.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_M2.glb" id="7"]
+[ext_resource type="Script" path="res://scripts/hub/hub_bed.gd" id="8"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Bed.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_LanternPost.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/kit/F1H_Plant_JarTerrarium_Shelf.glb" id="11"]
+
+[sub_resource type="BoxMesh" id="S1"]
+size = Vector3(18.000, 1.200, 1.000)
+
+[sub_resource type="BoxShape3D" id="S2"]
+size = Vector3(18.000, 8.000, 1.000)
+
+[sub_resource type="BoxMesh" id="S3"]
+size = Vector3(18.000, 1.000, 1.000)
+
+[sub_resource type="BoxMesh" id="S4"]
+size = Vector3(1.000, 1.700, 14.000)
+
+[sub_resource type="BoxShape3D" id="S5"]
+size = Vector3(1.000, 8.000, 14.000)
+
+[sub_resource type="BoxMesh" id="S6"]
+size = Vector3(1.000, 1.700, 1.500)
+
+[sub_resource type="BoxShape3D" id="S7"]
+size = Vector3(1.000, 8.000, 1.500)
+
+[sub_resource type="BoxMesh" id="S8"]
+size = Vector3(1.000, 1.700, 8.500)
+
+[sub_resource type="BoxShape3D" id="S9"]
+size = Vector3(1.000, 8.000, 8.500)
+
+[sub_resource type="BoxShape3D" id="S10"]
+size = Vector3(15.500, 4.000, 13.500)
+
+[sub_resource type="CylinderShape3D" id="S11"]
+height = 3.000
+radius = 0.420
+
+[sub_resource type="CylinderShape3D" id="S12"]
+height = 2.400
+radius = 0.200
+
+[sub_resource type="BoxShape3D" id="S13"]
+size = Vector3(1.600, 1.800, 0.500)
+
+[node name="cold_store" type="Node3D"]
+script = ExtResource("1")
+title = "THE GREENHOUSE"
+floor_size = Vector2(16, 14)
+price = 200
+
+[node name="Walls" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Wall_0" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.600, -7.500)
+mesh = SubResource("S1")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_0" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, -7.500)
+shape = SubResource("S2")
+
+[node name="Wall_1" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.500, 7.500)
+mesh = SubResource("S3")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_1" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, 7.500)
+shape = SubResource("S2")
+
+[node name="Wall_2" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -8.500, 0.850, 0.000)
+mesh = SubResource("S4")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_2" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -8.500, 4.000, 0.000)
+shape = SubResource("S5")
+
+[node name="Wall_3" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 8.500, 0.850, -6.250)
+mesh = SubResource("S6")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_3" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 8.500, 4.000, -6.250)
+shape = SubResource("S7")
+
+[node name="Wall_4" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 8.500, 0.850, 2.750)
+mesh = SubResource("S8")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_4" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 8.500, 4.000, 2.750)
+shape = SubResource("S9")
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="garden" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 6.100, 0.000, -3.500)
+
+[node name="Heaps" type="Node3D" parent="."]
+
+[node name="Heap_0" parent="Heaps" instance=ExtResource("3")]
+transform = Transform3D(0.7263, 0, -0.4744, 0, 0.8675, 0, 0.4744, 0, 0.7263, 1.106, -0.050, 0.975)
+
+[node name="Heap_1" parent="Heaps" instance=ExtResource("3")]
+transform = Transform3D(0.8259, 0, 0.3470, 0, 0.8958, 0, -0.3470, 0, 0.8259, 5.281, -0.050, -2.544)
+
+[node name="Heap_2" parent="Heaps" instance=ExtResource("3")]
+transform = Transform3D(1.0019, 0, 0.2488, 0, 1.0323, 0, -0.2488, 0, 1.0019, 0.646, -0.050, -2.525)
+
+[node name="Heap_3" parent="Heaps" instance=ExtResource("4")]
+transform = Transform3D(0.9631, 0, -0.3302, 0, 1.0181, 0, 0.3302, 0, 0.9631, 3.983, -0.050, 2.939)
+
+[node name="Heap_4" parent="Heaps" instance=ExtResource("3")]
+transform = Transform3D(0.9218, 0, -0.1101, 0, 0.9284, 0, 0.1101, 0, 0.9218, -4.691, -0.050, -0.908)
+
+[node name="Heap_5" parent="Heaps" instance=ExtResource("3")]
+transform = Transform3D(0.8458, 0, 0.3248, 0, 0.9060, 0, -0.3248, 0, 0.8458, -1.835, -0.050, 3.438)
+
+[node name="Heap_6" parent="Heaps" instance=ExtResource("4")]
+transform = Transform3D(0.9357, 0, 0.3312, 0, 0.9926, 0, -0.3312, 0, 0.9357, -5.163, -0.050, 2.665)
+
+[node name="Heap_7" parent="Heaps" instance=ExtResource("5")]
+transform = Transform3D(0.8566, 0, 0.4033, 0, 0.9468, 0, -0.4033, 0, 0.8566, -2.332, -0.050, -4.919)
+
+[node name="Heap_8" parent="Heaps" instance=ExtResource("5")]
+transform = Transform3D(0.8419, 0, -0.1445, 0, 0.8542, 0, 0.1445, 0, 0.8419, 4.606, -0.050, -0.028)
+
+[node name="Heap_9" parent="Heaps" instance=ExtResource("6")]
+transform = Transform3D(0.6529, 0, 0.4634, 0, 0.8007, 0, -0.4634, 0, 0.6529, -6.299, -0.050, -3.678)
+
+[node name="Heap_10" parent="Heaps" instance=ExtResource("6")]
+transform = Transform3D(1.0349, 0, -0.2440, 0, 1.0633, 0, 0.2440, 0, 1.0349, -1.511, -0.050, -0.142)
+
+[node name="Heap_11" parent="Heaps" instance=ExtResource("6")]
+transform = Transform3D(0.8509, 0, -0.4107, 0, 0.9449, 0, 0.4107, 0, 0.8509, 2.782, -0.050, -5.048)
+
+[node name="Heap_12" parent="Heaps" instance=ExtResource("7")]
+transform = Transform3D(0.6350, 0, -0.5110, 0, 0.8150, 0, 0.5110, 0, 0.6350, 1.797, -0.050, 5.269)
+
+[node name="Heap_13" parent="Heaps" instance=ExtResource("6")]
+transform = Transform3D(0.8492, 0, -0.1743, 0, 0.8669, 0, 0.1743, 0, 0.8492, -2.549, -0.050, -2.805)
+
+[node name="Block" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Block"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 2.000, 0.000)
+shape = SubResource("S10")
+
+[node name="Revealed" type="Node3D" parent="."]
+
+[node name="Body" type="StaticBody3D" parent="Revealed"]
+collision_mask = 0
+
+[node name="cold_store_1" type="StaticBody3D" parent="Revealed"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -4.400, 0.000, -3.000)
+collision_mask = 0
+script = ExtResource("8")
+kind = 2
+price = 7
+
+[node name="Model" parent="Revealed/cold_store_1" instance=ExtResource("9")]
+
+[node name="Trunk" type="CollisionShape3D" parent="Revealed/cold_store_1"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S11")
+
+[node name="cold_store_2" type="StaticBody3D" parent="Revealed"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.600, 0.000, 0.600)
+collision_mask = 0
+script = ExtResource("8")
+kind = 0
+price = 7
+
+[node name="Model" parent="Revealed/cold_store_2" instance=ExtResource("9")]
+
+[node name="Trunk" type="CollisionShape3D" parent="Revealed/cold_store_2"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S11")
+
+[node name="cold_store_3" type="StaticBody3D" parent="Revealed"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -4.400, 0.000, 3.600)
+collision_mask = 0
+script = ExtResource("8")
+kind = 1
+price = 7
+
+[node name="Model" parent="Revealed/cold_store_3" instance=ExtResource("9")]
+
+[node name="Trunk" type="CollisionShape3D" parent="Revealed/cold_store_3"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S11")
+
+[node name="cold_store_4" type="StaticBody3D" parent="Revealed"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 4.600, 0.000, 3.600)
+collision_mask = 0
+script = ExtResource("8")
+kind = 2
+price = 7
+
+[node name="Model" parent="Revealed/cold_store_4" instance=ExtResource("9")]
+
+[node name="Trunk" type="CollisionShape3D" parent="Revealed/cold_store_4"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S11")
+
+[node name="Lamp_1" parent="Revealed" instance=ExtResource("10")]
+transform = Transform3D(0.92106, 0, 0.38942, 0, 1, 0, -0.38942, 0, 0.92106, -6.800, 0.000, -5.600)
+
+[node name="Lamp_1" type="CollisionShape3D" parent="Revealed/Body"]
+transform = Transform3D(0.92106, 0, 0.38942, 0, 1, 0, -0.38942, 0, 0.92106, -6.800, 1.200, -5.600)
+shape = SubResource("S12")
+
+[node name="Hall" type="OmniLight3D" parent="Revealed"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, 0.000)
+light_color = Color(0.500, 1.000, 0.920, 1)
+light_energy = 3.80
+omni_range = 13.0
+omni_attenuation = 1.2
+
+[node name="Jars" parent="Revealed" instance=ExtResource("11")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -6.300)
+
+[node name="Jars" type="CollisionShape3D" parent="Revealed/Body"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.900, -6.300)
+shape = SubResource("S13")

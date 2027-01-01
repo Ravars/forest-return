@@ -40,7 +40,7 @@ func _run_tests() -> void:
 	await _step_physics(4)
 
 	var player := PlayerForms.resolve_spawn(base_hub, ^"PlayerSpawn")
-	var exit_area := base_hub.get_node_or_null("SubterraneanExit") as BaseLevelExit
+	var exit_area := base_hub.find_child("SubterraneanExit", true, false) as BaseLevelExit
 	var game_ui := base_hub.get_node_or_null("GameUI") as GameUIController
 
 	_assert(player != null, "BaseLevel has Player")

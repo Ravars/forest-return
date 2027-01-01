@@ -211,9 +211,9 @@ func _run() -> void:
 			print("    FAILED to stage %s: %s" % [beat.id, ", ".join(beat.what_is_missing())])
 	_check(all_staged, "StoryDevPresets.stage_beat makes every beat in StoryCatalog READY")
 
-	var pup := hub.get_node_or_null(^"Rats/Pup") as RatNpc
-	var smith := hub.get_node_or_null(^"Rats/Blacksmith") as RatNpc
-	var gardener := hub.get_node_or_null(^"Rats/Gardener") as RatNpc
+	var pup := hub.find_child("Pup", true, false) as RatNpc
+	var smith := hub.find_child("Blacksmith", true, false) as RatNpc
+	var gardener := hub.find_child("Gardener", true, false) as RatNpc
 
 	dev_presets.apply_preset(&"pup_ready")
 	life.refresh_pup_and_pedestals()

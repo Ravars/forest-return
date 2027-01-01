@@ -110,6 +110,26 @@ func _test_grove() -> void:
 	_check(not RunPowers.can_offer(0, PowerCatalog.find(&"undertow"), PlayerForms.ROSE), "The powers of the other trees stay closed")
 	HubGarden.load_save()
 	_check(HubGarden.has_rare_tree(Grove.HONEY_FIG), "Rare trees are saved")
+	HubGarden.set_fruit(0, Grove.HONEY_FIG)
+	_check(Grove.carried(0) == &"", "A tree without fruit gives none")
+	HubGarden.set_rare(Grove.HONEY_FIG, HubGarden.YOUNG_AGE)
+	HubGarden.load_save()
+	_check(Grove.carried(0) == Grove.HONEY_FIG, "The fruit a player carries is saved")
+	RunPowers.clear_all()
+	var from_tree := func(offer: Dictionary) -> bool: return (offer["power"] as PowerData).needs_tree == Grove.HONEY_FIG
+	var always := true
+	for form in PlayerForms.ORDER:
+		for i in 40:
+			var offers := RunPowers.roll_offers(0, form, &"thorn")
+			if not offers.any(from_tree):
+				print("    ", form, offers.map(func(o: Dictionary) -> StringName: return (o["power"] as PowerData).id))
+			always = always and offers.size() == RunPowers.OFFER_COUNT and offers.any(from_tree) and offers.filter(func(o: Dictionary) -> bool: return offers.count(o) > 1).is_empty()
+	_check(always, # A wrong draw says itself what it was.
+		 "With its fruit the first choice always has one of its powers, and still three cards")
+	RunPowers.set_level(0, PowerCatalog.all()[0].id, 1)
+	_check(not Grove.is_fruit_fresh(0), "The fruit is used up once a power was taken")
+	RunPowers.clear_all()
+	HubGarden.set_fruit(0, &"")
 	for tree in Grove.RARE:
 		for id: StringName in Grove.INFO[tree]["powers"]:
 			var power := PowerCatalog.find(id)
@@ -275,7 +295,7 @@ func _test_hub() -> void:
 	_check(player.health.max_health == health + 15.0, "The ring works straight away")
 	# Nothing may stand in a rare bed, and each must be out of the way of everything else.
 	for bed in life.rare_beds:
-		for other: Node3D in [hub.get_node(^"SubterraneanExit"), hub.get_node(^"Beds/roots_1"), hub.get_node(^"Beds/roots_2"), hub.get_node(^"FormPedestal_Sprout")]:
+		for other: Node3D in [hub.find_child("SubterraneanExit", true, false), hub.find_child("roots_1", true, false), hub.find_child("roots_2", true, false), hub.find_child("FormPedestal_Sprout", true, false)]:
 			if other.global_position.distance_to(bed.global_position) < 2.6:
 				_check(false, "%s stands clear of %s" % [bed.name, other.name])
 		var query := PhysicsShapeQueryParameters3D.new()
@@ -292,6 +312,17 @@ func _test_hub() -> void:
 	player.global_position = cypress.global_position + Vector3.UP * 0.2
 	await _wait(2.0)
 	_check(HubGarden.rare_age(Grove.TAR_CYPRESS) == 0 and HubGarden.seeds == 6, "Standing in it plants the rare tree, for free")
+	_check(not cypress._prompt.enabled, "A sapling has no fruit")
+	HubGarden.grow_all(1)
+	life.show_garden(true)
+	player.global_position = cypress.global_position + Vector3(0.0, 0.2, 2.0)
+	await _wait(0.4)
+	_check(cypress._prompt.enabled and player.input_controller.interact_ready, "After one run its fruit can be picked")
+	player.input_controller.interact_pressed.emit()
+	_check(Grove.carried(0) == Grove.TAR_CYPRESS and Grove.carried(1) == &"", "Interact picks it, for this player only")
+	_check("You carry" in cypress._line.text, "And the sign says so")
+	player.input_controller.interact_pressed.emit()
+	_check(Grove.carried(0) == &"", "Pressing again puts it back")
 	HubGarden.grow_all(3)
 	life.show_garden(true)
 	await _wait(0.2)

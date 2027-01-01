@@ -271,10 +271,31 @@ static func roll_offers(player_index: int, form_id: StringName, family: StringNa
 	for power: PowerData in rest.filter(func(p: PowerData) -> bool: return not p in seen) + favoured.filter(was_seen) + others.filter(was_seen):
 		if picked.size() < OFFER_COUNT:
 			picked.append(power)
+	_add_fruit(picked, player_index, form_id, seen)
 	var offers: Array[Dictionary] = []
 	for power in picked:
 		offers.append({"power": power, "level": _roll_level(player_index, power, min_level)})
 	return offers
+
+
+## A player who carries the fruit of a rare tree always finds one of its powers in the first choice of a run.
+static func _add_fruit(picked: Array[PowerData], player_index: int, form_id: StringName, seen: Array[PowerData]) -> void:
+	if not Grove.is_fruit_fresh(player_index):
+		return
+	var tree := Grove.carried(player_index)
+	if picked.any(func(power: PowerData) -> bool: return power.needs_tree == tree):
+		return
+	var gifts := PowerCatalog.all().filter(func(power: PowerData) -> bool:
+		return power.needs_tree == tree and can_offer(player_index, power, form_id))
+	if gifts.is_empty():
+		return
+	gifts.shuffle()
+	var fresh := gifts.filter(func(power: PowerData) -> bool: return not power in seen)
+	var gift: PowerData = gifts[0] if fresh.is_empty() else fresh[0]
+	if picked.size() < OFFER_COUNT:
+		picked.append(gift)
+	else:
+		picked[-1] = gift
 
 
 ## Choices of the "Growth" reward: powers already owned, one level higher.

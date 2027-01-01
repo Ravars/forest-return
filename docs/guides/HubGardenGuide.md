@@ -1,24 +1,41 @@
 # Hub garden guide
 
-The Mother Tree's hall starts buried in trash. Scrap clears it for good, area by area; seeds plant trees in the freed ground; trees grow with every run, and the Mother Tree comes alive with them.
+The Mother Tree's home is a level of eleven places joined by doors. Six start buried in trash. Scrap clears them for good; seeds plant trees; trees grow with every run, and the Mother Tree comes alive with them.
+
+> **State:** the plain version. Layout, doors and every feature are in; the walls are simple boxes. Final models, the practice robot, the Archive's wall and the practice yard come in later steps.
+
+## The places
+
+```
+ ORCHARD ─ GARDEN ──── THE HEART ──── ROOT HOLLOW ──── WAY UP
+ GREENHOUSE ─┘ │       Mother Tree    forms, weapons   Floor 1
+               │            │ The Spill, Rat Door         │
+            ARCHIVE ── RAT VILLAGE ── LANTERN ROW ──── OLD DOCK
+```
+
+| Place (node name) | Opens with | What is there |
+| :--- | :--- | :--- |
+| The Heart (`heart`) | | The Mother Tree, her rings, 2 beds, where you wake up. The Pup, until the rats' door opens |
+| Root Hollow (`root_hollow`) | | The four forms, the weapon cradle |
+| The Way Up (`way_up`) | | The tunnel to Floor 1, the Pressure Gauge |
+| The Garden (`garden`) | | 10 beds in rows by tree, the 3 rare trees, the Gardener |
+| The Spill (`spill`) | 40 scrap | The hall in front of the rats' door, 1 bed |
+| Rat Village (`village`) | The Rat Door | Elder, Villager, Pup, Blacksmith, the lantern wall |
+| Lantern Row (`lantern_row`) | 80 scrap | Trader, Seamstress, Shaman, Sentinel, 1 bed |
+| The Old Dock (`old_dock`) | 120 scrap | 1 bed, the dead lift. Later the practice yard |
+| The Archive (`west_gallery`) | 160 scrap | 1 bed, empty shelves. Later the collection |
+| The Greenhouse (`cold_store`) | 200 scrap | 4 beds |
+| The Orchard (`long_yard`) | 260 scrap | 5 beds |
+
+A buried place can be cleared from any door a player can stand at. The ring lies in front of that door. Rats who come home before their own place is open wait elsewhere, at a marker called `<Name>Waits`: the Pup in the Heart, the others in the village.
 
 ## How it plays
 
 - **Money comes home.** Scrap and seeds a run did not spend go to the hub when the run ends, won or lost. In the hub the HUD shows what is at home.
-- **Clear an area:** stand in its ring for 1.2 seconds. No button, so it works the same on touch, gamepad and in co-op.
+- **Clear a place:** stand in its ring for 1.2 seconds. No button, so it works the same on touch, gamepad and in co-op.
 - **Plant:** stand in a bed, pay seeds. Lumen Willow, Ember Maple or Moon Blossom, depending on the bed.
 - **Grow:** sapling, *young* after 1 run, *grown* after 3. A run counts once a robot was broken or a room cleared.
 - **The Mother Tree** has four looks (bare, then three stages of leaves, flowers and light). A new stage gets a short camera shot.
-
-| Area (id) | Scrap | Beds, seeds each | Needs |
-| :--- | :--- | :--- | :--- |
-| Around the tree | free | 2, 4 | |
-| The Spill (`spill`) | 40 | 3, 5 | |
-| Lantern Row (`lantern_row`) | 80 | 4, 5 | |
-| The Old Dock (`old_dock`) | 120 | 3, 6 | |
-| West Gallery (`west_gallery`) | 160 | 4, 7 | |
-| Cold Store (`cold_store`) | 200 | 4, 7 | |
-| The Long Yard (`long_yard`) | 260 | 5, 8 | The Spill |
 
 ## Her rings
 
@@ -35,19 +52,20 @@ In front of the Mother Tree lie five rings. Press interact there. Seeds grow a r
 ## Trees that help
 
 - **Grown trees**, once the **Gardener** is home: each Lumen Willow +2 max health, each Ember Maple +2% healing, each Moon Blossom +1% chance of a level 2 power. The total is at the bottom of the rings screen.
-- **Rare trees** have three beds of their own beside her. Planting is free, and from then on two new powers can turn up in runs. A seed found in a run goes home at once, even if you fall later.
+- **Rare trees** stand on three platforms along the back wall of the Garden. Until a seed is found, a faint shape shows which tree is missing and the sign says where to look. Planting is free, and from then on two new powers can turn up in runs. A seed found in a run goes home at once, even if you fall later.
+- **Fruit:** after its first run a rare tree bears fruit. Press interact to pick it. You carry one at a time, each player their own, and it stays until you change it. The first power choice of every run then always has one of that tree's two powers.
 
-| Tree | Where its seed is | Adds |
-| :--- | :--- | :--- |
-| Needle Pine | The first sealed cage you win | Needle Fan, Root Thread |
-| Honey Fig | The clue in the Sorting Annex | Overflow, Drifting Spore |
-| Tar Cypress | The first danger room cleared on Floor 2 or higher | Tar Grave, Undertow |
+| Tree | Shape | Where its seed is | Adds |
+| :--- | :--- | :--- | :--- |
+| Needle Pine | A dark green spire with lime cones | The first sealed cage you win | Needle Fan, Root Thread |
+| Honey Fig | A wide golden crown with hanging figs | The clue in the Sorting Annex | Overflow, Drifting Spore |
+| Tar Cypress | A violet flame over black pools | The first danger room cleared on Floor 2 or higher | Tar Grave, Undertow |
 
-Their models are the three common trees in other colours, until they get their own.
+Models: `run.sh rare` in the hub kit (`rare.py`). Names, colours, seeds and the fruit: `grove.gd`. Platform and sign: `hub_rare_bed.gd`. Try it: `rare all plant`, then `grow 1`.
 
 ## Weapon roots
 
-The root cradle beside the rings shows the two other weapons of player 1's form, dark until they are earned. Press interact to choose. A choice is free, each player has their own, and it stays until changed. The Sprout has no weapon roots.
+The root cradle in Root Hollow shows the two other weapons of player 1's form, dark until they are earned. Press interact to choose. A choice is free, each player has their own, and it stays until changed. The Sprout has no weapon roots.
 
 | Form | Root | Attack | Heavy attack | Feat (during a run) |
 |---|---|---|---|---|
@@ -62,19 +80,21 @@ Damage, timing and reach: `resources/player/<form>/roots/*.tres`. Names, texts a
 
 ## The Pressure Gauge
 
-It stands right of the way up once the last boss was beaten (`hub_gauge_spot.gd`, placed by `GAUGE_SPOT` in `hub_life.gd`). Its valves are explained in `PowersAndRewardsGuide.md`. Try it with `pressure unlock`.
+It stands in the Way Up once the last boss was beaten (`hub_gauge_spot.gd`, placed by the marker `GaugeSpot` in `way_up.tscn`). Its valves are explained in `PowersAndRewardsGuide.md`. Try it with `pressure unlock`.
 
 ## Try it in the engine
 
 Open `scenes/rooms/base_level.tscn`, press **F6**, then **F1** (or `` ` ``) for the Dev Console (**Powers** / **Story** tabs or commands: `area next`, `plant`, `grow 1`, `bury`, `scrap 100`, `seeds 10`, `reset story`, `ring all 1`, `rare all seed`).
 
-The save is `user://garden.cfg`. Rings and rare trees: `tests/test_tree_rings.gd`. Automated check: `tests/test_hub_garden.gd` (also walks a grid over the hall to prove that buried areas are closed and every bed can be reached).
+The save is `user://garden.cfg`. Rings and rare trees: `tests/test_tree_rings.gd`. Automated check: `tests/test_hub_garden.gd` (also walks a grid over the whole home: buried places are closed, every place, bed and rat can be reached, and the way up is under 8 seconds away for the Tank).
 
 ## Change it
 
 - **Prices, time in the ring:** select an area under `Areas`, or a bed, and edit `price`. `YOUNG_AGE` and `GROWN_AGE` are in `scripts/hub/hub_garden.gd`; the Mother Tree's stages are `STAGES` in `mother_tree.gd`.
-- **Layout:** edit the tables at the top of `ClaudeModels/Source/hub_kit/gen_hub.py` and run it. It writes the whole scene, so changes made by hand in `base_level.tscn` are lost; use one or the other.
-- **New area or bed:** also raise `AREAS` / `BEDS` in `hub_garden.gd`. The id (node name) is what is saved: do not rename it later.
+- **Layout:** open a place in `scenes/hub/` and edit it by hand; `base_level.tscn` only puts the places next to each other. `gen_hub_places.py` in the hub kit wrote their first version: running it again overwrites hand-made changes. `gen_hub.py` made the old hall and is no longer used.
+- **Doors:** every place has a marker in `Doors` for each neighbour, with the neighbour's node name. Signs, rings and the question "can a player get there" all come from these. The gap in the wall must be at the same spot in both places.
+- **New place:** an instance below `Places`, a marker in `Doors` on both sides, and inside `HALL` in `hub_life.gd` (the floor material has the same numbers).
+- **New area or bed:** also raise `AREAS` / `BEDS` in `hub_garden.gd`. The id (node name) is what is saved: do not rename it later. A bed may stand in any place.
 - **Models:** `ClaudeModels/Source/hub_kit/run.sh tree|heaps|plants|village|shell|textures`; Blender files are in `ClaudeModels/Hub/`.
 - **Story:** the facts `area_cleared` (about the area id) and `tree_planted` are counted for story beats.
 
@@ -84,7 +104,9 @@ The save is `user://garden.cfg`. Rings and rare trees: `tests/test_tree_rings.gd
 | :--- | :--- |
 | `hub_garden.gd` | What is remembered, and the save |
 | `hub_life.gd` | Runs the hub: money, growing, moss and grass, camera |
-| `hub_area.gd` | A buried area and how it comes down |
+| `hub_place.gd` | A place: its size, its doors and their signs |
+| `hub_area.gd` | A buried place and how it comes free |
+| `hub_door.gd`, `rat_door_spot.gd` | The village's doors, and the ring that opens them |
 | `hub_bed.gd` | A bed and its tree |
 | `hub_spot.gd` | The ring that takes scrap or seeds |
 | `tree_rings.gd`, `hub_ring_spot.gd` | The rings: prices, sides and numbers; the spot where they are turned |

@@ -145,6 +145,8 @@ func _test_npc() -> void:
 
 func _test_rooms() -> void:
 	print("-- in the rooms")
+	HubGarden.load_once()
+	HubGarden._cleared["lantern_row"] = true # Or some of them would be under its trash. Not saved in tests.
 	for path in ROOMS:
 		var room := (load(path) as PackedScene).instantiate() as Node3D
 		root.add_child(room)

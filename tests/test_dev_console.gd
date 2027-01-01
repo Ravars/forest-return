@@ -251,7 +251,7 @@ func _test_home_point_pause_and_combat_commands() -> void:
 	_check(picked != null and picked.id == &"hub_blacksmith_rescued", "At blacksmith.home, Hub picks hub_blacksmith_rescued")
 
 	var hub := await _open(HUB)
-	var smith := hub.get_node_or_null(^"Rats/Blacksmith") as RatNpc
+	var smith := hub.find_child("Blacksmith", true, false) as RatNpc
 	_check(smith != null and smith.visible and smith.service == RatNpc.Service.ANVIL, "At blacksmith.home, Blacksmith Anvil is active in Hub")
 
 	# Pause ownership
@@ -365,7 +365,7 @@ func _test_step2_items_tools_hotkeys_and_scripts() -> void:
 	_console.run_line("point new")
 	var empty_hub := await _open(HUB)
 	var visible_rats := 0
-	for child in empty_hub.get_node(^"Rats").get_children():
+	for child in get_nodes_in_group(&"hub_rats"):
 		if child is RatNpc and (child as RatNpc).visible:
 			visible_rats += 1
 	_check(visible_rats == 0, "Empty Base: 0 rats are visible in a new game (got %d)" % visible_rats)
@@ -374,8 +374,8 @@ func _test_step2_items_tools_hotkeys_and_scripts() -> void:
 	_console.run_line("point door.ready")
 	var door_hub := await _open(HUB)
 	var life := door_hub.get_node(^"HubLife") as HubLife
-	var elder := door_hub.get_node(^"Rats/Elder") as RatNpc
-	var villager := door_hub.get_node(^"Rats/Villager") as RatNpc
+	var elder := door_hub.find_child("Elder", true, false) as RatNpc
+	var villager := door_hub.find_child("Villager", true, false) as RatNpc
 	_check(not elder.visible and not villager.visible, "At door.ready, Elder and Villager are still behind the Rat Door")
 	_check(life.rat_door != null, "HubLife creates RatDoor behind The Spill")
 	_console.run_line("area spill")

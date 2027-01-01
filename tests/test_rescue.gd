@@ -141,7 +141,7 @@ func _test_hub() -> void:
 	var hub := await _open(HUB)
 	await _frames(10)
 	_check(PlayerForms.resolve_spawn(hub, ^"PlayerSpawn") is PlayerSprout, "Before the rescue the Sprout walks the hub")
-	var tunnel := hub.get_node(^"SubterraneanExit") as BaseLevelExit
+	var tunnel := hub.find_child("SubterraneanExit", true, false) as BaseLevelExit
 	_check(tunnel.next_scene_path == IntroState.RESCUE, "The tunnel leads to the rescue")
 	_check(get_nodes_in_group(&"form_pedestals").all(func(p: FormPedestal) -> bool: return not p.visible), "No root rings yet")
 	await _close(hub)
@@ -150,7 +150,7 @@ func _test_hub() -> void:
 	await _frames(10)
 	var hero := PlayerForms.resolve_spawn(hub, ^"PlayerSpawn")
 	_check(hero != null and hero.stats.form_id == PlayerForms.STALKER, "Afterwards the Stalker does")
-	_check((hub.get_node(^"SubterraneanExit") as BaseLevelExit).next_scene_path.ends_with("floor1_run.tscn"), "The tunnel leads to Floor 1")
+	_check((hub.find_child("SubterraneanExit", true, false) as BaseLevelExit).next_scene_path.ends_with("floor1_run.tscn"), "The tunnel leads to Floor 1")
 	for p: FormPedestal in get_nodes_in_group(&"form_pedestals"):
 		_check(p.visible and p.monitoring == (p.form_id == PlayerForms.STALKER), "Ring of %s: %s" % [p.form_id, "open" if p.monitoring else "asleep"])
 	for p: FormPedestal in get_nodes_in_group(&"form_pedestals"):
@@ -259,7 +259,7 @@ func _test_grow() -> void:
 	await _frames(30)
 	hero.input_controller.set_simulated_move(Vector3.ZERO)
 	_check(hero.global_position.distance_to(from) > 0.8, "They can walk")
-	_check((hub.get_node(^"SubterraneanExit") as BaseLevelExit).next_scene_path.ends_with("floor1_run.tscn"), "The rest of the game is open")
+	_check((hub.find_child("SubterraneanExit", true, false) as BaseLevelExit).next_scene_path.ends_with("floor1_run.tscn"), "The rest of the game is open")
 	await _close(hub)
 
 

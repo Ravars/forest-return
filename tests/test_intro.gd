@@ -202,7 +202,7 @@ func _test_arrival() -> void:
 	_check(hero.global_position.distance_to(from) > 0.8, "It can walk")
 	for pedestal: FormPedestal in get_nodes_in_group(&"form_pedestals"):
 		_check(not pedestal.visible and not pedestal.monitoring, "There is no %s to grow into yet" % pedestal.form_id)
-	_check((hub.get_node(^"SubterraneanExit") as BaseLevelExit).next_scene_path == IntroState.RESCUE, "The tunnel leads to the captive")
+	_check((hub.find_child("SubterraneanExit", true, false) as BaseLevelExit).next_scene_path == IntroState.RESCUE, "The tunnel leads to the captive")
 	PlayerForms.story_locks = false
 	await _close(hub)
 	StoryState.reset()

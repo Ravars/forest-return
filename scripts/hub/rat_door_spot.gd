@@ -1,8 +1,8 @@
 class_name RatDoorSpot
 extends Area3D
 ## Mission 2 ("The Rat Door") & The Lantern Wall in the Hub.
-## Sits behind The Spill: buried until The Spill is cleared, then opens via a hold-ring to welcome
-## the Elder & Villager home and light up the 8-lantern village tracker.
+## The ring in front of the door at the end of The Spill: buried until The Spill is cleared, then opens every HubDoor
+## of the village to welcome the Elder & Villager home and light up the 8-lantern village tracker.
 
 signal door_opened
 
@@ -23,13 +23,15 @@ const LANTERNS: Array[Dictionary] = [
 
 @export_range(0.4, 3.0, 0.1) var hold_time: float = 1.2
 @export var radius: float = 1.2
+## Where the lantern wall stands, seen from the ring: inside the village.
+@export var wall_offset: Vector3 = Vector3(6.0, 0.0, 5.7)
+## Where the knocking is heard, seen from the ring: on the near side of the trash.
+@export var knock_offset: Vector3 = Vector3(0.0, 2.2, -5.5)
 
 var _visitors: Array[Node3D] = []
 var _progress: float = 0.0
 var _ring_mesh: MeshInstance3D = null
 var _ring_mat: ShaderMaterial = null
-var _hatch_root: Node3D = null
-var _door_pivot: Node3D = null
 var _sign_root: Node3D = null
 var _sign_title: Label3D = null
 var _sign_sub: Label3D = null
@@ -53,7 +55,7 @@ func _ready() -> void:
 	shape.position.y = 1.0
 	add_child(shape)
 
-	_build_hatch()
+	_build_ring()
 	_build_lantern_wall()
 
 	body_entered.connect(func(body: Node3D) -> void:
@@ -71,10 +73,7 @@ func refresh() -> void:
 	_is_open = StoryState.count(StoryState.RAT_DOOR_OPEN) > 0
 	_can_interact = spill_cleared and not _is_open
 
-	if _hatch_root != null:
-		_hatch_root.visible = spill_cleared or _is_open
-	if _door_pivot != null:
-		_door_pivot.rotation_degrees.x = -78.0 if _is_open else 0.0
+	_refresh_doors(false)
 	if _ring_mesh != null:
 		_ring_mesh.visible = _can_interact
 	if _sign_root != null:
@@ -99,8 +98,7 @@ func open_door() -> void:
 		_ring_mesh.visible = false
 	if _sign_root != null:
 		_sign_root.visible = false
-	if _door_pivot != null:
-		create_tween().tween_property(_door_pivot, ^"rotation_degrees:x", -78.0, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_refresh_doors(true)
 	_play_sfx(SFX_CLANK, -4.0, 1.0)
 	_play_sfx(SFX_CHIME, -5.0, 1.05)
 	if is_inside_tree():
@@ -110,6 +108,12 @@ func open_door() -> void:
 		_wall_root.visible = true
 	_refresh_lantern_wall()
 	door_opened.emit()
+
+
+func _refresh_doors(lively: bool) -> void:
+	if is_inside_tree():
+		for door: HubDoor in get_tree().get_nodes_in_group(&"hub_doors"):
+			door.refresh(lively)
 
 
 func get_lit_lantern_count() -> int:
@@ -147,39 +151,7 @@ func _process(delta: float) -> void:
 		_wall_label.outline_modulate.a = alpha
 
 
-func _build_hatch() -> void:
-	_hatch_root = Node3D.new()
-	_hatch_root.name = "HatchVisuals"
-	add_child(_hatch_root)
-
-	var frame_mat := StandardMaterial3D.new()
-	frame_mat.albedo_color = Color("#4A3A2E")
-	frame_mat.roughness = 0.85
-	var door_mat := StandardMaterial3D.new()
-	door_mat.albedo_color = Color("#6C503B")
-	door_mat.roughness = 0.78
-	door_mat.metallic = 0.35
-
-	var frame := MeshInstance3D.new()
-	var frame_mesh := BoxMesh.new()
-	frame_mesh.size = Vector3(2.2, 0.16, 1.8)
-	frame.mesh = frame_mesh
-	frame.material_override = frame_mat
-	frame.position = Vector3(0.0, 0.08, 0.0)
-	_hatch_root.add_child(frame)
-
-	_door_pivot = Node3D.new()
-	_door_pivot.position = Vector3(0.0, 0.16, 0.75)
-	_hatch_root.add_child(_door_pivot)
-
-	var door := MeshInstance3D.new()
-	var door_mesh := BoxMesh.new()
-	door_mesh.size = Vector3(1.85, 0.12, 1.45)
-	door.mesh = door_mesh
-	door.material_override = door_mat
-	door.position = Vector3(0.0, 0.04, -0.72)
-	_door_pivot.add_child(door)
-
+func _build_ring() -> void:
 	_ring_mesh = SharedFx.ground_quad(self, global_position + Vector3.UP * 0.05, radius * 1.25, RING_SHADER)
 	_ring_mat = _ring_mesh.material_override as ShaderMaterial
 	if _ring_mat != null:
@@ -197,7 +169,7 @@ func _build_hatch() -> void:
 	_sign_root.add_child(_sign_sub)
 
 	_knock_label = WorldSign3D.make_label("...knock... knock...", Color("#FFD071"))
-	_knock_label.position = Vector3(0.0, 2.2, -4.5)
+	_knock_label.position = knock_offset
 	_knock_label.visible = false
 	add_child(_knock_label)
 
@@ -205,7 +177,7 @@ func _build_hatch() -> void:
 func _build_lantern_wall() -> void:
 	_wall_root = Node3D.new()
 	_wall_root.name = "LanternWall"
-	_wall_root.position = Vector3(3.4, 0.0, 0.0)
+	_wall_root.position = wall_offset
 	add_child(_wall_root)
 
 	var wood_mat := StandardMaterial3D.new()

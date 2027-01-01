@@ -142,7 +142,7 @@ func _test_hub_gardener_visibility() -> void:
 	StoryState.mark_told(IntroState.RESCUED)
 	var hub := await _open(HUB)
 	var life := hub.get_node(^"HubLife") as HubLife
-	var gardener := hub.get_node_or_null(^"Rats/Gardener") as RatNpc
+	var gardener := hub.find_child("Gardener", true, false) as RatNpc
 	_check(gardener != null, "Hub has Rats/Gardener node")
 	_check(not gardener.visible, "Gardener is hidden before rescue (empty base)")
 
@@ -266,7 +266,7 @@ func _test_overgrown_garden_room_and_deals() -> void:
 	_check(mgr.overgrown_garden_visits_this_floor == 1, "Overgrown Garden visit counter increments")
 	_check(not mgr.can_offer_garden_door(), "Special rooms are capped at 1 visit per floor")
 
-	var gardener := mgr.current_room_instance.get_node_or_null(^"Rats/Gardener") as RatNpc
+	var gardener := mgr.current_room_instance.find_child("Gardener", true, false) as RatNpc
 	_check(gardener != null and gardener.service == RatNpc.Service.GARDEN, "Greenhouse room has Gardener with Service.GARDEN")
 
 	var p := mgr.player

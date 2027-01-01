@@ -1,0 +1,295 @@
+[gd_scene load_steps=28 format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/hub_place.gd" id="1"]
+[ext_resource type="Material" path="res://assets/environment/hub/materials/hub_wall_plain.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/hub/hub_bed.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Bed.glb" id="4"]
+[ext_resource type="Script" path="res://scripts/hub/mother_tree.gd" id="5"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_MotherTree.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/environment/floor1/kit/F1I_CompostHeap.glb" id="7"]
+[ext_resource type="Script" path="res://scripts/hub/hub_ring_spot.gd" id="8"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_M2.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_M1.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_Heap_M3.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/environment/hub/Hub_LanternPost.glb" id="12"]
+
+[sub_resource type="BoxMesh" id="S1"]
+size = Vector3(30.000, 4.600, 1.000)
+
+[sub_resource type="BoxShape3D" id="S2"]
+size = Vector3(30.000, 8.000, 1.000)
+
+[sub_resource type="BoxMesh" id="S3"]
+size = Vector3(12.000, 1.200, 1.000)
+
+[sub_resource type="BoxShape3D" id="S4"]
+size = Vector3(12.000, 8.000, 1.000)
+
+[sub_resource type="BoxMesh" id="S5"]
+size = Vector3(1.000, 1.700, 14.000)
+
+[sub_resource type="BoxShape3D" id="S6"]
+size = Vector3(1.000, 8.000, 14.000)
+
+[sub_resource type="BoxMesh" id="S7"]
+size = Vector3(1.000, 1.700, 6.000)
+
+[sub_resource type="BoxShape3D" id="S8"]
+size = Vector3(1.000, 8.000, 6.000)
+
+[sub_resource type="CylinderShape3D" id="S9"]
+height = 3.000
+radius = 0.420
+
+[sub_resource type="CylinderShape3D" id="S10"]
+height = 8.000
+radius = 3.300
+
+[sub_resource type="BoxShape3D" id="S11"]
+size = Vector3(6.200, 3.000, 4.600)
+
+[sub_resource type="BoxShape3D" id="S12"]
+size = Vector3(6.000, 2.400, 1.000)
+
+[sub_resource type="BoxShape3D" id="S13"]
+size = Vector3(5.600, 2.400, 1.000)
+
+[sub_resource type="BoxShape3D" id="S14"]
+size = Vector3(4.400, 2.400, 1.000)
+
+[sub_resource type="CylinderShape3D" id="S15"]
+height = 2.400
+radius = 0.200
+
+[node name="heart" type="Node3D"]
+script = ExtResource("1")
+title = "MOTHER TREE"
+floor_size = Vector2(28, 24)
+
+[node name="Walls" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Wall_0" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 2.300, -12.500)
+mesh = SubResource("S1")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_0" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, -12.500)
+shape = SubResource("S2")
+
+[node name="Wall_1" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -9.000, 0.600, 12.500)
+mesh = SubResource("S3")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_1" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -9.000, 4.000, 12.500)
+shape = SubResource("S4")
+
+[node name="Wall_2" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 9.000, 0.600, 12.500)
+mesh = SubResource("S3")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_2" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 9.000, 4.000, 12.500)
+shape = SubResource("S4")
+
+[node name="Wall_3" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -14.500, 0.850, -5.000)
+mesh = SubResource("S5")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_3" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -14.500, 4.000, -5.000)
+shape = SubResource("S6")
+
+[node name="Wall_4" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -14.500, 0.850, 9.000)
+mesh = SubResource("S7")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_4" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -14.500, 4.000, 9.000)
+shape = SubResource("S8")
+
+[node name="Wall_5" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 14.500, 0.850, -5.000)
+mesh = SubResource("S5")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_5" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 14.500, 4.000, -5.000)
+shape = SubResource("S6")
+
+[node name="Wall_6" type="MeshInstance3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 14.500, 0.850, 9.000)
+mesh = SubResource("S7")
+surface_material_override/0 = ExtResource("2")
+
+[node name="Shape_6" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 14.500, 4.000, 9.000)
+shape = SubResource("S8")
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="garden" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -12.100, 0.000, 4.000)
+
+[node name="root_hollow" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 8.800, 0.000, 4.000)
+
+[node name="spill" type="Marker3D" parent="Doors"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, 10.100)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="roots_1" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 9.600, 0.000, 8.400)
+collision_mask = 0
+script = ExtResource("3")
+kind = 2
+price = 4
+
+[node name="Model" parent="roots_1" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="roots_1"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S9")
+
+[node name="roots_2" type="StaticBody3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 9.800, 0.000, -5.200)
+collision_mask = 0
+script = ExtResource("3")
+kind = 0
+price = 4
+
+[node name="Model" parent="roots_2" instance=ExtResource("4")]
+
+[node name="Trunk" type="CollisionShape3D" parent="roots_2"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 0.000)
+shape = SubResource("S9")
+
+[node name="MotherTree" type="Node3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, -5.500)
+script = ExtResource("5")
+
+[node name="Model" parent="MotherTree" instance=ExtResource("6")]
+
+[node name="SapGlow" type="OmniLight3D" parent="MotherTree"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 3.000, 6.200)
+light_color = Color(0.38, 1, 0.74, 1)
+light_energy = 3.4
+omni_range = 9.0
+omni_attenuation = 1.1
+
+[node name="Body" type="StaticBody3D" parent="MotherTree"]
+collision_mask = 0
+
+[node name="Trunk" type="CollisionShape3D" parent="MotherTree/Body"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 4.000, 0.000)
+shape = SubResource("S10")
+
+[node name="Garden" type="CollisionShape3D" parent="MotherTree/Body"]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 1.500, 3.700)
+shape = SubResource("S11")
+
+[node name="Root_1" type="CollisionShape3D" parent="MotherTree/Body"]
+transform = Transform3D(-0.75075, 0, -0.66058, 0, 1, 0, 0.66058, 0, -0.75075, -3.529, 1.200, 3.105)
+shape = SubResource("S12")
+
+[node name="Root_2" type="CollisionShape3D" parent="MotherTree/Body"]
+transform = Transform3D(0.75181, 0, -0.65938, 0, 1, 0, 0.65938, 0, 0.75181, 3.533, 1.200, 3.099)
+shape = SubResource("S12")
+
+[node name="Root_3" type="CollisionShape3D" parent="MotherTree/Body"]
+transform = Transform3D(-0.99581, 0, 0.09146, 0, 1, 0, -0.09146, 0, -0.99581, -5.178, 1.200, -0.476)
+shape = SubResource("S13")
+
+[node name="Root_4" type="CollisionShape3D" parent="MotherTree/Body"]
+transform = Transform3D(0.99500, 0, 0.09983, 0, 1, 0, -0.09983, 0, 0.99500, 5.174, 1.200, -0.519)
+shape = SubResource("S13")
+
+[node name="Root_5" type="CollisionShape3D" parent="MotherTree/Body"]
+transform = Transform3D(-0.96061, 0, -0.27789, 0, 1, 0, 0.27789, 0, -0.96061, -4.419, 1.200, 1.278)
+shape = SubResource("S14")
+
+[node name="Root_6" type="CollisionShape3D" parent="MotherTree/Body"]
+transform = Transform3D(0.96106, 0, -0.27636, 0, 1, 0, 0.27636, 0, 0.96106, 4.421, 1.200, 1.271)
+shape = SubResource("S14")
+
+[node name="CompostHeap" parent="." instance=ExtResource("7")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.020, 5.200)
+
+[node name="Spring" type="OmniLight3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 1.600, 1.300, -0.400)
+light_color = Color(0.360, 1.000, 0.900, 1)
+light_energy = 2.60
+omni_range = 5.5
+omni_attenuation = 1.2
+
+[node name="TreeRings" type="Node3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 0.000, 0.000, 2.100)
+script = ExtResource("8")
+
+[node name="OldTrash" type="Node3D" parent="."]
+
+[node name="Heap_0" parent="OldTrash" instance=ExtResource("9")]
+transform = Transform3D(0.7215, 0, 0.6024, 0, 0.9399, 0, -0.6024, 0, 0.7215, 8.954, -0.050, -10.088)
+
+[node name="Heap_1" parent="OldTrash" instance=ExtResource("10")]
+transform = Transform3D(0.6992, 0, -0.4316, 0, 0.8216, 0, 0.4316, 0, 0.6992, -2.506, -0.050, -9.785)
+
+[node name="Heap_2" parent="OldTrash" instance=ExtResource("10")]
+transform = Transform3D(0.8544, 0, 0.1753, 0, 0.8722, 0, -0.1753, 0, 0.8544, -11.144, -0.050, -10.274)
+
+[node name="Heap_3" parent="OldTrash" instance=ExtResource("10")]
+transform = Transform3D(0.7998, 0, 0.3321, 0, 0.8660, 0, -0.3321, 0, 0.7998, 1.544, -0.050, -10.142)
+
+[node name="Heap_4" parent="OldTrash" instance=ExtResource("11")]
+transform = Transform3D(0.7819, 0, -0.5494, 0, 0.9556, 0, 0.5494, 0, 0.7819, -6.181, -0.050, -9.927)
+
+[node name="Heap_5" parent="OldTrash" instance=ExtResource("9")]
+transform = Transform3D(0.7911, 0, 0.2280, 0, 0.8233, 0, -0.2280, 0, 0.7911, -8.581, -0.050, -9.957)
+
+[node name="Heap_6" parent="OldTrash" instance=ExtResource("9")]
+transform = Transform3D(0.7562, 0, 0.5620, 0, 0.9422, 0, -0.5620, 0, 0.7562, 12.102, -0.050, -10.120)
+
+[node name="Heap_7" parent="OldTrash" instance=ExtResource("11")]
+transform = Transform3D(0.6841, 0, 0.5040, 0, 0.8497, 0, -0.5040, 0, 0.6841, 6.555, -0.050, -10.044)
+
+[node name="Heap_8" parent="OldTrash" instance=ExtResource("9")]
+transform = Transform3D(0.8306, 0, 0.0172, 0, 0.8307, 0, -0.0172, 0, 0.8306, 4.169, -0.050, -10.166)
+
+[node name="Lamp_1" parent="." instance=ExtResource("12")]
+transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, -12.600, 0.000, 1.400)
+
+[node name="Lamp_1" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(0.98007, 0, 0.19867, 0, 1, 0, -0.19867, 0, 0.98007, -12.600, 1.200, 1.400)
+shape = SubResource("S15")
+
+[node name="Lamp_2" parent="." instance=ExtResource("12")]
+transform = Transform3D(-0.97096, 0, 0.23925, 0, 1, 0, -0.23925, 0, -0.97096, 12.600, 0.000, 1.400)
+
+[node name="Lamp_2" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(-0.97096, 0, 0.23925, 0, 1, 0, -0.23925, 0, -0.97096, 12.600, 1.200, 1.400)
+shape = SubResource("S15")
+
+[node name="West" type="OmniLight3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, -12.000, 2.400, 2.600)
+light_color = Color(1.000, 0.740, 0.420, 1)
+light_energy = 2.40
+omni_range = 6.0
+omni_attenuation = 1.2
+
+[node name="East" type="OmniLight3D" parent="."]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 12.000, 2.400, 2.600)
+light_color = Color(1.000, 0.740, 0.420, 1)
+light_energy = 2.40
+omni_range = 6.0
+omni_attenuation = 1.2
+
+[node name="PupWaits" type="Marker3D" parent="."]
+transform = Transform3D(0.67267, 0, -0.73994, 0, 1, 0, 0.73994, 0, 0.67267, -4.400, 0.000, 9.200)

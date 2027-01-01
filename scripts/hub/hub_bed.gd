@@ -17,6 +17,9 @@ const GROW_SOUND := preload("res://assets/audio/shared/shared_hybrid_liberate.wa
 @export var kind: Kind = Kind.WILLOW
 @export var price: int = 5
 
+## Still under the trash: nothing can be planted yet.
+var is_buried: bool = false
+
 var _spot: HubSpot = null
 var _plant: Node3D = null
 var _stage: int = -1
@@ -45,7 +48,7 @@ func refresh(lively: bool) -> void:
 	var stage := -1
 	if age >= 0:
 		stage = 2 if age >= HubGarden.GROWN_AGE else (1 if age >= HubGarden.YOUNG_AGE else 0)
-	_spot.open = age < 0 and is_visible_in_tree()
+	_spot.open = age < 0 and not is_buried
 	# Nobody walks through a trunk, but a player who has just planted stands right here.
 	collision_layer = 1 if stage >= 1 else 0
 	if stage == _stage:

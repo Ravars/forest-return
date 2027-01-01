@@ -197,8 +197,8 @@ func _test_r2_p0_unlock_and_hub_pup() -> void:
 	# Pre-quest: SPROUT locked, pedestal asleep, Hub Pup visible.
 	_check(not PlayerForms.is_unlocked(PlayerForms.SPROUT), "SPROUT is locked before rat_pup_quest_active")
 	var hub := await _open(HUB)
-	var sprout_pedestal := hub.get_node_or_null(^"FormPedestal_Sprout") as FormPedestal
-	var pup_npc := hub.get_node_or_null(^"Rats/Pup") as RatNpc
+	var sprout_pedestal := hub.find_child("FormPedestal_Sprout", true, false) as FormPedestal
+	var pup_npc := hub.find_child("Pup", true, false) as RatNpc
 	_check(sprout_pedestal != null, "base_level.tscn has FormPedestal_Sprout")
 	_check(sprout_pedestal != null and sprout_pedestal.visible and not sprout_pedestal.monitoring, "FormPedestal_Sprout is visible and asleep pre-quest")
 	_check(pup_npc != null and not pup_npc.visible, "Hub Rat Pup is hidden pre-quest (empty base)")
@@ -208,9 +208,9 @@ func _test_r2_p0_unlock_and_hub_pup() -> void:
 	StoryState.record(StoryState.RAT_PUP_QUEST_ACTIVE)
 	_check(PlayerForms.is_unlocked(PlayerForms.SPROUT), "SPROUT is unlocked while rat_pup_quest_active is set")
 	hub = await _open(HUB)
-	sprout_pedestal = hub.get_node_or_null(^"FormPedestal_Sprout") as FormPedestal
-	var stalker_pedestal := hub.get_node_or_null(^"FormPedestal_Stalker") as FormPedestal
-	pup_npc = hub.get_node_or_null(^"Rats/Pup") as RatNpc
+	sprout_pedestal = hub.find_child("FormPedestal_Sprout", true, false) as FormPedestal
+	var stalker_pedestal := hub.find_child("FormPedestal_Stalker", true, false) as FormPedestal
+	pup_npc = hub.find_child("Pup", true, false) as RatNpc
 	_check(sprout_pedestal.visible and sprout_pedestal.monitoring, "FormPedestal_Sprout is active during quest")
 	_check(pup_npc != null and not pup_npc.visible, "Hub Rat Pup is hidden while quest is active and not rescued")
 
@@ -236,8 +236,8 @@ func _test_r2_p0_unlock_and_hub_pup() -> void:
 	StoryState.record(StoryState.RAT_PUP_RESCUED)
 	_check(PlayerForms.is_unlocked(PlayerForms.SPROUT), "SPROUT remains unlocked after rat_pup_rescued")
 	hub = await _open(HUB)
-	sprout_pedestal = hub.get_node_or_null(^"FormPedestal_Sprout") as FormPedestal
-	pup_npc = hub.get_node_or_null(^"Rats/Pup") as RatNpc
+	sprout_pedestal = hub.find_child("FormPedestal_Sprout", true, false) as FormPedestal
+	pup_npc = hub.find_child("Pup", true, false) as RatNpc
 	_check(pup_npc != null and pup_npc.visible, "Hub Rat Pup is visible again after rescue")
 	_check(sprout_pedestal != null and sprout_pedestal.visible and sprout_pedestal.monitoring, "FormPedestal_Sprout remains active after rescue")
 	await _close(hub)

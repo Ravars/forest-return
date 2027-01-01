@@ -402,7 +402,7 @@ func _on_rare_seed_found(tree: StringName) -> void:
 	# What the seed came from has the banner first.
 	await get_tree().create_timer(RARE_SEED_DELAY, false).timeout
 	UIAudioHelper.play(self, UIAudioHelper.SFX_BOON_OPEN, -3.0)
-	hud.banner.announce("Rare Seed", "%s  ·  plant it beside the Mother Tree" % UITokens.as_name(Grove.INFO[tree]["title"]), Grove.INFO[tree]["color"], 3.0)
+	hud.banner.announce("Rare Seed", "%s  ·  plant it in the Garden at home" % UITokens.as_name(Grove.INFO[tree]["title"]), Grove.INFO[tree]["color"], 3.0)
 
 
 func _on_ambush_started() -> void:

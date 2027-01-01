@@ -1,10 +1,11 @@
 class_name HubArea
-extends Node3D
-## A part of the hall buried in trash. Scrap clears it for good: the heaps come down one by one, the way opens, and
+extends HubPlace
+## A place of the home that is buried in trash. Scrap clears it for good: the heaps come down one by one, the way opens, and
 ## its beds can be planted.
 ##   Heaps     what goes away
 ##   Block     the body that keeps players out until then
-##   Revealed  what was underneath: beds, lanterns
+##   Revealed  what was underneath: beds, lanterns, whoever lives there
+## Its ring lies at every open door that leads here.
 
 signal cleared(area: HubArea)
 
@@ -12,73 +13,87 @@ const CRASH := preload("res://assets/audio/shared/shared_maul_impact_heavy.wav")
 const TUMBLE := preload("res://assets/audio/shared/shared_robot_death.wav")
 const COLOR_DUST := Color(0.42, 0.38, 0.32, 0.85)
 
-@export var title: String = ""
 @export var price: int = 40
-## An area that must be free first, because this one lies behind it.
-@export var behind: StringName = &""
-@export var extent: Rect2 = Rect2()
 
 @onready var _heaps: Node3D = $Heaps
 @onready var _revealed: Node3D = $Revealed
 @onready var _block: StaticBody3D = $Block
 
-var _spot: HubSpot = null
+var _spots: Dictionary = {} # HubSpot -> the HubPlace it lies in
+var _is_down: bool = false
 var _heap_batches: Node3D = null
 var _batched_meshes: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
-	_spot = HubSpot.new()
-	_spot.title = "CLEAR " + title
-	_spot.price = price
-	add_child(_spot)
-	_spot.global_position = ($Entrance as Marker3D).global_position
-	_spot.paid.connect(buy)
 	if HubGarden.is_cleared(name):
+		_is_down = true
 		_heaps.queue_free()
 		_block.queue_free()
 	else:
 		_revealed.visible = false
 		for bed in beds():
+			bed.is_buried = true
 			bed.refresh(false)
 		_batch_heaps()
-	refresh()
 
 
 func is_free() -> bool:
 	return HubGarden.is_cleared(name)
 
 
-func center() -> Vector3:
-	return Vector3(extent.get_center().x, 0.0, extent.get_center().y)
+func is_open() -> bool:
+	return is_free()
 
 
-## The ring only shows once there is a way to this area.
+## A ring at one of the doors that lead here.
+func add_way(from: HubPlace, at: Vector3) -> void:
+	var spot := HubSpot.new()
+	spot.title = "CLEAR " + title
+	spot.price = price
+	add_child(spot)
+	spot.global_position = at
+	spot.paid.connect(func() -> void: buy(at))
+	_spots[spot] = from
+
+
+## A ring only shows where a player can stand.
 func refresh() -> void:
-	_spot.open = not is_free() and is_reachable()
+	if is_free() and not _is_down:
+		_bring_down(entrance()) # Cleared from the console.
+	for spot: HubSpot in _spots:
+		var on := not is_free() and _can_stand_at(spot)
+		if spot.open != on:
+			spot.open = on
 
 
 func is_reachable() -> bool:
-	return behind == &"" or HubGarden.is_cleared(behind)
+	return _spots.keys().any(_can_stand_at)
 
 
-func beds() -> Array[HubBed]:
-	var list: Array[HubBed] = []
-	for child in _revealed.get_children():
-		if child is HubBed:
-			list.append(child)
-	return list
+## Where to pay, or the middle when there is no way here yet.
+func entrance() -> Vector3:
+	for spot: HubSpot in _spots:
+		if _can_stand_at(spot):
+			return spot.global_position
+	return center()
 
 
-func buy() -> void:
+func _can_stand_at(spot: HubSpot) -> bool:
+	var from := _spots[spot] as HubPlace
+	return from.is_open() and from.way_there
+
+
+func buy(from: Vector3 = entrance()) -> void:
 	if HubGarden.clear_area(name, price):
-		_bring_down()
+		_bring_down(from)
+		refresh()
 		cleared.emit(self)
 
 
-func _bring_down() -> void:
+func _bring_down(from: Vector3) -> void:
+	_is_down = true
 	_unbatch_heaps()
-	var from := _spot.global_position
 	var heaps := _heaps.get_children()
 	heaps.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(from) < b.global_position.distance_squared_to(from))
 	_revealed.visible = true # HubLife opens the beds once the dust has settled.

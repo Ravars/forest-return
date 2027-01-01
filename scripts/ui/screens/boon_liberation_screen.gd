@@ -92,6 +92,8 @@ func _card_data(power: PowerData, level: int, owned: Array[Dictionary]) -> Dicti
 		stat = "Grows from level %d to %d" % [was, level]
 	elif power.is_combined():
 		stat = "%s and %s together" % [power.family.capitalize(), power.second_family.capitalize()]
+	elif power.needs_tree != &"":
+		stat = "From the %s at home" % UITokens.as_name(Grove.INFO[power.needs_tree]["title"])
 	elif power.is_graft():
 		stat = "Changes your weapon until the run ends"
 	var keywords: Array[Dictionary] = []
