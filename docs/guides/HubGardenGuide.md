@@ -45,6 +45,21 @@ In front of the Mother Tree lie five rings. Press interact there. Seeds grow a r
 
 Their models are the three common trees in other colours, until they get their own.
 
+## Weapon roots
+
+The root cradle beside the rings shows the two other weapons of player 1's form, dark until they are earned. Press interact to choose. A choice is free, each player has their own, and it stays until changed. The Sprout has no weapon roots.
+
+| Form | Root | Attack | Heavy attack | Feat (during a run) |
+|---|---|---|---|---|
+| Tank | Swinging Stump | Long, heavy swings that reach a crowd | Hold: whirl it around you while you walk. Let go: throw it down ahead | Hit 4 robots with one swing |
+| Tank | The Gate | Short, fast shoves | Hold: block the front. Each block adds to the slam but breaks one of four planks (a heavy blow two) and lets 30% through. A last-moment block is free and counts twice. Without planks the Gate is broken for 5 s | Be hit while charging and still land the blow, 8 times |
+| Stalker | Split Cane | An endless chain of quick cuts while walking. Close hits light the joints, each lit joint is faster | Throw one cane into a robot, press again to leap to it and tear it out | Destroy 20 robots right beside you |
+| Stalker | Crook | Three wide blows that pull robots in, the last gathers all ahead | Hook a robot, swing it round and hurl it. Big robots pull the Stalker to them instead | Hit 3 robots with one vault |
+| Rose | Bramble Whip | Long lashes, a bud on everyone | Stand still, all buds around bloom | Buds on 4 robots at once |
+| Rose | Hornet Thorn | Stabs fly through the robot, two buds | The lance jumps between budded robots | 12 last-moment dodges |
+
+Damage, timing and reach: `resources/player/<form>/roots/*.tres`. Names, texts and feat goals: `scripts/player/roots/weapon_roots.gd`. The Gate's planks: `gate_guard.gd`. Clips of their own: `assets/player/weapon_roots/<root>_clips.glb`, made by `ArtSource/05_Generators_Source/weapon_roots_kit/wr_anim_*.py`; a clip named with the root's prefix stands in for the plain one. Other special rules: constants in `player_tank.gd`, `player_stalker.gd`, `player_rose.gd`. Console: `root gate`. Test: `tests/test_weapon_roots.gd`.
+
 ## The Pressure Gauge
 
 It stands right of the way up once the last boss was beaten (`hub_gauge_spot.gd`, placed by `GAUGE_SPOT` in `hub_life.gd`). Its valves are explained in `PowersAndRewardsGuide.md`. Try it with `pressure unlock`.
@@ -73,5 +88,6 @@ The save is `user://garden.cfg`. Rings and rare trees: `tests/test_tree_rings.gd
 | `hub_bed.gd` | A bed and its tree |
 | `hub_spot.gd` | The ring that takes scrap or seeds |
 | `tree_rings.gd`, `hub_ring_spot.gd` | The rings: prices, sides and numbers; the spot where they are turned |
+| `hub_root_spot.gd` | The cradle where weapon roots are chosen |
 | `grove.gd`, `hub_rare_bed.gd` | What trees give to a run, and the beds of the rare ones |
 | `mother_tree.gd` | Her stages and sap light |

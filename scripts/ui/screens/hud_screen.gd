@@ -178,7 +178,7 @@ func bind_player(player: PlayerBase) -> void:
 		player.health.health_changed.connect(_on_player_health_changed)
 	_on_player_health_changed(player.health.current_health, player.health.max_health)
 	_portrait.texture = UITokens.portrait(PlayerForms.portrait_id(player.stats.form_id))
-	_heavy_slot.icon_texture = player.stats.heavy_icon if player.stats.heavy_icon != null else ICON_HAMMER
+	_heavy_slot.icon_texture = player.heavy_icon() if player.heavy_icon() != null else ICON_HAMMER
 	_special_slot.icon_texture = player.stats.special_icon if player.stats.special_icon != null else ICON_SLAM
 	_special_slot.cooldown_total = 0.0
 	_heavy_slot.visible = player.heavy_attack != null

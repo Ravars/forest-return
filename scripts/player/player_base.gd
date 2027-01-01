@@ -47,6 +47,12 @@ var _shockwave_hit: HitData = null
 var _shockwave_delay: float = 0.0
 var _ghosting: bool = false
 var _ghost_time: float = 0.0
+var _ignoring: Array = [] # enemies that do not bump into the player right now
+## The weapon root this body was grown with, see WeaponRoots. Empty for the one the form was born with.
+var root: StringName = &""
+var root_weapon: RootWeapon = null
+var _moves: PlayerMoveset = null
+var _radial_reach: float = 0.0
 
 ## What a body bumps into, and what is left of that while it slips past enemies.
 ## World, enemies and the open holes in the floor.
@@ -80,6 +86,7 @@ func _ready() -> void:
 
 	if stats == null:
 		stats = PlayerStats.new()
+	_grow_weapon()
 
 	health.initialize(stats.max_health + RunPowers.bonus_health(player_index))
 	var carried_hp := RunPowers.take_carried_health(player_index)
@@ -114,6 +121,8 @@ func _ready() -> void:
 
 	state_machine.setup(self)
 	add_child(PlayerPowers.new())
+	if WeaponRoots.has_roots(stats.form_id):
+		add_child(RootFeats.new())
 	if start_with_rebirth and state_machine.has_state(&"Rebirth_Rise"):
 		state_machine.transition_to(&"Rebirth_Rise", {}, true)
 	refresh_coop_indicator()
@@ -121,6 +130,18 @@ func _ready() -> void:
 
 func _supports_shockwave() -> bool:
 	return false
+
+
+## Before everything else reads the swings or looks for meshes.
+func _grow_weapon() -> void:
+	root = WeaponRoots.worn(player_index, stats.form_id)
+	if root == &"":
+		return
+	_moves = WeaponRoots.moves(root)
+	combo_attacks = _moves.combo
+	dash_attack = _moves.dash
+	heavy_attack = _moves.heavy
+	root_weapon = RootWeapon.put_on(self, root)
 
 
 func refresh_coop_indicator() -> void:
@@ -155,6 +176,7 @@ func revive_at(pos: Vector3, hp_ratio: float = 0.5) -> void:
 	if health == null:
 		return
 	_ghosting = false
+	_ignore_enemies(false)
 	_ghost_time = 0.0
 	health.is_dead = false
 	health.current_health = clampf(health.max_health * hp_ratio, 1.0, health.max_health)
@@ -197,12 +219,28 @@ func _physics_process(delta: float) -> void:
 ## While ghosting, a form passes through enemies. Walls still stop it.
 func set_ghosting(enabled: bool) -> void:
 	_ghosting = enabled
+	_ignore_enemies(enabled)
 	if health.is_dead:
 		return
 	if enabled:
 		collision_mask = GHOST_MASK
 	else:
 		_ghost_time = MAX_GHOST_TIME
+
+
+## Without this the enemies would still bump into the player, and slide along in front.
+func _ignore_enemies(enabled: bool) -> void:
+	for body in _ignoring:
+		if is_instance_valid(body):
+			(body as PhysicsBody3D).remove_collision_exception_with(self)
+	_ignoring.clear()
+	if not enabled:
+		return
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var body := node as PhysicsBody3D
+		if body != null:
+			body.add_collision_exception_with(self)
+			_ignoring.append(body)
 
 
 func _update_ghosting(delta: float) -> void:
@@ -224,11 +262,23 @@ func _touches_enemy() -> bool:
 
 ## Gives the weapon the reach of `attack`, when that attack has its own.
 func fit_hitbox(attack: PlayerAttackData) -> void:
+	if attack.use_radial_hitbox:
+		_set_radial_reach(attack.hitbox_size.x * 0.5 if attack.hitbox_size != Vector3.ZERO else _radial_reach)
+		return
 	if attack.hitbox_size == Vector3.ZERO:
 		return
 	var shape := maul_hitbox.get_child(0) as CollisionShape3D
 	(shape.shape as BoxShape3D).size = attack.hitbox_size
-	shape.position = Vector3(0.0, 0.0, -attack.hitbox_size.z * 0.5)
+	shape.position = Vector3(0.0, 0.0, -attack.hitbox_size.z * 0.5 - maul_hitbox.position.z)
+
+
+## The specials use the radial hitbox too, so a swing gives it back as it was.
+func rest_hitbox() -> void:
+	_set_radial_reach(_radial_reach)
+
+
+func _set_radial_reach(reach: float) -> void:
+	((radial_slam_hitbox.get_child(0) as CollisionShape3D).shape as CylinderShape3D).radius = reach
 
 
 func _ensure_local_maul_shape() -> void:
@@ -237,6 +287,9 @@ func _ensure_local_maul_shape() -> void:
 	var col := maul_hitbox.get_child(0) as CollisionShape3D
 	if col != null and col.shape is BoxShape3D:
 		col.shape = col.shape.duplicate()
+	var around := radial_slam_hitbox.get_child(0) as CollisionShape3D
+	around.shape = around.shape.duplicate()
+	_radial_reach = (around.shape as CylinderShape3D).radius
 
 
 ## How fast a swing carries the player forward.
@@ -334,12 +387,50 @@ func get_combo_attack(step_index: int) -> PlayerAttackData:
 
 ## The last swing of the combo; some powers and grafts wait for it.
 func is_finisher(attack: PlayerAttackData) -> bool:
-	return not combo_attacks.is_empty() and attack == combo_attacks.back()
+	# By name, because some roots and grafts swing a changed copy.
+	return not combo_attacks.is_empty() and attack != null and attack.attack_name == combo_attacks.back().attack_name
 
 
 ## Called when the last swing of a combo comes down.
 func on_finisher(_direction: Vector3) -> void:
 	pass
+
+
+## Called as a swing begins and as it ends.
+func on_swing(_is_starting: bool) -> void:
+	pass
+
+
+## Called every frame while the heavy attack is held, and once when it is let go or given up.
+func on_charge(_elapsed: float, _delta: float) -> void:
+	pass
+
+
+func on_charge_end() -> void:
+	pass
+
+
+## Seconds between two hits of a root that strikes while the heavy attack is held.
+func root_hold_interval() -> float:
+	return _moves.hold.total_duration if _moves != null and _moves.hold != null else 1.0
+
+
+## The longest the heavy attack can be held.
+func charge_limit() -> float:
+	return INF
+
+
+func charge_walk() -> float:
+	return stats.charge_move_speed_multiplier
+
+
+func charge_clip(part: StringName) -> StringName:
+	return StringName("Heavy_Charge" + part)
+
+
+## What the heavy attack is multiplied by on top of its charge.
+func heavy_bonus() -> float:
+	return 1.0
 
 
 ## Seconds of charging the heavy attack can skip.
@@ -367,11 +458,21 @@ func deactivate_all_hitboxes() -> void:
 		_shockwave_hitbox.deactivate()
 
 
+## The picture of the heavy attack's button.
+func heavy_icon() -> Texture2D:
+	return WeaponRoots.info(stats.form_id, root)["icon"] if root != &"" else stats.heavy_icon
+
+
+func aim_range() -> float:
+	return _moves.aim_range if _moves != null and _moves.aim_range > 0.0 else stats.aim_assist_range
+
+
 ## Bends `raw_direction` onto the best enemy in front so heavy swings do not whiff past targets.
 func get_assisted_aim(raw_direction: Vector3) -> Vector3:
 	var flat := Vector3(raw_direction.x, 0.0, raw_direction.z)
 	if flat.length_squared() < 0.0001 or stats.aim_assist_range <= 0.0:
 		return raw_direction
+	var reach := aim_range()
 	flat = flat.normalized()
 	var best := flat
 	var best_score := INF
@@ -383,12 +484,12 @@ func get_assisted_aim(raw_direction: Vector3) -> Vector3:
 		var offset := enemy.global_position - global_position
 		offset.y = 0.0
 		var distance := offset.length()
-		if distance > stats.aim_assist_range or distance < 0.05:
+		if distance > reach or distance < 0.05:
 			continue
 		var angle := flat.angle_to(offset / distance)
 		if angle > max_angle:
 			continue
-		var score := angle / max_angle + distance / stats.aim_assist_range * 0.6
+		var score := angle / max_angle + distance / reach * 0.6
 		if score < best_score:
 			best_score = score
 			best = offset / distance

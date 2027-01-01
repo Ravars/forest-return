@@ -10,6 +10,7 @@ const FOLIAGE := preload("res://assets/environment/hub/materials/hub_foliage.tre
 const TUFT := preload("res://assets/environment/hub/Hub_Tuft.glb")
 const RatDoorSpotScript := preload("res://scripts/hub/rat_door_spot.gd")
 const RING_SPOT := Vector3(0.0, 0.0, 1.1)
+const ROOT_SPOT := Vector3(3.5, 0.0, 1.7)
 ## Right of the Mother Tree, in the order of Grove.RARE.
 const RARE_BEDS: Array[Vector3] = [Vector3(6.4, 0.0, 0.9), Vector3(10.6, 0.0, 0.3), Vector3(12.9, 0.0, 4.4)]
 ## Beside the way up, out of its path.
@@ -34,6 +35,7 @@ const TREE_OFFSET := Vector3(0.0, 9.4, 14.0)
 var areas: Array[HubArea] = []
 var rat_door: Area3D = null
 var ring_spot: HubRingSpot = null
+var root_spot: HubRootSpot = null
 var gauge: HubGaugeSpot = null
 var rare_beds: Array[HubRareBed] = []
 
@@ -79,6 +81,7 @@ func _ready() -> void:
 	_ui.hud.show_home_money.call_deferred()
 	_setup_rat_door()
 	_setup_rings()
+	_setup_weapon_roots()
 	_setup_rare_beds()
 	refresh_gauge()
 	HubGarden.save() # The beds have noted which tree each of them holds.
@@ -157,6 +160,14 @@ func _setup_rings() -> void:
 	get_parent().add_child.call_deferred(ring_spot)
 	ring_spot.chosen.connect(_on_ring_chosen)
 	ring_spot.screen_toggled.connect(_on_spot_screen_toggled)
+
+
+func _setup_weapon_roots() -> void:
+	root_spot = HubRootSpot.new()
+	root_spot.name = "WeaponRoots"
+	root_spot.position = ROOT_SPOT
+	get_parent().add_child.call_deferred(root_spot)
+	root_spot.screen_toggled.connect(_on_spot_screen_toggled)
 
 
 func _setup_rare_beds() -> void:

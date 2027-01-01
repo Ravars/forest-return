@@ -45,6 +45,7 @@ func enter(context: Dictionary = {}) -> void:
 	player.movement.snap_face_direction(_attack_dir)
 	player.movement.stop_horizontal()
 	player.fit_hitbox(_attack)
+	player.on_swing(true)
 	var lunge := player.lunge_speed(_attack, _attack_dir)
 	if lunge > 0.0:
 		player.movement.apply_impulse(_attack_dir * lunge, 0.0, _attack.lunge_friction)
@@ -64,6 +65,8 @@ func enter(context: Dictionary = {}) -> void:
 
 func exit() -> void:
 	player.deactivate_all_hitboxes()
+	player.rest_hitbox()
+	player.on_swing(false)
 
 
 func physics_update(delta: float) -> void:

@@ -59,6 +59,8 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 			_fx_tempest_tick(int(payload["index"]), payload.get("reflected", []))
 		&"combo_swing_active":
 			_fx_strike(String(payload.get("attack_name", "")), int(payload.get("hit_index", 0)), bool(payload.get("countered", false)))
+		&"whip_crack":
+			_fx_crack(float(payload["reach"]), int(payload["count"]))
 		&"heavy_charge_start":
 			RoseFx.petal_ring(_host(), _player.global_position + Vector3.UP * 0.15, 0.4, 8, 1.4)
 		_:
@@ -99,22 +101,24 @@ func _fx_strike(attack_name: String, index: int, countered: bool) -> void:
 	var origin := _player.global_position
 	var color := RoseFx.POLLEN if countered else RoseFx.PETAL
 	var host := _host()
-	if attack_name.contains("thrust"):
+	if attack_name.begins_with("whip_"):
+		_fx_lash(attack_name, index, color)
+	elif attack_name.contains("thrust"):
 		_play_sfx(SFX_COMBO1, -3.0, randf_range(1.0, 1.12))
 		_shake(0.05, fwd, 0.10, -0.3)
-		RoseFx.thrust(_player, 1.0, 2.5, 0.62, color, 0.16)
+		RoseFx.thrust(_player, 1.0, _reach_of(attack_name, 2.5), 0.62, color, 0.16)
 	elif attack_name.contains("cut"):
 		_play_sfx(SFX_COMBO2, -3.0, randf_range(1.0, 1.1))
 		_shake(0.06, fwd, 0.10, -0.3)
-		RoseFx.swing(_player, host, 1.0, 100.0, -185.0, -10.0, color, 0.15)
+		RoseFx.swing(_player, host, 1.0, 100.0, -185.0, -10.0, color, 0.15, _reach_of(attack_name, 2.3))
 	elif attack_name.contains("flurry"):
 		_play_sfx(SFX_ROSE_FLURRY, -3.0, 0.96 + 0.06 * index)
 		_shake(0.05, fwd, 0.08, -0.2)
-		RoseFx.thrust(_player, [1.15, 0.80, 1.0][index % 3], 2.6, 0.5, color, 0.13, [7.0, -7.0, 0.0][index % 3])
+		RoseFx.thrust(_player, [1.15, 0.80, 1.0][index % 3], _reach_of(attack_name, 2.6), 0.5, color, 0.13, [7.0, -7.0, 0.0][index % 3])
 	elif attack_name.contains("pirouette"):
 		if index == 0:
 			_play_sfx(SFX_ROSE_PIROUETTE, -1.5, 0.98)
-			RoseFx.swing(_player, host, 0.95, 90.0, -350.0, 5.0, color, 0.20, 2.0)
+			RoseFx.swing(_player, host, 0.95, 90.0, -350.0, 5.0, color, 0.20, _reach_of(attack_name, 2.0))
 			RoseFx.blossom(host, origin + Vector3.UP * 0.05, 2.6, 0.5, false)
 			return
 		_play_sfx(SFX_ROSE_PIROUETTE, 0.0, 1.06)
@@ -131,9 +135,66 @@ func _fx_strike(attack_name: String, index: int, countered: bool) -> void:
 		RoseFx.petals(host, origin + Vector3.UP, 10, 4.0, -fwd, 50.0)
 
 
+## The whip draws arcs where the rapier draws lines, and its end cracks.
+func _fx_lash(attack_name: String, index: int, color: Color) -> void:
+	var host := _host()
+	var fwd := _player.movement.get_forward()
+	var reach := _reach_of(attack_name, 4.0)
+	match attack_name:
+		"whip_cut":
+			_play_sfx(SFX_COMBO2, -2.0, randf_range(0.84, 0.92))
+			RoseFx.swing(_player, host, 0.95, 105.0, -205.0, 4.0, color, 0.18, reach)
+		"whip_eight":
+			_play_sfx(SFX_ROSE_FLURRY, -3.0, 0.86 + 0.07 * index)
+			var side := 1.0 if index % 2 == 0 else -1.0
+			RoseFx.swing(_player, host, 1.0, 85.0 * side, -165.0 * side, 14.0 * side, color, 0.15, reach * 0.9)
+		"whip_spin":
+			_play_sfx(SFX_ROSE_PIROUETTE, -1.0 + index, 0.92 + 0.10 * index)
+			RoseFx.swing(_player, host, 0.9 + 0.2 * index, 60.0, -345.0, 5.0 - 10.0 * index, color, 0.22, reach)
+			if index == 0:
+				RoseFx.blossom(host, _player.global_position + Vector3.UP * 0.05, 2.6, 0.5, false)
+			else:
+				_shake(0.20, fwd, 0.16, -1.0)
+				_aura.flash(3.0)
+				RoseFx.petal_ring(host, _player.global_position + Vector3.UP * 0.6, 1.2, 16, reach * 1.5)
+			return
+		_:
+			_play_sfx(SFX_UPPERCUT if attack_name == "whip_underlash" else SFX_COMBO1, -2.0, randf_range(0.84, 0.92))
+			_fx_upright(reach, color, attack_name == "whip_underlash")
+	_shake(0.07, fwd, 0.10, -0.4)
+	RoseFx.prick(host, _player.global_position + fwd * reach * 0.93 + Vector3.UP * 0.8, fwd, 0.35)
+	RoseFx.petals(host, _player.global_position + fwd * reach * 0.85 + Vector3.UP * 0.8, 6, 3.0, fwd, 60.0, 0.6)
+
+
+## An arc that stands on edge: down over the head, or up from the ground.
+func _fx_upright(reach: float, color: Color, rising: bool) -> void:
+	var fwd := _player.movement.get_forward()
+	var upright := Basis(Vector3.UP, -fwd.cross(Vector3.UP), -fwd)
+	var from := Transform3D(upright, _player.global_position + Vector3.UP * 0.9)
+	SharedFx.slash(_host(), from, reach * 0.72, reach * 0.98, -12.0 if rising else 105.0, 75.0 if rising else -105.0, color, 0.17)
+
+
+## The crack itself: a ring as wide as it reaches, and petals torn loose along the lash.
+func _fx_crack(reach: float, count: int) -> void:
+	var host := _host()
+	var origin := _player.global_position
+	var fwd := _player.movement.get_forward()
+	_play_sfx(SFX_ROSE_LANCE_RELEASE, 0.0, 1.3)
+	_shake(0.20 + 0.04 * count, fwd, 0.25, -1.2)
+	_fx_upright(_player.heavy_attack.hitbox_size.z, RoseFx.POLLEN, false)
+	RoseFx.prick(host, origin + fwd * _player.heavy_attack.hitbox_size.z * 0.93 + Vector3.UP * 0.5, fwd, 1.0)
+	CentipedeFx.shockwave(host, origin + Vector3.UP * 0.07, reach, RoseFx.PETAL, 0.32, 0.10)
+	RoseFx.petal_ring(host, origin + Vector3.UP * 0.3, 0.8, 18, reach * 1.6, 0.6)
+
+
 func _fx_heavy_release(fwd: Vector3, perfect: bool) -> void:
 	var host := _host()
 	var origin := _player.global_position
+	if _player.root == WeaponRoots.BRAMBLE_WHIP:
+		if perfect:
+			_play_sfx(SFX_CHARGE_READY, 0.0, 1.3)
+			FloatingDamageNumber3D.spawn_text(host, origin + Vector3.UP * 2.2, "PERFECT", RoseFx.POLLEN, 1.2)
+		return
 	_play_sfx(SFX_ROSE_LANCE_RELEASE, -1.0, randf_range(0.96, 1.06))
 	_shake(0.16, fwd, 0.35, 3.0)
 	_aura.flash(5.0)

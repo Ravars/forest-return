@@ -37,6 +37,7 @@ func enter(context: Dictionary = {}) -> void:
 	_perfect = bool(context.get("perfect", false))
 
 	player.movement.snap_face_direction(_attack_dir)
+	player.fit_hitbox(attack)
 	player.movement.apply_impulse(_attack_dir * attack.forward_lunge_speed, 0.0, attack.lunge_friction)
 	player.anim_controller.play_scaled_to_duration(
 		attack.animation_name,
@@ -64,7 +65,7 @@ func physics_update(delta: float) -> void:
 	_elapsed += delta
 	if not _hitbox_triggered and _elapsed >= attack.hitbox_start_time and _elapsed < attack.hitbox_end_time:
 		_hitbox_triggered = true
-		var dmg_scale := lerpf(1.0, player.stats.heavy_max_charge_damage_multiplier, _charge_ratio) * player.consume_counter()
+		var dmg_scale := lerpf(1.0, player.stats.heavy_max_charge_damage_multiplier, _charge_ratio) * player.consume_counter() * player.heavy_bonus()
 		if _perfect:
 			dmg_scale *= player.stats.perfect_release_damage_multiplier
 		var hit_data := attack.build_hit_data(_attack_dir, player, dmg_scale)

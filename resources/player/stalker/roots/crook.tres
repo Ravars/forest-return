@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="PlayerMoveset" format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_moveset.gd" id="moves"]
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="crook_hook"]
+script = ExtResource("attack")
+attack_name = &"crook_hook"
+animation_name = &"Hook"
+damage = 17.0
+poise_damage = 20.0
+knockback_force = 0.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.035
+total_duration = 0.66
+hitbox_start_time = 0.2
+hitbox_end_time = 0.33
+combo_chain_window_start = 0.46
+dash_cancel_window_start = 0.42
+forward_lunge_speed = 3.0
+lunge_friction = 18.0
+hitbox_size = Vector3(6.2, 1.5, 3.5)
+
+[sub_resource type="Resource" id="crook_sweep"]
+script = ExtResource("attack")
+attack_name = &"crook_sweep"
+animation_name = &"Sweep"
+damage = 19.0
+poise_damage = 22.0
+knockback_force = 0.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.035
+total_duration = 0.68
+hitbox_start_time = 0.2
+hitbox_end_time = 0.33
+combo_chain_window_start = 0.47
+dash_cancel_window_start = 0.43
+forward_lunge_speed = 3.0
+lunge_friction = 18.0
+hitbox_size = Vector3(6.2, 1.5, 3.5)
+
+[sub_resource type="Resource" id="crook_gather"]
+script = ExtResource("attack")
+attack_name = &"crook_gather"
+animation_name = &"Gather"
+damage = 32.0
+poise_damage = 40.0
+knockback_force = 0.0
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.065
+total_duration = 1.0
+hitbox_start_time = 0.45
+hitbox_end_time = 0.56
+combo_chain_window_start = 0.92
+dash_cancel_window_start = 0.72
+forward_lunge_speed = 3.0
+lunge_friction = 11.0
+hitbox_size = Vector3(3.4, 1.8, 3.4)
+
+[sub_resource type="Resource" id="crook_trip"]
+script = ExtResource("attack")
+attack_name = &"crook_trip"
+animation_name = &"Trip"
+damage = 17.0
+poise_damage = 22.0
+knockback_force = 0.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.04
+total_duration = 0.56
+hitbox_start_time = 0.14
+hitbox_end_time = 0.27
+combo_chain_window_start = 0.44
+dash_cancel_window_start = 0.34
+forward_lunge_speed = 6.0
+lunge_friction = 16.0
+hitbox_size = Vector3(5.4, 1.3, 3.2)
+
+[sub_resource type="Resource" id="crook_smash"]
+script = ExtResource("attack")
+attack_name = &"crook_smash"
+animation_name = &"Heavy_Smash"
+damage = 34.0
+poise_damage = 54.0
+knockback_force = 7.0
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.075
+total_duration = 0.6
+hitbox_start_time = 0.1
+hitbox_end_time = 0.22
+combo_chain_window_start = 0.42
+dash_cancel_window_start = 0.34
+forward_lunge_speed = 0.0
+lunge_friction = 16.0
+hitbox_size = Vector3(3.2, 1.8, 3.2)
+
+[resource]
+script = ExtResource("moves")
+combo = Array[ExtResource("attack")]([SubResource("crook_hook"), SubResource("crook_sweep"), SubResource("crook_gather")])
+dash = SubResource("crook_trip")
+heavy = SubResource("crook_smash")
+aim_range = 4.6

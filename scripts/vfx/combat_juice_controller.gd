@@ -209,7 +209,27 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 		&"timber_breaker_release":
 			_fx_heavy_release(fwd, bool(payload.get("perfect", false)))
 		&"timber_breaker_impact":
-			_fx_heavy_slam(origin + fwd * SLAM_REACH, fwd, float(payload.get("charge_ratio", 0.5)), bool(payload.get("perfect", false)))
+			_fx_heavy_slam(origin + fwd * (_player.heavy_attack.impact_distance if _player.heavy_attack.impact_distance > 0.0 else SLAM_REACH), fwd, float(payload.get("charge_ratio", 0.5)), bool(payload.get("perfect", false)))
+		&"stump_whirl":
+			_play_sfx(SFX_COMBO2, -6.0, randf_range(1.05, 1.15), &"SFX")
+			_shake(0.07, Vector3.ZERO, 0.0, 0.2)
+			TankFx.swing(_player, 0.95, 60.0, -330.0, 0.0, TankFx.GOLD, 0.26, float(payload["reach"]))
+			CentipedeFx.dust_ring(_host(), origin + Vector3.UP * 0.1, float(payload["reach"]) * 0.7, TankFx.DUST, 7, 1.6, 0.5)
+		&"gate_up":
+			_play_sfx(SFX_COMBO3_WINDUP, -7.0, 1.3, &"SFX")
+			_apply_squash(Vector3(1.05, 0.93, 1.05), 0.16)
+			CentipedeFx.dust_ring(_host(), origin + fwd * 0.9 + Vector3.UP * 0.1, 0.5, TankFx.DUST, 7, 1.6, 0.5)
+		&"gate_block":
+			_fx_gate_block(origin, fwd, bool(payload["perfect"]), int(payload["count"]))
+		&"gate_broken":
+			_play_sfx(SFX_COMBO3_SLAM, 0.0, 0.8, &"Impacts")
+			_shake(0.5, -fwd, 0.35, -1.5)
+			_on_hit_stop_requested(0.1)
+			CentipedeFx.burst(_host(), origin + fwd * 0.9 + Vector3.UP, CentipedeFx.SHARD, TankFx.BARK, 18, 9.0, 0.7, 0.34, 16.0, fwd + Vector3.UP, 70.0)
+			FloatingDamageNumber3D.spawn_text(_host(), origin + Vector3.UP * 2.8, "GATE BROKEN", GateGuard.COLOR_LAST, 1.1)
+		&"gate_regrown":
+			_play_sfx(SFX_CHARGE_READY, -3.0, 1.1, &"SFX")
+			TankFx.leaves(_host(), origin + Vector3.UP, 12, 4.0)
 		&"maul_flung":
 			_play_sfx(SFX_UPPERCUT, 0.0, 0.85, &"SFX")
 			_apply_squash(Vector3(0.90, 1.08, 1.12), 0.22)
@@ -311,6 +331,29 @@ func _fx_combo_start(attack_name: String) -> void:
 	)
 
 
+## Roots reach further or less far than the weapon the form was born with, and their trails show it.
+func _reach_of(attack_name: String, usual: float) -> float:
+	var list := _player.combo_attacks.duplicate()
+	list.append(_player.dash_attack)
+	for attack: PlayerAttackData in list:
+		if attack != null and attack.attack_name == attack_name and attack.hitbox_size != Vector3.ZERO and _player.root != &"":
+			return attack.hitbox_size.x * 0.5 if attack.use_radial_hitbox else attack.hitbox_size.z
+	return usual
+
+
+func _fx_gate_block(origin: Vector3, fwd: Vector3, perfect: bool, count: int) -> void:
+	_play_sfx(SFX_ARMOR_DEFLECT, 0.0 if perfect else -2.0, 1.0 + 0.1 * count, &"Impacts")
+	_shake(0.34 if perfect else 0.20, -fwd, 0.22, -0.8)
+	_on_hit_stop_requested(0.06 if perfect else 0.03)
+	_apply_squash(Vector3(1.05, 0.95, 1.10), 0.16)
+	_aura.flash(2.0 + count)
+	var color := TankFx.CYAN if perfect else TankFx.GOLD
+	var at := origin + fwd * 1.1 + Vector3.UP * 1.1
+	CentipedeFx.burst(_host(), at, CentipedeFx.STAR, color, 1, 0.0, 0.16, 2.0 + 0.3 * count, 0.0)
+	CentipedeFx.burst(_host(), at, CentipedeFx.SPARK, color, 8 + 3 * count, 8.0, 0.3, 0.34, 8.0, fwd + Vector3.UP * 0.4, 60.0)
+	FloatingDamageNumber3D.spawn_text(_host(), origin + Vector3.UP * 2.8, "PERFECT" if perfect else "BLOCK %d" % count, color, 1.1 if perfect else 0.9)
+
+
 func _is_slam(attack_name: String) -> bool:
 	var lower := attack_name.to_lower()
 	return lower.contains("earthshatter") or lower.contains("combo3")
@@ -328,22 +371,34 @@ func _fx_combo_active(origin: Vector3, fwd: Vector3, attack_name: String, counte
 		var slam_pos := origin + fwd * SLAM_REACH
 		TankFx.ground_slam(host, slam_pos, fwd, 0.45, color, TankFx.EMERALD)
 		TankFx.ground_wave(host, slam_pos, fwd, 3.0, TankFx.EMERALD, 0.55)
-	elif lower.contains("uppercut"):
+	elif lower.contains("scoop") or lower.contains("uppercut"):
 		_play_sfx(SFX_UPPERCUT, -1.5, randf_range(0.95, 1.06), &"SFX")
 		_apply_squash(Vector3(0.93, 1.12, 0.93), 0.18)
 		_shake(0.28, fwd, 0.22, -1.0)
-		TankFx.overhead(_player, 1.0, -50.0, 165.0, color, 0.16, 2.3)
+		TankFx.overhead(_player, 1.0, -50.0, 165.0, color, 0.16, _reach_of(attack_name, 2.3))
 		CentipedeFx.burst(host, origin + fwd * 1.3 + Vector3.UP * 0.2, CentipedeFx.SHARD, TankFx.BARK, 7, 8.0, 0.55, 0.20, 16.0, Vector3.UP + fwd * 0.4, 28.0)
 		CentipedeFx.burst(host, origin + fwd * 1.2 + Vector3.UP * 0.2, CentipedeFx.PUFF, TankFx.DUST, 5, 3.0, 0.45, 0.8, -0.5, Vector3.UP + fwd * 0.4, 35.0)
+	elif lower.contains("whirl"):
+		_play_sfx(SFX_COMBO3_SLAM, -2.0, 1.1, &"SFX")
+		_apply_squash(Vector3(1.08, 0.92, 1.08), 0.2)
+		_shake(0.40, fwd, 0.25, -1.4)
+		TankFx.swing(_player, 1.0, 90.0, -350.0, 0.0, color, 0.24, _reach_of(attack_name, 3.4))
+		CentipedeFx.dust_ring(host, origin + Vector3.UP * 0.1, 1.6, TankFx.DUST, 14, 4.5, 0.8)
+		TankFx.leaves(host, origin + Vector3.UP, 12, 6.0)
+	elif lower.contains("bash"):
+		_play_sfx(SFX_COMBO1, -2.0, randf_range(0.82, 0.9), &"SFX")
+		_shake(0.20, fwd, 0.22, -0.8)
+		TankFx.swing(_player, 1.05, 60.0, -120.0, 6.0, color, 0.13, _reach_of(attack_name, 2.35))
+		CentipedeFx.burst(host, origin + fwd * 1.5 + Vector3.UP * 0.2, CentipedeFx.PUFF, TankFx.DUST, 6, 4.0, 0.4, 0.7, -0.4, fwd, 35.0)
 	else:
 		var is_reverse := lower.contains("reverse") or lower.contains("combo2")
 		_play_sfx(SFX_COMBO2 if is_reverse else SFX_COMBO1, -2.0, randf_range(0.93, 1.07), &"SFX")
 		_apply_squash(Vector3(1.05, 0.96, 1.05), 0.14)
 		_shake(0.16, fwd, 0.15, -0.6)
 		if is_reverse:
-			TankFx.swing(_player, 1.15, -95.0, 185.0, 14.0, color, 0.16)
+			TankFx.swing(_player, 1.15, -95.0, 185.0, 14.0, color, 0.16, _reach_of(attack_name, 2.35))
 		else:
-			TankFx.swing(_player, 1.05, 105.0, -195.0, 6.0, color, 0.17)
+			TankFx.swing(_player, 1.05, 105.0, -195.0, 6.0, color, 0.17, _reach_of(attack_name, 2.35))
 		CentipedeFx.burst(host, origin + fwd * 1.5 + Vector3.UP * 0.15, CentipedeFx.PUFF, TankFx.DUST, 4, 2.6, 0.4, 0.6, -0.4, fwd, 60.0)
 		TankFx.leaves(host, origin + fwd * 1.4 + Vector3.UP, 3, 4.0, fwd, 60.0, 0.6)
 

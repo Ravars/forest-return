@@ -197,7 +197,7 @@ func set_suppressed(suppressed: bool) -> void:
 func bind_player(player: PlayerBase) -> void:
 	_player = player
 	if player != null and is_node_ready():
-		var weapon_icon := player.stats.heavy_icon if player.stats.heavy_icon != null else HudScreen.ICON_HAMMER
+		var weapon_icon := player.heavy_icon() if player.heavy_icon() != null else HudScreen.ICON_HAMMER
 		btn_attack.set_icon(weapon_icon)
 		btn_heavy.set_icon(weapon_icon)
 		btn_special.set_icon(player.stats.special_icon if player.stats.special_icon != null else HudScreen.ICON_SLAM)

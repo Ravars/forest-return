@@ -20,6 +20,17 @@ const SELF_BLOOM_DELAY := 0.18
 ## With five, most robots fell before they bloomed.
 const SELF_BLOOM_BUDS := 3
 const LANCE_SPEED := 22.0
+const LANCE_AHEAD := 6.0
+## The Hornet Thorn's stab turns to the nearest enemy within this, even one behind, and plants this many buds.
+const HORNET_REACH := 5.5
+const HORNET_BUDS := 2
+## Its lance jumps on to budded enemies within this. A tap jumps once, a full charge five times.
+const HOP_REACH := 7.5
+const MOST_HOPS := 5
+## The Bramble Whip's crack reaches this far on a tap and on a full charge, and the blooms follow each other.
+const CRACK_SHORT := 4.5
+const CRACK_LONG := 8.5
+const CRACK_GAP := 0.05
 
 var _charges: int = 2
 var _recharge: float = 0.0
@@ -62,6 +73,62 @@ func start_dash_cooldown() -> void:
 
 func get_dash_pips() -> Vector2i:
 	return Vector2i(_charges, most_charges())
+
+
+# --- Roots ------------------------------------------------------------------
+
+## The Hornet Thorn flies through whoever it stabs.
+func on_swing(is_starting: bool) -> void:
+	if root == WeaponRoots.HORNET_THORN:
+		set_ghosting(is_starting)
+
+
+## After a stab the enemy is behind, so the next one turns around by itself.
+func get_assisted_aim(raw_direction: Vector3) -> Vector3:
+	var aimed := super(raw_direction)
+	if root != WeaponRoots.HORNET_THORN or not state_machine.get_current_state_name() == &"Combo_Attack" or _is_anyone_ahead(aimed):
+		return aimed
+	var nearest := _nearest_enemy(HORNET_REACH, func(_enemy: EnemyBase) -> bool: return true)
+	if nearest == null:
+		return aimed
+	var offset := nearest.global_position - global_position
+	offset.y = 0.0
+	return offset.normalized() if offset.length() > 0.05 else aimed
+
+
+func _is_anyone_ahead(direction: Vector3) -> bool:
+	return _nearest_enemy(HORNET_REACH, func(enemy: EnemyBase) -> bool:
+		var offset := enemy.global_position - global_position
+		offset.y = 0.0
+		return rad_to_deg(direction.angle_to(offset)) <= stats.aim_assist_half_angle) != null
+
+
+func _nearest_enemy(reach: float, wanted: Callable) -> EnemyBase:
+	var best: EnemyBase = null
+	for enemy in PlayerPowers.of(self).enemies_near(global_position, reach):
+		if wanted.call(enemy) and (best == null or enemy.global_position.distance_to(global_position) < best.global_position.distance_to(global_position)):
+			best = enemy
+	return best
+
+
+## Whom the Hornet Thorn's lance jumps to next.
+func next_hop(struck: Array[EnemyBase]) -> EnemyBase:
+	return _nearest_enemy(HOP_REACH, func(enemy: EnemyBase) -> bool: return not enemy in struck and RoseBudMark.find(enemy) != null)
+
+
+## Bramble Whip: every bud within reach blooms, the nearest first.
+func crack_whip(charge: float, scale: float) -> void:
+	var reach := lerpf(CRACK_SHORT, CRACK_LONG, charge)
+	var budded := PlayerPowers.of(self).enemies_near(global_position, reach).filter(func(enemy: EnemyBase) -> bool: return RoseBudMark.find(enemy) != null)
+	budded.sort_custom(func(a: EnemyBase, b: EnemyBase) -> bool: return a.global_position.distance_squared_to(global_position) < b.global_position.distance_squared_to(global_position))
+	emit_vfx_event(&"whip_crack", {"reach": reach, "count": budded.size()})
+	for i in budded.size():
+		var id: int = budded[i].get_instance_id()
+		get_tree().create_timer(CRACK_GAP * (i + 1), false).timeout.connect(func() -> void:
+			# Another bloom may have finished it by now.
+			var enemy := instance_from_id(id) as EnemyBase
+			if is_inside_tree() and enemy != null and not enemy.health.is_dead:
+				bloom(enemy, scale))
 
 
 func plant_buds(target_hurtbox: Hurtbox3D, amount: int) -> void:
@@ -167,10 +234,11 @@ func _apply_hit_rewards(target_hurtbox: Hurtbox3D) -> void:
 		return
 	super(target_hurtbox)
 	if state is RoseHeavyLanceState:
+		(state as RoseHeavyLanceState).note_struck(enemy)
 		if not bloom(enemy, (state as RoseHeavyLanceState).bloom_scale()):
 			plant_buds(target_hurtbox, 1)
 		return
-	plant_buds(target_hurtbox, 1)
+	plant_buds(target_hurtbox, HORNET_BUDS if root == WeaponRoots.HORNET_THORN else 1)
 
 
 ## A light blow shows on the Rose, but only when they are standing still.

@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="PlayerMoveset" format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_moveset.gd" id="moves"]
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="stump_cleave"]
+script = ExtResource("attack")
+attack_name = &"stump_cleave"
+animation_name = &"Cleave"
+damage = 15.0
+poise_damage = 18.0
+knockback_force = 6.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.03
+total_duration = 0.62
+hitbox_start_time = 0.21
+hitbox_end_time = 0.35
+combo_chain_window_start = 0.42
+dash_cancel_window_start = 0.4
+forward_lunge_speed = 3.0
+lunge_friction = 16.0
+hitbox_size = Vector3(6.4, 1.5, 3.7)
+
+[sub_resource type="Resource" id="stump_reverse"]
+script = ExtResource("attack")
+attack_name = &"stump_reverse"
+animation_name = &"Reverse"
+damage = 16.0
+poise_damage = 20.0
+knockback_force = 6.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.03
+total_duration = 0.62
+hitbox_start_time = 0.21
+hitbox_end_time = 0.35
+combo_chain_window_start = 0.42
+dash_cancel_window_start = 0.4
+forward_lunge_speed = 3.0
+lunge_friction = 16.0
+hitbox_size = Vector3(6.4, 1.5, 3.7)
+
+[sub_resource type="Resource" id="stump_whirl"]
+script = ExtResource("attack")
+attack_name = &"stump_whirl"
+animation_name = &"Whirl"
+damage = 27.0
+poise_damage = 40.0
+knockback_force = 12.0
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.06
+total_duration = 0.92
+hitbox_start_time = 0.25
+hitbox_end_time = 0.5
+combo_chain_window_start = 0.92
+dash_cancel_window_start = 0.58
+forward_lunge_speed = 4.0
+lunge_friction = 14.0
+use_radial_hitbox = true
+hitbox_size = Vector3(7.8, 1.6, 7.8)
+
+[sub_resource type="Resource" id="stump_scoop"]
+script = ExtResource("attack")
+attack_name = &"stump_scoop"
+animation_name = &"Scoop"
+damage = 19.0
+poise_damage = 26.0
+knockback_force = 9.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.05
+total_duration = 0.58
+hitbox_start_time = 0.12
+hitbox_end_time = 0.27
+combo_chain_window_start = 0.58
+dash_cancel_window_start = 0.36
+forward_lunge_speed = 6.0
+lunge_friction = 14.0
+hitbox_size = Vector3(2.6, 1.6, 4.2)
+
+[sub_resource type="Resource" id="stump_throwdown"]
+script = ExtResource("attack")
+attack_name = &"stump_throwdown"
+animation_name = &"Heavy_ReleaseSlam"
+damage = 34.0
+poise_damage = 60.0
+knockback_force = 13.0
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.08
+total_duration = 0.88
+hitbox_start_time = 0.27
+hitbox_end_time = 0.42
+combo_chain_window_start = 0.88
+dash_cancel_window_start = 0.58
+forward_lunge_speed = 3.0
+lunge_friction = 14.0
+has_super_armor = true
+hitbox_size = Vector3(2.6, 1.8, 5.6)
+impact_distance = 4.2
+
+[sub_resource type="Resource" id="stump_hold"]
+script = ExtResource("attack")
+attack_name = &"stump_hold"
+animation_name = &"Heavy_ChargeLoop"
+damage = 8.0
+poise_damage = 10.0
+knockback_force = 4.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.0
+total_duration = 0.34
+hitbox_start_time = 0.0
+hitbox_end_time = 0.34
+combo_chain_window_start = 0.34
+dash_cancel_window_start = 0.34
+forward_lunge_speed = 0.0
+lunge_friction = 16.0
+use_radial_hitbox = true
+hitbox_size = Vector3(6.4, 1.6, 6.4)
+
+[resource]
+script = ExtResource("moves")
+combo = Array[ExtResource("attack")]([SubResource("stump_cleave"), SubResource("stump_reverse"), SubResource("stump_whirl")])
+dash = SubResource("stump_scoop")
+heavy = SubResource("stump_throwdown")
+hold = SubResource("stump_hold")
+aim_range = 5.0

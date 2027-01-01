@@ -11,6 +11,10 @@ signal animation_finished(logical_name: StringName)
 ## When true, forced restarts still cross-fade if a different clip was playing.
 @export var blend_forced_restarts: bool = false
 
+## Comes after the prefix. A clip that has it stands in for the plain one: with "Whip_", Rose_Whip_Idle_Combat is played
+## whenever Idle_Combat is asked for.
+var stance: String = ""
+
 var _player: AnimationPlayer = null
 var _current_logical_name: StringName = &""
 
@@ -80,6 +84,10 @@ func get_current_logical_name() -> StringName:
 func resolve_clip_name(logical_name: StringName) -> StringName:
 	if _player == null:
 		return &""
+	if not stance.is_empty():
+		var own := StringName(clip_prefix + stance + String(logical_name))
+		if _player.has_animation(own):
+			return own
 	var direct := StringName(logical_name)
 	if _player.has_animation(direct):
 		return direct
@@ -111,6 +119,8 @@ func _on_player_animation_finished(anim_name: StringName) -> void:
 	var logical := anim_name
 	if not clip_prefix.is_empty() and String(anim_name).begins_with(clip_prefix):
 		logical = StringName(String(anim_name).trim_prefix(clip_prefix))
+	if not stance.is_empty() and String(logical).begins_with(stance) and resolve_clip_name(String(logical).trim_prefix(stance)) == anim_name:
+		logical = _current_logical_name
 	animation_finished.emit(logical)
 
 

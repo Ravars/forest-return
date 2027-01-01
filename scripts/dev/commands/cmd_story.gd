@@ -206,6 +206,17 @@ static func register_all(commands: Variant, console: Node) -> void:
 	)
 
 	commands.register(
+		"root",
+		"root <swinging_stump|gate|split_cane|crook|bramble_whip|hornet_thorn|born|all> [open|lock]",
+		"Open a weapon root and put it in your hands. 'born' goes back to the first weapon, 'lock' takes the feat away.",
+		func(ctx: Dictionary) -> Dictionary: return _cmd_root(ctx, console),
+		func(idx: int, _p: String, _prev: Array[String]) -> Array:
+			if idx == 0:
+				return ["born", "all"] + WeaponRoots.INFO.keys().map(func(id: StringName) -> String: return String(id))
+			return ["open", "lock"] if idx == 1 else []
+	)
+
+	commands.register(
 		"rare",
 		"rare <needle_pine|honey_fig|tar_cypress|all> <seed|plant|grown|off>",
 		"Find, plant or take away a rare tree. Planted ones add two powers to the pool.",
@@ -569,6 +580,33 @@ static func _cmd_ring(ctx: Dictionary, console: Node) -> Dictionary:
 	for node in console.get_tree().get_nodes_in_group(&"hub_life"):
 		(node as HubLife).ring_spot.refresh()
 	return {"ok": true, "text": "Rings: %s." % ", ".join(names)}
+
+
+static func _cmd_root(ctx: Dictionary, console: Node) -> Dictionary:
+	var args: Array = ctx["args"]
+	var root := StringName(String(args[0]).to_lower()) if args.size() > 0 else &""
+	var what := String(args[1]).to_lower() if args.size() > 1 else ""
+	if not (root in [&"born", &"all"] or WeaponRoots.INFO.has(root)) or not what in ["", "open", "lock"]:
+		return {"ok": false, "text": "Usage: root <%s|born|all> [open|lock]" % "|".join(WeaponRoots.INFO.keys())}
+	var err: String = console.sandbox.guard_mutation(bool(ctx["force"]))
+	if not err.is_empty():
+		return {"ok": false, "text": err}
+	console.sandbox.push_undo()
+	for id: StringName in WeaponRoots.INFO:
+		if root == id or root == &"all":
+			HubGarden.set_feat(id, 0 if what == "lock" else int(WeaponRoots.INFO[id]["goal"]))
+	var player := CoopPlayerSpawner.find_player_by_index(console, 0)
+	if player == null or not WeaponRoots.has_roots(player.stats.form_id):
+		return {"ok": true, "text": "Weapon roots: %s %s." % [root, what if what != "" else "open"]}
+	var form := player.stats.form_id
+	if what == "" and root != &"all":
+		if root != &"born" and WeaponRoots.INFO[root]["form"] != form:
+			form = WeaponRoots.INFO[root]["form"]
+			PlayerForms.select(0, form)
+		WeaponRoots.choose(0, form, &"" if root == &"born" else root)
+	if form != player.stats.form_id or player.root != WeaponRoots.worn(0, form):
+		PlayerForms.swap(player, form, true)
+	return {"ok": true, "text": "In your hands: %s." % UITokens.as_name(WeaponRoots.info(form, WeaponRoots.worn(0, form))["title"])}
 
 
 static func _cmd_rare(ctx: Dictionary, console: Node) -> Dictionary:

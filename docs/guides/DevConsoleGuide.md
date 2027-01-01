@@ -75,6 +75,7 @@ Built-in points: `new`, `intro.done`, `rescue.done`, `pup.ready`, `pup.active`, 
 | `plant`, `grow [runs]`, `bury` | `grow 2` | Plant all Hub beds, advance tree growth, or reset Hub garden |
 | `weapon <form> <0-3>` | `weapon tank 2` | Set permanent Blacksmith Anvil weapon upgrade level |
 | `ring <ring\|all> <1\|2\|off>` | `ring step 1` | Grow a ring of the Mother Tree on its first or second side, or remove it |
+| `root <root id\|born\|all> [open\|lock]` | `root gate` | Open a weapon root and put it in your hands (changes your form if needed), go back to the first weapon, or take the feat away |
 | `rare <tree\|all> <seed\|plant\|grown\|off>` | `rare honey_fig seed` | Find, plant or remove a rare tree |
 | `pressure <unlock\|lock\|valve\|all> [level]` | `pressure boiler 1` | Unlock the Pressure Gauge or open a valve (`fast`, `hard`, `lean`, `crowd`, `shift`, `boiler`) |
 | `reset story` | `reset story` | Wipe story & garden state (requires sandbox or `!`) |

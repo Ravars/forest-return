@@ -32,7 +32,10 @@ extends Resource
 
 @export_group("Reach")
 ## Width, height and length of the hit area, starting at the player. Zero keeps the form's own.
+## A radial swing takes its width.
 @export var hitbox_size: Vector3 = Vector3.ZERO
+## How far ahead a slam comes down. Zero keeps the form's own.
+@export var impact_distance: float = 0.0
 
 @export_group("Multi-Hit")
 ## Swings above 1 re-strike the same targets, spaced `multi_hit_interval` apart.

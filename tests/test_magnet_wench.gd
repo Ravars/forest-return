@@ -59,6 +59,9 @@ func _run_tests() -> void:
 	winch.clear_all_cooldowns()
 
 	var rest := winch.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	# The tripod is set straight once per drawn frame, and a busy computer runs several physics steps in between.
+	# A timer ends after everything has been processed.
+	await create_timer(0.001).timeout
 	var planted := (rest.global_transform * rest.get_bone_global_pose(rest.find_bone("Base"))).basis.get_rotation_quaternion()
 
 	# 2. Verify Idle -> Hook_Windup -> Hook_LaunchAndPull latches and reels player inward.
@@ -78,6 +81,7 @@ func _run_tests() -> void:
 	await _step_physics(60)
 	_assert(magnet.visible, "The magnet is back on the boom after the pull")
 	_assert(arena.find_child("MagnetWenchTelegraphLine", true, false) == null, "Lane warning is gone after the shot")
+	await create_timer(0.001).timeout
 	var skeleton := winch.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var foot := (skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("Base"))).basis.get_rotation_quaternion()
 	_assert(foot.angle_to(planted) < 0.05 and absf(winch.global_rotation.y) > 0.5, "The tripod stays put while the winch turns")

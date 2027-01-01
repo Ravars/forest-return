@@ -19,6 +19,9 @@ const SFX_STALKER_GROVE_WHIP := preload("res://assets/audio/player/stalker/stalk
 const SFX_STALKER_HIT := preload("res://assets/audio/player/stalker/stalker_hit_light.wav")
 const SFX_STALKER_DEATH := preload("res://assets/audio/player/stalker/stalker_death.wav")
 
+## The crook is this far into its swing before it hits.
+const CROOK_TRAIL_LEAD := 0.07
+
 
 func _init() -> void:
 	_footstep_interval = 0.27
@@ -64,6 +67,43 @@ func _on_vfx_event(event_name: StringName, payload: Dictionary) -> void:
 			_fx_bamboo_burst(payload["position"])
 		&"stalker_grove_whip":
 			_play_sfx(SFX_STALKER_GROVE_WHIP, -2.5, randf_range(0.94, 1.08), &"SFX")
+		&"crook_gather":
+			_fx_gather(payload["to"], payload["from"])
+		&"cane_thrown":
+			_play_sfx(SFX_STALKER_THRUST, -1.0, 1.25)
+			_shake(0.12, _player.movement.get_forward(), 0.2, 0.8)
+			if bool(payload["perfect"]):
+				_fx_perfect_release()
+		&"cane_stuck":
+			_play_sfx(SFX_STALKER_TIP, -3.0, 0.8, &"Impacts")
+			CentipedeFx.shockwave(_host(), payload["position"], 1.1, StalkerFx.SAP, 0.26, 0.12)
+			StalkerFx.leaves(_host(), payload["position"], 8, 4.0, -(payload["direction"] as Vector3) + Vector3.UP, 45.0)
+		&"cane_caught":
+			_play_sfx(SFX_IMPACT_LIGHT, -7.0, 1.4, &"Impacts")
+			StalkerFx.leaves(_host(), _player.global_position + Vector3.UP, 4, 2.0)
+		&"cane_leap":
+			_fx_flight(float(payload["time"]))
+		&"cane_torn_out":
+			_fx_tear_out(payload["position"], int(payload["joints"]), bool(payload["tore"]))
+		&"crook_hooked":
+			_play_sfx(SFX_STALKER_TIP, -1.0, 0.75, &"Impacts")
+			_shake(0.18, -_player.movement.get_forward(), 0.2, 0.0)
+			_on_hit_stop_requested(0.04)
+			StalkerFx.hit(_host(), payload["position"], _player.movement.get_forward(), 0.7)
+		&"crook_swing":
+			_fx_crook_swing(float(payload["time"]))
+		&"crook_hurl":
+			_play_sfx(SFX_STALKER_SKYCHOP, -1.0, 1.1)
+			_apply_squash(Vector3(0.92, 1.0, 1.14), 0.2)
+			_shake(0.25, _player.movement.get_forward(), 0.3, 1.0)
+			TankFx.overhead(_player, 1.2, 150.0, -150.0, StalkerFx.SAP, 0.18, 2.6)
+		&"crook_crash":
+			_fx_crash(payload["position"], float(payload["radius"]))
+		&"crook_falls":
+			_cue(_player.heavy_attack.hitbox_start_time - SLAM_TRAIL_LEAD, func() -> void:
+				TankFx.overhead(_player, 1.0, 150.0, -160.0, StalkerFx.SAP, 0.16, 2.8))
+		&"crook_smash":
+			_fx_crash(_player.global_position + _player.movement.get_forward() * 1.8, 1.9)
 		&"heavy_charge_start":
 			StalkerFx.leaves(_host(), _player.global_position + Vector3.UP * 0.2, 5, 1.6)
 		_:
@@ -95,11 +135,17 @@ func _fx_perfect_dodge(origin: Vector3) -> void:
 	FloatingDamageNumber3D.spawn_text(host, origin + Vector3.UP * 2.5, "PERFECT", StalkerFx.SAP, 1.1)
 
 
-## Only the leaping chop needs its arc before it lands.
+## What comes down from above, and the long crook, need their arcs before they hit.
 func _fx_combo_start(attack_name: String) -> void:
-	if attack_name.contains("skychop"):
+	if attack_name in ["crook_hook", "crook_sweep", "crook_trip"]:
+		var attack := _player.dash_attack
+		for each in _player.combo_attacks:
+			if each.attack_name == attack_name:
+				attack = each
+		_cue(attack.hitbox_start_time - CROOK_TRAIL_LEAD, _fx_crook_arc.bind(attack_name))
+	if attack_name.contains("skychop") or attack_name == "crook_gather":
 		_play_sfx(SFX_COMBO2, -4.0, 0.86)
-		_cue(_player.combo_attacks[3].hitbox_start_time - SLAM_TRAIL_LEAD, func() -> void:
+		_cue(_player.combo_attacks.back().hitbox_start_time - SLAM_TRAIL_LEAD, func() -> void:
 			TankFx.overhead(_player, 1.0, 140.0, -155.0, StalkerFx.SAP, 0.16, 2.75))
 
 
@@ -108,18 +154,22 @@ func _fx_strike(attack_name: String, index: int, countered: bool) -> void:
 	var origin := _player.global_position
 	var color := StalkerFx.SAP if countered else StalkerFx.CANE
 	var host := _host()
-	if attack_name.contains("thrust"):
+	if attack_name.begins_with("cane_"):
+		_fx_cane(attack_name, fwd, color)
+	elif attack_name.begins_with("crook_"):
+		_fx_crook(attack_name, fwd, color)
+	elif attack_name.contains("thrust"):
 		_play_sfx(SFX_COMBO1, -2.0, randf_range(0.98, 1.08))
 		_shake(0.08, fwd, 0.16, -0.4)
-		StalkerFx.thrust(_player, 1.15, 2.7, 0.7, color, 0.17)
+		StalkerFx.thrust(_player, 1.15, _reach_of(attack_name, 2.7), 0.7, color, 0.17)
 	elif attack_name.contains("sweep"):
 		_play_sfx(SFX_COMBO2, -2.0, randf_range(0.96, 1.05))
 		_shake(0.12, fwd, 0.12, -0.5)
-		StalkerFx.sweep(_player, 1.1, 105.0, -205.0, -4.0, color, 0.17)
+		StalkerFx.sweep(_player, 1.1, 105.0, -205.0, -4.0, color, 0.17, _reach_of(attack_name, 2.65))
 	elif attack_name.contains("whirl"):
 		_play_sfx(SFX_STALKER_WHIRL, -1.5, 0.96 + 0.08 * index)
 		_shake(0.10, fwd, 0.08, -0.3)
-		StalkerFx.sweep(_player, 1.05, 60.0 if index == 0 else 230.0, 190.0, 5.0, color, 0.17)
+		StalkerFx.sweep(_player, 1.05, 60.0 + 170.0 * index, 190.0, 5.0, color, 0.17, _reach_of(attack_name, 2.65))
 		StalkerFx.leaves(host, origin + Vector3.UP * 0.9, 5, 4.5, Vector3.UP, 95.0)
 	elif attack_name.contains("skychop"):
 		var at := origin + fwd * 2.1
@@ -134,8 +184,141 @@ func _fx_strike(attack_name: String, index: int, countered: bool) -> void:
 	else:
 		_play_sfx(SFX_UPPERCUT, -1.0, 0.9)
 		_shake(0.18, fwd, 0.18, -0.7)
-		StalkerFx.sweep(_player, 0.45, 105.0, -205.0, 0.0, color, 0.17)
+		StalkerFx.sweep(_player, 0.45, 105.0, -205.0, 0.0, color, 0.17, _reach_of(attack_name, 2.65))
 		CentipedeFx.burst(host, origin + fwd * 1.5 + Vector3.UP * 0.1, CentipedeFx.PUFF, StalkerFx.DUST, 6, 3.0, 0.45, 0.7, -0.4, fwd, 70.0)
+
+
+## Short and quick, one arc for each cane that cuts.
+func _fx_cane(attack_name: String, fwd: Vector3, color: Color) -> void:
+	var pitch := 1.12 + 0.07 * (_player as PlayerStalker).joints
+	_play_sfx(SFX_COMBO2, -4.0, pitch * randf_range(0.97, 1.05))
+	_shake(0.05, fwd, 0.07, -0.2)
+	match attack_name:
+		"cane_right":
+			StalkerFx.sweep(_player, 1.1, 95.0, -165.0, 8.0, color, 0.12, 1.95)
+		"cane_left":
+			StalkerFx.sweep(_player, 1.0, -95.0, 165.0, 10.0, color, 0.12, 1.95)
+		"cane_back":
+			StalkerFx.sweep(_player, 1.1, -70.0, 165.0, 0.0, color, 0.12, 1.95)
+		"cane_open":
+			StalkerFx.sweep(_player, 1.1, -15.0, 125.0, 0.0, color, 0.14, 2.05)
+			StalkerFx.sweep(_player, 1.1, 15.0, -125.0, 0.0, color, 0.14, 2.05)
+		"cane_chop_right":
+			TankFx.overhead(_player, 1.0, 115.0, -145.0, color, 0.13, 2.1, 0.25)
+		"cane_chop_left":
+			TankFx.overhead(_player, 1.0, 115.0, -145.0, color, 0.13, 2.1, -0.25)
+		"cane_cross":
+			_play_sfx(SFX_STALKER_LOWREAP, -3.0, 1.15)
+			_shake(0.18, fwd, 0.2, -0.8)
+			StalkerFx.sweep(_player, 1.0, 85.0, -170.0, 38.0, StalkerFx.SAP, 0.16, 2.3)
+			StalkerFx.sweep(_player, 1.0, -85.0, 170.0, -38.0, StalkerFx.SAP, 0.16, 2.3)
+			StalkerFx.leaves(_host(), _player.global_position + fwd * 1.4 + Vector3.UP * 0.5, 6, 4.0)
+		"cane_spin":
+			_play_sfx(SFX_STALKER_WHIRL, -2.0, 1.15)
+			StalkerFx.sweep(_player, 0.95, 90.0, -350.0, 0.0, color, 0.20, 2.2)
+			StalkerFx.sweep(_player, 0.75, -90.0, -350.0, 0.0, StalkerFx.TEAL, 0.20, 2.0)
+			CentipedeFx.dust_ring(_host(), _player.global_position + Vector3.UP * 0.1, 0.8, StalkerFx.DUST, 8, 2.4, 0.55)
+
+
+## Wide and heavy: the arc hangs in the air while the crook hauls back in.
+func _fx_crook(attack_name: String, fwd: Vector3, color: Color) -> void:
+	var host := _host()
+	var origin := _player.global_position
+	match attack_name:
+		"crook_gather":
+			var at := origin + fwd * 2.1
+			_play_sfx(SFX_STALKER_SKYCHOP, 0.0, 0.86, &"Impacts")
+			_shake(0.5, fwd, 0.30, -2.2)
+			_aura.flash(3.0)
+			TankFx.cracks(host, at, fwd, 3.0, 75.0, color, 1.0)
+			CentipedeFx.dust_ring(host, at + Vector3.UP * 0.1, 0.6, StalkerFx.DUST, 13, 3.4, 0.8)
+			CentipedeFx.burst(host, at + Vector3.UP * 0.2, CentipedeFx.SHARD, TankFx.STONE, 10, 7.0, 0.6, 0.24, 18.0, Vector3.UP, 45.0)
+			return
+		"crook_trip":
+			_play_sfx(SFX_UPPERCUT, -1.0, 0.85)
+			CentipedeFx.burst(host, origin + fwd * 1.8 + Vector3.UP * 0.1, CentipedeFx.PUFF, StalkerFx.DUST, 7, 3.2, 0.5, 0.75, -0.4, fwd, 70.0)
+		"crook_hook":
+			_play_sfx(SFX_COMBO2, -1.0, 0.78)
+		"crook_sweep":
+			_play_sfx(SFX_COMBO2, -1.0, 0.72)
+	_shake(0.16, fwd, 0.16, -0.6)
+
+
+func _fx_crook_arc(attack_name: String) -> void:
+	match attack_name:
+		"crook_hook": StalkerFx.sweep(_player, 0.95, 120.0, -230.0, 0.0, StalkerFx.CANE, 0.22, 3.3)
+		"crook_sweep": StalkerFx.sweep(_player, 0.95, -120.0, 230.0, 0.0, StalkerFx.CANE, 0.22, 3.3)
+		"crook_trip": StalkerFx.sweep(_player, 0.4, -110.0, 210.0, 0.0, StalkerFx.CANE, 0.19, 3.0)
+
+
+## Leaves and light along the way, wherever the Stalker is by then.
+func _fx_flight(time: float) -> void:
+	_play_sfx(SFX_STALKER_VAULT_LEAP, -1.0, 1.2)
+	_aura.flash(4.0)
+	var host := _host()
+	var fwd := _player.movement.get_forward()
+	CentipedeFx.dust_ring(host, _player.global_position + Vector3.UP * 0.1, 0.3, StalkerFx.DUST, 8, 2.6, 0.6)
+	for i in 5:
+		_cue(time * i / 5.0, func() -> void:
+			var at := _player.global_position + Vector3.UP * 1.1
+			StalkerFx.leaves(host, at, 3, 1.5, -fwd, 60.0, 0.6)
+			CentipedeFx.burst(host, at, CentipedeFx.GLOW, StalkerFx.SAP, 2, 0.4, 0.3, 0.6, 0.0))
+
+
+func _fx_perfect_release() -> void:
+	_play_sfx(SFX_CHARGE_READY, 0.0, 1.25)
+	FloatingDamageNumber3D.spawn_text(_host(), _player.global_position + Vector3.UP * 2.6, "PERFECT", StalkerFx.SAP, 1.2)
+
+
+func _fx_tear_out(at: Vector3, joints: int, tore: bool) -> void:
+	var host := _host()
+	var fwd := _player.movement.get_forward()
+	var power := (0.5 if tore else 0.0) + 0.17 * joints
+	_play_sfx(SFX_STALKER_LOWREAP, 0.0, 0.95)
+	_shake(0.2 + 0.35 * power, -fwd, 0.35, -1.5)
+	if not tore:
+		return
+	_play_sfx(SFX_HEAVY_SLAM, -3.0 + 3.0 * power, 1.2, &"Impacts")
+	_on_hit_stop_requested(0.04 + 0.03 * power)
+	_aura.flash(4.0)
+	CentipedeFx.shockwave(host, at + Vector3.UP * 0.07, 1.6 + power, StalkerFx.SAP, 0.3, 0.16)
+	CentipedeFx.burst(host, at + Vector3.UP, CentipedeFx.STAR, Color.WHITE, 1, 0.0, 0.16, 2.4 + power, 0.0)
+	CentipedeFx.burst(host, at + Vector3.UP, CentipedeFx.SPARK, StalkerFx.SAP, 12 + int(power * 12.0), 11.0, 0.3, 0.36, 6.0, Vector3.UP - fwd, 50.0)
+	StalkerFx.leaves(host, at + Vector3.UP, 10, 5.0)
+
+
+## Three arcs, one after the other, go round with the robot.
+func _fx_crook_swing(time: float) -> void:
+	_play_sfx(SFX_STALKER_WHIRL, 0.0, 0.8)
+	_shake(0.12, Vector3.ZERO, 0.0, 1.0)
+	for i in 3:
+		_cue(time * (0.18 + 0.23 * i), func() -> void:
+			_play_sfx(SFX_COMBO2, -5.0, 0.8 + 0.1 * i)
+			StalkerFx.sweep(_player, 2.3, -30.0 + 117.0 * i, 125.0, 0.0, StalkerFx.SAP if i == 2 else StalkerFx.CANE, 0.2, 2.5)
+			CentipedeFx.dust_ring(_host(), _player.global_position + Vector3.UP * 0.1, 0.9, StalkerFx.DUST, 6, 2.0, 0.55))
+
+
+func _fx_crash(at: Vector3, radius: float) -> void:
+	var host := _host()
+	_play_sfx(SFX_HEAVY_SLAM, 0.0, 1.0, &"Impacts")
+	_shake(0.55, Vector3.DOWN, 0.35, -2.2)
+	_on_hit_stop_requested(0.055)
+	TankFx.cracks(host, at, Vector3.FORWARD, radius * 1.05, 180.0, StalkerFx.SAP, 1.0)
+	CentipedeFx.shockwave(host, at + Vector3.UP * 0.07, radius, StalkerFx.SAP, 0.32, 0.18)
+	CentipedeFx.dust_ring(host, at + Vector3.UP * 0.15, 0.7, StalkerFx.DUST, 13, 3.6, 0.85)
+	CentipedeFx.burst(host, at + Vector3.UP * 0.2, CentipedeFx.SHARD, TankFx.STONE, 11, 8.0, 0.65, 0.24, 18.0, Vector3.UP, 50.0)
+
+
+## Leaves rush from everyone who is pulled to where they end up.
+func _fx_gather(to: Vector3, from: Array) -> void:
+	if from.is_empty():
+		return
+	_play_sfx(SFX_STALKER_GROVE_WHIP, -1.0, 0.85)
+	CentipedeFx.shockwave(_host(), to + Vector3.UP * 0.07, 1.6, StalkerFx.SAP, 0.3, 0.14)
+	for at: Vector3 in from:
+		var way := to - at
+		StalkerFx.leaves(_host(), at + Vector3.UP * 0.7, 7, way.length() * 2.6, way.normalized(), 14.0, 0.45)
+		SharedFx.arc(_host(), at + Vector3.UP * 0.8, to + Vector3.UP * 0.8, StalkerFx.SAP, 0.07, 0.16)
 
 
 func _fx_joint(count: int) -> void:
@@ -149,6 +332,18 @@ func _fx_joint(count: int) -> void:
 
 func _fx_heavy_release(fwd: Vector3, perfect: bool) -> void:
 	var host := _host()
+	if _player.root != &"": # these do not vault
+		if _player.root == WeaponRoots.CROOK:
+			_play_sfx(SFX_STALKER_GROVE_WHIP, 0.0, 0.8)
+			_shake(0.14, fwd, 0.2, 1.0)
+			StalkerFx.leaves(host, _player.global_position + fwd * 0.8 + Vector3.UP, 7, 7.0, fwd, 25.0, 0.5)
+			if perfect:
+				_fx_perfect_release()
+		else:
+			_cue(_player.heavy_attack.hitbox_start_time - SLAM_TRAIL_LEAD, func() -> void:
+				StalkerFx.sweep(_player, 1.1, 20.0, -150.0, 20.0, StalkerFx.SAP, 0.20, 2.6)
+				StalkerFx.sweep(_player, 1.1, -20.0, 150.0, -20.0, StalkerFx.SAP, 0.20, 2.6))
+		return
 	var origin := _player.global_position
 	_play_sfx(SFX_STALKER_VAULT_LEAP, -1.0, randf_range(0.95, 1.05), &"SFX")
 	_shake(0.16, fwd, 0.20, 2.4)

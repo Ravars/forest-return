@@ -367,14 +367,24 @@ func _undertow() -> void:
 	for enemy in enemies_near(player.global_position, value(&"undertow")):
 		if enemy.movement.get_slow_multiplier() >= 1.0 or enemy.is_immune_to_root_bind():
 			continue
+		power_triggered.emit(&"undertow")
 		var toward := player.global_position - enemy.global_position
 		toward.y = 0.0
-		var way := toward.length() - PULL_STOP
-		power_triggered.emit(&"undertow")
+		var way := drag(enemy, player.global_position, PULL_STOP)
 		if way <= 0.0:
 			continue
 		SharedFx.burst(player.get_parent(), enemy.global_position + Vector3.UP * 0.4, SharedFx.DROP, Color("#D8E04A"), 12, way * 2.2, 0.4, 0.3, 4.0, toward.normalized(), 14.0)
-		enemy.movement.apply_impulse(toward.normalized() * sqrt(2.0 * PULL_FRICTION * way), 0.0, PULL_FRICTION)
+
+
+## Slides an enemy towards `to` until it is `stop` away. Returns how far it goes. What cannot be rooted stays put.
+func drag(enemy: EnemyBase, to: Vector3, stop: float) -> float:
+	var toward := to - enemy.global_position
+	toward.y = 0.0
+	var way := toward.length() - stop
+	if way <= 0.0 or enemy.is_immune_to_root_bind():
+		return 0.0
+	enemy.movement.apply_impulse(toward.normalized() * sqrt(2.0 * PULL_FRICTION * way), 0.0, PULL_FRICTION)
+	return way
 
 
 func _on_overhealed(amount: float) -> void:

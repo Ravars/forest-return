@@ -20,7 +20,7 @@ func enter(_context: Dictionary = {}) -> void:
 	player.movement.stop_horizontal()
 	player.charge_progress_changed.emit(0.0)
 	player.anim_controller.play_scaled_to_duration(
-		&"Heavy_ChargeStart",
+		player.charge_clip(&"Start"),
 		player.stats.heavy_charge_start_duration,
 		0.05,
 		true
@@ -29,6 +29,7 @@ func enter(_context: Dictionary = {}) -> void:
 
 
 func exit() -> void:
+	player.on_charge_end()
 	player.charge_progress_changed.emit(0.0)
 
 
@@ -54,13 +55,15 @@ func physics_update(delta: float) -> void:
 		_max_ping_emitted = true
 		player.emit_vfx_event(&"heavy_charge_max", {"rune_color": Color.html("#66FFF0")})
 
+	player.on_charge(_elapsed, delta)
+
 	# Dash cancel out of charge if needed.
 	if player.can_dash() and player.input_controller.consume_buffer(&"dash"):
 		state_machine.transition_to(&"Dash_RootStep")
 		return
 
 	# Release into Timber-Breaker once RMB is released (after minimum start frame).
-	if not player.input_controller.is_action_held(&"attack_heavy") and _elapsed >= 0.08:
+	if (not player.input_controller.is_action_held(&"attack_heavy") and _elapsed >= 0.08) or _elapsed >= player.charge_limit():
 		state_machine.transition_to(&"Heavy_ReleaseSlam", {
 			"charge_ratio": ratio,
 			"aim_direction": _aim_dir,
@@ -75,8 +78,8 @@ func _is_perfect_release(max_time: float) -> bool:
 func _update_charge_walk() -> void:
 	var move_dir := player.input_controller.get_move_direction()
 	if move_dir.length_squared() > 0.001:
-		player.movement.set_move_direction(move_dir, player.stats.charge_move_speed_multiplier)
-		player.anim_controller.play(&"Heavy_ChargeWalk", 0.12)
+		player.movement.set_move_direction(move_dir, player.charge_walk())
+		player.anim_controller.play(player.charge_clip(&"Walk"), 0.12)
 	else:
 		player.movement.stop_horizontal()
-		player.anim_controller.play(&"Heavy_ChargeLoop", 0.12)
+		player.anim_controller.play(player.charge_clip(&"Loop"), 0.12)

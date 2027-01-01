@@ -30,6 +30,8 @@ static var _rare: Dictionary = {} # Grove id -> how many runs old, or RARE_SEED
 static var _rings: Dictionary = {} # TreeRings id -> [the side each player wears]
 static var _valves: Dictionary = {} # RunPressure id -> how far it is open
 static var _pressure: Dictionary = {} # form id -> the most pressure it has won with
+static var _roots: Dictionary = {} # form id -> [the WeaponRoots id each player picked, or empty]
+static var _feats: Dictionary = {} # WeaponRoots id -> how much of its feat is done
 static var _was_away: bool = false # A run was started since the last visit.
 static var _loaded: bool = false
 
@@ -295,6 +297,31 @@ static func set_best_pressure(form: StringName, pressure: int) -> void:
 	save()
 
 
+static func weapon_root(form: StringName, player_index: int) -> StringName:
+	load_once()
+	var picks: Array = _roots.get(String(form), [])
+	return StringName(picks[player_index]) if player_index < picks.size() else &""
+
+
+static func set_weapon_root(form: StringName, player_index: int, root: StringName) -> void:
+	load_once()
+	if not _roots.has(String(form)):
+		_roots[String(form)] = ["", ""]
+	_roots[String(form)][player_index] = String(root)
+	save()
+
+
+static func feat(root: StringName) -> int:
+	load_once()
+	return int(_feats.get(String(root), 0))
+
+
+static func set_feat(root: StringName, amount: int) -> void:
+	load_once()
+	_feats[String(root)] = amount
+	save()
+
+
 ## How alive the hub is, from 0 to 1. Trees count for more as they grow.
 static func life() -> float:
 	load_once()
@@ -343,6 +370,8 @@ static func load_save() -> void:
 	_rings = file.get_value("garden", "rings", {})
 	_valves = file.get_value("garden", "valves", {})
 	_pressure = file.get_value("garden", "pressure", {})
+	_roots = file.get_value("garden", "roots", {})
+	_feats = file.get_value("garden", "feats", {})
 	_was_away = file.get_value("garden", "was_away", false)
 
 
@@ -361,6 +390,8 @@ static func save() -> void:
 	file.set_value("garden", "rings", _rings)
 	file.set_value("garden", "valves", _valves)
 	file.set_value("garden", "pressure", _pressure)
+	file.set_value("garden", "roots", _roots)
+	file.set_value("garden", "feats", _feats)
 	file.set_value("garden", "was_away", _was_away)
 	SafeConfig.save_atomic(file, path, "HubGarden")
 
@@ -376,4 +407,6 @@ static func _clear() -> void:
 	_rings = {}
 	_valves = {}
 	_pressure = {}
+	_roots = {}
+	_feats = {}
 	_was_away = false

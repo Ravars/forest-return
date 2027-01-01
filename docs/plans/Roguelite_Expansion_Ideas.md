@@ -1,8 +1,8 @@
 # Forest Return: ideas to grow the roguelite
 
 > **Status on 1 Jan 2027.** All numbers are first guesses.
-> - **Built, first version:** A1, A2, B1, B2, B3, D1, D2, E1, E3, and C1 with C2 on Floor 1 only.
-> - **Approved, not built:** C1 and C2 on Floors 2 to 4, C5, C6, D3, D5, E2, F1, F2.
+> - **Built, first version:** A1, A2, B1, B2, B3, D1, D2, D3, E1, E3, and C1 with C2 on Floor 1 only.
+> - **Approved, not built:** C1 and C2 on Floors 2 to 4, C5, C6, D5, E2, F1, F2.
 > - **Rejected:** C3.
 > - **Not decided:** A3, A4, A5, B4, B5, C4, D4, E4, E5, F3.
 >

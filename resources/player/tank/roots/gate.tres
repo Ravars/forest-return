@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="PlayerMoveset" format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_moveset.gd" id="moves"]
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="gate_bash"]
+script = ExtResource("attack")
+attack_name = &"gate_bash"
+animation_name = &"Combo1_Cleave"
+damage = 13.0
+poise_damage = 26.0
+knockback_force = 11.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.035
+total_duration = 0.46
+hitbox_start_time = 0.14
+hitbox_end_time = 0.24
+combo_chain_window_start = 0.28
+dash_cancel_window_start = 0.28
+forward_lunge_speed = 7.0
+lunge_friction = 18.0
+hitbox_size = Vector3(2.8, 1.5, 2.5)
+
+[sub_resource type="Resource" id="gate_reverse"]
+script = ExtResource("attack")
+attack_name = &"gate_reverse"
+animation_name = &"Combo2_Reverse"
+damage = 14.0
+poise_damage = 26.0
+knockback_force = 11.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.035
+total_duration = 0.46
+hitbox_start_time = 0.14
+hitbox_end_time = 0.24
+combo_chain_window_start = 0.28
+dash_cancel_window_start = 0.28
+forward_lunge_speed = 7.0
+lunge_friction = 18.0
+hitbox_size = Vector3(2.8, 1.5, 2.5)
+
+[sub_resource type="Resource" id="gate_earthshatter"]
+script = ExtResource("attack")
+attack_name = &"gate_earthshatter"
+animation_name = &"Combo3_Earthshatter"
+damage = 30.0
+poise_damage = 44.0
+knockback_force = 13.0
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.065
+total_duration = 0.8
+hitbox_start_time = 0.27
+hitbox_end_time = 0.4
+combo_chain_window_start = 0.8
+dash_cancel_window_start = 0.54
+forward_lunge_speed = 6.5
+lunge_friction = 14.0
+hitbox_size = Vector3(3.4, 1.6, 3.2)
+
+[sub_resource type="Resource" id="gate_ram"]
+script = ExtResource("attack")
+attack_name = &"gate_ram"
+animation_name = &"DashAttack_Uppercut"
+damage = 20.0
+poise_damage = 34.0
+knockback_force = 14.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.05
+total_duration = 0.5
+hitbox_start_time = 0.11
+hitbox_end_time = 0.26
+combo_chain_window_start = 0.5
+dash_cancel_window_start = 0.32
+forward_lunge_speed = 10.0
+lunge_friction = 15.0
+hitbox_size = Vector3(3.0, 1.5, 2.8)
+
+[sub_resource type="Resource" id="gate_slam"]
+script = ExtResource("attack")
+attack_name = &"gate_slam"
+animation_name = &"Heavy_ReleaseSlam"
+damage = 30.0
+poise_damage = 60.0
+knockback_force = 14.0
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.08
+total_duration = 0.7
+hitbox_start_time = 0.19
+hitbox_end_time = 0.34
+combo_chain_window_start = 0.7
+dash_cancel_window_start = 0.48
+forward_lunge_speed = 7.0
+lunge_friction = 14.0
+has_super_armor = true
+hitbox_size = Vector3(4.4, 1.6, 3.4)
+
+[resource]
+script = ExtResource("moves")
+combo = Array[ExtResource("attack")]([SubResource("gate_bash"), SubResource("gate_reverse"), SubResource("gate_earthshatter")])
+dash = SubResource("gate_ram")
+heavy = SubResource("gate_slam")

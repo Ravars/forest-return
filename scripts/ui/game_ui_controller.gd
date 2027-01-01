@@ -59,6 +59,7 @@ var _cursor_state: int = -1 # -1 unset, 0 pointer, 1 aim, 2 hidden
 
 
 func _ready() -> void:
+	add_to_group(&"game_ui")
 	GameSettings.load_once()
 	hud.show_backdrop_preview = false
 	hud.show_run_money()
@@ -389,6 +390,12 @@ func _show_objective(text: String) -> void:
 
 func _on_clue_found(clue: DungeonClue, _first_time: bool) -> void:
 	hud.banner.announce(clue.title, clue.text, DungeonClue.COLOR, 3.2)
+
+
+## RootFeats calls this when a feat is done.
+func announce_weapon_root(root: StringName) -> void:
+	UIAudioHelper.play(self, UIAudioHelper.SFX_BOON_OPEN, -3.0)
+	hud.banner.announce("New Weapon Root", "%s  ·  the Mother Tree can grow it at home" % UITokens.as_name(WeaponRoots.INFO[root]["title"]), RootFeats.COLOR, 3.0)
 
 
 func _on_rare_seed_found(tree: StringName) -> void:

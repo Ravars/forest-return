@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="PlayerMoveset" format=3]
+
+[ext_resource type="Script" path="res://scripts/player/resources/player_moveset.gd" id="moves"]
+[ext_resource type="Script" path="res://scripts/player/resources/player_attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="hornet_dart"]
+script = ExtResource("attack")
+attack_name = &"hornet_dart"
+animation_name = &"DashAttack_Fleche"
+damage = 11.0
+poise_damage = 8.0
+knockback_force = 1.0
+hit_strength = 0
+can_break_armor = false
+hit_stop_duration = 0.02
+total_duration = 0.36
+hitbox_start_time = 0.04
+hitbox_end_time = 0.24
+combo_chain_window_start = 0.25
+dash_cancel_window_start = 0.23
+forward_lunge_speed = 17.0
+lunge_friction = 38.0
+hitbox_size = Vector3(1.6, 1.5, 2.0)
+
+[sub_resource type="Resource" id="hornet_dart_back"]
+script = ExtResource("attack")
+attack_name = &"hornet_dart_back"
+animation_name = &"Combo1_Thrust"
+damage = 12.0
+poise_damage = 9.0
+knockback_force = 1.0
+hit_strength = 0
+can_break_armor = false
+hit_stop_duration = 0.02
+total_duration = 0.36
+hitbox_start_time = 0.04
+hitbox_end_time = 0.24
+combo_chain_window_start = 0.25
+dash_cancel_window_start = 0.23
+forward_lunge_speed = 17.0
+lunge_friction = 38.0
+hitbox_size = Vector3(1.6, 1.5, 2.0)
+
+[sub_resource type="Resource" id="hornet_sting"]
+script = ExtResource("attack")
+attack_name = &"hornet_sting"
+animation_name = &"DashAttack_Fleche"
+damage = 18.0
+poise_damage = 18.0
+knockback_force = 3.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.04
+total_duration = 0.56
+hitbox_start_time = 0.05
+hitbox_end_time = 0.28
+combo_chain_window_start = 0.56
+dash_cancel_window_start = 0.36
+forward_lunge_speed = 19.0
+lunge_friction = 38.0
+hitbox_size = Vector3(1.9, 1.5, 2.2)
+
+[sub_resource type="Resource" id="hornet_fleche"]
+script = ExtResource("attack")
+attack_name = &"hornet_fleche"
+animation_name = &"DashAttack_Fleche"
+damage = 16.0
+poise_damage = 14.0
+knockback_force = 2.0
+hit_strength = 1
+can_break_armor = false
+hit_stop_duration = 0.03
+total_duration = 0.44
+hitbox_start_time = 0.05
+hitbox_end_time = 0.26
+combo_chain_window_start = 0.44
+dash_cancel_window_start = 0.28
+forward_lunge_speed = 15.0
+lunge_friction = 30.0
+hitbox_size = Vector3(1.7, 1.5, 2.4)
+
+[sub_resource type="Resource" id="hornet_lance"]
+script = ExtResource("attack")
+attack_name = &"hornet_lance"
+animation_name = &"Heavy_RoseLance"
+damage = 19.0
+poise_damage = 28.0
+knockback_force = 3.0
+hit_strength = 2
+can_break_armor = true
+hit_stop_duration = 0.045
+total_duration = 0.62
+hitbox_start_time = 0.05
+hitbox_end_time = 0.32
+combo_chain_window_start = 0.42
+dash_cancel_window_start = 0.36
+forward_lunge_speed = 21.0
+lunge_friction = 24.0
+hitbox_size = Vector3(1.9, 1.5, 2.7)
+
+[resource]
+script = ExtResource("moves")
+combo = Array[ExtResource("attack")]([SubResource("hornet_dart"), SubResource("hornet_dart_back"), SubResource("hornet_sting")])
+dash = SubResource("hornet_fleche")
+heavy = SubResource("hornet_lance")
+aim_range = 5.0
