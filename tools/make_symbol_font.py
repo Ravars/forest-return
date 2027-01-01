@@ -29,6 +29,16 @@ def circle(cx, cy, r, steps=16, ccw=False):
     return pts
 
 
+def turn_back(cx, cy, r, thick, start=150, end=420, steps=18):  # An open ring that ends in an arrowhead, anticlockwise.
+    def at(angle, radius):
+        a = math.radians(angle)
+        return round(cx + radius * math.cos(a)), round(cy + radius * math.sin(a))
+    angles = [start + (end - start) * i / steps for i in range(steps + 1)]
+    half = thick / 2
+    outline = [at(a, r + half) for a in angles] + [at(end, r + half + 110), at(end + 48, r), at(end, r - half - 110)]
+    return (outline + [at(a, r - half) for a in reversed(angles)])[::-1]
+
+
 # Clockwise outlines, y up. Multi-contour glyphs use a list of contours (inner holes counter-clockwise).
 ARROW = [(70, 385), (560, 385), (560, 560), (900, 350), (560, 140), (560, 315), (70, 315)]
 BIG = [(90, 700), (760, 350), (90, 0)]
@@ -38,6 +48,7 @@ GLYPHS = {
     0x2190: (970, flip(ARROW)), 0x2192: (970, ARROW),
     0x2191: (860, turn(ARROW)), 0x2193: (860, down(turn(ARROW))),
     0x2194: (1060, [(70, 350), (370, 560), (370, 385), (690, 385), (690, 560), (990, 350), (690, 140), (690, 315), (370, 315), (370, 140)]),
+    0x21BA: (820, turn_back(400, 340, 270, 85)),
     0x25A0: (780, [(90, 650), (690, 650), (690, 50), (90, 50)]),
     0x25B4: (600, SMALL_UP), 0x25BE: (600, down(SMALL_UP)),
     0x25B6: (850, BIG), 0x25C0: (850, flip(BIG)),
@@ -45,6 +56,7 @@ GLYPHS = {
     0x25C6: (780, [(390, 700), (740, 350), (390, 0), (40, 350)]),
     0x25CB: (780, [circle(390, 350, 310, 16, False), circle(390, 350, 210, 16, True)]),
     0x25CF: (780, circle(390, 350, 310, 16, False)),
+    0x2713: (780, [(60, 340), (130, 410), (290, 250), (650, 660), (725, 595), (295, 95)]),
 }
 
 

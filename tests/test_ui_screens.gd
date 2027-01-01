@@ -75,7 +75,9 @@ func _run() -> void:
 
 	print("--- settings")
 	var sfx := AudioServer.get_bus_index(&"SFX")
-	var full := AudioServer.get_bus_volume_db(sfx)
+	# The player's own volume was loaded before this test could look elsewhere; the mix is what it started from.
+	var full: float = GameSettings._mixed[&"SFX"]
+	menu.settings._sound.value = 1.0
 	menu.settings._sound.value = 0.5
 	_check(absf(AudioServer.get_bus_volume_db(sfx) - full - linear_to_db(0.5)) < 0.1, "The slider turns the sounds down")
 	menu.settings.close()

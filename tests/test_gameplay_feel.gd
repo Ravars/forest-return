@@ -192,6 +192,8 @@ func _test_holes() -> void:
 
 func _test_camera() -> void:
 	print("-- camera")
+	var was := GameSettings.diagonal_camera
+	GameSettings.diagonal_camera = true # Whoever runs this may have switched it off.
 	var world := _world()
 	var tank := (load(FORMS[0]) as PackedScene).instantiate() as PlayerBase
 	world.add_child(tank)
@@ -203,7 +205,6 @@ func _test_camera() -> void:
 	await _frames(5)
 	var away := camera.global_position - tank.global_position
 	_check(away.x > 5.0 and is_equal_approx(snappedf(away.x, 0.1), snappedf(away.z, 0.1)), "It looks from the corner, over the low walls")
-	var was := GameSettings.diagonal_camera
 	GameSettings.diagonal_camera = false
 	_check(absf(camera.get_effective_offset().x) < 0.01, "The setting turns it straight")
 	GameSettings.diagonal_camera = was
